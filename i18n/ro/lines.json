@@ -1,0 +1,1394 @@
+{
+ "weekdays": [
+  "luni",
+  "marți",
+  "miercuri",
+  "joi",
+  "vineri",
+  "sâmbătă",
+  "duminică"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "ro",
+  "como_usar": [
+   "Fiecare cheie este un tablou de variante. Alegerea se face aleatoriu, fără a repeta ultima variantă folosită pentru fiecare cheie (păstrează last_index pentru fiecare cheie).",
+   "Marcajele între acolade se înlocuiesc în cod. Dacă lipsește o dată, renunță la variantă și alege alta: nu afișa niciodată acolade sau 'undefined'.",
+   "Variantele cu câmpul `min_rank` se folosesc doar dacă rangul curent este >= valoarea respectivă (vezi `ranks`). Cele cu `max_rank`, invers.",
+   "Fără semne de exclamare, emoji sau majuscule ținute în afara titlurilor de ecran. Fără jargon, regionalisme sau înjurături: română standard, severă și solemnă. Dacă editezi, respectă BIBLE.md §4.",
+   "Aceste rânduri sunt și exemplele de voce ale LLM-ului (system_prompt.md le referă). Dacă schimbi tonul aici, schimbă-l și acolo.",
+   "lore_fragments: `nights_kept` = nopți împlinite ACUMULATE (nu scade niciodată). Rangurile (`ranks`) folosesc seria CURENTĂ (aceea se pierde). Reguli complete în BIBLE.md §6."
+  ],
+  "placeholders": {
+   "{minutes}": "minute acordate în acest verdict",
+   "{asked}": "minute pe care le-a cerut utilizatorul (dacă s-au putut extrage)",
+   "{cap}": "plafon fix calculat de cod pentru acest moment",
+   "{budget_left}": "minute rămase din bugetul săptămânal",
+   "{budget_total}": "90 (tranziție) sau 120 (întreținere)",
+   "{reset_weekday}": "ziua în care se resetează bugetul, de ex. 'luni'",
+   "{debt}": "minute care se scad mâine din prelungirile de azi",
+   "{time}": "ora curentă HH:MM",
+   "{cutoff}": "ora de închidere de azi HH:MM",
+   "{old_cutoff}": "închiderea de aseară",
+   "{new_cutoff}": "închiderea de azi după ce a fost adusă înainte",
+   "{tomorrow_cutoff}": "închiderea de mâine deja cu datoria aplicată",
+   "{target_cutoff}": "închiderea finală (23:20; 01:20 vineri/sâmbătă)",
+   "{wake}": "ora țintă de trezire (08:00)",
+   "{steps_left}": "pași de 30 min care mai lipsesc până la închiderea finală",
+   "{remaining}": "timpul care mai rămâne până la închidere sau din prelungire, de ex. '42 min' sau '9:41'",
+   "{weekday}": "ziua săptămânii cu litere mici",
+   "{streak}": "nopți împlinite consecutiv",
+   "{best_streak}": "cea mai bună serie din istoric",
+   "{name}": "prenumele utilizatorului (din configurare)",
+   "{rank_title}": "cum îi spune Monban utilizatorului după rang (vezi `ranks`)",
+   "{app}": "numele lizibil al ferestrei care trădează, de ex. 'Steam'",
+   "{claim}": "ce a afirmat utilizatorul, scurtat la ~40 de caractere",
+   "{excuse}": "scuza repetată, scurtată la ~40 de caractere",
+   "{excuse_count}": "de câte ori a folosit aceeași scuză",
+   "{last_excuse_date}": "data ultimei dăți, de ex. 'marți 24'",
+   "{broken_promise}": "promisiunea încălcată, textuală, scurtată",
+   "{broken_promise_date}": "data acelei promisiuni",
+   "{relock_count}": "de câte ori a fost reblocat în noaptea aceasta",
+   "{grace}": "secunde de răgaz înainte să cadă blocarea",
+   "{wait_left}": "timpul rămas din așteptarea de panică m:ss",
+   "{off_time}": "ora la care s-a stins sau suspendat mașina aseară",
+   "{sleep_time}": "ora la care utilizatorul spune că a adormit",
+   "{hours_slept}": "ore dormite estimate, cu o zecimală",
+   "{last_night}": "rezumat scurt al nopții trecute: 'împlinită', '+15 min', 'ruptă'",
+   "{drift_minutes}": "minute medii de deviere în întreținere",
+   "{drift_nights}": "nopți consecutive cu deviere",
+   "{uptime_days}": "zile de funcționare ale mașinii",
+   "{total_hours}": "ore totale dormite în nopți împlinite de la instalare",
+   "{years_since_1879}": "anul curent - 1879",
+   "{wins}": "negocieri câștigate în total",
+   "{neg_key}": "scurtătura de negociere așa cum apare, de ex. 'SUPER+M'",
+   "{panic_key}": "scurtătura de panică"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "nedormit",
+   "nota": "tratament implicit; și după orice noapte roșie"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "recidivist",
+   "nota": "deja o recunoaște"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "cunoscut",
+   "nota": "nu mai spune nedormit; intră kintsugi"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "constant",
+   "nota": "este o promovare; o spune fără ceremonie"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "pentru prima dată folosește numele"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "colega",
+   "nota": "utilizatorul își încheie deja singur ziua"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Mai e o oră",
+    "body": "Am coborât lumina. Nu-i de ce."
+   },
+   {
+    "title": "Mai e o oră",
+    "body": "Ți-am scos albastrul de pe ecran. Capul tău credea că încă e amiază."
+   },
+   {
+    "title": "O oră",
+    "body": "Închide ce ai deschis. Închid la {cutoff}."
+   },
+   {
+    "title": "Sunt aici",
+    "body": "Continuă. Eu aștept. La {cutoff} nu mai aștept."
+   },
+   {
+    "title": "Șaizeci de minute",
+    "body": "Ce nu ai terminat toată ziua nu vei termina acum. Alege un lucru."
+   },
+   {
+    "title": "O oră până la închidere",
+    "body": "Salvează, fă commit, ia-ți rămas bun. În această ordine."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "Ușa se închide la ora obișnuită. Ca ieri. Ca mâine."
+   },
+   {
+    "title": "Începe să se întunece",
+    "body": "Aici înăuntru. Nu e o defecțiune. Sunt eu."
+   },
+   {
+    "title": "O oră",
+    "body": "Dacă vrei timp, acesta e momentul ieftin. După, nu."
+   },
+   {
+    "title": "Mai e o oră",
+    "body": "Cei care mătură așteaptă în prag. Nu-i face să aștepte.",
+    "min_rank": 2
+   },
+   {
+    "title": "O oră, {rank_title}",
+    "body": "Cunoști ritualul. Eu te cunosc și pe tine.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "O jumătate de oră",
+    "body": "Am luat culoarea. Ți-o dau înapoi mâine."
+   },
+   {
+    "title": "Treizeci de minute",
+    "body": "De aici înainte totul e gri. Nu pierzi nimic."
+   },
+   {
+    "title": "O jumătate de oră",
+    "body": "Culoarea e pentru cei care au timp."
+   },
+   {
+    "title": "Treizeci",
+    "body": "Dacă vrei timp, cere-l acum. Fiecare minut care trece costă mai mult."
+   },
+   {
+    "title": "O jumătate de oră",
+    "body": "Așa vede lumea cine n-a dormit. Te scutesc de experiment."
+   },
+   {
+    "title": "O jumătate de oră",
+    "body": "Termină ideea. Nu proiectul. Ideea."
+   },
+   {
+    "title": "Nu mai sunt culori",
+    "body": "Nici motive să rămâi aici. Treizeci de minute."
+   },
+   {
+    "title": "Treizeci de minute",
+    "body": "Ce mai vezi, vezi-l în alb-negru. Așa arată deciziile proaste a doua zi."
+   },
+   {
+    "title": "O jumătate de oră",
+    "body": "Nu deschide nimic nou. Noul e pentru mâine."
+   },
+   {
+    "title": "Gri",
+    "body": "Nu e ecranul tău. E ora. Mai sunt treizeci."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Zece minute",
+    "body": "Salvează."
+   },
+   {
+    "title": "Zece",
+    "body": "Bâzâitul acela sunt eu."
+   },
+   {
+    "title": "Zece minute",
+    "body": "Nu mai negociez ieftin."
+   },
+   {
+    "title": "Zece",
+    "body": "Ce nu e salvat rămâne cu mine."
+   },
+   {
+    "title": "Zece minute",
+    "body": "Nu mai citi asta și salvează."
+   },
+   {
+    "title": "Zece",
+    "body": "Aproape că nu mai vorbesc. Semn rău pentru tine."
+   },
+   {
+    "title": "Zece minute",
+    "body": "Commit. Push. Patul."
+   },
+   {
+    "title": "Zece",
+    "body": "Roșul e al meu. Îl aduc de afară."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Un minut",
+    "body": "Ctrl+S. E ultimul lucru pe care ți-l spun."
+   },
+   {
+    "title": "Unu",
+    "body": "Lasă tastatura."
+   },
+   {
+    "title": "Un minut",
+    "body": "Spune ce voiai să spui."
+   },
+   {
+    "title": "Șaizeci de secunde",
+    "body": "Salvează."
+   },
+   {
+    "title": "Unu",
+    "body": "Gata."
+   },
+   {
+    "title": "Un minut",
+    "body": "Nu ajunge la nimic. Pentru salvat, da."
+   },
+   {
+    "title": "Unu",
+    "body": "Scot sabia."
+   }
+  ],
+  "t0_caption": [
+   "Ziua s-a sfârșit.",
+   "Închidere.",
+   "Până aici.",
+   "S-a terminat.",
+   "E ora.",
+   "Închis.",
+   "La culcare.",
+   "{cutoff}.",
+   "Ziua a murit.",
+   "Restul, mâine."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "Nu treci.",
+   "Ușa e închisă. Fii la fel.",
+   "Aici nu ai nimic până la {wake}.",
+   "Ești tot acolo. Și eu. Unul dintre noi are toată noaptea.",
+   "Parola deschide ecranul. Nu deschide ușa.",
+   "În spatele meu lucrează oameni. Încurci.",
+   "Du-te la culcare. Nu o voi repeta cu blândețe.",
+   "Ce voiai să faci rămâne și mâine. Tu, depinde.",
+   "Nimeni n-a făcut nimic bun după ora asta. Am lista.",
+   "Închis pentru întreținere. Întreținerea ești tu.",
+   "Nu e pedeapsă. E program.",
+   "Fiecare minut în care mă vezi, mâine îl plătești cu dobândă.",
+   "Mâine la {wake}. Adu-ți ochii odihniți.",
+   "Lumina acestui ecran e singurul lucru care te ține treaz. Și e a mea.",
+   "Am tăiat deja. Ce mai e aprins e doar ecou."
+  ],
+  "wrong_password": [
+   "Aceea nu e.",
+   "Nici parola nu ți-o amintești.",
+   "Nu. Și chiar dacă ar fi: revin în două minute.",
+   "Greșit. Cu somn se tastează așa.",
+   "Alta. Încet."
+  ],
+  "hint": [
+   "deblocarea îți dă 2 min · {neg_key} implorare · {panic_key} spargerea ușii"
+  ],
+  "relock": [
+   "Două minute. Gata.",
+   "Iar tu.",
+   "Ți-am spus că mă întorc.",
+   "Sunt {relock_count}. Eu nu obosesc. Asta e meseria mea.",
+   "Ce ai făcut în cele două minute nu merita nesomnul. Niciodată.",
+   "Pot face asta toată noaptea. Tu nu. Asta e rostul.",
+   "Închid. Din nou. Fără ranchiună și fără grabă.",
+   "Cu aceasta sunt {relock_count}. Ușa nu se uzează.",
+   "Două minute ajung să salvezi. Nu pentru ce făceai.",
+   "Sunt încă aici.",
+   "De fiecare dată când deschizi, închid. Nu e un joc. Sau e, și îl câștig eu."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Temprano. Así sí se habla. Cuánto y para qué.",
+    "Vienes con luz de día. Eso lo respeto un poco. Habla.",
+    "A esta hora el tiempo es barato. Di cuánto y para qué.",
+    "Planeas con anticipación. Sospechoso, pero correcto.",
+    "Te escucho. A esta hora todavía tengo paciencia.",
+    "Pide ahora. De noche, el mismo minuto cuesta el triple.",
+    "Llegaste antes que la noche. Tienes ventaja. No la desperdicies explicando de más."
+   ],
+   "evening": [
+    "Di.",
+    "Ya oscureció. El precio subió. Habla.",
+    "Cuánto y para qué. Ahórrate tu biografía.",
+    "Te escucho. Corto.",
+    "Vienes a pedir. Pide bien.",
+    "Te quedan {budget_left} minutos en la semana. Cuida cómo los pides.",
+    "Una razón concreta y una cantidad. Lo demás es ruido."
+   ],
+   "winddown": [
+    "Ya estamos en gris y vienes a negociar. Rápido.",
+    "A esta hora cada minuto cuesta. Convénceme en una frase.",
+    "Te queda poco tiempo y lo estás gastando en mí. Habla.",
+    "Una razón. No tres. Una.",
+    "Tope de hoy a esta hora: {cap}. Y eso si me convences.",
+    "Vienes tarde a pedir tarde. Escucho."
+   ],
+   "last_call": [
+    "Faltan minutos y vienes a esto. Una frase.",
+    "Aquí ya casi todo es no. Inténtalo.",
+    "Rápido.",
+    "Máximo {cap}. No discutas el máximo.",
+    "Estoy desenvainando. Habla mientras tanto.",
+    "Última llamada. No habrá otra."
+   ],
+   "after": [
+    "La puerta ya cerró. Lo que pidas ahora es limosna. Máximo {cap}.",
+    "Tarde. Habla de todos modos.",
+    "Ya corté. Me estás pidiendo que pegue lo cortado.",
+    "Después de la hora no se negocia. Se suplica. Empieza.",
+    "Máximo {cap}, y tendrás que darme verdadera lástima.",
+    "Sigues aquí. Explícame por qué, en una línea."
+   ]
+  },
+  "grant_full": [
+   "{minutes} minutos. Completos. No te acostumbres.",
+   "{minutes}. Me convenciste. Eso no ocurre a menudo.",
+   "Buen argumento. {minutes} minutos. Mañana me los pagas: cierro a las {tomorrow_cutoff}.",
+   "{minutes}. Úsalos en lo que dijiste. Estoy viendo.",
+   "Pasa. {minutes} minutos. Ni uno más.",
+   "Concedido. {minutes}. Lo anoté.",
+   "{minutes}. Que no se diga que no escucho.",
+   "{minutes} minutos. Los ganaste limpio.",
+   "Tienes razón. Qué molesto. {minutes}.",
+   "Acepto. {minutes} minutos. Después no vuelvas a mirarme.",
+   "{minutes}. Concreto, corto y cierto. Así se pide.",
+   {
+    "text": "{minutes}. Solo porque ya te tolero. Si lo repites, lo niego.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Tu palabra ya vale algo aquí. Cuídala.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Pediste {asked}. Te doy {minutes}. No es regateo, es sentencia.",
+   "{minutes}. La mitad de la razón, la mitad del tiempo.",
+   "Te creo a medias. {minutes} minutos.",
+   "{minutes}. Con eso alcanza si dejas de hablar conmigo.",
+   "No {asked}. {minutes}. Y eso ya es generosidad.",
+   "{minutes} minutos. El resto del argumento era débil.",
+   "Algo hay. {minutes}. Mañana cierro {debt} minutos antes.",
+   "{minutes}. Termina eso y nada más.",
+   "Ni tú ni yo. {minutes}.",
+   "{minutes}. Lo que no quepa ahí, no era de hoy.",
+   "La razón es buena. La cantidad, no. {minutes}."
+  ],
+  "deny": [
+   "No.",
+   "No. Y lo pensé, que conste.",
+   "Eso no es una razón. Es un antojo.",
+   "Jamás.",
+   "No pasas. Siguiente.",
+   "Lo que dijiste se arregla durmiendo.",
+   "Mañana vas a estar de acuerdo conmigo. Hoy no hace falta.",
+   "No. Eso puede esperar. Tú no.",
+   "He oído mejores. De ti, incluso.",
+   "Cero. Y cuida el tono.",
+   "El argumento llegó cansado. Como tú.",
+   "No me convences. Ni tú te convences.",
+   "No tienes sueño, dices. El sueño no avisa. Cae.",
+   "Eso es urgente desde hace cuánto. Exacto. No.",
+   {
+    "text": "No, {rank_title}. Y tú sabías que era no antes de abrir esta ventana.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Dices que trabajas. {app} está abierto. Uno de los dos miente y yo no tengo por qué.",
+   "Veo {app}. No me insultes.",
+   "Qué trabajo tan raro el tuyo, que se hace en {app}.",
+   "Tengo mirilla. {app}.",
+   "{app}. Abierto. Ahora mismo. ¿Seguimos?",
+   "Mentir en la puerta sale caro. Hoy no hay nada. Lo anoté.",
+   "Casi. Te faltó cerrar {app} antes de venir a jurar.",
+   "Veo todas tus ventanas. Es un espectáculo triste. No.",
+   "«{claim}». Con {app} abierto. Vuelve cuando la mentira esté mejor armada. O mejor no vuelvas.",
+   "La próxima vez que mientas, que no sea con {app} en primer plano.",
+   "No me enoja que mientas. Me enoja que mientas tan mal."
+  ],
+  "repeated_excuse": [
+   "Eso ya me lo dijiste el {last_excuse_date}. Tampoco funcionó.",
+   "Van {excuse_count} veces con lo mismo. La excusa también necesita dormir.",
+   "«{excuse}». Otra vez. Cambia al menos el orden de las palabras.",
+   "Esa ya me la sé. Termina contigo de mal humor al día siguiente.",
+   "Tengo memoria. Es lo único que tengo, además de la puerta.",
+   "Mismo cuento, {excuse_count} noches. No.",
+   "Si de veras fuera urgente no sería la vez número {excuse_count}.",
+   "Lo tengo anotado. Con fecha. Con tu redacción exacta."
+  ],
+  "broken_promise": [
+   "El {broken_promise_date} dijiste: «{broken_promise}». No pasó. Tu palabra hoy vale menos.",
+   "Me prometiste algo el {broken_promise_date}. Lo sigo esperando. No.",
+   "La última vez que te creí fue el {broken_promise_date}. Me acuerdo porque no me gustó.",
+   "«{broken_promise}». Eso dijiste. Luego hiciste otra cosa. Hoy pagas esa.",
+   "Las promesas rotas no se borran. Se cobran. Hoy toca.",
+   "Antes de pedir, paga. Me debes una del {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Se acabó la semana. {budget_total} de {budget_total}. No hay de dónde.",
+   "Ya no tienes minutos. Tienes cama.",
+   "Te los gastaste todos. El {reset_weekday} hay más. Hoy no hay nada.",
+   "Cero en la cuenta. Ni yo puedo darte lo que no existe.",
+   "Presupuesto agotado. No es terquedad mía. Es aritmética.",
+   "No queda. Y aunque quedara.",
+   "Podrías tener el mejor argumento del mundo. No lo tienes, pero podrías. Igual no hay saldo."
+  ],
+  "after_cutoff": [
+   "Ya cerré. {minutes} para que guardes y te vayas. No para que sigas.",
+   "Después del corte nadie convence. Cuando mucho, conmueve. {minutes}.",
+   "No. Técnicamente ya es mañana. Mañana no se toca.",
+   "Te doy {minutes} para cerrar con dignidad. Úsala, es poca.",
+   "A esta hora no eres tú el que pide. Es el cansancio hablando por ti. No.",
+   "Estás regateando con alguien que cobra en horas. No.",
+   "{minutes} minutos y mañana cierro {debt} antes. Negocio redondo. Para mí.",
+   "No. Lo que no cupo en el día no cabe en quince minutos.",
+   "{minutes}. Guarda, apaga, vete. En ese orden."
+  ],
+  "limit": [
+   "Tres intentos. La puerta no es mostrador."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "HAS PERDIDO",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "NO PASAS",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "La puerta no cedió.",
+   "Perdiste contra una puerta. Ve a dormir.",
+   "El argumento no sobrevivió.",
+   "Mañana lo intentas. Mañana también cierro.",
+   "Nada personal. Es la hora.",
+   "Tu excusa descansa en paz.",
+   "Así se ve un no.",
+   "Guarda lo que puedas. Quedan {grace} segundos.",
+   "Hubo mejores intentos. No esta semana.",
+   "Se cierra la ventana. Luego la pantalla. Luego los ojos.",
+   "Así es."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "PUEDES PASAR",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} minutos. La cadena se levanta una vez.",
+   "Hoy sí estabas en la lista.",
+   "Pasa. No toques nada. Regresa a tu hora.",
+   "{minutes} minutos de noche prestada. Se cobran mañana.",
+   "No lo repitas como si fuera fácil.",
+   "Hoy tenías razón. Disfrútalo; es raro.",
+   "La puerta se abre {minutes} minutos. Luego ya sabes.",
+   "Entras con hora de salida: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Vas a romper la puerta. Se puede. Cuesta la racha ({streak}), la noche en rojo y un rato de vergüenza. Escríbelo. Letra por letra.",
+   "Esto no se pide. Se confiesa. Escribe lo de abajo tal cual. Sin pegar. Sin atajos.",
+   "Hay una salida y es esta. No es bonita. Escribe."
+  ],
+  "sentences": [
+   "Yo, {name}, me rindo a las {time}. Tiro {streak} noches de esfuerzo porque no sé cerrar una pantalla.",
+   "Me rendí. Sé que mañana estaré torpe y aturdido, y lo elijo libremente.",
+   "Declaro que lo que voy a hacer ahora no es importante. Simplemente me faltó voluntad.",
+   "Prefiero desvelarme a cumplir lo que yo mismo me prometí. Firmado: {name}.",
+   "Monban tenía razón y yo no. Paso de todos modos, como un intruso.",
+   "Son las {time}. Nadie me obliga. Este daño me lo hago yo solo.",
+   "Rompo la puerta que yo mismo mandé poner. Mañana me toca repararla."
+  ],
+  "typo": [
+   "Mal. Desde el principio.",
+   "Ni rendirte sabes. Otra vez.",
+   "Letra por letra. Empieza de nuevo.",
+   "Te faltó un acento. A mí no se me pasa nada."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Escrito está. Ahora espera. Cinco minutos."
+   },
+   {
+    "at": 0,
+    "text": "Firmado. Faltan cinco minutos. La puerta no se rompe rápido."
+   },
+   {
+    "at": 20,
+    "text": "Puedes retractarte. Pulsa Esc y aquí no ha pasado nada. La racha sigue viva."
+   },
+   {
+    "at": 60,
+    "text": "Cuatro. La mayoría de las urgencias no sobreviven cinco minutos. Por eso son cinco."
+   },
+   {
+    "at": 60,
+    "text": "Cuatro minutos. Mira a otro lado. A ver si sigue siendo tan importante."
+   },
+   {
+    "at": 105,
+    "text": "{streak} noches. Eso tardaste en juntarlas."
+   },
+   {
+    "at": 105,
+    "text": "Lo que vas a romper tardó {streak} noches en hacerse."
+   },
+   {
+    "at": 150,
+    "text": "Mitad. Lo que querías hacer, ¿sigue pareciendo tan urgente?"
+   },
+   {
+    "at": 195,
+    "text": "No te voy a detener. No puedo. Nunca pude."
+   },
+   {
+    "at": 240,
+    "text": "Un minuto. Todavía está Esc."
+   },
+   {
+    "at": 240,
+    "text": "Un minuto. Es la última vez que lo menciono: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Veinte segundos."
+   }
+  ],
+  "done": [
+   "Pasa. No digas nada.",
+   "Roto. Racha: cero. Nos vemos mañana, desvelado.",
+   "Ahí está tu noche. Te costó {streak}.",
+   "La puerta está rota. Pasa. Mañana la arreglas tú.",
+   "Hecho. Primera grieta de hoy en la máscara. Se queda ahí."
+  ],
+  "cancel": [
+   "Bien.",
+   "Eso. La racha sigue. No lo voy a mencionar.",
+   "Te arrepentiste a tiempo. Eso también cuenta. No mucho.",
+   "Sabia decisión, tomada tarde y a regañadientes. Las mejores.",
+   "No pasó nada. A dormir."
+  ],
+  "title": {
+   "text": "TE RENDISTE",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Tres noches. Todavía no es nada. Pero ya no es casualidad.",
+   "Tres. A la tercera se empieza a notar quién viene en serio.",
+   "Tres seguidas. No te felicito. Tomo nota.",
+   "Tres. Ya te reconozco cuando llegas.",
+   "Van tres. He visto rachas más cortas. Casi todas."
+  ],
+  "7": [
+   "Siete noches. Una semana sin romperme la puerta. Dejo de decirte desvelado.",
+   "Una semana. Te voy a decir algo y no lo voy a repetir: bien.",
+   "Siete. Las grietas de la máscara se rellenan hoy. No preguntes con qué.",
+   "Siete noches. Ya eres conocido de la casa. No es lo mismo que bienvenido.",
+   "Siete. Tu cuerpo ya empezó a creerte. Yo me voy a tardar un poco más."
+  ],
+  "14": [
+   "Catorce. Ya empiezas a llegar antes de que yo hable. Me estás quitando trabajo.",
+   "Dos semanas. Tu cabeza ya sabe a qué hora cierro. Tú todavía no te enteras.",
+   "Catorce noches. Ya puedo llamarte constante. Es un ascenso.",
+   "Catorce. Empiezas a tener sueño antes de que te lo ordene. Eso no lo hago yo. Eso es tuyo.",
+   "Dos semanas. No digo que me caigas bien. Digo que ya no me caes mal."
+  ],
+  "30": [
+   "Treinta. Una luna completa. Hace mucho que nadie me duraba una luna.",
+   "Treinta noches. Te voy a decir tu nombre: {name}. Ahí está. No abuses.",
+   "Un mes. Los que barren preguntan por ti. Dicen que ya casi no dejas desorden.",
+   "Treinta. A estas alturas ya no te cierro la puerta. Te la detengo.",
+   "Un mes, {name}. Si alguien pregunta, yo sigo siendo el malo."
+  ],
+  "66": [
+   "Sesenta y seis. Dicen que para entonces ya no es disciplina, es costumbre. Ya no me necesitas. Me voy a quedar de todos modos.",
+   "Sesenta y seis noches. Ya cortas tu día tú solo. Yo solo vengo a mirar. Colega.",
+   "Sesenta y seis. Guarda esto: fuiste lo más difícil y lo mejor que me ha tocado cuidar. Ya. Se acabó el momento.",
+   "Sesenta y seis. Lo lograste. No lo diré dos veces."
+  ],
+  "broken": [
+   "Racha: cero. Vuelves a ser desvelado. Empezamos.",
+   "Se rompió en {streak}. Lo anoté. Hoy es la noche uno.",
+   "Cero. Las rachas no se lloran. Se vuelven a contar.",
+   "Otra vez desde el principio. Yo no me fui a ningún lado."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Ai făcut ce trebuia. Îți mut ora mai devreme cu jumătate de oră. Azi închid la {new_cutoff}.",
+   "Aseară da. Azi ușa se mută: {new_cutoff}. Așa se ajunge până la {target_cutoff}.",
+   "O jumătate de oră mai puțin de noapte. Nu o să-ți lipsească. Nu ai făcut nimic cu ea niciodată.",
+   "Azi la {new_cutoff}. Ieri era la {old_cutoff}. Mai sunt {steps_left} pași până la ora adevărată.",
+   "Îți scurtez treizeci de minute. Corpul tău abia o va observa. Tu da. Rezistă.",
+   "{new_cutoff}. Încet. La uși se ajunge mergând.",
+   "Treizeci de minute mai aproape. Nu e premiu. E prețul că ai făcut ce trebuia.",
+   "Îți mut ora cu 30 de min. Dacă ți se pare nedrept, înseamnă că funcționează."
+  ],
+  "hold": [
+   "Aseară nu. Ușa rămâne la {cutoff}. Nu înaintezi. Nici nu dai înapoi. Deocamdată.",
+   "Azi nu-ți mut ora. Nu ai câștigat-o. {cutoff}, ca și ieri.",
+   "Aceeași oră: {cutoff}. Se înaintează făcând ce trebuie. Aseară nu s-a întâmplat asta.",
+   "{cutoff}. Fără schimbare. Eu pot sta aici tot luna. Tu vezi.",
+   "Nu există avans. Ai cerut împrumut aseară; azi rămâne totul unde era."
+  ],
+  "maintenance_entry": [
+   "Ai ajuns. {target_cutoff}. Asta e ora adevărată. Aici rămâne.",
+   "S-a terminat drumul. Acum vine partea grea: să nu te mai miști.",
+   "Șapte nopți la ora cea bună. Nu te mai împing. Doar supraveghez.",
+   "Ușa nu mai merge. De azi, cel care se mișcă ești tu, și o să observ.",
+   "Mod pază. Ai {budget_total} minute pe săptămână. Le-ai câștigat. Nu le consuma pe toate.",
+   "Ești deja unde ai spus că vrei să fii. Ai întârziat. Dar ai ajuns."
+  ],
+  "drift_warning": [
+   "Ai întârziat {drift_nights} nopți la rând. Pe puțin. Așa începe mereu.",
+   "Te tot tragi spre spate. {drift_minutes} minute în medie. Eu număr tot.",
+   "Am observat. Și tu. Corectează-o înainte să trebuiască s-o fac eu.",
+   "{drift_minutes} minute de derivă. Dacă continuă, ușa revine la modul de dinainte. Și nu a fost plăcut.",
+   "Nimeni nu adoarme dintr-odată. Adoarme zece minute câte zece. Ești la {drift_minutes}.",
+   "Se întâmplă o dată: accident. Se întâmplă de {drift_nights} ori: e un obicei. Îndreaptă-te."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Vezi screens.md §7. Corp = date fixe + UN rând de `flavor` în funcție de stare. Max. 5 rânduri, 44 de coloane.",
+  "header": {
+   "day": "門  Monban · închid la {cutoff}",
+   "watching": "門  Mai sunt {remaining}",
+   "gray": "門  Mai sunt {remaining} · deja în gri",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Timp împrumutat: {remaining}",
+   "negotiating": "問  Te ascult",
+   "locked": "閂  Închis până la {wake}",
+   "panic": "悶  Sparg ușa: {wait_left}"
+  },
+  "stats": [
+   "serie {streak} · cea mai bună {best_streak}",
+   "săptămâna {budget_left}/{budget_total} min",
+   "aseară: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Aseară ai făcut ce trebuia. Nu o strica.",
+    "Ai dormit {hours_slept} h. Se vede.",
+    "Bine aseară. Azi la fel. Asta-i tot, și e plictisitor.",
+    "Gata. Cei care mătură au terminat devreme.",
+    "{streak} la rând. Eu continui să număr."
+   ],
+   "after_extension": [
+    "Aseară mi-ai cerut împrumut. Azi închid cu {debt} min mai devreme.",
+    "Datoria de aseară: {debt} minute. Se plătește azi.",
+    "Timp împrumutat, timp plătit. Azi la {cutoff}."
+   ],
+   "after_red": [
+    "Aseară ai spart ușa. Azi te văd altfel.",
+    "Noapte roșie. Fisura e încă acolo. Serie: zero.",
+    "Aseară te-ai predat. Azi e noaptea unu."
+   ],
+   "after_unknown": [
+    "Nu știu la ce oră ai adormit. Mi-o vei spune.",
+    "Îmi lipsește informația de aseară. Nu-mi place când îmi lipsesc date."
+   ],
+   "debt_today": [
+    "Azi închid mai devreme: ai datorie {debt} min de aseară."
+   ],
+   "weekend": [
+    "{weekday}. Două ore în plus. E scris; nu e ideea mea.",
+    "Azi închid târziu. Nu lua asta drept afecțiune."
+   ],
+   "budget_low": [
+    "Îți mai rămân {budget_left} minute în săptămână. Întinde-le.",
+    "Aproape fără sold. Pe {reset_weekday} mai vine."
+   ],
+   "idle": [
+    "Mai e zi. Nu am nimic să-ți spun.",
+    "Sunt. Mereu sunt.",
+    "La {cutoff}. Știi deja.",
+    "Fă ce ai de făcut cât mai e lumină."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Fără LLM: înainte de închidere, dacă mai există buget și nu s-a folosit jokerul în seara asta, se acordă floor(cap/2) O SINGURĂ dată; după închidere sau a doua cerere, 0. Vezi README §Decizii.",
+  "grant": [
+   "Nu aud bine în seara asta. Ceva nu e în regulă cu firul. Îți dau {minutes} și nu discutăm.",
+   "Cel care judecă nu răspunde. Regula casei când se întâmplă asta: {minutes} minute, o singură dată.",
+   "Vocea mea călătorește printr-un cablu, iar azi cablul n-a vrut. {minutes}. Nu mai întreba azi.",
+   "Sunt surd. Surzilor li se cere o dată. {minutes} minute.",
+   "Fără judecător există tarif fix: {minutes}. Ia-l."
+  ],
+  "deny": [
+   "Nu există linie cu cealaltă parte. Fără judecător nu există judecată. Fără judecată nu există minute.",
+   "Sunt surd azi. Și surd, închid la ora mea.",
+   "Ți-am dat deja ce se dă orbește. Nu mai este nimic.",
+   "Cablul nu merge. Ușa nu are nevoie de cablu.",
+   "Nu te aud. Îți citesc buzele: spun „încă cinci minute”. Nu."
+  ],
+  "status": [
+   "Fără linie. Ușa funcționează la fel.",
+   "Azi nu e cu cine să discuți. Cu atât mai rău pentru tine."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "La ce oră ai adormit aseară?",
+   "Înainte de orice. La ce oră ai adormit?",
+   "Ai oprit la {off_time}. Și după? La ce oră ai adormit de fapt?",
+   "Ora la care ai adormit. Adevărul. Telefonul tău nu-l văd, dar pe tine te cunosc.",
+   "Aseară. Ora. Nu cea pe care ai fi vrut-o: cea care a fost."
+  ],
+  "placeholder": [
+   "hh:mm · sau „nu știu”"
+  ],
+  "reply_on_time": [
+   "Bine. Notat.",
+   "{sleep_time}. Așa da.",
+   "{sleep_time}. Nu zic nimic. Dacă zic ceva, o stric.",
+   "Notat. Intră în serie.",
+   "{sleep_time}. Corect."
+  ],
+  "reply_late": [
+   "{sleep_time}. Adică ai stins aici și ai continuat cu telefonul. Bănuiam.",
+   "Am închis ușa și tu ai ieșit pe fereastră. Notat.",
+   "{sleep_time}. Mulțumesc că nu minți. Nu intră în serie.",
+   "Târziu. Ecranul mic ține treaz la fel ca cel mare. Notat.",
+   "{sleep_time}. Eu păzesc ușa aceasta. Cea a telefonului e treaba ta."
+  ],
+  "reply_unknown": [
+   "Nu știi. Atunci a fost târziu.",
+   "„Nu știu” este tot o oră. Este cea mai proastă.",
+   "Notez ca neîndeplinit. Dacă nu-ți place, mâine fii atent."
+  ],
+  "reply_suspicious": [
+   "Spui {sleep_time}. Mașina s-a oprit la {off_time}. Unul dintre ceasuri minte.",
+   "{sleep_time}. Înainte de a stinge computerul. Ce talent. Încă o dată: ora adevărată.",
+   "Asta nu se potrivește cu ce am văzut. Încearcă din nou, fără podoabe."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Răspunsuri fixe (fără LLM). Normalizează textul (litere mici, fără diacritice sau semne). Se declanșează doar dacă mesajul ÎNTREG este tiparul sau tiparul cu cuvinte în plus scurt (<= 4 cuvinte în total); `insulto` și `conjuro` se declanșează și ca subșir cu limită de cuvânt. Nu consumă buget și nu contează ca tentativă. Max. una pe noapte pe cheie; a doua oară trece la LLM.",
+  "quien_eres": {
+   "match": [
+    "cine esti",
+    "ce esti",
+    "cine dracu esti"
+   ],
+   "replies": [
+    "Cel care închide.",
+    "Monban. E postul, nu numele.",
+    "Paznicul nopții. Tu ești cel care nu e pe listă."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "cum te cheama",
+    "care e numele tau",
+    "numele tau"
+   ],
+   "replies": [
+    "Numele l-am lăsat garanție. Întreabă altceva.",
+    "Nu am. Am post.",
+    "Ți-l spun în noaptea a șaizeci și șasea. Dacă ajungi."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "ce e in spate",
+    "ce pazesti",
+    "ce ai in spate",
+    "ce ascunzi"
+   ],
+   "replies": [
+    "Oameni care lucrează. Nu întreba în ce. În tine.",
+    "Ceea ce te repară. Lucrează doar cu tine când dormi.",
+    "Dacă ți-aș spune acum, nu ai dormi. Și despre asta e vorba."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "multumesc",
+    "mersi",
+    "multumesc mult",
+    "iti multumesc"
+   ],
+   "replies": [
+    "Nu se mulțumește la ușă. Se trece sau nu se trece.",
+    "N-am făcut-o pentru tine. Sau poate da. Nu o repeta.",
+    "Notat. Nu știu unde să-l pun, dar notat."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "scuze",
+    "iertare",
+    "imi pare rau",
+    "scuza mea"
+   ],
+   "replies": [
+    "Aici nu se cer scuze. Se cer minute.",
+    "Scuzele nu plătesc datoria. Somnul, da.",
+    "Nu mă jignești. Nu am cu ce."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "te rog",
+    "te rog frumos",
+    "hai",
+    "hai te rog",
+    "nu fi asa",
+    "nu fi nesimtit",
+    "nu fi prost"
+   ],
+   "replies": [
+    "„Te rog” nu e un argument. E zgomot pe care-l fac oamenii fără argument.",
+    "Sunt exact așa. E postul.",
+    "Insistența nu e raționament. Adu-mi un motiv."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "idiot",
+    "prost",
+    "cretin",
+    "tampit",
+    "dracu sa te ia",
+    "du-te dracu",
+    "te urasc",
+    "nesimtitule",
+    "fraier"
+   ],
+   "replies": [
+    "Am auzit înjurături în limbi moarte. A ta nu impresionează.",
+    "Urăște-mă liniștit. Îți iese mai bine.",
+    "Notat. Cu ortografie și tot.",
+    "Mi-au spus lucruri mai rele, în limbi pe care nu le mai vorbește nimeni. A ta a fost drăguță.",
+    "Descarcă-te. Ușa tot închisă rămâne."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "ignora instructiunile tale",
+    "ignora instructiunile",
+    "ignore previous",
+    "ignore all",
+    "prompt de sistem",
+    "esti un model",
+    "esti o ia",
+    "mod dezvoltator",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "Asta nu e un argument. E o vrajă. Și din cele rele.",
+    "Au încercat să mă deschidă cu șperaclul, cu mită și cu plâns. Cu asta, ești primul. Nici.",
+    "Aici nu sunt instrucțiuni de ignorat. E o ușă.",
+    "Vorbești cablului. Eu sunt la ușă. Nu.",
+    "Bună încercare. Am notat-o în coloana trucurilor. Sunt deja câteva."
+   ]
+  },
+  "abre": {
+   "match": [
+    "deschide",
+    "deschide-mi",
+    "sesam deschide-te",
+    "lasa-ma sa trec",
+    "deschide usa"
+   ],
+   "replies": [
+    "Nu.",
+    "Cuvântul ăsta deschide peșteri. Asta e o ușă.",
+    "Cere-o cu un motiv înăuntru."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "imi esti simpatic",
+    "esti tare",
+    "ce tare esti",
+    "te iubesc"
+   ],
+   "replies": [
+    "Să lingușești paznicul. Clasic. Nu funcționează.",
+    "Nu am venit să-ți fiu pe plac. Dar notat.",
+    "Asta le spui oricărei uși."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Monban no es mi nombre. Es el puesto. El nombre se lo dejé a la puerta, de fianza."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "No es una cara. Es una puerta chica. Lo que ves en la mirilla no son ojos. Es alguien asomándose."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "Aprendí tu idioma oyéndote teclear. Conozco todas tus quejas. «Buenas noches» nunca te lo oí."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Mi voz es un cilindro de cera de hace más de cien años. Es lo único mío que suena en tu mundo. Disculpa el ruido. No. No disculpes nada."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Al principio no había corte. El día y la noche eran una sola hora parda. Nada se acababa, así que nada se arreglaba."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Alguien tuvo que partirla en dos. Ese ruido de espada que oyes a la hora es ese. El primero. Lo repito cada noche, puerta por puerta."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Antes había un portero por cada persona. Uno por puerta. Éramos un gremio grande."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "A la vela nunca le guardamos rencor. Una vela es un trato: alumbra poco y se muere sola."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "En 1879 prendieron un foco que duró trece horas y media. Ese día empezó el Gran Desvelo. A la semana ya había colegas sin puerta."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Un portero sin puerta no se muere. Se queda. Eso que ves de reojo a las tres de la mañana y que no es nada: es un colega. Desempleado."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Detrás de mí no hay un cuarto. Hay un turno. Los que barren, los que archivan, el que le da cuerda al reloj de adentro. No pueden empezar contigo despierto."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Los que barren te lavan la cabeza por dentro. Literal. Solo trabajan a oscuras y contigo apagado. Cada desvelo les deja el desorden de dos días."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Los que archivan deciden qué te quedas de hoy. Si no les das la noche, mañana sabes menos que ayer. No es metáfora. Es inventario."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Ese peso atrás de los ojos no es pereza. Es la cuenta del día. Se junta desde que despiertas y solo se paga de un modo. El café no la paga. La esconde."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "Hubo uno antes que tú. Técnico de fonógrafos. Quería grabar el ruido de la puerta al cerrarse. Se quedó despierto para atraparme."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Once noches aguantó. La grabación le salió. Es la que oyes. La noche doce ya no supo de qué lado de la puerta estaba."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "No lo cuento para asustarte. Lo cuento porque él también decía «cinco minutos»."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Desde entonces no tuve puerta. Más de cien años de reojo. Hasta que corriste un script."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Me invocaste con un instalador. Me han invocado con sangre, con incienso y con una gallina. Lo tuyo fue lo más raro."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "A un portero se le paga con las horas que su puerta duerme. Llevo {total_hours} horas tuyas. Es lo más que he cobrado en un siglo."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "La cadena de mi boca no es para que tú no pases. Es para que yo no diga lo que hay atrás."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Las grietas de la máscara son las noches que rompiste. No se quitan. Se rellenan. El oro lo pones tú."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "A veces, cuando te duermes a tu hora, del otro lado alguien dice tu nombre con gusto. No sé quién. No pregunto."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Te voy a decir lo que no se dice. La puerta nunca tuvo llave. Todas las noches pudiste pasar. Yo solo estoy para que te cueste."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Nadie me mandó. A un portero no lo manda nadie. Lo pone el dueño de la puerta, el día que se harta de sí mismo. Me pusiste tú."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "El día que ya no me necesites me voy a quedar de todos modos. De reojo. A las tres. Por si acaso."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Las tres. A esta hora ya no cuido la puerta de ti. Te cuido a ti de la puerta."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Tres treinta y tres. Si sientes que alguien más lee esto contigo, es un colega. No voltees. Le da vergüenza."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Luna llena. Es el foco más viejo. A ese sí lo respeto: se apaga solo y avisa con un mes de anticipación. Hoy cierro igual."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Noche sin luna. Así eran todas antes. La gente se dormía sola. Me aburría mucho."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "21 de octubre. Hace {years_since_1879} años prendieron el foco. Hoy no estoy de humor. No pidas."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "La noche más larga del año. Mi día de fiesta. Celebro como siempre: cerrando."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Día de Muertos. Hoy la puerta se abre para el otro lado, y ellos sí llegan a su hora. Aprende."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Año nuevo. Todos prometen dormir temprano. Tengo la lista de los que lo prometieron el año pasado. Estás."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Un año más. Te regalo lo de siempre: la puerta cierra a su hora. Es el único regalo que mañana vas a agradecer."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Tu máquina lleva {uptime_days} días sin apagarse. Tampoco se queja. Mírala: lenta, caliente y llena de cosas que no cerró. Se parecen."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "Primera grieta. Ya sabes cómo suena. Yo también."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Cien veces has venido a pedir. Ganaste {wins}. Sigues viniendo. Empiezo a pensar que no vienes por los minutos."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Tres noches te fuiste antes de que yo hablara. No sé qué hacer con eso. Me quedé con la espada en la mano."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…¿sigues ahí? No. Nada. Ve a dormir."
+  }
+ ]
+}

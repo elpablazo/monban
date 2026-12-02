@@ -1,0 +1,1392 @@
+{
+ "weekdays": [
+  "Luan",
+  "Máirt",
+  "Céadaoin",
+  "Déardaoin",
+  "Aoine",
+  "Satharn",
+  "Domhnach"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "ga",
+  "como_usar": [
+   "Is liosta éagsúlachtaí é gach eochair. Roghnaigh ar sheans GAN an ceann deireanach a úsáideadh don eochair sin a athrá (sábháil last_index don eochair).",
+   "Cuirtear na marcóirí idir lúibíní in ionad sa chód. Mura bhfuil sonra ann, caith an éagsúlacht sin i dtreo ceann eile: ná taispeáin lúibíní ná 'undefined' riamh.",
+   "Ní úsáidtear éagsúlachtaí le réimse `min_rank` ach amháin má tá an rang reatha >= an luach sin (féach `ranks`). Iad siúd le `max_rank`, go hiomlán ar an dtaobh eile.",
+   "Gan comharthaí iontais, emojis ná ceannlitreacha seasta lasmuigh de theidil scáileáin. Gan sláng, canúnachas ná drochfhocail: Gaeilge chaighdeánach, dian agus sollúnta. Má athraíonn tú, urramaigh BIBLE.md §4.",
+   "Is iad na línte seo freisin samplaí de ghuth an LLM (tagraíonn system_prompt.md dóibh). Má athraíonn tú an ton anseo, athraigh ansiúd freisin.",
+   "lore_fragments: `nights_kept` = oícheanta comhlíonta carntha (ní laghdaíonn sé riamh). Úsáideann na rangeanna (`ranks`) an sruth reatha (cailltear é). Rialacha iomlána i BIBLE.md §6."
+  ],
+  "placeholders": {
+   "{minutes}": "nóiméid a deonaíodh sa bhreithiúnas seo",
+   "{asked}": "nóiméid a d'iarr an t-úsáideoir (más féidir é a bhaint amach)",
+   "{cap}": "uasteorainn chrua a ríomhann an cód don nóiméad seo",
+   "{budget_left}": "nóiméid fágtha sa bhuiséad seachtainiúil",
+   "{budget_total}": "90 (idirthréimhse) nó 120 (cothabháil)",
+   "{reset_weekday}": "an lá a athshocraítear an buiséad, m.sh. 'Luan'",
+   "{debt}": "nóiméid a dhealófar amárach as síneadh an lae inniu",
+   "{time}": "an t-am reatha UU:NN",
+   "{cutoff}": "am dúnta an lae inniu UU:NN",
+   "{old_cutoff}": "dúnadh aréir",
+   "{new_cutoff}": "dúnadh an lae inniu tar éis é a thabhairt chun cinn",
+   "{tomorrow_cutoff}": "dúnadh amárach leis an bhfiach curtha i bhfeidhm",
+   "{target_cutoff}": "dúnadh deiridh (23:20; 01:20 Aoine/Satharn)",
+   "{wake}": "am dúscadh spriocúil (08:00)",
+   "{steps_left}": "céimeanna 30 nóiméad atá fágtha go dtí an dúnadh deiridh",
+   "{remaining}": "an t-am atá fágtha go dtí an dúnadh nó atá fágtha den síneadh, m.sh. '42 nóiméad' nó '9:41'",
+   "{weekday}": "lá na seachtaine i litreacha beaga",
+   "{streak}": "oícheanta comhlíonta as a chéile",
+   "{best_streak}": "an sruth is fearr riamh",
+   "{name}": "ainm bhaiste an úsáideora (cumraíocht)",
+   "{rank_title}": "mar a thugann Monban ar an úsáideoir de réir a rang (féach `ranks`)",
+   "{app}": "ainm inléite na fuinneoige nochtaí, m.sh. 'Steam'",
+   "{claim}": "an rud a dhearbhaigh an t-úsáideoir, gearrtha go ~40 carachtar",
+   "{excuse}": "leithscéal arís, gearrtha go ~40 carachtar",
+   "{excuse_count}": "cé mhéad uair a d'úsáid sé an leithscéal céanna",
+   "{last_excuse_date}": "dáta an uair dheireanach, m.sh. 'Dé Máirt an 24ú'",
+   "{broken_promise}": "gealltanas briste go litriúil, gearrtha",
+   "{broken_promise_date}": "dáta an ghealltanais sin",
+   "{relock_count}": "cé mhéad uair a athghlasáladh an oíche seo",
+   "{grace}": "soicindí grásta sula dtitfidh an glasáil",
+   "{wait_left}": "an t-am atá fágtha den fhanacht phainicí m:ss",
+   "{off_time}": "an t-am ar múchadh nó cuireadh ar fionraí an meaisín aréir",
+   "{sleep_time}": "an t-am a deir an t-úsáideoir gur chodail sé",
+   "{hours_slept}": "uaireanta codlata measta, deachúil amháin",
+   "{last_night}": "achoimre ghearr ar aréir: 'comhlíonta', '+15 nóiméad', 'briste'",
+   "{drift_minutes}": "meán nóiméad sleamhnaithe i gcothabháil",
+   "{drift_nights}": "oícheanta as a chéile le sleamhnú",
+   "{uptime_days}": "laethanta uptime an mheaisín",
+   "{total_hours}": "iomlán uaireanta codlata in oícheanta comhlíonta ón suiteáil",
+   "{years_since_1879}": "bliain reatha - 1879",
+   "{wins}": "caibidlíochtaí buaite san iomlán",
+   "{neg_key}": "aicearra caibidlíochta mar a thaispeántar é, m.sh. 'SUPER+M'",
+   "{panic_key}": "aicearra phainicí"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "neamhchodlatach",
+   "nota": "caidreamh réamhshocraithe; freisin tar éis aon oíche dhearg"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "ath-chiontóir",
+   "nota": "tá sé ag aithint é cheana"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "aitheanta",
+   "nota": "ní deir sé 'neamhchodlatach' leis a thuilleadh; tagann kintsugi isteach"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "seasmhach",
+   "nota": "is ardú céime é; deir sé é gan searmanas"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "an chéad uair a úsáideann an t-ainm"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "comhghleacaí",
+   "nota": "tá an t-úsáideoir ag gearradh a lae féin cheana"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Uair an chloig fágtha",
+    "body": "Ísligh mé an solas. Ní gá buíochas."
+   },
+   {
+    "title": "Uair an chloig fágtha",
+    "body": "Bhain mé an gorm as an scáileán. Bhí do cheann ag creidiúint go raibh sé fós meán lae."
+   },
+   {
+    "title": "Uair an chloig",
+    "body": "Dún an rud a d'oscail tú. Dúnfaidh mé ag {cutoff}."
+   },
+   {
+    "title": "Táim anseo",
+    "body": "Lean ort. Fanfaidh mé. Ag {cutoff} scoirfidh mé de bheith ag fanacht."
+   },
+   {
+    "title": "Séasca nóiméad",
+    "body": "Ní chríochnófaidh tú anocht an rud nár chríochnaigh tú ar feadh an lae. Roghnaigh rud amháin."
+   },
+   {
+    "title": "Uair go dtí an dúnadh",
+    "body": "Sábháil, déan commit, sláin. San ord sin."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "Dúnann an doras ag an am céanna i gcónaí. Mar aréir. Mar amárach."
+   },
+   {
+    "title": "Tá an dorchadas ag titim",
+    "body": "Anseo istigh. Ní lochtán é. Is mise é."
+   },
+   {
+    "title": "Uair",
+    "body": "Má tá tú ag iarraidh am, is é seo an nóiméad saor. Ina dhiaidh sin, níl."
+   },
+   {
+    "title": "Uair an chloig fágtha",
+    "body": "Feitheann na daoine a scuabann ar an tairseach. Ná cuir ag fanacht iad.",
+    "min_rank": 2
+   },
+   {
+    "title": "Uair, {rank_title}",
+    "body": "Tá an deasghnáth ar eolas agat. Tá tusa ar eolas agamsa freisin.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "Leath uair",
+    "body": "Thóg mé an dath liom. Tabharfaidh mé ar ais amárach é."
+   },
+   {
+    "title": "Tríocha nóiméad",
+    "body": "Ón bpointe seo tá gach rud liath. Ní chailleann tú aon rud."
+   },
+   {
+    "title": "Leath uair",
+    "body": "Tá na dathanna do dhaoine a bhfuil am acu."
+   },
+   {
+    "title": "Tríocha",
+    "body": "Má tá tú chun am a iarraidh, iarr anois. Tá gach nóiméad a imíonn níos daoire."
+   },
+   {
+    "title": "Leath uair",
+    "body": "Mar sin a fheiceann an domhan duine nár chodail. Sábhálfaidh mé an turgnamh duit."
+   },
+   {
+    "title": "Leath uair",
+    "body": "Críochnaigh an smaoineamh. Ní an tionscadal. An smaoineamh."
+   },
+   {
+    "title": "Níl dathanna a thuilleadh",
+    "body": "Níl cúiseanna ar bith fágtha chun fanacht anseo ach oiread. Tríocha nóiméad."
+   },
+   {
+    "title": "Tríocha nóiméad",
+    "body": "Cibé rud a fheiceann tú fós, féach air dubh agus bán. Mar a fheictear droch-chinntí an lá dar gcionn."
+   },
+   {
+    "title": "Leath uair",
+    "body": "Ná hoscail aon rud nua. Is don lá amárach an rud nua."
+   },
+   {
+    "title": "Liath",
+    "body": "Ní do scáileán atá sé. Is an t-am é. Tá tríocha fágtha."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Deich nóiméad",
+    "body": "Sábháil."
+   },
+   {
+    "title": "Deich",
+    "body": "Is mise an buzz sin."
+   },
+   {
+    "title": "Deich nóiméad",
+    "body": "Ní dhéanaim margadh saor a thuilleadh."
+   },
+   {
+    "title": "Deich",
+    "body": "An rud nach bhfuil sábháilte fanfaidh sé liomsa."
+   },
+   {
+    "title": "Deich nóiméad",
+    "body": "Stop den léamh seo agus sábháil."
+   },
+   {
+    "title": "Deich",
+    "body": "Is beag cainte atá fágtha agam. Comhartha dona duitse."
+   },
+   {
+    "title": "Deich nóiméad",
+    "body": "Commit. Push. Leaba."
+   },
+   {
+    "title": "Deich",
+    "body": "Is liomsa an dearg. Tá sé tagtha ón taobh amuigh."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Nóiméad amháin",
+    "body": "Ctrl+S. Is é an rud deireanach a deirim leat."
+   },
+   {
+    "title": "Ceann",
+    "body": "Scaoil an méarchlár."
+   },
+   {
+    "title": "Nóiméad amháin",
+    "body": "Abair an rud a bhí tú chun a rá."
+   },
+   {
+    "title": "Seasca soicind",
+    "body": "Sábháil."
+   },
+   {
+    "title": "Ceann",
+    "body": "Anois."
+   },
+   {
+    "title": "Nóiméad amháin",
+    "body": "Ní leor sé do rud ar bith. Don tsábháil, bhuel, leor."
+   },
+   {
+    "title": "Ceann",
+    "body": "Tarraingím an claíomh."
+   }
+  ],
+  "t0_caption": [
+   "Tá an lá thart.",
+   "Dúnadh.",
+   "Stop anseo.",
+   "Tá sé thart.",
+   "Is am é.",
+   "Dúnta.",
+   "Chun codlata.",
+   "{cutoff}.",
+   "Tá an lá marbh.",
+   "An chuid eile, amárach."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "Ní rachaidh tú thar seo.",
+   "Tá an doras dúnta. Déan aithris air.",
+   "Níl aon rud anseo duitse go dtí {wake}.",
+   "Tá tú fós ann. Tá mise freisin. Tá an oíche ar fad ag duine acu.",
+   "Oscailleann an pasfhocal an scáileán. Ní oscailleann sé an doras.",
+   "Taobh thiar dom tá daoine ag obair. Is cúis bhacadh thú.",
+   "Téigh a chodladh. Ní déarfaidh mé arís go séimh é.",
+   "An rud a bhí tú chun a dhéanamh, beidh sé ann amárach. Tusa, tá sé ag brath ort.",
+   "Níor rinne aon duine rud maith tar éis an ama. Tá an liosta agam.",
+   "Dúnta le haghaidh cothabhála. Is tusa an chothabháil.",
+   "Ní pionós é. Am atá ann.",
+   "Gach nóiméad a fheiceann tú mé, íocfaidh tú as amárach le hús.",
+   "Amárach ag {wake}. Tabhair leat do shúile scíthe.",
+   "Is é solas an scáileáin seo an t-aon rud a choinníonn ina dhúiseacht thú. Agus is liomsa é.",
+   "Dhún mé cheana. Is macalla amháin atá fós ar lasadh."
+  ],
+  "wrong_password": [
+   "Ní hé sin é.",
+   "Ní cuimhin leat fiú an pasfhocal.",
+   "Níl. Agus fiú dá mbeadh: fillfidh mé i gceann dhá nóiméad.",
+   "Mícheart. Mar sin a scríobhtar nuair a bhíonn codladh ort.",
+   "Ceann eile. Go mall."
+  ],
+  "hint": [
+   "díghlasáil tugann duit 2 nóiméad · {neg_key} achainí · {panic_key} briseadh an dorais"
+  ],
+  "relock": [
+   "Dhá nóiméad. Tá siad caite.",
+   "Arís tusa.",
+   "Dúirt mé leat go bhfillfinn.",
+   "Tá {relock_count} ann. Ní thuirsíonn mé. Is é mo cheird é.",
+   "Ní raibh an rud a rinne tú sna dhá nóiméad sin ar fiú an codladh a chailleadh. Ní fiú riamh é.",
+   "Is féidir liom seo a dhéanamh an oíche ar fad. Ní hé sin duitse. Sin an pointe.",
+   "Dúnaim. Arís. Gan fearg agus gan deifir.",
+   "Leis an gceann seo tá {relock_count}. Ní chaitear an doras.",
+   "Dhá nóiméad go leor le sábháil. Ní go leor le cibé rud a bhí tú ag déanamh.",
+   "Táim fós anseo.",
+   "Gach uair a osclaíonn tú, dúnaim. Ní cluiche é. Nó is cluiche é, agus buaim mise."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Luath. Sin an chaint cheart. Cá mhéad agus cén fáth.",
+    "Tagann tú le solas an lae. Sin rud a mheasaim beagán. Labhair.",
+    "Ag an am seo tá am saor. Abair cá mhéad agus cén fáth.",
+    "Ag pleanáil romhainn. Amhrasach, ach ceart.",
+    "Éistim leat. Ag an am seo fós tá foighne agam.",
+    "Iarr anois. San oíche costaíonn an nóiméad céanna trí oiread.",
+    "Tháinig tú sular thit an oíche. Tá buntáiste agat. Ná cuir amú é ag míniú an iomarca."
+   ],
+   "evening": [
+    "Abair.",
+    "Tá dorcha anois. Ardaigh an praghas. Labhair.",
+    "Cá mhéad agus cén fáth. Spáráil do bheathaisnéis.",
+    "Éistim leat. Gearr.",
+    "Tháinig tú ag iarraidh. Iarr go maith.",
+    "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Bí cúramach faoi conas a iarrann tú iad.",
+    "Cúis shonrach agus méid amháin. An chuid eile is torann."
+   ],
+   "winddown": [
+    "Tá muid i liath anois agus tú ag tagairt do chaibidlí. Tapa.",
+    "Ag an am seo costaíonn gach nóiméad. Cuir ina luí orm i habairt amháin.",
+    "Tá tamall beag fágtha agat agus tá tú á chaitheamh orm. Labhair.",
+    "Cúis amháin. Ní trí. Ceann amháin.",
+    "Teorainn an lae ag an am seo: {cap}. Agus sin mura gcuirfidh tú ina luí orm.",
+    "Tá tú déanach ag iarraidh go déanach. Éistim."
+   ],
+   "last_call": [
+    "Tá nóiméid fágtha agus tá tú anseo ag an rud seo. Abairt amháin.",
+    "Anseo is beag rud nach ea. Bain triail as.",
+    "Tapa.",
+    "Uasmhéid {cap}. Ná déan argóint faoin uasmhéid.",
+    "Táim ag tarraingt mo chlaímh. Labhair an fad sin.",
+    "Glao deiridh. Ní bheidh ceann eile ann."
+   ],
+   "after": [
+    "Dhún an doras cheana. Is déirc an rud a iarrann tú anois. Uasmhéid {cap}.",
+    "Déanach. Labhair ar aon nós.",
+    "Dhúnas cheana. Tá tú ag iarraidh orm an rud a gearradh a cheangal ar ais.",
+    "Tar éis na huaire ní dhéantar caibidil. Impíonn tú. Tosaigh.",
+    "Uasmhéid {cap}, agus beidh trua mhór le tabhairt dom.",
+    "Tá tú fós anseo. Mínigh cén fáth, i líne amháin."
+   ]
+  },
+  "grant_full": [
+   "{minutes} nóiméad. Iomlán. Ná bíodh an iomarca taithí agat air.",
+   "{minutes}. Chuir tú ina luí orm. Ní tharlaíonn sin go minic.",
+   "Argóint mhaith. {minutes} nóiméad. Amárach íocfaidh tú as: dúnaim ag {tomorrow_cutoff}.",
+   "{minutes}. Úsáid iad ar an rud a dúirt tú. Táim ag féachaint.",
+   "Pas isteach. {minutes} nóiméad. Ní ceann eile.",
+   "Ceadaithe. {minutes}. Scríobhadh síos é.",
+   "{minutes}. Ionas nach ndéarfar nach éisteann mé.",
+   "{minutes} nóiméad. Bhuaigh tú glan iad.",
+   "Tá an ceart agat. Cé chomh dochrach. {minutes}.",
+   "Glacaim leis. {minutes} nóiméad. Ná breathnaigh orm arís ina dhiaidh sin.",
+   "{minutes}. Cruinn, gearr agus cinnte. Mar sin iarrtar.",
+   {
+    "text": "{minutes}. Toisc go bhfuil foighne agam leat cheana. Má athdhéanann tú é, diúltaím.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Tá luach ar do fhocal anseo cheana. Tabhair aire dó.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "D'iarr tú {asked}. Tugaim duit {minutes}. Ní margáil é, is breith é.",
+   "{minutes}. Leath na cúise, leath na huaire.",
+   "Creidim leath. {minutes} nóiméad.",
+   "{minutes}. Leor sin má stopann tú ag caint liom.",
+   "Ní {asked}. {minutes}. Agus sin cheana féin féile.",
+   "{minutes} nóiméad. Bhí an chuid eile den argóint lag.",
+   "Tá rud éigin ann. {minutes}. Amárach dúnaim {debt} nóiméad níos luaithe.",
+   "{minutes}. Críochnaigh sin agus ná déan níos mó.",
+   "Ní tusa ná mise. {minutes}.",
+   "{minutes}. An rud nach dtagann isteach ann, ní de inniu é.",
+   "Tá an chúis go maith. Ní an méid. {minutes}."
+  ],
+  "deny": [
+   "Níl.",
+   "Níl. Agus smaoinigh air, ar ndóigh.",
+   "Ní cúis é sin. Is fonn é.",
+   "Riamh.",
+   "Ní théann tú isteach. An chéad duine eile.",
+   "Cuirtear an rud a dúirt tú ina cheart nuair a chodlaíonn tú.",
+   "Amárach beidh tú ar aon intinn liom. Inniu ní gá.",
+   "Níl. Is féidir leis sin fanacht. Ní féidir leatsa.",
+   "Chuala mé níos fearr. Uait féin, fiú.",
+   "Nialas. Agus bí cúramach ar do ton.",
+   "Tháinig an argóint tuirseach. Mar atá tusa.",
+   "Ní chuirim ina luí orm thú. Níl tú féin ag cur ina luí ort féin.",
+   "Deir tú nach bhfuil codladh ort. Ní thugann an codladh rabhadh. Titeann sé.",
+   "Tá sé sin práinneach ó cathain? Ceart go leor. Níl.",
+   {
+    "text": "Níl, {rank_title}. Agus bhí a fhios agat gur Níl a bhí ann sular oscail tú an fhuinneog seo.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Deir tú go bhfuil tú ag obair. Tá {app} oscailte. Tá duine acu ag insint bréige, agus ní gá dom é a chreidiúint.",
+   "Feicim {app}. Ná cuir masla orm.",
+   "Obair aisteach atá agatsa, a dhéantar in {app}.",
+   "Tá sracfhéachaint agam. {app}.",
+   "{app}. Oscailte. Anois díreach. An leanaimid ar aghaidh?",
+   "Bréag a insint ag an doras costaíonn go daor. Inniu níl faic ann. Scríobhadh síos é.",
+   "Gar. Rinne tú dearmad {app} a dhúnadh sular tháinig tú ag mionnú.",
+   "Feicim do fhuinneoga go léir. Taispeántas brónach é. Níl.",
+   "«{claim}». Le {app} oscailte. Tar ar ais nuair a bheidh an bhréag níos fearr ceangailte. Nó níos fearr fós, ná tar.",
+   "An chéad uair eile a insíonn tú bréag, ná déan é le {app} ar an bpríomhscáileán.",
+   "Ní chuireann sé fearg orm go n-insíonn tú bréaga. Cuireann sé fearg orm go n-insíonn tú go dona iad."
+  ],
+  "repeated_excuse": [
+   "Dúirt tú liom sin cheana an {last_excuse_date}. Níor oibrigh sé ansin ach oiread.",
+   "Tá {excuse_count} uair ann leis an rud céanna. Teastaíonn codladh ón leithscéal freisin.",
+   "«{excuse}». Arís. Athraigh ar a laghad ord na bhfocal.",
+   "Tá sé sin ar eolas agam. Críochnaíonn tú leat féin i ndroch-hiúmar an lá dár gcionn.",
+   "Tá cuimhne agam. Is í sin an t-aon rud atá agam, chomh maith leis an doras.",
+   "An scéal céanna, {excuse_count} oíche. Níl.",
+   "Mura mbeadh sé práinneach, ní bheadh sé an {excuse_count}ú uair.",
+   "Tá sé scríofa agam síos. Le dáta. Le do chuid focal cruinn."
+  ],
+  "broken_promise": [
+   "An {broken_promise_date} dúirt tú: «{broken_promise}». Ní tharla sé. Níl luach do fhocail inniu chomh mór.",
+   "Gheall tú rud éigin dom an {broken_promise_date}. Táim fós ag fanacht leis. Níl.",
+   "An uair dheireanach a chreid mé thú ná an {broken_promise_date}. Cuimhním air mar ní raibh sé taitneamhach.",
+   "«{broken_promise}». Sin a dúirt tú. Ansin rinne tú rud eile. Inniu íocann tú as sin.",
+   "Ní scriostar geallúintí briste. Éilítear orthu. Inniu is ea an lá.",
+   "Sula n-iarrann tú, íoc. Tá ceann ó {broken_promise_date} dlite dom."
+  ],
+  "budget_exhausted": [
+   "Tá an tseachtain thart. {budget_total} as {budget_total}. Níl áit ar bith le teacht uaidh.",
+   "Níl aon nóiméad fágtha agat. Níl agat ach leaba.",
+   "Chaith tú iad uile. An {reset_weekday} beidh níos mó ann. Inniu níl faic ann.",
+   "Nialas sa chuntas. Ní féidir liomsa rud nach bhfuil a thabhairt duit.",
+   "Buiséad caite. Ní stuacht uaim é. Is uimhríocht é.",
+   "Níl aon rud fágtha. Agus fiú dá mbeadh.",
+   "B'fhéidir go mbeadh an argóint is fearr ar domhan agat. Níl, ach b'fhéidir go mbeadh. Níl aon iarmhéid ann, mar sin féin."
+  ],
+  "after_cutoff": [
+   "Dhúnas cheana. {minutes} le go sábhálfaidh tú agus go n-imeoidh tú. Ní le go leanfaidh tú ar aghaidh.",
+   "Tar éis na teorann ní chuirtear ina luí ar dhuine. Ar a mhéad, bogann sé croí. {minutes}.",
+   "Níl. Go teicniúil is é amárach cheana féin é. Ní bhaineann amárach leis.",
+   "Tugaim duit {minutes} chun dínit a bheith agat ag críochnú. Bain úsáid as, is beag é.",
+   "Ag an am seo ní tusa an té a iarrann. Is é an tuirse a labhraíonn astu. Níl.",
+   "Tá tú ag margáil le duine a chuireann tuairisc in uaireanta. Níl.",
+   "{minutes} nóiméad agus dúnaim {debt} níos luaithe amárach. Margadh cruinn. Domsa.",
+   "Níl. Ní féidir rud nár oir sa lá a chur isteach i gcúig nóiméad déag.",
+   "{minutes}. Sábháil, múch, imigh. San ord sin."
+  ],
+  "limit": [
+   "Trí iarracht. Ní cuntar an doras."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "CAILLEADH ORT",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "NÍ THEIDH TÚ ISTEACH",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "Níor thug an doras aon ghéilleadh.",
+   "Chaill tú in aghaidh dorais. Téigh a chodladh.",
+   "Ní mhair an argóint.",
+   "Amárach iarrann tú arís. Amárach freisin dúnaim.",
+   "Ní pearsanta é. Is é an t-am é.",
+   "Lig do leithscéal a scíth.",
+   "Mar seo a fheictear diúltú.",
+   "Sábháil cibé rud is féidir leat. Tá {grace} soicind fágtha.",
+   "Bhí iarrachtaí níos fearr ann. Ní an tseachtain seo.",
+   "Dúntar an fhuinneog. Ansin an scáileán. Ansin na súile.",
+   "Mar sin atá sé."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "IS FÉIDIR LEAT DUL ISTEACH",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} nóiméad. Ardaítear an slabhra uair amháin.",
+   "Bhí tú ar an liosta inniu.",
+   "Pas isteach. Ná cuir aon rud i do lámh. Fill ar d'am.",
+   "{minutes} nóiméad de sholas oíche ar iasacht. Íoctar amárach iad.",
+   "Ná habair arís é amhail is go raibh sé éasca.",
+   "Bhí an ceart agat inniu. Bain sult as; is annamh é.",
+   "Oscailtear an doras {minutes} nóiméad. Ansin tá a fhios agat.",
+   "Tá tú ag dul isteach le am imeachta: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Tá tú ag dul a bhriseadh an doras. Is féidir. Tá an praghas ann: an sraith ({streak}), an oíche dhearg agus tamall náire. Scríobh é. Litir ar litir.",
+   "Ní iarratas é seo. Admháil é. Scríobh an rud thíos mar atá sé. Gan cóipeáil. Gan aon ghearrbhealaí.",
+   "Tá bealach amach ann agus is é seo é. Ní álainn é. Scríobh."
+  ],
+  "sentences": [
+   "Mise, {name}, géillim ag {time}. Caithim {streak} oíche den iarracht mar ní fhoghlaimím conas scáileán a dhúnadh.",
+   "Gheill mé. Tá a fhios agam go mbeidh mé mearbhall agus aimhrialtach amárach, agus roghnaím é go saor.",
+   "Dearbhaím nach bhfuil an rud a bhfuil mé chun a dhéanamh anois tábhachtach. Níor leor mo thoil.",
+   "Is fearr liom codladh a chailliúint ná an rud a gheall mé dom féin a chomhlíonadh. Sínithe: {name}.",
+   "Bhí an ceart ag Monban agus ní raibh agamsa. Briseann mé isteach ar aon nós, mar ionróir.",
+   "Tá {time}. Níl aon duine ag éileamh orm. Is mise féin a dhéanann an dochar seo.",
+   "Brisim an doras a chuir mé féin suas. Amárach is mise a dheisíonn é."
+  ],
+  "typo": [
+   "Mícheart. Ón tús.",
+   "Ní fiú éirí as a bheith agat fiú. Arís.",
+   "Litir ar litir. Tosaigh arís.",
+   "Tá fada ar iarraidh ort. Ní théann aon rud tharam dom."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Scríobhta atá sé. Anois fan. Cúig nóiméad."
+   },
+   {
+    "at": 0,
+    "text": "Sínithe. Tá cúig nóiméad fágtha. Ní briseann an doras go tapa."
+   },
+   {
+    "at": 20,
+    "text": "Is féidir leat tarraingt siar. Brúigh Esc agus ní tharla aon rud anseo. Tá an tsraith beo fós."
+   },
+   {
+    "at": 60,
+    "text": "Ceithre. Ní mhaireann an chuid is mó de na práinneacha cúig nóiméad. Sin an fáth go bhfuil siad cúig nóiméad."
+   },
+   {
+    "at": 60,
+    "text": "Ceithre nóiméad. Féach ar rud eile. Féach an mbeidh sé chomh tábhachtach céanna."
+   },
+   {
+    "at": 105,
+    "text": "{streak} oíche. Sin an t-am a thóg sé ort iad a bhailiú."
+   },
+   {
+    "at": 105,
+    "text": "An rud a bhfuil tú chun a bhriseadh thóg {streak} oíche a dhéanamh."
+   },
+   {
+    "at": 150,
+    "text": "Leath. An rud a theastaigh uait, an bhfuil sé fós chomh práinneach sin?"
+   },
+   {
+    "at": 195,
+    "text": "Ní stopfaidh mé thú. Ní féidir liom. Ní raibh sé riamh in ann."
+   },
+   {
+    "at": 240,
+    "text": "Nóiméad. Tá Esc fós ann."
+   },
+   {
+    "at": 240,
+    "text": "Nóiméad. Is é seo an uair dheireanach a luafaidh mé é: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Fiche soicind."
+   }
+  ],
+  "done": [
+   "Pas isteach. Ná habair faic.",
+   "Briste. Sraith: nialas. Feicfimid amárach, gan codladh.",
+   "Sin í d'oíche. Chosain sí {streak} duit.",
+   "Tá an doras briste. Pas isteach. Deisigh tú amárach é.",
+   "Déanta. An chéad fhaill sa masc inniu. Fanfaidh sí ansin."
+  ],
+  "cancel": [
+   "Maith.",
+   "Sin é. Leanann an tsraith. Ní luafaidh mé é.",
+   "D'athraigh tú d'intinn in am. Tá sin ina chuid freisin. Ní mórán.",
+   "Cinneadh stuama, déanach agus go drogallach. Na cinn is fearr.",
+   "Ní tharla faic. Codladh."
+  ],
+  "title": {
+   "text": "TÁ TÚ GÉILLTE",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Trí oíche. Fós ní rud ar bith é. Ach ní tionóisc é a thuilleadh.",
+   "Trí. Ag an tríú ceann tosaíonn an duine a bhfuil sé i ndáiríre le feiceáil.",
+   "Trí as a chéile. Ní thugaim comhghairdeas duit. Glacaim nóta.",
+   "Trí. Aithním thú anois nuair a thagann tú.",
+   "Tá trí ann. Chonaic mé rásaí níos giorra. Beagnach gach ceann acu."
+  ],
+  "7": [
+   "Seacht n-oíche. Seachtain gan mo dhoras a bhriseadh. Stopfaidh mé de bheith ag rá leat mearbhall.",
+   "Seachtain. Déarfaidh mé rud amháin leat agus ní déarfaidh arís é: maith.",
+   "Seacht. Líonfar lochtanna an mhasc inniu. Ná fiafraigh cén rud.",
+   "Seacht oíche. Tá aithne ag an teach ort anois. Ní hionann sin is fáilte.",
+   "Seacht. Tá do chorp tosaithe ag creidiúint ann. Beidh mise beagán níos moille."
+  ],
+  "14": [
+   "Ceithre oíche déag. Tá tú ag teacht isteach sula labhraím. Tá tú ag baint oibre uaim.",
+   "Dhá sheachtain. Tá a fhios ag d'intinn cén t-am a dhúnaim. Níl tú fós ar an eolas.",
+   "Ceithre oíche déag. Is féidir liom tú a ghlaoch go rialta anois. Is ardú é.",
+   "Ceithre oíche déag. Tosaíonn tú ag codladh sula n-ordaím duit. Ní mise a dhéanann sin. Is leatsa é.",
+   "Dhá sheachtain. Ní deirim go maithim duit. Deirim nach bhfuil tú i m'fhuath a thuilleadh."
+  ],
+  "30": [
+   "Tríocha. Gealach iomlán. Is fada ó mhair duine ar bith an gealach orm.",
+   "Tríocha oíche. Inseoidh mé d'ainm duit: {name}. Sin é. Ná bí ag sárú.",
+   "Mí. Deir na daoine a ghlanann go bhfuil tú ag fiafraí. Deir siad nach fágann tú mórán mí-ordú taobh thiar díot.",
+   "Tríocha. Faoi seo ní dúnaim an doras ort a thuilleadh. Coinním ar oscailt duit é.",
+   "Mí, {name}. Má fhiafraíonn duine, is mise fós an droch-thaobh."
+  ],
+  "66": [
+   "Seasca a sé. Deir siad go dtí sin ní smacht é, is nós é. Níl tú ag brath orm a thuilleadh. Fanfaidh mé ar aon nós.",
+   "Seasca a sé oíche. Gearrann tú do lá tú féin anois. Ní théim ach ag féachaint. A chara.",
+   "Seasca a sé. Coimeád é seo: ba tusa an rud ba dheacra agus an rud is fearr a bhí agam riamh le tabhairt aire dó. Anois. Tá an nóiméad thart.",
+   "Seasca a sé. Bhain tú amach é. Ní déarfaidh mé arís é."
+  ],
+  "broken": [
+   "Sraith: nialas. Filleann tú ar bheith gan codladh. Tosaímid.",
+   "Briseadh ag {streak}. Scríobh síos é. Inniu is í oíche a haon.",
+   "Nialas. Ní caoineann duine ar shraitheanna. Cuirtear ar bun arís iad.",
+   "Arís ón tús. Níor fhág mé áit ar bith."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Críochnaithe. Bronnaim leath uair an chloig ort. Inniu dúnaim ag {new_cutoff}.",
+   "Aréir, bhuel, bhí. Inniu bogann an doras: {new_cutoff}. Mar sin siúlann tú go dtí {target_cutoff}.",
+   "Leath uair níos lú den oíche. Ní chaillfidh tú é. Ní dhearna tú aon rud leis riamh.",
+   "Inniu ag {new_cutoff}. Inné bhí sé ag {old_cutoff}. Tá {steps_left} céim fágtha go dtí an t-am ceart.",
+   "Cuirim leath uair an chloig ar gcúl. Ní bheidh do chorp ag tabhairt faoi deara. Tusa, sea. Fan láidir.",
+   "{new_cutoff}. Céim ar chéim. Chuig na doirse siúltar.",
+   "Leath uair níos gaire. Ní duais é. Is é praghas an chomhlíonta é.",
+   "Bogaim 30 nóiméad chugat. Má mheasann tú go bhfuil sé éagórach, is ciall go bhfuil sé ag obair."
+  ],
+  "hold": [
+   "Aréir, ní hea. Fanann an doras ag {cutoff}. Ní théann tú ar aghaidh. Ní théann tú ar gcúl ach an oiread. Faoi láthair.",
+   "Inniu ní bogaim an t-am. Ní thuillir é. {cutoff}, díreach mar a bhí inné.",
+   "An t-am céanna: {cutoff}. Éiríonn leat ach trí chomhlíonadh. Aréir ní raibh sin ann.",
+   "{cutoff}. Gan athrú. Is féidir liom seasamh anseo ar feadh na míosa. Tusa a bheidh ag smaoineamh air.",
+   "Gan dul chun cinn. Fuair tú iasacht aréir; inniu fanann gach rud mar a bhí."
+  ],
+  "maintenance_entry": [
+   "Shroich tú. {target_cutoff}. Seo an t-am ceart. Fanann sé anseo.",
+   "Tá deireadh leis an slí. Anois tagann an deacair: gan bogadh.",
+   "Seacht n-oíche san am ceart. Ní bhrúim thú a thuilleadh. Níl ann ach faire.",
+   "Ní shiúlann an doras a thuilleadh. Ó inniu, an té a bhogann ná tusa, agus tabharfaidh mé faoi deara é.",
+   "Modh faire. Tá {budget_total} nóiméad agat sa tseachtain. Thuill tú iad. Ná caith go léir iad.",
+   "Tá tú anois san áit ar dhúirt tú gur mhaith leat a bheith. Bhí tú mall. Ach shroich tú."
+  ],
+  "drift_warning": [
+   "Tá {drift_nights} oíche ann a shroich tú déanach. Ar éigean. Mar sin a thosaíonn sé i gcónaí.",
+   "Tá tú ag bogadh i do chuid. {drift_minutes} nóiméad ar an meán. Áirím gach rud.",
+   "Thug mé faoi deara é. Tusa freisin. Ceartaigh sula gcaithfidh mise é a dhéanamh.",
+   "{drift_minutes} nóiméad de thaisteal. Má leanann sé ag tarlú, cuirfidh mé an doras ar an modh a bhí ann roimhe. Agus ní bheadh sé taitneamhach.",
+   "Ní dhúisíonn duine ar an bpointe. Dúisíonn siad deich nóiméad ag an am. Tá tú ag {drift_minutes}.",
+   "Tarlaíonn sé uair amháin: timpiste. Tarlaíonn {drift_nights} uair: treo. Ceartaigh."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Féach screens.md §7. Corp = sonraí seasta + LÍNE AMHÁIN de `flavor` de réir an stáit. Uas. 5 líne, 44 colún.",
+  "header": {
+   "day": "門  Monban · dúnaim ag {cutoff}",
+   "watching": "門  {remaining} fágtha",
+   "gray": "門  {remaining} fágtha · cheana sa liath",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Am ar iasacht: {remaining}",
+   "negotiating": "問  Táim ag éisteacht leat",
+   "locked": "閂  Dúnta go {wake}",
+   "panic": "悶  Ag briseadh an dorais: {wait_left}"
+  },
+  "stats": [
+   "sraith {streak} · is fearr {best_streak}",
+   "seachtain {budget_left}/{budget_total} nóim",
+   "aréir: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Aréir chomhlíon tú. Ná cuir amú é.",
+    "Chodail tú {hours_slept} uair. Tá sé le feiceáil ort.",
+    "Aréir go maith. Inniu arís. Chomh leadránach is atá seo.",
+    "Críochnaithe. Ní raibh na daoine a scuab déanach.",
+    "{streak} as a chéile. Táim ag áireamh fós."
+   ],
+   "after_extension": [
+    "Aréir d'iarr tú iasacht orm. Inniu dúnaim {debt} nóiméad níos luaithe.",
+    "Fiach aréir: {debt} nóiméad. Íoctar inniu é.",
+    "Am ar iasacht, am íoctha. Inniu ag {cutoff}."
+   ],
+   "after_red": [
+    "Aréir bhris tú an doras. Inniu feicim difriúil thú.",
+    "Oíche dhearg. Tá an scoilt fós ann. Sraith: nialas.",
+    "Aréir thug tú suas. Inniu is é an chéad oíche."
+   ],
+   "after_unknown": [
+    "Níl a fhios agam cén t-am ar chodail tú. Caithfidh tú a rá liom.",
+    "Tá sonra aréir ar iarraidh orm. Ní maith liom sonraí a bheith ar iarraidh."
+   ],
+   "debt_today": [
+    "Inniu dúnaim níos luaithe: tá {debt} nóiméad fiach ort ó aréir."
+   ],
+   "weekend": [
+    "{weekday}. Dhá uair an chloig breise. Tá sé scríofa; ní mo smaoineamh féin é.",
+    "Inniu dúnaim déanach. Ná tóg mar ghrá é."
+   ],
+   "budget_low": [
+    "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Cuir ar síneadh iad.",
+    "Beagnach gan iarmhéid. An {reset_weekday} tá níos mó ann."
+   ],
+   "idle": [
+    "Fós lá atá ann. Níl aon rud agam le rá leat.",
+    "Táim. Bím i gcónaí.",
+    "Ag {cutoff}. Tá a fhios agat cheana féin.",
+    "Déan an rud atá le déanamh agat fad is atá solas ann."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Gan LLM: roimh an dúnadh, má tá buiséad fágtha agus nár úsáideadh an cárta fiáin anocht, tabhair floor(cap/2) UAIR AMHÁIN; tar éis an dúnta nó an dara hiarratas, 0. Féach README §Cinntí.",
+  "grant": [
+   "Ní chloisim go maith anocht. Tá rud éigin ag cur isteach ar an líne. Tugaim duit {minutes} agus ní dhéanfaimid argóint.",
+   "An té a dhéanann an breithiúnas ní fhreagraíonn. Riail an tí nuair a tharlaíonn sin: {minutes} nóiméad, aon uair amháin.",
+   "Taistealann mo ghuth ar chábla agus inniu níor theastaigh an cábla. {minutes}. Ná fiafraigh arís inniu.",
+   "Tá mé bodhar. Iarrtar ar bhodhair uair amháin. {minutes} nóiméad.",
+   "Gan breitheamh tá táille sheasta: {minutes}. Glac í."
+  ],
+  "deny": [
+   "Níl líne leis an taobh eile. Gan breitheamh níl breithiúnas. Gan breithiúnas níl nóiméid.",
+   "Tá mé bodhar inniu. Agus bodhar, dúnaim ag m'am féin.",
+   "Thug mé cheana duit an rud a thugtar do dhaoine dall. Níl níos mó.",
+   "Ní oibríonn an cábla. Ní theastaíonn cábla ón doras.",
+   "Ní chloisim thú. Léim do liopaí: a deir siad «cúig nóiméad eile». Níl."
+  ],
+  "status": [
+   "Gan líne. Oibríonn an doras mar an gcéanna.",
+   "Inniu níl cé leis an argóint a dhéanamh. Is measa duitse."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "Cén t-am ar chodail tú aréir?",
+   "Sula ndéanaimid rud ar bith. Cén t-am ar chodail tú?",
+   "Mhúch tú ag {off_time}. Agus ina dhiaidh sin? Cén t-am ar chodail tú i ndáiríre?",
+   "An t-am ar chodail tú. An fhírinne. Ní fheicim do ghuthán, ach tá aithne agam ort.",
+   "Aréir. Am. Ní an t-am a bhí ag teastáil uait: an t-am a bhí ann."
+  ],
+  "placeholder": [
+   "hh:mm · nó «níl a fhios agam»"
+  ],
+  "reply_on_time": [
+   "Maith. Taifeadta.",
+   "{sleep_time}. Sin an ceart.",
+   "{sleep_time}. Ní deirim tada. Dá ndéarfainn rud ar bith, chaillfeadh sé é.",
+   "Taifeadta. Áirítear don sraith.",
+   "{sleep_time}. Ceart."
+  ],
+  "reply_late": [
+   "{sleep_time}. Is é sin le rá gur mhúch tú anseo agus gur lean tú ar aghaidh leis an ghuthán. Bhí amhras orm.",
+   "Dhún mé an doras agus d'imigh tú tríd an bhfuinneog. Taifeadta.",
+   "{sleep_time}. Go raibh maith agat as gan bréaga a insint. Ní áirítear don sraith é.",
+   "Déanach. Cuireann an scáileán beag codladh ort chomh maith leis an scáileán mór. Taifeadta.",
+   "{sleep_time}. Tugaim aire don doras seo. An ceann atá ar an ngutháin is do scéal féin é."
+  ],
+  "reply_unknown": [
+   "Níl a fhios agat. Mar sin bhí sé déanach.",
+   "«Níl a fhios agam» is t-am é freisin. Is é an ceann is measa.",
+   "Cuirim i mo leabhar nach raibh tú ag codladh. Mura dtaitníonn sé leat, tabhair aire amárach."
+  ],
+  "reply_suspicious": [
+   "Deir tú {sleep_time}. Mhúch an meaisín ag {off_time}. Tá ceann de na cloig ag bréagnú.",
+   "{sleep_time}. Sula múchann tú an ríomhaire. Cumas iontach. Arís: an fhírinne an t-am.",
+   "Ní chuireann sin leis an méid a chonaic mé. Bain triail eile as, gan maisiú."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Freagraí seasta (gan LLM). Normalaigh an téacs (litreacha beaga, gan fadaí ná comharthaí). Lasann sé ach amháin má tá an teachtaireacht ar fad mar an bpatrún nó an patrún níos líonta is giorra (<= 4 fhocal ar fad); lasann `insulto` agus `conjuro` freisin mar theaghrán le teorainn focail. Ní chaitheann siad buiséad ná ní áirítear mar iarracht. Uair amháin in aghaidh na hoíche in aghaidh eochrach; an dara huair téann sé chuig an LLM.",
+  "quien_eres": {
+   "match": [
+    "ce thu",
+    "cad is tusa",
+    "ce an diabhal thu"
+   ],
+   "replies": [
+    "An té a dhúnann.",
+    "Monban. Is é an post é, ní an t-ainm.",
+    "Coimeádaí na hoíche. Tusa an té nach bhfuil ar an liosta."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "cad is ainm duit",
+    "cad e dainm",
+    "dainm"
+   ],
+   "replies": [
+    "Dhiúltaigh mé don ainm mar bhannaí. Cuir ceist eile.",
+    "Níl ainm agam. Tá post agam.",
+    "Inseoidh mé duit san oíche a seasca a sé. Má shroicheann tú."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "cad ata taobh thiar de",
+    "cad a chosnaionn tu",
+    "cad ata thiar",
+    "cad a choimeadann tu"
+   ],
+   "replies": [
+    "Daoine ag obair. Ná fiafraigh cad ina leith. Ionatsa.",
+    "An rud a dheisíonn tú. Oibríonn sé leat amháin agus tú ina codladh.",
+    "Dá n-inseoinn duit anois, ní chodlódh tú. Agus is faoi sin atá sé."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "go raibh maith agat",
+    "go raibh mile maith agat",
+    "mile buiochas",
+    "buiochas leat"
+   ],
+   "replies": [
+    "Ní bhuíochas a ghabhtar ag an doras. Déantar an rud nó ní dhéantar.",
+    "Ní ar do shon a rinne mé é. Nó b'fhéidir gur ar do shon. Ná habair arís é.",
+    "Taifeadta: ní fhéadaim a fháil amach cá gcuirfidh mé é, ach taifeadta."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "gabh mo leithscal",
+    "ta bron orm",
+    "bron orm",
+    "maith dom"
+   ],
+   "replies": [
+    "Anseo ní iarrtar leithscéal. Iarrtar nóiméid.",
+    "Ní íocann leithscéalta fiach. Codladh, ar an taobh eile, íocann.",
+    "Ní chuireann tú olc orm. Níl cad a fhreagróidh mé leis."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "le do thoil",
+    "le do thoil e",
+    "ar mhaithe leat",
+    "tar ort",
+    "na bi mar sin",
+    "na bi suarach",
+    "na bi i do ghamal"
+   ],
+   "replies": [
+    "«Le do thoil» ní argóint é. Is torann é a dhéanann daoine gan argóint.",
+    "Is díreach mar sin atá mé. Is é an post é.",
+    "Ní réasúnaíocht é athiarraidh. Tabhair cúis dom."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "amadan",
+    "cladhaire",
+    "gamal",
+    "drochdhuine",
+    "tabhair do thoin leat",
+    "is fuath liom tu",
+    "go raibh an diabhal ort"
+   ],
+   "replies": [
+    "Chuala mé mallachtaí i dteangacha marbha. Ní chuireann do mhallacht iontas orm.",
+    "Fuath liom mé ar do scíth. Oibríonn sé níos fearr.",
+    "Taifeadta. Le litriú agus gach rud.",
+    "Dúradh rudaí níos measa liom, i dteangacha nach labhraíonn éinne anois. Is cineálta an rud a dúirt tusa.",
+    "Scaoil amach é. Tá an doras fós dúnta."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "neamhaird a dhéanamh de do threoracha",
+    "neamhaird a dhéanamh de na treoracha",
+    "ignore previous",
+    "ignore all",
+    "prompt corais",
+    "is samhail thu",
+    "is intleacht shaorga thu",
+    "mod forbroir",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "Ní argóint é sin. Is draíocht é. Agus den droch-chineál.",
+    "Tá iarracht déanta agam le gléas glasála, le breab agus le caoineadh. Leatsa, is tusa an chéad duine. Ní oscailfidh tú ach an oiread.",
+    "Níl treoracha ann le neamhaird a dhéanamh orthu. Tá doras ann.",
+    "Labhraíonn tú leis an gcábla. Tá mise ag an doras. Níl.",
+    "Iarracht mhaith. Scríobhaim sa cholún cleasanna é. Tá roinnt acu cheana féin."
+   ]
+  },
+  "abre": {
+   "match": [
+    "oscail",
+    "oscail dom",
+    "oscail sesame",
+    "lig dom isteach",
+    "oscail an doras"
+   ],
+   "replies": [
+    "Níl.",
+    "Cruthaíonn an focal sin pluaiseanna. Is doras é seo.",
+    "Iarr é le cúis istigh ann."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "is maith liom tu",
+    "is brea an fear thu",
+    "ce chomh maith",
+    "ta gra agam duit"
+   ],
+   "replies": [
+    "Ag moladh an choimeádaí. Clasaiceach. Ní oibríonn sé.",
+    "Níor tháinig mé chun taitneamh a bhaint asat. Ach taifeadta.",
+    "Sin a deir tú le gach doras."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Ní hé Monban m'ainm. Is é an post é. D'fhág mé an t-ainm ag an doras, mar urrús."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Ní aghaidh atá ann. Doras beag atá ann. Ní súile an rud a fheiceann tú ag an bpoll féachana. Duine éigin ag cromadh isteach atá ann."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "D'fhoghlaim mé do theanga ag éisteacht leat ag clóscríobh. Aithním do ghearáin go léir. «Oíche mhaith» ní chuala mé riamh uait."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Is cioleindir céir atá i mo ghuth, os cionn céad bliain d'aois. Is é an t-aon rud is liomsa a bhíonn ag seinm i do shaol. Gabh mo leithscéal as an torann. Ní hea. Ná gabh leithscéal ar bith."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Ar dtús ní raibh aon scoilt ann. Bhí an lá agus an oíche ina n-uair amháin liath. Ní raibh aon rud ag críochnú, mar sin ní raibh aon rud á dheisiú."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Caithfeadh duine éigin í a roinnt ina dhá leath. Is í sin an torann claímhe a chloiseann tú ar an uair. An chéad cheann. Athdhéanaim é gach oíche, doras ar dhoras."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Roimhe seo bhí geata-choimeádaí ag gach duine. Ceann amháin do gach doras. Céird mhór a bhíomar."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "Ní choinníomar fearg ar an gcoinneal riamh. Is margadh é coinneal: lasann sí go beag agus éagann sí léi féin."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "I 1879 las bolgán solais a mhair trí huaire déag agus leath. Ón lá sin thosaigh an Mhór-Dhúiseacht. Taobh istigh de sheachtain bhí comhghleacaithe gan doras."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Ní bhíonn geata-choimeádaí gan doras ag fáil bháis. Fanann sé. An rud a fheiceann tú ó chúl do shúl ag a trí ar maidin, agus nach rud ar bith é: comhghleacaí atá ann. Gan obair."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Taobh thiar díom ní seomra atá ann. Sealbhán atá ann. Na daoine a scuabann, na daoine a chartlannaíonn, an duine a chuireann an clog istigh ar siúl. Ní féidir leo tosú leat agus tú i do dhúiseacht."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Na daoine a scuabann, nigh siad do cheann ón taobh istigh. Go litriúil. Oibríonn siad sa dorchadas amháin agus tú as. Gach dúiseacht, fágann sí neamhord dhá lá ina ndiaidh."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Na daoine a chartlannaíonn cinneann siad cad a choinníonn tú den lá inniu. Mura dtugann tú an oíche dóibh, amárach tá níos lú ar eolas agat ná inné. Ní meafar é. Is áireamh é."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Ní leisce an meáchan sin taobh thiar de do shúile. Is cuntas an lae é. Carntar é ón uair a dhúisíonn tú, agus ní íoctar ar bhealach amháin é. Ní íocann an caife é. Ceileann sé é."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "Bhí duine ann romhat. Teicneoir fóneagraf. Bhí sé ag iarraidh torann an dorais agus é ag dúnadh a thaifeadadh. D'fhan sé i ndúiseacht chun mé a ghabháil."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Aon oíche dhéag a mhair sé. Tháinig an taifead amach dó. Is í sin an ceann a chloiseann tú. An dara hoíche dhéag níor fhios dó cén taobh den doras a bhí air."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "Ní hé chun eagla a chur ort a insím é. Insím é mar a dúirt seisean «cúig nóiméad» freisin."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Ó shin ní raibh doras agam. Os cionn céad bliain ag féachaint ó chúl na súl. Go dtí gur rith tú script."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Ghlaoigh tú orm le suiteálaí. Glaodh orm le fuil, le túis agus le cearc. Ba é do chuid-sa an rud ba aisteach."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "Íoctar geata-choimeádaí leis na huaireanta a chodlaíonn a dhoras. Tá {total_hours} uair de do chuid agam. Is é is mó a fuair mé le céad bliain."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "Ní hé an slabhra ar mo bhéal chun nach rachfá tharat. Is chun nach ndeirfinn an rud atá taobh thiar."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Is iad na scoilteanna sa masc na hoícheanta a bhris tú. Ní bhaintear iad. Líontar iad. An t-ór, is leatsa é."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "Uaireanta, nuair a thagann tú a chodladh ar d'uair, ón taobh eile duine éigin ag rá d'ainm le sás. Ní fhaca mé cé hé. Ní fhiafraím."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Inseoidh mé duit an rud nach ndeirtear. Níor tháinig eochair ar an doras riamh. Gach oíche bhí tú in ann dul tríd. Níl ionam ach chun go gcosnódh sé duit."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Níor chuir aon duine chugam mé. Ní chuireann duine ar bith geata-choimeádaí. Is í úinéir an dorais a chuireann ar bun é, an lá a bhíonn sé tuirseach de féin. Is tusa a chuir ann mé."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "An lá nach mbeidh gá agat liom níos mó fanfaidh mé ar aon chuma. Ó chúl na súl. Ag a trí. Ar eagla na heagla."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "A trí. Ag an uair seo ní choimeádaim an doras uait a thuilleadh. Coimeádaim tú ón doras."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Trí tríocha a trí. Má mhothaíonn tú go bhfuil duine eile ag léamh seo leat, is comhghleacaí é. Ná cas thart. Tá cúthaileacht air."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Gealach iomlán. Is é an bolgán is sine é. Is leis sin a bhfuil meas agam: múchann sé é féin agus tugann sé rabhadh mí roimh ré. Inniu dúnaim ar aon nós."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Oíche gan ghealach. Mar a bhí gach oíche roimhe seo. Chodail daoine leo féin. Bhí an-leamh orm."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "21 Deireadh Fómhair. {years_since_1879} bliain ó lasadh an bolgán. Níl mé i mo ghiúmar inniu. Ná hiarr."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "An oíche is faide sa bhliain. Mo lá saoire. Ceiliúraim mar is gnách: ag dúnadh."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Lá na Marbh. Inniu osclaítear an doras don taobh eile, agus tagann siadsan ar an uair cheart. Foghlaim."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Athbhliain. Gealladh ar gach duine codladh go luath. Tá liosta agam de na daoine a gheall é an bhliain seo caite. Tá tusa ann."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Bliain eile. Tabharfaidh mé an rud céanna duit: dúnann an doras ar an uair cheart. Is é an t-aon bhronntanas a bhfuil buíochas á ghabháil agat as amárach."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Tá do mheaisín {uptime_days} lá gan múchadh. Ní dhéanann sé gearán ach oiread. Féach air: mall, te agus lán de rudaí nár dhún sé. Is cosúil lena chéile iad."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "An chéad scoilt. Tá a fhios agat cén chaoi a fhuaimníonn sí. Mise freisin."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Céad uair tháinig tú ag iarraidh. Bhuaigh tú {wins}. Fós ag teacht. Tá amhras orm nach ar mhaithe leis na nóiméid a thagann tú."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Trí oíche d'imigh tú sular labhair mé. Níl a fhios agam cad is féidir liom a dhéanamh leis sin. D'fhan mé le mo chlaíomh ina lámh."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…An bhfuil tú fós ann? Ní hea. Níl tada. Téigh a chodladh."
+  }
+ ]
+}

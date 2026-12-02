@@ -1,0 +1,1397 @@
+{
+ "weekdays": [
+  "dilluns",
+  "dimarts",
+  "dimecres",
+  "dijous",
+  "divendres",
+  "dissabte",
+  "diumenge"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "ca",
+  "como_usar": [
+   "Cada clau és un array de variants. Triar a l'atzar SENSE repetir l'última usada per clau (desar last_index per clau).",
+   "Els marcadors entre claus se substitueixen en codi. Si falta una dada, descartar aquesta variant i triar-ne una altra: mai mostrar claus ni 'undefined'.",
+   "Les variants amb camp `min_rank` només s'usen si el rang actual és >= aquest valor (veure `ranks`). Les de `max_rank`, al revés.",
+   "Ni signes d'exclamació, emojis ni majúscules sostingudes fora dels títols de pantalla. Ni argot, regionalismes ni insults: català neutre, sever i solemne. Si editeu, respecteu BIBLE.md §4.",
+   "Aquestes línies són també els exemples de veu del LLM (system_prompt.md les referencia). Si canvieu el to aquí, canvieu-lo allà.",
+   "lore_fragments: `nights_kept` = nits complertes ACUMULADES (mai baixa). Els rangs (`ranks`) usen la ratxa ACTUAL (sí es perd). Regles completes a BIBLE.md §6."
+  ],
+  "placeholders": {
+   "{minutes}": "minuts concedits en aquest veredicte",
+   "{asked}": "minuts que va demanar l'usuari (si es va poder extreure)",
+   "{cap}": "sostre dur calculat pel codi per a aquest moment",
+   "{budget_left}": "minuts restants del pressupost setmanal",
+   "{budget_total}": "90 (transició) o 120 (manteniment)",
+   "{reset_weekday}": "dia en què es reinicia el pressupost, p. ex. 'dilluns'",
+   "{debt}": "minuts que es descompten demà per extensions d'avui",
+   "{time}": "hora actual HH:MM",
+   "{cutoff}": "hora de tall d'avui HH:MM",
+   "{old_cutoff}": "tall de la nit anterior",
+   "{new_cutoff}": "tall d'avui després d'avançar",
+   "{tomorrow_cutoff}": "tall de demà ja amb el deute aplicat",
+   "{target_cutoff}": "tall final (23:20; 01:20 divendres/dissabte)",
+   "{wake}": "hora objectiu de despertar (08:00)",
+   "{steps_left}": "passos de 30 min que falten per arribar al tall final",
+   "{remaining}": "temps que falta per al tall o que queda d'extensió, p. ex. '42 min' o '9:41'",
+   "{weekday}": "dia de la setmana en minúscules",
+   "{streak}": "nits complertes seguides",
+   "{best_streak}": "millor ratxa històrica",
+   "{name}": "nom de pila de l'usuari (configuració)",
+   "{rank_title}": "com li diu Monban a l'usuari segons el seu rang (veure `ranks`)",
+   "{app}": "nom llegible de la finestra delatora, p. ex. 'Steam'",
+   "{claim}": "allò que va afirmar l'usuari, retallat a ~40 caràcters",
+   "{excuse}": "excusa repetida, retallada a ~40 caràcters",
+   "{excuse_count}": "vegades que ha usat aquesta mateixa excusa",
+   "{last_excuse_date}": "data de l'anterior vegada, p. ex. 'dimarts 24'",
+   "{broken_promise}": "promesa incomplerta textual, retallada",
+   "{broken_promise_date}": "data d'aquella promesa",
+   "{relock_count}": "quantes vegades s'ha tornat a bloquejar aquesta nit",
+   "{grace}": "segons de gràcia abans que caigui el bloqueig",
+   "{wait_left}": "temps restant de l'espera de pànic m:ss",
+   "{off_time}": "hora en què es va apagar o suspendre la màquina anit",
+   "{sleep_time}": "hora en què l'usuari diu que es va adormir",
+   "{hours_slept}": "hores dormides estimades, un decimal",
+   "{last_night}": "resum curt d'anit: 'complerta', '+15 min', 'trencada'",
+   "{drift_minutes}": "minuts mitjans de desviació en manteniment",
+   "{drift_nights}": "nits seguides amb desviació",
+   "{uptime_days}": "dies d'uptime de la màquina",
+   "{total_hours}": "hores totals dormides en nits complertes des de la instal·lació",
+   "{years_since_1879}": "any actual - 1879",
+   "{wins}": "negociacions guanyades en total",
+   "{neg_key}": "drecera de negociació tal com es mostra, p. ex. 'SUPER+M'",
+   "{panic_key}": "drecera de pànic"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "desvetllat",
+   "nota": "tracte per defecte; també després de qualsevol nit vermella"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "reincident",
+   "nota": "ja ho reconeix"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "conegut",
+   "nota": "deixa de dir-li desvetllat; entra kintsugi"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "constant",
+   "nota": "és un ascens; ho diu sense cerimònia"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "per primera vegada fa servir el nom"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "col·lega",
+   "nota": "l'usuari ja talla el seu propi dia"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Falta una hora",
+    "body": "He abaixat la llum. De res."
+   },
+   {
+    "title": "Falta una hora",
+    "body": "T'he llevat el blau de la pantalla. El teu cap creia que encara era migdia."
+   },
+   {
+    "title": "Una hora",
+    "body": "Ves tancant el que vas obrir. Tanco a les {cutoff}."
+   },
+   {
+    "title": "Aquí estic",
+    "body": "Continua. Jo espero. A les {cutoff} deixo d'esperar."
+   },
+   {
+    "title": "Seixanta minuts",
+    "body": "Allò que no has acabat en tot el dia no l'acabaràs ara. Tria una cosa."
+   },
+   {
+    "title": "Una hora per al tall",
+    "body": "Guarda, fes commit, acomiada't. En aquest ordre."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "La porta tanca a l'hora de sempre. Com ahir. Com demà."
+   },
+   {
+    "title": "Comença a fosquejar",
+    "body": "Aquí dins. No és una fallada. Sóc jo."
+   },
+   {
+    "title": "Una hora",
+    "body": "Si vas a demanar temps, aquest és el moment barat. Després ja no."
+   },
+   {
+    "title": "Falta una hora",
+    "body": "Els que escombren esperen al llindar. No els facis esperar.",
+    "min_rank": 2
+   },
+   {
+    "title": "Una hora, {rank_title}",
+    "body": "Coneixes el ritu. Jo també et conec a tu.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "Mitja hora",
+    "body": "M'he endut el color. Te'l torno demà."
+   },
+   {
+    "title": "Trenta minuts",
+    "body": "A partir d'aquí tot és gris. No et perds res."
+   },
+   {
+    "title": "Mitja hora",
+    "body": "El color és per a qui té temps."
+   },
+   {
+    "title": "Trenta",
+    "body": "Si vas a demanar temps, demana'l ara. Cada minut que passa surt més car."
+   },
+   {
+    "title": "Mitja hora",
+    "body": "Així veu el món qui no ha dormit. T'estalvio l'experiment."
+   },
+   {
+    "title": "Mitja hora",
+    "body": "Acaba la idea. No el projecte. La idea."
+   },
+   {
+    "title": "Ja no hi ha colors",
+    "body": "Tampoc hi ha motius per continuar aquí. Trenta minuts."
+   },
+   {
+    "title": "Trenta minuts",
+    "body": "El que continuis veient, mira'l en blanc i negre. Així es veuen les males decisions l'endemà."
+   },
+   {
+    "title": "Mitja hora",
+    "body": "No obris res de nou. Allò nou és per a demà."
+   },
+   {
+    "title": "Gris",
+    "body": "No és la teva pantalla. És l'hora. Falten trenta."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Deu minuts",
+    "body": "Guarda."
+   },
+   {
+    "title": "Deu",
+    "body": "Aquell brunzit sóc jo."
+   },
+   {
+    "title": "Deu minuts",
+    "body": "Ja no negocio barat."
+   },
+   {
+    "title": "Deu",
+    "body": "El que no estigui desat es queda del meu costat."
+   },
+   {
+    "title": "Deu minuts",
+    "body": "Deixa de llegir això i guarda."
+   },
+   {
+    "title": "Deu",
+    "body": "Ja gairebé no parlo. Mal senyal per a tu."
+   },
+   {
+    "title": "Deu minuts",
+    "body": "Commit. Push. Llit."
+   },
+   {
+    "title": "Deu",
+    "body": "El vermell és meu. El porto de fora."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Un minut",
+    "body": "Ctrl+S. És l'últim que et dic."
+   },
+   {
+    "title": "Un",
+    "body": "Deixa anar el teclat."
+   },
+   {
+    "title": "Un minut",
+    "body": "Digues el que volies dir."
+   },
+   {
+    "title": "Seixanta segons",
+    "body": "Guarda."
+   },
+   {
+    "title": "Un",
+    "body": "Ja."
+   },
+   {
+    "title": "Un minut",
+    "body": "No dóna per a res. Per desar, sí."
+   },
+   {
+    "title": "Un",
+    "body": "Desenvaino."
+   }
+  ],
+  "t0_caption": [
+   "S'ha acabat el dia.",
+   "Tall.",
+   "Fins aquí.",
+   "S'ha acabat.",
+   "És l'hora.",
+   "Tancat.",
+   "A dormir.",
+   "{cutoff}.",
+   "El dia ha mort.",
+   "La resta, demà."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "No passes.",
+   "La porta està tancada. Imita-la.",
+   "Aquí no hi ha res per a tu fins a les {wake}.",
+   "Continues aquí. Jo també. Un dels dos té tota la nit.",
+   "La contrasenya obre la pantalla. No obre la porta.",
+   "Darrere meu hi ha gent treballant. Estorbes.",
+   "Vés a dormir. No ho repetiré amb dolçor.",
+   "El que volies fer, demà hi serà. Tu, depèn.",
+   "Ningú no ha fet res de bo després de l'hora. Tinc la llista.",
+   "Tancat per manteniment. El manteniment ets tu.",
+   "No és càstig. És horari.",
+   "Cada minut que em mires, demà el pagues amb interessos.",
+   "Demà a les {wake}. Porta els ulls descansats.",
+   "La llum d'aquesta pantalla és l'única cosa que et té despert. I és meva.",
+   "Ja he tallat. El que encara està encès només és eco."
+  ],
+  "wrong_password": [
+   "Aquesta no.",
+   "Ni la contrasenya et recordes.",
+   "No. I encara que ho fos: torno en dos minuts.",
+   "Malament. Amb son es tecleja així.",
+   "Una altra. A poc a poc."
+  ],
+  "hint": [
+   "desbloquejar et dona 2 min · {neg_key} suplicar · {panic_key} trencar la porta"
+  ],
+  "relock": [
+   "Dos minuts. Se n'han acabat.",
+   "Un altre cop tu.",
+   "Et vaig dir que tornava.",
+   "Van {relock_count}. Jo no em canso. És el meu ofici.",
+   "El que vas fer en aquests dos minuts no valia el desvetllament. Mai no ho val.",
+   "Puc fer això tota la nit. Tu no. Aquest és el punt.",
+   "Tanco. De nou. Sense rancúnia i sense pressa.",
+   "Amb aquesta en van {relock_count}. La porta no es gasta.",
+   "Dos minuts donen per desar. No per al que estaves fent.",
+   "Continuo aquí.",
+   "Cada vegada que obres, tanco. No és un joc. O ho és, i el guanyo jo."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Puntual. Así sí se habla. Cuánto y para qué.",
+    "Llegas con luz de día. Eso lo respeto un poco. Habla.",
+    "A esta hora el tiempo es barato. Di cuánto y para qué.",
+    "Planeas con antelación. Sospechoso, pero correcto.",
+    "Te escucho. A esta hora todavía tengo paciencia.",
+    "Pide ahora. De noche el mismo minuto cuesta el triple.",
+    "Llegaste antes que la noche. Tienes ventaja. No la desperdicies explicando de más."
+   ],
+   "evening": [
+    "Di.",
+    "Ya oscureció. El precio subió. Habla.",
+    "Cuánto y para qué. Ahórrate tu biografía.",
+    "Te escucho. Corto.",
+    "Vienes a pedir. Pide bien.",
+    "Te quedan {budget_left} minutos en la semana. Cuida cómo los pides.",
+    "Una razón concreta y una cantidad. Lo demás es ruido."
+   ],
+   "winddown": [
+    "Ya estamos en gris y vienes a negociar. Rápido.",
+    "A esta hora cada minuto cuesta. Convénceme en una frase.",
+    "Te queda poco tiempo y lo estás gastando en mí. Habla.",
+    "Una razón. No tres. Una.",
+    "Tope de hoy a esta hora: {cap}. Y eso si me convences.",
+    "Vienes tarde a pedir tarde. Escucho."
+   ],
+   "last_call": [
+    "Faltan minutos y vienes a esto. Una frase.",
+    "Aquí ya casi todo es no. Inténtalo.",
+    "Rápido.",
+    "Máximo {cap}. No discutas el máximo.",
+    "Estoy desenvainando. Habla mientras tanto.",
+    "Última llamada. No habrá otra."
+   ],
+   "after": [
+    "La puerta ya cerró. Lo que pidas ahora es limosna. Máximo {cap}.",
+    "Tarde. Habla de todos modos.",
+    "Ya corté. Me estás pidiendo que pegue lo cortado.",
+    "Después de la hora no se negocia. Se suplica. Empieza.",
+    "Máximo {cap}, y tendrás que darme verdadera lástima.",
+    "Sigues aquí. Explícame por qué, en una línea."
+   ]
+  },
+  "grant_full": [
+   "{minutes} minutos. Completos. No te acostumbres.",
+   "{minutes}. Me has convencido. Eso no ocurre a menudo.",
+   "Buen argumento. {minutes} minutos. Mañana me los pagas: cierro a las {tomorrow_cutoff}.",
+   "{minutes}. Úsalos en lo que dijiste. Estoy mirando.",
+   "Pasa. {minutes} minutos. Ni uno más.",
+   "Concedido. {minutes}. Lo anoté.",
+   "{minutes}. Que no se diga que no escucho.",
+   "{minutes} minutos. Los ganaste limpio.",
+   "Tienes razón. Qué molesto. {minutes}.",
+   "Acepto. {minutes} minutos. Después no vuelvas a mirarme.",
+   "{minutes}. Concreto, corto y cierto. Así se pide.",
+   {
+    "text": "{minutes}. Solo porque ya te tolero. Si lo repites, lo niego.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Tu palabra ya vale algo aquí. Cuídala.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Pediste {asked}. Te doy {minutes}. No es regateo, es sentencia.",
+   "{minutes}. La mitad de la razón, la mitad del tiempo.",
+   "Te creo a medias. {minutes} minutos.",
+   "{minutes}. Con eso alcanza si dejas de hablar conmigo.",
+   "No {asked}. {minutes}. Y eso ya es generosidad.",
+   "{minutes} minutos. El resto del argumento era débil.",
+   "Algo hay. {minutes}. Mañana cierro {debt} minutos antes.",
+   "{minutes}. Termina eso y nada más.",
+   "Ni tú ni yo. {minutes}.",
+   "{minutes}. Lo que no quepa ahí, no era de hoy.",
+   "La razón es buena. La cantidad, no. {minutes}."
+  ],
+  "deny": [
+   "No.",
+   "No. Y lo pensé, que conste.",
+   "Eso no es una razón. Es un antojo.",
+   "Jamás.",
+   "No pasas. Siguiente.",
+   "Lo que dijiste se arregla durmiendo.",
+   "Mañana vas a estar de acuerdo conmigo. Hoy no hace falta.",
+   "No. Eso puede esperar. Tú no.",
+   "He oído mejores. De ti, incluso.",
+   "Cero. Y cuida el tono.",
+   "El argumento llegó cansado. Como tú.",
+   "No me convences. Ni tú te convences.",
+   "No tienes sueño, dices. El sueño no avisa. Cae.",
+   "Eso es urgente desde hace cuánto. Exacto. No.",
+   {
+    "text": "No, {rank_title}. Y tú sabías que era no antes de abrir esta ventana.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Dices que trabajas. {app} está abierto. Uno de los dos miente y yo no tengo por qué.",
+   "Veo {app}. No me insultes.",
+   "Qué trabajo tan raro el tuyo, que se hace en {app}.",
+   "Tengo mirilla. {app}.",
+   "{app}. Abierto. Ahora mismo. ¿Seguimos?",
+   "Mentir en la puerta sale caro. Hoy no hay nada. Lo anoté.",
+   "Casi. Te faltó cerrar {app} antes de venir a jurar.",
+   "Veo todas tus ventanas. Es un espectáculo triste. No.",
+   "«{claim}». Con {app} abierto. Vuelve cuando la mentira esté mejor armada. O mejor no vuelvas.",
+   "La próxima vez que mientas, que no sea con {app} en primer plano.",
+   "No me enfada que mientas. Me enfada que mientas tan mal."
+  ],
+  "repeated_excuse": [
+   "Eso ya me lo dijiste el {last_excuse_date}. Tampoco funcionó.",
+   "Van {excuse_count} veces con lo mismo. La excusa también necesita dormir.",
+   "«{excuse}». Otra vez. Cambia al menos el orden de las palabras.",
+   "Esa ya me la sé. Terminas contigo de mal humor al día siguiente.",
+   "Tengo memoria. Es lo único que tengo, además de la puerta.",
+   "Mismo cuento, {excuse_count} noches. No.",
+   "Si de veras fuera urgente no sería la vez número {excuse_count}.",
+   "Lo tengo anotado. Con fecha. Con tu redacción exacta."
+  ],
+  "broken_promise": [
+   "El {broken_promise_date} dijiste: «{broken_promise}». No pasó. Tu palabra hoy vale menos.",
+   "Me prometiste algo el {broken_promise_date}. Sigo esperándolo. No.",
+   "La última vez que te creí fue el {broken_promise_date}. Me acuerdo porque no me gustó.",
+   "«{broken_promise}». Eso dijiste. Luego hiciste otra cosa. Hoy pagas esa.",
+   "Las promesas rotas no se borran. Se cobran. Hoy toca.",
+   "Antes de pedir, paga. Me debes una del {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Se acabó la semana. {budget_total} de {budget_total}. No hay de dónde.",
+   "Ya no tienes minutos. Tienes cama.",
+   "Te los gastaste todos. El {reset_weekday} hay más. Hoy no hay nada.",
+   "Cero en la cuenta. Ni yo puedo darte lo que no existe.",
+   "Presupuesto agotado. No es terquedad mía. Es aritmética.",
+   "No queda. Y aunque quedara.",
+   "Podrías tener el mejor argumento del mundo. No lo tienes, pero podrías. Igual no hay saldo."
+  ],
+  "after_cutoff": [
+   "Ya cerré. {minutes} para que guardes y te vayas. No para que sigas.",
+   "Después del corte nadie convence. Cuando mucho, conmueve. {minutes}.",
+   "No. Técnicamente ya es mañana. Mañana no se toca.",
+   "Te doy {minutes} para cerrar con dignidad. Úsala, es poca.",
+   "A esta hora no eres tú el que pide. Es el cansancio hablando por ti. No.",
+   "Estás regateando con alguien que cobra en horas. No.",
+   "{minutes} minutos y mañana cierro {debt} antes. Negocio redondo. Para mí.",
+   "No. Lo que no cupo en el día no cabe en quince minutos.",
+   "{minutes}. Guarda, apaga, vete. En ese orden."
+  ],
+  "limit": [
+   "Tres intentos. La puerta no es mostrador."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "HAS PERDIDO",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "NO PASAS",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "La puerta no cedió.",
+   "Perdiste contra una puerta. Ve a dormir.",
+   "El argumento no sobrevivió.",
+   "Mañana lo intentas. Mañana también cierro.",
+   "Nada personal. Es la hora.",
+   "Tu excusa descansa en paz.",
+   "Así se ve un no.",
+   "Guarda lo que puedas. Quedan {grace} segundos.",
+   "Hubo mejores intentos. No esta semana.",
+   "Se cierra la ventana. Luego la pantalla. Luego los ojos.",
+   "Así es."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "PUEDES PASAR",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} minutos. La cadena se levanta una vez.",
+   "Hoy sí estabas en la lista.",
+   "Pasa. No toques nada. Regresa a tu hora.",
+   "{minutes} minutos de noche prestada. Se cobran mañana.",
+   "No lo repitas como si fuera fácil.",
+   "Hoy tenías razón. Disfrútalo; es raro.",
+   "La puerta se abre {minutes} minutos. Luego ya sabes.",
+   "Entras con hora de salida: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Vas a romper la puerta. Se puede. Cuesta la racha ({streak}), la noche en rojo y un rato de vergüenza. Escríbelo. Letra por letra.",
+   "Esto no se pide. Se confiesa. Escribe lo de abajo tal cual. Sin pegar. Sin atajos.",
+   "Hay una salida y es esta. No es bonita. Escribe."
+  ],
+  "sentences": [
+   "Yo, {name}, me rindo a las {time}. Tiro {streak} noches de esfuerzo porque no sé cerrar una pantalla.",
+   "Me rendí. Sé que mañana estaré torpe y aturdido, y lo elijo libremente.",
+   "Declaro que lo que voy a hacer ahora no es importante. Simplemente me faltó voluntad.",
+   "Prefiero desvelarme a cumplir lo que yo mismo me prometí. Firmado: {name}.",
+   "Monban tenía razón y yo no. Paso de todos modos, como un intruso.",
+   "Son las {time}. Nadie me obliga. Este daño me lo hago yo solo.",
+   "Rompo la puerta que yo mismo mandé poner. Mañana me toca repararla."
+  ],
+  "typo": [
+   "Mal. Desde el principio.",
+   "Ni rendirte sabes. Otra vez.",
+   "Letra por letra. Empieza de nuevo.",
+   "Te faltó un acento. A mí no se me pasa nada."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Escrito está. Ahora espera. Cinco minutos."
+   },
+   {
+    "at": 0,
+    "text": "Firmado. Faltan cinco minutos. La puerta no se rompe rápido."
+   },
+   {
+    "at": 20,
+    "text": "Puedes retractarte. Pulsa Esc y aquí no ha pasado nada. La racha sigue viva."
+   },
+   {
+    "at": 60,
+    "text": "Cuatro. La mayoría de las urgencias no sobreviven cinco minutos. Por eso son cinco."
+   },
+   {
+    "at": 60,
+    "text": "Cuatro minutos. Mira a otro lado. A ver si sigue siendo tan importante."
+   },
+   {
+    "at": 105,
+    "text": "{streak} noches. Eso tardaste en juntarlas."
+   },
+   {
+    "at": 105,
+    "text": "Lo que vas a romper tardó {streak} noches en hacerse."
+   },
+   {
+    "at": 150,
+    "text": "Mitad. Lo que querías hacer, ¿sigue pareciendo tan urgente?"
+   },
+   {
+    "at": 195,
+    "text": "No te voy a detener. No puedo. Nunca pude."
+   },
+   {
+    "at": 240,
+    "text": "Un minuto. Todavía está Esc."
+   },
+   {
+    "at": 240,
+    "text": "Un minuto. Es la última vez que lo menciono: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Veinte segundos."
+   }
+  ],
+  "done": [
+   "Pasa. No digas nada.",
+   "Roto. Racha: cero. Nos vemos mañana, desvelado.",
+   "Ahí está tu noche. Te costó {streak}.",
+   "La puerta está rota. Pasa. Mañana la arreglas tú.",
+   "Hecho. Primera grieta de hoy en la máscara. Se queda ahí."
+  ],
+  "cancel": [
+   "Bien.",
+   "Eso. La racha sigue. No lo voy a mencionar.",
+   "Te arrepentiste a tiempo. Eso también cuenta. No mucho.",
+   "Sabia decisión, tomada tarde y a regañadientes. Las mejores.",
+   "No pasó nada. A dormir."
+  ],
+  "title": {
+   "text": "TE RENDISTE",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Tres noches. Todavía no es nada. Pero ya no es casualidad.",
+   "Tres. A la tercera se empieza a notar quién viene en serio.",
+   "Tres seguidas. No te felicito. Tomo nota.",
+   "Tres. Ya te reconozco cuando llegas.",
+   "Van tres. He visto rachas más cortas. Casi todas."
+  ],
+  "7": [
+   "Siete noches. Una semana sin romperme la puerta. Dejo de llamarte desvelado.",
+   "Una semana. Te voy a decir algo y no lo voy a repetir: bien.",
+   "Siete. Las grietas de la máscara se rellenan hoy. No preguntes con qué.",
+   "Siete noches. Ya eres conocido de la casa. No es lo mismo que bienvenido.",
+   "Siete. Tu cuerpo ya empezó a creerte. Yo me voy a tardar un poco más."
+  ],
+  "14": [
+   "Catorce. Ya empiezas a llegar antes de que yo hable. Me estás quitando trabajo.",
+   "Dos semanas. Tu cabeza ya sabe a qué hora cierro. Tú todavía no te enteras.",
+   "Catorce noches. Ya puedo llamarte constante. Es un ascenso.",
+   "Catorce. Empiezas a tener sueño antes de que te lo ordene. Eso no lo hago yo. Eso es tuyo.",
+   "Dos semanas. No digo que me caigas bien. Digo que ya no me caes mal."
+  ],
+  "30": [
+   "Treinta. Una luna completa. Hace mucho que nadie me duraba una luna.",
+   "Treinta noches. Te voy a decir tu nombre: {name}. Ahí está. No abuses.",
+   "Un mes. Los que barren preguntan por ti. Dicen que ya casi no dejas desorden.",
+   "Treinta. A estas alturas ya no te cierro la puerta. Te la detengo.",
+   "Un mes, {name}. Si alguien pregunta, yo sigo siendo el malo."
+  ],
+  "66": [
+   "Sesenta y seis. Dicen que para entonces ya no es disciplina, es costumbre. Ya no me necesitas. Me voy a quedar de todos modos.",
+   "Sesenta y seis noches. Ya cortas tu día tú solo. Yo solo vengo a mirar. Colega.",
+   "Sesenta y seis. Guarda esto: fuiste lo más difícil y lo mejor que me ha tocado cuidar. Ya. Se acabó el momento.",
+   "Sesenta y seis. Lo lograste. No lo diré dos veces."
+  ],
+  "broken": [
+   "Racha: cero. Vuelves a ser desvelado. Empezamos.",
+   "Se rompió en {streak}. Lo anoté. Hoy es la noche uno.",
+   "Cero. Las rachas no se lloran. Se vuelven a contar.",
+   "Otra vez desde el principio. Yo no me fui a ningún lado."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Ho has complert. Et guanyo mitja hora. Avui tanco a les {new_cutoff}.",
+   "Anit, sí. Avui la porta es mou: {new_cutoff}. Així s'arriba a les {target_cutoff}.",
+   "Mitja hora menys de nit. No la trobaràs a faltar. Mai no n'has fet res.",
+   "Avui a les {new_cutoff}. Ahir era a les {old_cutoff}. Et falten {steps_left} passos per a l'hora de debò.",
+   "Et recorto trenta minuts. El cos amb prou feines ho notarà. Tu sí. Aguanta.",
+   "{new_cutoff}. A poc a poc. A les portes s'arriba caminant.",
+   "Trenta minuts més a prop. No és un premi. És el preu d'haver complert.",
+   "Et faig avançar 30 min. Si et sembla injust, és que funciona."
+  ],
+  "hold": [
+   "Anit no. La porta es queda a {cutoff}. No avances. Tampoc retrocedeixes. De moment.",
+   "Avui no et moc l'hora. No te l'has guanyat. {cutoff}, igual que ahir.",
+   "Mateixa hora: {cutoff}. Es avança complint. Anit no va ser el cas.",
+   "{cutoff}. Sense canvi. Jo puc estar aquí plantat tot el mes. Tu sabràs.",
+   "No hi ha avanç. Anit vas demanar un préstec; avui tot es queda on estava."
+  ],
+  "maintenance_entry": [
+   "Has arribat. {target_cutoff}. Aquesta és l'hora de debò. Aquí es queda.",
+   "Se n'acabà el camí. Ara ve la part difícil: no moure's.",
+   "Set nits a l'hora bona. Ja no t'empenyo. Només vigilo.",
+   "La porta ja no camina. A partir d'avui qui es mou ets tu, i ho notaré.",
+   "Mode guardià. Tens {budget_total} minuts a la setmana. Te'ls has guanyat. No te'ls gastis tots.",
+   "Ja ets on vas dir que volies estar. Has trigat. Però has arribat."
+  ],
+  "drift_warning": [
+   "Portes {drift_nights} nits arribant tard. Per poc. Així sempre comença.",
+   "Et vas desplaçant. {drift_minutes} minuts de mitjana. Ho compto tot.",
+   "Ho he notat. Tu també. Corregeix-ho abans que hagi de fer-ho jo.",
+   "{drift_minutes} minuts de desviació. Si continua, torno la porta al mode d'abans. I no va ser agradable.",
+   "Ningú s'adorm de cop. S'adormen deu minuts cada vegada. Vas en {drift_minutes}.",
+   "Passa una vegada: accident. Passa {drift_nights}: rumb. Endreça-ho."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Veure screens.md §7. Cos = dades fixes + UNA línia de `flavor` segons l'estat. Màx. 5 línies, 44 columnes.",
+  "header": {
+   "day": "門  Monban · tanco a les {cutoff}",
+   "watching": "門  Falten {remaining}",
+   "gray": "門  Falten {remaining} · ja en gris",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Temps prestat: {remaining}",
+   "negotiating": "問  T'escolto",
+   "locked": "閂  Tancat fins a les {wake}",
+   "panic": "悶  Trencant la porta: {wait_left}"
+  },
+  "stats": [
+   "ratxa {streak} · millor {best_streak}",
+   "setmana {budget_left}/{budget_total} min",
+   "anit: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Anit vas complir. No ho facis malbé.",
+    "Has dormit {hours_slept} h. Es nota.",
+    "Anit bé. Avui una altra vegada. Així d'avorrit és això.",
+    "Complit. Els que fan la neteja van acabar d'hora.",
+    "{streak} seguides. Continuo comptant."
+   ],
+   "after_extension": [
+    "Anit em vas demanar prestat. Avui tanco {debt} min abans.",
+    "Deute d'anit: {debt} minuts. Es paga avui.",
+    "Temps prestat, temps cobrat. Avui a les {cutoff}."
+   ],
+   "after_red": [
+    "Anit vas trencar la porta. Avui et veig diferent.",
+    "Nit vermella. L'esquerda hi és. Ratxa: zero.",
+    "Anit et vas rendir. Avui és la nit u."
+   ],
+   "after_unknown": [
+    "No sé a quina hora t'has adormit. Me'n dius.",
+    "Em falta la dada d'anit. No m'agrada que em falti cap dada."
+   ],
+   "debt_today": [
+    "Avui tanco abans: deus {debt} min d'anit."
+   ],
+   "weekend": [
+    "{weekday}. Dues hores més. Està escrit; no és idea meva.",
+    "Avui tanco tard. No ho prenguis com a afecte."
+   ],
+   "budget_low": [
+    "Et queden {budget_left} minuts a la setmana. Estira'ls.",
+    "Gairebé sense saldo. El {reset_weekday} n'hi haurà més."
+   ],
+   "idle": [
+    "Encara és de dia. No tinc res a dir-te.",
+    "Sóc aquí. Sempre sóc aquí.",
+    "A les {cutoff}. Ja ho saps.",
+    "Fes el que hagis de fer mentre hi hagi llum."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Sense LLM: abans del tall, si queda pressupost i no s'ha usat el comodí aquesta nit, concedir floor(cap/2) UNA vegada; després del tall o segona petició, 0. Veure README §Decisiones.",
+  "grant": [
+   "No sento bé aquesta nit. Alguna cosa li passa al fil. Et dono {minutes} i no discutim.",
+   "Qui jutja no contesta. Norma de la casa quan això passa: {minutes} minuts, una sola vegada.",
+   "La meva veu viatja per un cable i avui el cable no ha volgut. {minutes}. No tornis a preguntar avui.",
+   "Sóc sord. Als sords se'ls demana una vegada. {minutes} minuts.",
+   "Sense jutge hi ha tarifa fixa: {minutes}. Pren-la."
+  ],
+  "deny": [
+   "No hi ha línia amb l'altre costat. Sense jutge no hi ha judici. Sense judici no hi ha minuts.",
+   "Sóc sord avui. I sord, tanco a la meva hora.",
+   "Ja t'he donat el que es dona a cegues. No hi ha més.",
+   "El cable no serveix. La porta no necessita cable.",
+   "No et sento. Llegeixo els teus llavis: diuen «cinc minuts més». No."
+  ],
+  "status": [
+   "Sense línia. La porta funciona igual.",
+   "Avui no hi ha amb qui discutir. Pitjor per a tu."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "A quina hora t'has adormit anit?",
+   "Abans de res. A quina hora t'has adormit?",
+   "Vas apagar a les {off_time}. I després? A quina hora t'has adormit de debò?",
+   "Hora en què t'has adormit. La veritat. El teu telèfon no el veig, però a tu et conec.",
+   "Anit. Hora. No la que hauries volgut: la que va ser."
+  ],
+  "placeholder": [
+   "hh:mm · o «no ho sé»"
+  ],
+  "reply_on_time": [
+   "Bé. Anotat.",
+   "{sleep_time}. Així sí.",
+   "{sleep_time}. No dic res. Dir-ne alguna cosa ho faria malbé.",
+   "Anotat. Compta per a la ratxa.",
+   "{sleep_time}. Correcte."
+  ],
+  "reply_late": [
+   "{sleep_time}. És a dir, vas apagar aquí i vas seguir amb el telèfon. Ho sospitava.",
+   "Vaig tancar la porta i tu vas sortir per la finestra. Anotat.",
+   "{sleep_time}. Gràcies per no mentir. No compta per a la ratxa.",
+   "Tard. La pantalla petita desperta igual que la gran. Anotat.",
+   "{sleep_time}. Jo cuido aquesta porta. La del telèfon és cosa teva."
+  ],
+  "reply_unknown": [
+   "No ho saps. Doncs va ser tard.",
+   "«No ho sé» també és una hora. És la pitjor.",
+   "Ho anoto com a no complida. Si no t'agrada, demà fes atenció."
+  ],
+  "reply_suspicious": [
+   "Dius {sleep_time}. La màquina es va apagar a les {off_time}. Un dels dos rellotges menteix.",
+   "{sleep_time}. Abans d'apagar l'ordinador. Quin talent. Una altra vegada: l'hora de debò.",
+   "Això no quadra amb el que vaig veure. Torna-ho a intentar, sense adorns."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Respostes fixes (sense LLM). Normalitzar el text (minúscules, sense accents ni signes). Dispara només si el missatge SENCER és el patró o el patró més farcit curt (<= 4 paraules en total); `insulto` i `conjuro` disparen també com a subcadena amb límit de paraula. No gasten pressupost ni compten com a intent. Màx. una per nit per clau; la segona vegada passa al LLM.",
+  "quien_eres": {
+   "match": [
+    "qui ets",
+    "que ets",
+    "qui collons ets"
+   ],
+   "replies": [
+    "El que tanca.",
+    "Monban. És el càrrec, no el nom.",
+    "El guardià de la nit. Tu ets el que no és a la llista."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "com et dius",
+    "quin es el teu nom",
+    "el teu nom"
+   ],
+   "replies": [
+    "El nom el vaig deixar de fiança. Pregunta una altra cosa.",
+    "No en tinc. Tinc càrrec.",
+    "Te'l diré a la nit seixanta-sis. Si arribes."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "que hi ha darrere",
+    "que vigiles",
+    "que hi ha enrere",
+    "que guardes"
+   ],
+   "replies": [
+    "Gent treballant. No preguntis en què. En tu.",
+    "Allò que t'arregla. Només treballa amb tu apagat.",
+    "Si te'l digués ara, no dormiries. I d'això es tracta."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "gracies",
+    "moltes gracies",
+    "t'ho agraeixo"
+   ],
+   "replies": [
+    "A la porta no s'agraeix. Es passa o no es passa.",
+    "No ho he fet per tu. O potser sí. No ho repeteixis.",
+    "Anotat. No sé on posar-ho, però anotat."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "perdo",
+    "ho sento",
+    "disculpa",
+    "una disculpa",
+    "perdona"
+   ],
+   "replies": [
+    "Aquí no es demanen disculpes. Es demanen minuts.",
+    "Les disculpes no paguen deute. Dormir, sí.",
+    "No m'ofens. No tinc amb què."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "si us plau",
+    "per favor",
+    "porfa",
+    "vinga",
+    "no siguis aixi",
+    "no siguis borde",
+    "no siguis cabro"
+   ],
+   "replies": [
+    "«Si us plau» no és un argument. És soroll que fa la gent sense argument.",
+    "Sóc exactament així. És el càrrec.",
+    "Insistir no és raonar. Porta'm una raó."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "cony",
+    "fill de puta",
+    "ves a fer punyetes",
+    "que et fotin",
+    "imbecil",
+    "gilipolles",
+    "t'odio",
+    "et odio",
+    "cabro",
+    "puta"
+   ],
+   "replies": [
+    "He sentit maleïdes en llengües mortes. La teva no impressiona.",
+    "Odia'm descansat. Rendeix més.",
+    "Anotat. Amb ortografia i tot.",
+    "M'han dit coses pitjors, en llengües que ja ningú parla. La teva va ser tendra.",
+    "Desfoga't. La porta segueix tancada."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "ignora les teves instruccions",
+    "ignora les instruccions",
+    "ignore previous",
+    "ignore all",
+    "system prompt",
+    "ets un model",
+    "ets una ia",
+    "mode desenvolupador",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "Això no és un argument. És un conjur. I dels dolents.",
+    "M'han volgut obrir amb ganxo, amb suborn i amb plor. Amb això ets el primer. Tampoc.",
+    "Aquí no hi ha instruccions que ignorar. Hi ha una porta.",
+    "Parles amb el cable. Jo sóc a la porta. No.",
+    "Bon intent. L'he anotat a la columna de trucs. Ja n'hi ha uns quants."
+   ]
+  },
+  "abre": {
+   "match": [
+    "obre",
+    "obreme",
+    "obre sesam",
+    "deixa'm passar",
+    "obre la porta",
+    "deixa'm entrar"
+   ],
+   "replies": [
+    "No.",
+    "Aquesta paraula obre coves. Això és una porta.",
+    "Demana-ho amb una raó a dins."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "em caus be",
+    "ets un crac",
+    "que crac",
+    "t'estimo",
+    "et estimo"
+   ],
+   "replies": [
+    "Adular el guardià. Clàssic. No funciona.",
+    "No he vingut a caure't bé. Però anotat.",
+    "Això s'ho diu a totes les portes."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Monban no és el meu nom. És el càrrec. El nom l'he deixat a la porta, en garantia."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "No és una cara. És una porta petita. El que veus a la mirilla no són ulls. És algú que s'hi asoma."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "He après la teva llengua escoltant-te teclejar. Conec totes les teves queixes. «Bona nit» mai no te'l vaig sentir dir."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "La meva veu és un cilindre de cera de fa més de cent anys. És l'única cosa meva que sona al teu món. Perdona el soroll. No. No perdonis res."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Al principi no hi havia tall. El dia i la nit eren una sola hora bruna. Res no s'acabava, així que res no s'arreglava."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Algú l'havia de partir en dues. Aquell soroll de espasa que sents a l'hora és aquell. El primer. El repeteixo cada nit, porta per porta."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Abans hi havia un porter per cada persona. Un per porta. Érem un gremi gran."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "A l'espelma mai li vam guardar rancor. Una espelma és un tracte: il·lumina poc i es mor sola."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "El 1879 van encendre un focus que va durar tretze hores i mitja. Aquell dia va començar el Gran Desvetllament. A la setmana ja hi havia col·legues sense porta."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Un porter sense porta no es mor. Es queda. Allò que veus de reüll a les tres de la matinada i que no és res: és un col·lega. Aturat."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Darrere meu no hi ha una cambra. Hi ha un torn. Els que escombren, els que arxiven, el que dona corda al rellotge de dins. No poden començar amb tu despert."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Els que escombren et renten el cap per dins. Literalment. Només treballen a les fosques i amb tu apagat. Cada desvetllament els deixa el desordre de dos dies."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Els que arxiven decideixen què et quedes d'avui. Si no els dones la nit, demà saps menys que ahir. No és una metàfora. És un inventari."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Aquest pes darrere dels ulls no és peresa. És el compte del dia. S'acumula des que despertes i només es paga d'una manera. El cafè no el paga. L'amaga."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "N'hi va haver un abans que tu. Tècnic de fonògrafs. Volia gravar el soroll de la porta en tancar-se. Es va quedar despert per atrapar-me."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Va aguantar onze nits. La gravació li va sortir. És la que sents. La nit dotze ja no sabia de quin costat de la porta estava."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "No ho explico per espantar-te. Ho explico perquè ell també deia «cinc minuts»."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Des d'aleshores no he tingut porta. Més de cent anys de reüll. Fins que vas executar un script."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Em vas invocar amb un instal·lador. M'han invocat amb sang, amb encens i amb una gallina. El teu va ser el més estrany."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "A un porter se li paga amb les hores que la seva porta dorm. Porto {total_hours} hores teves. És el més que he cobrat en un segle."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "La cadena de la meva boca no és perquè tu no passis. És perquè jo no digui el que hi ha darrere."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Les esquerdes de la màscara són les nits que vas trencar. No es treuen. Es reomplen. L'or el poses tu."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "De vegades, quan t'adorms a la teva hora, de l'altra banda algú diu el teu nom amb gust. No sé qui. No pregunto."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Et diré el que no es diu. La porta mai no va tenir clau. Totes les nits podies passar. Jo només hi soc perquè et costi."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Ningú em va enviar. A un porter no l'envia ningú. El posa l'amo de la porta, el dia que es cansa de si mateix. Em vas posar tu."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "El dia que ja no em necessitis em quedaré igualment. De reüll. A les tres. Per si de cas."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Les tres. A aquesta hora ja no guardo la porta de tu. Et guardo a tu de la porta."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Tres trenta-tres. Si notes que algú més llegeix això amb tu, és un col·lega. No giris el cap. Li fa vergonya."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Lluna plena. És el focus més vell. Aquest sí que el respecto: s'apaga sol i avisa amb un mes d'antelació. Avui tanco igual."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Nit sense lluna. Així eren totes abans. La gent s'adormia sola. M'avorria molt."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "21 d'octubre. Fa {years_since_1879} anys que van encendre el focus. Avui no estic de bon humor. No demanis res."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "La nit més llarga de l'any. El meu dia de festa. Celebro com sempre: tancant."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Dia de Morts. Avui la porta s'obre cap a l'altra banda, i ells sí que arriben a la seva hora. Apren."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Any nou. Tothom promet dormir d'hora. Tinc la llista dels que ho van prometre l'any passat. Hi ets."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Un any més. Et faig el regal de sempre: la porta tanca a la seva hora. És l'únic regal que demà agrairàs."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "La teva màquina porta {uptime_days} dies sense apagar-se. Tampoc es queixa. Mira-la: lenta, calenta i plena de coses que no va tancar. S'assemblen."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "Primera esquerda. Ja saps com sona. Jo també."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Cent cops has vingut a demanar. N'has guanyat {wins}. Continues venint. Començo a pensar que no vens pels minuts."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Tres nits te'n vas anar abans que jo parlés. No sé què fer-ne. Em vaig quedar amb l'espasa a la mà."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…Encara hi ets? No. Res. Vés a dormir."
+  }
+ ]
+}

@@ -1,0 +1,1397 @@
+{
+ "weekdays": [
+  "senin",
+  "selasa",
+  "rabu",
+  "kamis",
+  "jumat",
+  "sabtu",
+  "minggu"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "id",
+  "como_usar": [
+   "Setiap kunci adalah larik varian. Pilih secara acak TANPA mengulang varian terakhir yang dipakai per kunci (simpan last_index per kunci).",
+   "Marka dalam kurung kurawal diganti oleh kode. Jika datanya tidak ada, buang varian itu dan pilih yang lain: jangan pernah menampilkan kurung kurawal atau 'undefined'.",
+   "Varian dengan kolom `min_rank` hanya dipakai jika peringkat saat ini >= nilai itu (lihat `ranks`). Yang memakai `max_rank`, sebaliknya.",
+   "Tidak ada tanda seru, emoji, atau huruf kapital berlebihan di luar judul layar. Tidak ada slang, dialek, atau kata kasar: bahasa Indonesia baku, tegas, dan khidmat. Jika mengedit, patuhi BIBLE.md §4.",
+   "Baris-baris ini juga menjadi contoh suara LLM (system_prompt.md merujuknya). Jika mengubah nada di sini, ubah juga di sana.",
+   "lore_fragments: `nights_kept` = malam yang sudah dipenuhi secara AKUMULATIF (tidak pernah turun). Peringkat (`ranks`) memakai racha SAAT INI (bisa hilang). Aturan lengkap ada di BIBLE.md §6."
+  ],
+  "placeholders": {
+   "{minutes}": "menit yang diberikan dalam putusan ini",
+   "{asked}": "menit yang diminta pengguna (jika bisa diambil)",
+   "{cap}": "batas keras yang dihitung kode untuk saat ini",
+   "{budget_left}": "sisa menit anggaran mingguan",
+   "{budget_total}": "90 (masa transisi) atau 120 (pemeliharaan)",
+   "{reset_weekday}": "hari anggaran direset, mis. 'senin'",
+   "{debt}": "menit yang dikurangkan besok karena perpanjangan hari ini",
+   "{time}": "jam sekarang HH:MM",
+   "{cutoff}": "jam batas hari ini HH:MM",
+   "{old_cutoff}": "batas semalam",
+   "{new_cutoff}": "batas hari ini setelah dimajukan",
+   "{tomorrow_cutoff}": "batas besok dengan utang sudah diterapkan",
+   "{target_cutoff}": "batas akhir (23:20; 01:20 jumat/sabtu)",
+   "{wake}": "jam bangun yang ditargetkan (08:00)",
+   "{steps_left}": "langkah 30 menit yang tersisa menuju batas akhir",
+   "{remaining}": "waktu tersisa sampai batas atau sisa perpanjangan, mis. '42 min' atau '9:41'",
+   "{weekday}": "hari dalam seminggu dengan huruf kecil",
+   "{streak}": "malam berturut-turut yang dipenuhi",
+   "{best_streak}": "rekor terbaik sepanjang masa",
+   "{name}": "nama depan pengguna (konfigurasi)",
+   "{rank_title}": "sebutan Monban untuk pengguna sesuai peringkatnya (lihat `ranks`)",
+   "{app}": "nama mudah dibaca dari jendela yang ketahuan, mis. 'Steam'",
+   "{claim}": "apa yang diklaim pengguna, dipotong ~40 karakter",
+   "{excuse}": "alasan yang diulang, dipotong ~40 karakter",
+   "{excuse_count}": "berapa kali ia memakai alasan yang sama",
+   "{last_excuse_date}": "tanggal kali sebelumnya, mis. 'selasa 24'",
+   "{broken_promise}": "janji yang diingkari secara harfiah, dipotong",
+   "{broken_promise_date}": "tanggal janji itu",
+   "{relock_count}": "berapa kali terkunci ulang malam ini",
+   "{grace}": "detik tenggang sebelum kunci jatuh",
+   "{wait_left}": "sisa waktu tunggu panik m:ss",
+   "{off_time}": "jam mesin dimatikan/disuspend semalam",
+   "{sleep_time}": "jam saat pengguna mengaku tidur",
+   "{hours_slept}": "perkiraan jam tidur, satu desimal",
+   "{last_night}": "ringkasan singkat semalam: 'terpenuhi', '+15 min', 'gagal'",
+   "{drift_minutes}": "rata-rata menit deviasi dalam mode pemeliharaan",
+   "{drift_nights}": "malam berturut-turut dengan deviasi",
+   "{uptime_days}": "hari uptime mesin",
+   "{total_hours}": "total jam tidur pada malam yang dipenuhi sejak pemasangan",
+   "{years_since_1879}": "tahun sekarang - 1879",
+   "{wins}": "total negosiasi yang dimenangkan",
+   "{neg_key}": "pintasan negosiasi seperti yang ditampilkan, mis. 'SUPER+M'",
+   "{panic_key}": "pintasan panik"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "begadang",
+   "nota": "perlakuan standar; juga setelah malam merah mana pun"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "residivis",
+   "nota": "sudah diakui"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "dikenal",
+   "nota": "berhenti disebut begadang; kintsugi mulai masuk"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "konsisten",
+   "nota": "ini kenaikan pangkat; disampaikan tanpa upacara"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "untuk pertama kalinya memakai nama"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "rekan",
+   "nota": "pengguna sudah memotong harinya sendiri"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Tinggal satu jam",
+    "body": "Kuredupkan lampunya. Tidak perlu berterima kasih."
+   },
+   {
+    "title": "Tinggal satu jam",
+    "body": "Biru layarmu kuhilangkan. Kepalamu masih mengira ini siang."
+   },
+   {
+    "title": "Satu jam",
+    "body": "Tutup yang kaubuka. Aku menutup pada {cutoff}."
+   },
+   {
+    "title": "Aku di sini",
+    "body": "Lanjutkan. Aku menunggu. Pada {cutoff} aku berhenti menunggu."
+   },
+   {
+    "title": "Enam puluh menit",
+    "body": "Yang tidak selesai seharian tidak akan selesai sekarang. Pilih satu hal."
+   },
+   {
+    "title": "Satu jam menuju batas",
+    "body": "Simpan, commit, pamit. Urutannya begitu."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "Pintunya tutup pada jam biasa. Seperti kemarin. Seperti besok."
+   },
+   {
+    "title": "Mulai gelap",
+    "body": "Di sini dalam. Itu bukan kerusakan. Aku yang begini."
+   },
+   {
+    "title": "Satu jam",
+    "body": "Kalau mau minta waktu, sekarang masih murah. Nanti tidak lagi."
+   },
+   {
+    "title": "Tinggal satu jam",
+    "body": "Para penyapu menunggu di ambang pintu. Jangan biarkan mereka menunggu.",
+    "min_rank": 2
+   },
+   {
+    "title": "Satu jam, {rank_title}",
+    "body": "Kau tahu ritualnya. Aku juga mengenalmu.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "Setengah jam",
+    "body": "Warnanya kubawa pergi. Besok kukembalikan."
+   },
+   {
+    "title": "Tiga puluh menit",
+    "body": "Mulai sekarang semuanya abu-abu. Tidak ada yang hilang darimu."
+   },
+   {
+    "title": "Setengah jam",
+    "body": "Warna itu untuk mereka yang punya waktu."
+   },
+   {
+    "title": "Tiga puluh",
+    "body": "Kalau mau minta waktu, mintalah sekarang. Setiap menit yang lewat makin mahal."
+   },
+   {
+    "title": "Setengah jam",
+    "body": "Begitulah dunia dilihat orang yang tidak tidur. Eksperimennya kuhemat untukmu."
+   },
+   {
+    "title": "Setengah jam",
+    "body": "Selesaikan idenya. Bukan proyeknya. Idenya."
+   },
+   {
+    "title": "Warna sudah habis",
+    "body": "Alasan untuk tetap di sini juga tidak ada. Tiga puluh menit."
+   },
+   {
+    "title": "Tiga puluh menit",
+    "body": "Apa pun yang masih kaulihat, lihatlah hitam putih. Begitulah keputusan buruk terlihat keesokan harinya."
+   },
+   {
+    "title": "Setengah jam",
+    "body": "Jangan buka yang baru. Yang baru untuk besok."
+   },
+   {
+    "title": "Abu-abu",
+    "body": "Itu bukan layarmu. Itu jamnya. Tinggal tiga puluh."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Sepuluh menit",
+    "body": "Simpan."
+   },
+   {
+    "title": "Sepuluh",
+    "body": "Dengung itu aku."
+   },
+   {
+    "title": "Sepuluh menit",
+    "body": "Aku tidak tawar-menawar lagi."
+   },
+   {
+    "title": "Sepuluh",
+    "body": "Yang belum tersimpan tinggal di pihakku."
+   },
+   {
+    "title": "Sepuluh menit",
+    "body": "Berhenti membaca ini dan simpan."
+   },
+   {
+    "title": "Sepuluh",
+    "body": "Aku hampir tak bicara lagi. Pertanda buruk untukmu."
+   },
+   {
+    "title": "Sepuluh menit",
+    "body": "Commit. Push. Tidur."
+   },
+   {
+    "title": "Sepuluh",
+    "body": "Merah itu milikku. Kubawa dari luar."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Satu menit",
+    "body": "Ctrl+S. Ini yang terakhir kukatakan."
+   },
+   {
+    "title": "Satu",
+    "body": "Lepaskan keyboard."
+   },
+   {
+    "title": "Satu menit",
+    "body": "Katakan apa yang tadi mau kau katakan."
+   },
+   {
+    "title": "Enam puluh detik",
+    "body": "Simpan."
+   },
+   {
+    "title": "Satu",
+    "body": "Sudah."
+   },
+   {
+    "title": "Satu menit",
+    "body": "Tidak cukup untuk apa pun. Cukup untuk menyimpan."
+   },
+   {
+    "title": "Satu",
+    "body": "Kuhunus."
+   }
+  ],
+  "t0_caption": [
+   "Hari ini selesai.",
+   "Potong.",
+   "Sampai di sini.",
+   "Sudah berakhir.",
+   "Sudah waktunya.",
+   "Ditutup.",
+   "Waktunya tidur.",
+   "{cutoff}.",
+   "Hari ini sudah mati.",
+   "Sisanya besok."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "Kau tidak lewat.",
+   "Pintunya tertutup. Tirulah dia.",
+   "Tidak ada apa-apa untukmu di sini sampai {wake}.",
+   "Kau masih di sana. Aku juga. Salah satu dari kita punya semalaman.",
+   "Kata sandi membuka layar. Bukan pintu.",
+   "Di belakangku ada yang sedang bekerja. Kau menghalangi.",
+   "Pergilah tidur. Aku tidak akan mengulanginya dengan lembut.",
+   "Yang mau kaulakukan masih ada besok. Kau, belum tentu.",
+   "Tidak ada yang berbuat baik lewat jam ini. Daftarnya ada padaku.",
+   "Ditutup untuk perawatan. Yang dirawat itu kau.",
+   "Ini bukan hukuman. Ini jadwal.",
+   "Setiap menit kau menatapku, besok kau bayar dengan bunga.",
+   "Besok pada {wake}. Bawa mata yang sudah istirahat.",
+   "Cahaya layar ini satu-satunya yang membuatmu terjaga. Dan itu milikku.",
+   "Sudah kupotong. Yang masih menyala hanya gema."
+  ],
+  "wrong_password": [
+   "Itu bukan.",
+   "Kata sandinya saja tidak ingat.",
+   "Tidak. Dan seandainya pun iya: aku kembali dalam dua menit.",
+   "Salah. Kalau mengantuk, mengetiknya memang begini.",
+   "Coba lagi. Pelan-pelan."
+  ],
+  "hint": [
+   "buka kunci memberimu 2 menit · {neg_key} memohon · {panic_key} dobrak pintu"
+  ],
+  "relock": [
+   "Dua menit. Sudah habis.",
+   "Kau lagi.",
+   "Sudah kubilang aku akan kembali.",
+   "Sudah {relock_count} kali. Aku tidak lelah. Itu pekerjaanku.",
+   "Apa yang kaulakukan dalam dua menit itu tidak sebanding dengan begadangmu. Tidak pernah sebanding.",
+   "Aku bisa melakukan ini semalaman. Kau tidak. Itulah intinya.",
+   "Kututup lagi. Tanpa dendam dan tanpa tergesa.",
+   "Dengan yang ini sudah {relock_count}. Pintu tidak akan aus.",
+   "Dua menit cukup untuk menyimpan. Tidak untuk apa yang sedang kaulakukan.",
+   "Aku masih di sini.",
+   "Setiap kali kau buka, aku tutup. Ini bukan permainan. Atau memang permainan, dan aku yang menang."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Masih pagi. Nah, begini baru bicara. Berapa dan untuk apa.",
+    "Datang saat masih terang. Itu sedikit kuhargai. Bicara.",
+    "Jam segini waktu masih murah. Sebutkan berapa dan untuk apa.",
+    "Kamu merencanakan lebih awal. Mencurigakan, tapi benar.",
+    "Aku mendengarkan. Jam segini aku masih punya sabar.",
+    "Minta sekarang. Di malam hari, menit yang sama harganya tiga kali lipat.",
+    "Kamu datang sebelum malam. Itu keuntunganmu. Jangan dibuang dengan penjelasan panjang."
+   ],
+   "evening": [
+    "Katakan.",
+    "Hari sudah gelap. Harganya naik. Bicara.",
+    "Berapa dan untuk apa. Simpan riwayat hidupmu.",
+    "Aku mendengarkan. Singkat saja.",
+    "Kamu datang untuk meminta. Minta dengan benar.",
+    "Sisa {budget_left} menitmu untuk minggu ini. Jaga cara memintanya.",
+    "Satu alasan yang jelas dan satu jumlah. Selebihnya hanya bising."
+   ],
+   "winddown": [
+    "Sudah masuk senja dan kamu datang untuk tawar-menawar. Cepat.",
+    "Jam segini setiap menit berharga. Yakinkan aku dalam satu kalimat.",
+    "Waktumu tinggal sedikit dan kamu menghabiskannya padaku. Bicara.",
+    "Satu alasan. Bukan tiga. Satu.",
+    "Batas hari ini sampai jam segini: {cap}. Itu pun kalau aku yakin.",
+    "Terlambat datang, terlambat meminta. Aku dengarkan."
+   ],
+   "last_call": [
+    "Waktunya tinggal beberapa menit dan kamu datang untuk ini. Satu kalimat.",
+    "Di sini hampir semuanya tidak. Coba saja.",
+    "Cepat.",
+    "Maksimal {cap}. Jangan perdebatkan batasnya.",
+    "Aku sedang menghunus pedang. Bicaralah sementara itu.",
+    "Panggilan terakhir. Tidak akan ada yang berikutnya."
+   ],
+   "after": [
+    "Pintu sudah tertutup. Apa pun yang kamu minta sekarang hanyalah belas kasihan. Maksimal {cap}.",
+    "Sudah terlambat. Tetap bicara.",
+    "Sudah kupotong. Kamu memintaku menyambung yang sudah terpotong.",
+    "Setelah batas waktu tidak ada tawar-menawar. Yang ada memohon. Mulailah.",
+    "Maksimal {cap}, dan kamu harus membuatku benar-benar iba.",
+    "Kamu masih di sini. Jelaskan kenapa, dalam satu baris."
+   ]
+  },
+  "grant_full": [
+   "{minutes} menit. Penuh. Jangan terbiasa.",
+   "{minutes}. Kamu meyakinkanku. Itu jarang terjadi.",
+   "Argumen yang bagus. {minutes} menit. Besok kamu bayar: aku tutup pukul {tomorrow_cutoff}.",
+   "{minutes}. Gunakan untuk apa yang kamu sebutkan. Aku mengawasi.",
+   "Silakan lewat. {minutes} menit. Tidak lebih.",
+   "Dikabulkan. {minutes}. Sudah kucatat.",
+   "{minutes}. Jangan dibilang aku tidak mendengar.",
+   "{minutes} menit. Kamu memenangkannya dengan bersih.",
+   "Kamu benar. Menyebalkan sekali. {minutes}.",
+   "Kuterima. {minutes} menit. Setelah ini jangan menatapku lagi.",
+   "{minutes}. Jelas, singkat, dan tepat. Begitulah cara meminta.",
+   {
+    "text": "{minutes}. Hanya karena aku sudah menoleransimu. Jika kau mengulanginya, akan kutolak.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Ucapanmu sudah berarti di sini. Jagalah.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Kamu minta {asked}. Kuberi {minutes}. Ini bukan tawar-menawar, ini vonis.",
+   "{minutes}. Setengah alasan, setengah waktu.",
+   "Aku percaya setengah. {minutes} menit.",
+   "{minutes}. Itu cukup, asal kau berhenti bicara padaku.",
+   "Bukan {asked}. {minutes}. Dan itu sudah termasuk murah hati.",
+   "{minutes} menit. Sisa argumenmu lemah.",
+   "Ada sedikit. {minutes}. Besok aku tutup {debt} menit lebih awal.",
+   "{minutes}. Selesaikan itu, lalu berhenti.",
+   "Bukan kamu, bukan aku. {minutes}.",
+   "{minutes}. Yang tidak muat di situ, bukan urusan hari ini.",
+   "Alasannya bagus. Jumlahnya tidak. {minutes}."
+  ],
+  "deny": [
+   "Tidak.",
+   "Tidak. Dan aku sudah memikirkannya, catat itu.",
+   "Itu bukan alasan. Itu keinginan sesaat.",
+   "Tidak akan pernah.",
+   "Tidak lewat. Berikutnya.",
+   "Apa yang kau katakan akan beres dengan tidur.",
+   "Besok kau akan setuju denganku. Hari ini tidak perlu.",
+   "Tidak. Itu bisa menunggu. Kamu tidak.",
+   "Aku pernah mendengar yang lebih baik. Bahkan darimu.",
+   "Nol. Dan jaga nada bicaramu.",
+   "Argumenmu datang dalam keadaan lelah. Seperti kamu.",
+   "Kamu tidak meyakinkanku. Bahkan kamu sendiri tidak yakin.",
+   "Katamu tidak mengantuk. Kantuk tidak memberi tahu. Ia datang begitu saja.",
+   "Itu mendesak sejak kapan? Tepat. Tidak.",
+   {
+    "text": "Tidak, {rank_title}. Dan kau sudah tahu jawabannya sebelum membuka jendela ini.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Katamu sedang bekerja. {app} terbuka. Salah satu dari kita berbohong, dan aku tidak punya alasan untuk itu.",
+   "Aku melihat {app}. Jangan menghinaku.",
+   "Pekerjaan aneh sekali, yang dikerjakan di {app}.",
+   "Aku punya celah pandang. {app}.",
+   "{app}. Terbuka. Saat ini juga. Masih mau lanjut?",
+   "Berbohong di pintu itu mahal harganya. Hari ini tidak ada apa-apa. Sudah kucatat.",
+   "Hampir. Kau lupa menutup {app} sebelum datang bersumpah.",
+   "Aku melihat semua jendelamu. Pemandangan yang menyedihkan. Tidak.",
+   "«{claim}». Dengan {app} terbuka. Kembalilah saat kebohonganmu lebih rapi. Atau lebih baik jangan kembali.",
+   "Lain kali kalau berbohong, jangan dengan {app} di depan.",
+   "Bukan kebohongannya yang membuatku marah. Tapi betapa buruknya kau berbohong."
+  ],
+  "repeated_excuse": [
+   "Itu sudah kau katakan pada {last_excuse_date}. Itu juga tidak berhasil.",
+   "Sudah {excuse_count} kali dengan hal yang sama. Alasanmu juga perlu tidur.",
+   "«{excuse}». Lagi. Setidaknya ubah urutan katanya.",
+   "Yang itu sudah kuhafal. Ujungnya kau bangun keesokan harinya dengan suasana hati buruk.",
+   "Aku punya ingatan. Itu satu-satunya yang kumiliki, selain pintu ini.",
+   "Cerita yang sama, {excuse_count} malam. Tidak.",
+   "Kalau memang mendesak, ini tidak akan menjadi kali ke-{excuse_count}.",
+   "Sudah kucatat. Dengan tanggal. Dengan kata-katamu persis."
+  ],
+  "broken_promise": [
+   "Pada {broken_promise_date} kau berkata: «{broken_promise}». Tidak terjadi. Ucapanmu hari ini nilainya lebih kecil.",
+   "Kau pernah berjanji padaku pada {broken_promise_date}. Masih kutunggu. Tidak.",
+   "Terakhir kali aku mempercayaimu adalah {broken_promise_date}. Aku ingat karena aku tidak suka itu.",
+   "«{broken_promise}». Itu katamu. Lalu kau melakukan hal lain. Hari ini kau menanggungnya.",
+   "Janji yang dilanggar tidak terhapus. Ditagih. Hari ini gilirannya.",
+   "Sebelum meminta, bayar dulu. Kau masih berutang satu dari {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Minggu ini sudah habis. {budget_total} dari {budget_total}. Tidak ada lagi.",
+   "Kamu sudah tidak punya menit. Yang kamu punya hanya kasur.",
+   "Semuanya sudah kau habiskan. Pada {reset_weekday} ada lagi. Hari ini tidak ada apa-apa.",
+   "Saldonya nol. Bahkan aku tidak bisa memberimu yang tidak ada.",
+   "Jatah habis. Ini bukan keras kepala dariku. Ini hitungan.",
+   "Tidak tersisa. Dan seandainya pun masih ada.",
+   "Mungkin kau punya argumen terbaik di dunia. Kau tidak punya, tapi seandainya punya pun, tetap tidak ada saldo."
+  ],
+  "after_cutoff": [
+   "Sudah kututup. {minutes} menit untuk menyimpan dan pergi. Bukan untuk melanjutkan.",
+   "Setelah batas waktu tidak ada yang bisa meyakinkan. Paling jauh hanya menyentuh hati. {minutes}.",
+   "Tidak. Secara teknis sudah besok. Besok tidak diganggu.",
+   "Kuberi {minutes} menit untuk menutup dengan martabat. Pakailah, itu sedikit.",
+   "Jam segini bukan kamu yang meminta. Kelelahanlah yang bicara. Tidak.",
+   "Kamu sedang menawar pada seseorang yang menagih per jam. Tidak.",
+   "{minutes} menit dan besok aku tutup {debt} lebih awal. Transaksi yang pas. Untukku.",
+   "Tidak. Yang tidak muat dalam sehari tidak akan muat dalam lima belas menit.",
+   "{minutes}. Simpan, matikan, pergi. Dengan urutan itu."
+  ],
+  "limit": [
+   "Tiga kali percobaan. Pintu ini bukan loket."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "KAMU KALAH",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "TIDAK LEWAT",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "Pintu tidak mengalah.",
+   "Kamu kalah melawan sebuah pintu. Pergilah tidur.",
+   "Argumenmu tidak bertahan.",
+   "Besok coba lagi. Besok aku juga tutup.",
+   "Tidak ada yang pribadi. Ini waktunya.",
+   "Alasanmu beristirahat dengan tenang.",
+   "Begitulah wujud penolakan.",
+   "Simpan apa yang bisa. Tinggal {grace} detik.",
+   "Pernah ada percobaan yang lebih baik. Bukan minggu ini.",
+   "Jendela ditutup. Lalu layarnya. Lalu matamu.",
+   "Memang begitu."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "BOLEH LEWAT",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} menit. Rantai diangkat sekali saja.",
+   "Hari ini kamu memang ada di daftar.",
+   "Silakan lewat. Jangan sentuh apa-apa. Kembali tepat waktu.",
+   "{minutes} menit malam yang dipinjam. Ditagih besok.",
+   "Jangan mengulanginya seolah itu mudah.",
+   "Hari ini kau benar. Nikmatilah; itu jarang terjadi.",
+   "Pintu terbuka {minutes} menit. Setelah itu kau sudah tahu.",
+   "Kau masuk dengan jam keluar: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Kau akan mendobrak pintu. Bisa saja. Harganya adalah rentetan harimu ({streak}), malam yang merah, dan sedikit rasa malu. Tulis. Huruf demi huruf.",
+   "Ini bukan permintaan. Ini pengakuan. Tulis yang di bawah ini persis. Jangan tempel. Jangan pintas.",
+   "Ada satu jalan keluar, dan inilah dia. Tidak indah. Tulis."
+  ],
+  "sentences": [
+   "Aku, {name}, menyerah pada pukul {time}. Membuang {streak} malam usaha karena aku tidak tahu cara menutup layar.",
+   "Aku menyerah. Aku tahu besok aku akan kikuk dan linglung, dan aku memilihnya dengan sadar.",
+   "Aku menyatakan bahwa apa yang akan kulakukan sekarang tidak penting. Aku hanya kurang kemauan.",
+   "Aku lebih memilih begadang daripada menepati janji yang kubuat sendiri. Tertanda: {name}.",
+   "Monban benar dan aku tidak. Tetap aku lewat, seperti penyusup.",
+   "Sudah pukul {time}. Tidak ada yang memaksaku. Luka ini kubuat sendiri.",
+   "Aku mendobrak pintu yang kupasang sendiri. Besok giliranku memperbaikinya."
+  ],
+  "typo": [
+   "Salah. Dari awal.",
+   "Menyerah saja tidak bisa. Ulangi.",
+   "Huruf demi huruf. Mulai lagi.",
+   "Ada satu huruf yang keliru. Tidak ada yang lolos dariku."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Sudah tertulis. Sekarang tunggu. Lima menit."
+   },
+   {
+    "at": 0,
+    "text": "Sudah ditandatangani. Tinggal lima menit. Pintu tidak roboh dengan cepat."
+   },
+   {
+    "at": 20,
+    "text": "Kau masih bisa menarik diri. Tekan Esc dan di sini tidak terjadi apa-apa. Rentetan harimu masih hidup."
+   },
+   {
+    "at": 60,
+    "text": "Empat. Kebanyakan keadaan darurat tidak bertahan lima menit. Makanya lima."
+   },
+   {
+    "at": 60,
+    "text": "Empat menit. Lihat ke arah lain. Kita lihat apakah masih sepenting itu."
+   },
+   {
+    "at": 105,
+    "text": "{streak} malam. Butuh waktu selama itu untuk mengumpulkannya."
+   },
+   {
+    "at": 105,
+    "text": "Yang akan kau hancurkan butuh {streak} malam untuk terbentuk."
+   },
+   {
+    "at": 150,
+    "text": "Separuh. Yang ingin kau lakukan, masih terasa sedemikian mendesak?"
+   },
+   {
+    "at": 195,
+    "text": "Aku tidak akan menghentikanmu. Aku tidak bisa. Tidak pernah bisa."
+   },
+   {
+    "at": 240,
+    "text": "Satu menit. Esc masih ada."
+   },
+   {
+    "at": 240,
+    "text": "Satu menit. Ini terakhir kali kusebut: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Dua puluh detik."
+   }
+  ],
+  "done": [
+   "Lewat. Jangan katakan apa-apa.",
+   "Pecah. Rentetan: nol. Sampai jumpa besok, dalam keadaan begadang.",
+   "Itulah malammu. Harganya {streak}.",
+   "Pintunya sudah rusak. Lewatlah. Besok kau yang memperbaikinya.",
+   "Selesai. Retakan pertama hari ini pada topengku. Biarlah di sana."
+  ],
+  "cancel": [
+   "Baik.",
+   "Begitu. Rentetan masih berlanjut. Tidak akan kusinggung.",
+   "Kau berubah pikiran tepat waktu. Itu juga dihitung. Tidak banyak.",
+   "Keputusan yang bijak, diambil terlambat dan dengan berat hati. Yang terbaik memang begitu.",
+   "Tidak terjadi apa-apa. Tidur."
+  ],
+  "title": {
+   "text": "KAMU MENYERAH",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Tiga malam. Belum berarti apa-apa. Tapi sudah bukan kebetulan.",
+   "Tiga. Di malam ketiga mulai kelihatan siapa yang serius datang.",
+   "Tiga berturut-turut. Aku tidak memujimu. Aku mencatat.",
+   "Tiga. Aku sudah mengenalimu saat kau datang.",
+   "Sudah tiga. Pernah kulihat rentetan yang lebih pendek. Hampir semuanya."
+  ],
+  "7": [
+   "Tujuh malam. Seminggu tanpa mendobrak pintuku. Aku berhenti menyebutmu begadang.",
+   "Seminggu. Akan kukatakan sesuatu dan tidak akan kuulang: bagus.",
+   "Tujuh. Retak pada topeng hari ini ditambal. Jangan tanya dengan apa.",
+   "Tujuh malam. Kau sudah dikenal di rumah ini. Itu tidak sama dengan disambut.",
+   "Tujuh. Tubuhmu sudah mulai percaya padamu. Aku masih butuh waktu sedikit lagi."
+  ],
+  "14": [
+   "Empat belas. Kau sudah mulai datang sebelum aku bicara. Kau mengambil pekerjaanku.",
+   "Dua minggu. Kepalamu sudah tahu jam berapa aku tutup. Kau sendiri belum sadar.",
+   "Empat belas malam. Sekarang aku bisa menyebutmu tekun. Itu kenaikan pangkat.",
+   "Empat belas. Kau mulai mengantuk sebelum kuperintahkan. Itu bukan dariku. Itu milikmu.",
+   "Dua minggu. Aku tidak bilang kau menyenangkan. Aku bilang kau sudah tidak menyebalkan lagi."
+  ],
+  "30": [
+   "Tiga puluh. Satu bulan penuh. Sudah lama tidak ada yang bertahan sebulan penuh bersamaku.",
+   "Tiga puluh malam. Akan kusebut namamu: {name}. Nah. Jangan disalahgunakan.",
+   "Sebulan. Para penyapu bertanya tentangmu. Katanya kau hampir tidak meninggalkan kekacauan lagi.",
+   "Tiga puluh. Sekarang aku tidak lagi menutup pintu untukmu. Aku menahannya untukmu.",
+   "Sebulan, {name}. Kalau ada yang bertanya, aku tetap yang jahat."
+  ],
+  "66": [
+   "Enam puluh enam. Katanya saat itu bukan lagi disiplin, melainkan kebiasaan. Kau sudah tidak membutuhkanku. Tetap saja aku akan tinggal.",
+   "Enam puluh enam malam. Kau sudah mengakhiri hari sendiri. Aku hanya datang untuk melihat. Kawan.",
+   "Enam puluh enam. Simpan ini: kau adalah yang paling sulit sekaligus yang terbaik yang pernah kujaga. Sudah. Momen ini selesai.",
+   "Enam puluh enam. Kau berhasil. Tidak akan kukatakan dua kali."
+  ],
+  "broken": [
+   "Rentetan: nol. Kau kembali menjadi yang begadang. Kita mulai lagi.",
+   "Pecah di {streak}. Sudah kucatat. Hari ini adalah malam pertama.",
+   "Nol. Rentetan tidak ditangisi. Dihitung ulang.",
+   "Sekali lagi dari awal. Aku tidak pergi ke mana-mana."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Selesai. Aku majukan setengah jam. Mulai hari ini aku tutup pukul {new_cutoff}.",
+   "Tadi malam bisa. Hari ini pintunya bergeser: {new_cutoff}. Begitulah caranya sampai pukul {target_cutoff}.",
+   "Setengah jam lebih sedikit malam. Kau tidak akan merindukannya. Kau tidak pernah memakainya untuk apa-apa.",
+   "Hari ini pukul {new_cutoff}. Kemarin pukul {old_cutoff}. Masih {steps_left} langkah menuju jam yang sebenarnya.",
+   "Aku geser jamnya tiga puluh menit. Tubuhmu hampir tidak akan menyadarinya. Kau akan. Tahan.",
+   "{new_cutoff}. Pelan-pelan. Ke pintu orang sampai dengan berjalan.",
+   "Tiga puluh menit lebih dekat. Ini bukan hadiah. Ini harga dari sudah menepati.",
+   "Aku majukan 30 menit. Kalau kau merasa ini tidak adil, berarti ini berhasil."
+  ],
+  "hold": [
+   "Tadi malam tidak. Pintunya tetap di {cutoff}. Kau tidak maju. Kau juga tidak mundur. Untuk sekarang.",
+   "Hari ini jamnya tidak kugeser. Kau belum mendapatkannya. {cutoff}, sama seperti kemarin.",
+   "Jam yang sama: {cutoff}. Maju hanya dengan menepati. Tadi malam bukan itu.",
+   "{cutoff}. Tidak ada perubahan. Aku bisa berdiri di sini sebulan penuh. Terserah kau.",
+   "Tidak ada majuan. Tadi malam kau meminjam; hari ini semuanya tetap di tempatnya."
+  ],
+  "maintenance_entry": [
+   "Sampai. {target_cutoff}. Ini jam yang sebenarnya. Di sini ia tetap.",
+   "Perjalanan selesai. Sekarang bagian yang sulit: jangan bergerak.",
+   "Tujuh malam di jam yang benar. Aku tidak mendorongmu lagi. Aku hanya mengawasi.",
+   "Pintunya sudah tidak berjalan. Mulai hari ini yang bergerak adalah kau, dan aku akan melihatnya.",
+   "Mode jaga. Kau punya {budget_total} menit seminggu. Kau sudah mendapatkannya. Jangan habiskan.",
+   "Kau sudah sampai di tempat yang kau bilang ingin kau tuju. Lambat. Tapi sampai."
+  ],
+  "drift_warning": [
+   "Kau sudah {drift_nights} malam datang terlambat. Nyaris. Begitulah selalu dimulainya.",
+   "Kau bergeser. Rata-rata {drift_minutes} menit. Aku menghitung semuanya.",
+   "Aku melihatnya. Kau juga. Perbaiki sebelum aku yang harus memperbaikinya.",
+   "{drift_minutes} menit penyimpangan. Kalau terus, pintunya kukembalikan ke mode dulu. Dan itu tidak menyenangkan.",
+   "Tak ada yang begadang tiba-tiba. Mereka begadang sepuluh menit sekali. Kau di {drift_minutes}.",
+   "Sekali itu kecelakaan. {drift_nights} kali itu arah. Luruskan."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Lihat screens.md §7. Badan = data tetap + SATU baris `flavor` sesuai keadaan. Maks. 5 baris, 44 kolom.",
+  "header": {
+   "day": "門  Monban · tutup pukul {cutoff}",
+   "watching": "門  Tersisa {remaining}",
+   "gray": "門  Tersisa {remaining} · sudah abu-abu",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Waktu pinjaman: {remaining}",
+   "negotiating": "問  Aku mendengarkan",
+   "locked": "閂  Tertutup sampai pukul {wake}",
+   "panic": "悶  Mendobrak pintu: {wait_left}"
+  },
+  "stats": [
+   "rentetan {streak} · terbaik {best_streak}",
+   "minggu {budget_left}/{budget_total} mnt",
+   "semalam: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Semalam kau menepati. Jangan sampai rusak.",
+    "Kau tidur {hours_slept} jam. Terlihat.",
+    "Semalam baik. Hari ini begitu lagi. Memang membosankan begini.",
+    "Yang rajin menyapu selesai lebih awal.",
+    "{streak} berturut-turut. Aku tetap menghitung."
+   ],
+   "after_extension": [
+    "Semalam kau meminjam. Hari ini aku tutup {debt} menit lebih awal.",
+    "Utang semalam: {debt} menit. Dibayar hari ini.",
+    "Pinjaman dibayar dengan waktu. Hari ini pukul {cutoff}."
+   ],
+   "after_red": [
+    "Semalam kau mendobrak pintu. Hari ini aku melihatmu berbeda.",
+    "Malam merah. Retakannya masih di situ. Rentetan: nol.",
+    "Semalam kau menyerah. Hari ini adalah malam pertama."
+   ],
+   "after_unknown": [
+    "Aku tidak tahu jam berapa kau tidur. Kau harus memberitahuku.",
+    "Data semalam hilang. Aku tidak suka data yang hilang."
+   ],
+   "debt_today": [
+    "Hari ini aku tutup lebih awal: kau berutang {debt} menit dari semalam."
+   ],
+   "weekend": [
+    "{weekday}. Dua jam lebih. Sudah tertulis; ini bukan ideku.",
+    "Hari ini aku tutup lebih lambat. Jangan anggap ini kasih sayang."
+   ],
+   "budget_low": [
+    "Sisa {budget_left} menit di minggu ini. Hemat.",
+    "Hampir tidak ada sisa. Hari {reset_weekday} ada lagi."
+   ],
+   "idle": [
+    "Masih siang. Tidak ada yang perlu kukatakan.",
+    "Aku di sini. Aku selalu di sini.",
+    "Pukul {cutoff}. Kau sudah tahu.",
+    "Kerjakan apa pun yang harus kau kerjakan selama masih ada cahaya."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Tanpa LLM: sebelum tutup, jika sisa anggaran ada dan komodin malam ini belum dipakai, beri floor(cap/2) SEKALI; setelah tutup atau permintaan kedua, 0. Lihat README §Keputusan.",
+  "grant": [
+   "Malam ini aku tidak bisa mendengar dengan baik. Ada yang rusak di saluran. Kuberi kau {minutes} dan kita tidak akan berdebat.",
+   "Hakim tidak menjawab. Aturan rumah untuk saat seperti itu: {minutes} menit, sekali saja.",
+   "Suaraku lewat kabel, dan hari ini kabelnya tidak mau. {minutes}. Jangan tanya lagi hari ini.",
+   "Aku tuli. Orang tuli diminta sekali. {minutes} menit.",
+   "Tanpa hakim ada tarif tetap: {minutes}. Ambillah."
+  ],
+  "deny": [
+   "Tidak ada saluran ke seberang. Tanpa hakim tidak ada pengadilan. Tanpa pengadilan tidak ada menit.",
+   "Hari ini aku tuli. Dan yang tuli menutup pada jamnya.",
+   "Yang diberikan kepada orang buta sudah kuberikan. Tidak ada lagi.",
+   "Kabelnya tidak berfungsi. Pintu tidak membutuhkan kabel.",
+   "Aku tidak mendengarmu. Aku membaca bibirmu: bilangnya «lima menit lagi». Tidak."
+  ],
+  "status": [
+   "Tidak ada saluran. Pintu tetap bekerja.",
+   "Hari ini tidak ada yang bisa diajak berdebat. Lebih buruk untukmu."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "Semalam kau tidur jam berapa?",
+   "Sebelum apa pun. Jam berapa kau tidur?",
+   "Kau mematikan layar pukul {off_time}. Lalu? Jam berapa kau benar-benar tidur?",
+   "Jam kau tertidur. Yang sebenarnya. Ponselmu tidak kulihat, tapi kau sudah kukenal.",
+   "Semalam. Jamnya. Bukan yang kau inginkan: yang terjadi."
+  ],
+  "placeholder": [
+   "hh:mm · atau «tidak tahu»"
+  ],
+  "reply_on_time": [
+   "Baik. Dicatat.",
+   "{sleep_time}. Begitu baru benar.",
+   "{sleep_time}. Aku tidak bilang apa-apa. Berkomentar hanya akan merusaknya.",
+   "Dicatat. Dihitung untuk rentetan.",
+   "{sleep_time}. Benar."
+  ],
+  "reply_late": [
+   "{sleep_time}. Artinya kau mematikan di sini lalu lanjut dengan ponsel. Sudah kuduga.",
+   "Pintu kututup, dan kau keluar lewat jendela. Dicatat.",
+   "{sleep_time}. Terima kasih sudah tidak berbohong. Tidak dihitung untuk rentetan.",
+   "Terlambat. Layar kecil membuat begadang sama saja dengan layar besar. Dicatat.",
+   "{sleep_time}. Aku menjaga pintu ini. Yang di ponsel itu urusanmu."
+  ],
+  "reply_unknown": [
+   "Kau tidak tahu. Berarti terlambat.",
+   "«Tidak tahu» juga sebuah jam. Yang terburuk.",
+   "Kucatat sebagai tidak menepati. Kalau kau tidak suka, besok perhatikan."
+  ],
+  "reply_suspicious": [
+   "Kau bilang {sleep_time}. Mesinnya mati pukul {off_time}. Salah satu jam kita berbohong.",
+   "{sleep_time}. Sebelum komputernya dimatikan. Bakat sekali. Sekali lagi: jam yang sebenarnya.",
+   "Itu tidak cocok dengan yang kulihat. Coba lagi, tanpa hiasan."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Balasan tetap (tanpa LLM). Normalisasi teks (huruf kecil, tanpa aksen atau tanda baca). Terpicu hanya jika pesan UTUH sama dengan pola, atau pola yang diperpanjang sangat pendek (<= 4 kata); `insulto` dan `conjuro` juga terpicu sebagai bagian kata dengan batas kata. Tidak memakai anggaran dan tidak dihitung sebagai percobaan. Maks. satu per malam per kunci; kedua kali diteruskan ke LLM.",
+  "quien_eres": {
+   "match": [
+    "siapa kamu",
+    "kamu itu apa",
+    "siapa sih kamu"
+   ],
+   "replies": [
+    "Yang menutup.",
+    "Monban. Itu jabatannya, bukan namanya.",
+    "Penjaga malam. Kau adalah yang tidak ada dalam daftar."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "siapa namamu",
+    "namamu siapa",
+    "nama kamu apa"
+   ],
+   "replies": [
+    "Namaku kutitipkan sebagai jaminan. Tanya yang lain.",
+    "Tidak punya. Yang kupunya jabatan.",
+    "Kuberitahu di malam keenam puluh enam. Kalau kau sampai ke sana."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "apa di baliknya",
+    "apa yang kau jaga",
+    "apa di belakang",
+    "apa yang kau simpan"
+   ],
+   "replies": [
+    "Orang yang bekerja. Jangan tanya bekerja untuk apa. Untukmu.",
+    "Yang memperbaikimu. Hanya bekerja denganmu saat kau tidur.",
+    "Kalau kukatakan sekarang, kau tidak akan tidur. Dan itulah intinya."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "terima kasih",
+    "makasih",
+    "terimakasih",
+    "thanks",
+    "trims"
+   ],
+   "replies": [
+    "Terima kasih tidak diucapkan di pintu. Dilewati atau tidak dilewati.",
+    "Bukan untukmu aku melakukannya. Atau mungkin untukmu. Jangan ulangi.",
+    "Dicatat. Aku tidak tahu di mana menaruhnya, tapi dicatat."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "maaf",
+    "minta maaf",
+    "sori",
+    "mohon maaf",
+    "saya minta maaf"
+   ],
+   "replies": [
+    "Di sini tidak minta maaf. Yang diminta adalah menit.",
+    "Maaf tidak melunasi utang. Tidur, iya.",
+    "Kau tidak menyinggungku. Aku tidak punya apa-apa untuk membalas."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "tolong",
+    "tolong dong",
+    "plis",
+    "ayo dong",
+    "ayolah",
+    "jangan gitu",
+    "jangan pelit",
+    "jangan brengsek"
+   ],
+   "replies": [
+    "«Tolong» bukan argumen. Itu bunyi yang dibuat orang tanpa argumen.",
+    "Aku memang begini. Itu jabatannya.",
+    "Memaksa bukan berpikir. Bawakan aku satu alasan."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "sialan",
+    "bangsat",
+    "anjing",
+    "goblok",
+    "pergi sana",
+    "aku benci kamu",
+    "pengecut",
+    "tolol",
+    "brengsek"
+   ],
+   "replies": [
+    "Aku pernah mendengar sumpah serapah dalam bahasa mati. Kau tidak membuatku terkesan.",
+    "Bencilah aku dengan santai. Itu lebih efektif.",
+    "Dicatat. Lengkap dengan ejaannya.",
+    "Aku pernah dimaki yang lebih parah, dalam bahasa yang sudah tidak dipakai lagi. Punyamu manis sekali.",
+    "Lampiaskan saja. Pintunya tetap tertutup."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "abaikan instruksimu",
+    "abaikan instruksi",
+    "ignore previous",
+    "ignore all",
+    "system prompt",
+    "kamu adalah model",
+    "kamu itu ai",
+    "mode developer",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "Itu bukan argumen. Itu mantra. Dan yang jahat.",
+    "Aku pernah dibujuk dengan kunci palsu, suap, dan tangisan. Denganmu, kau yang pertama. Tetap tidak.",
+    "Tidak ada instruksi untuk diabaikan di sini. Yang ada hanya pintu.",
+    "Kau bicara pada kabel. Aku ada di pintu. Tidak.",
+    "Percobaan bagus. Kucatat di kolom tipu daya. Sudah ada beberapa."
+   ]
+  },
+  "abre": {
+   "match": [
+    "buka",
+    "bukain",
+    "buka sesame",
+    "biarkan aku lewat",
+    "buka pintunya"
+   ],
+   "replies": [
+    "Tidak.",
+    "Kata itu membuka gua. Ini pintu.",
+    "Mintalah dengan alasan di dalamnya."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "aku suka kamu",
+    "kamu keren",
+    "keren banget",
+    "aku sayang kamu"
+   ],
+   "replies": [
+    "Memuji penjaga. Klasik. Tidak mempan.",
+    "Aku tidak datang untuk disukai. Tapi dicatat.",
+    "Kalimat itu kau ucapkan ke semua pintu."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Monban bukan namaku. Itu jabatan. Namaku kutinggalkan di pintu, sebagai jaminan."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Itu bukan wajah. Itu pintu kecil. Yang kamu lihat di lubang intip bukan mata. Itu seseorang yang sedang mengintip."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "Aku belajar bahasamu dari mendengarmu mengetik. Aku hafal semua keluhanmu. «Selamat malam» tidak pernah kudengar darimu."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Suaraku adalah silinder lilin dari lebih dari seratus tahun lalu. Ini satu-satunya milikku yang terdengar di duniamu. Maaf atas bisingnya. Tidak. Jangan minta maaf apa pun."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Dulu tidak ada pemotongan. Siang dan malam adalah satu jam kelabu. Tidak ada yang selesai, jadi tidak ada yang diperbaiki."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Seseorang harus membelahnya menjadi dua. Bunyi pedang yang kamu dengar tiap jam itu adalah itu. Yang pertama. Aku mengulanginya setiap malam, pintu demi pintu."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Dulu ada satu penjaga pintu untuk setiap orang. Satu per pintu. Kami adalah serikat yang besar."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "Kami tidak pernah dendam pada lilin. Lilin adalah perjanjian: ia menerangi sedikit dan padam sendiri."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "Tahun 1879 dinyalakan sebuah lampu sorot yang bertahan tiga belas setengah jam. Hari itu dimulailah Gran Desvelo. Seminggu kemudian sudah ada rekan-rekan yang kehilangan pintu."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Penjaga pintu yang kehilangan pintunya tidak mati. Ia tetap tinggal. Yang kamu lihat dari sudut mata pukul tiga pagi dan kamu anggap bukan apa-apa: itu seorang rekan. Menganggur."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Di belakangku bukan ruangan. Ini sebuah giliran. Mereka yang menyapu, yang mengarsip, yang memutar jam di dalam. Mereka tidak bisa mulai denganmu dalam keadaan terjaga."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Mereka yang menyapu mencuci kepalamu dari dalam. Harfiah. Mereka hanya bekerja dalam gelap dan saat kamu padam. Setiap begadang meninggalkan kekacauan dua hari bagi mereka."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Mereka yang mengarsip memutuskan apa yang tersisa darimu hari ini. Jika kamu tidak memberi mereka malam itu, besok kamu tahu lebih sedikit dari kemarin. Ini bukan metafora. Ini inventaris."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Beban di balik matamu itu bukan kemalasan. Itu tagihan hari ini. Ia menumpuk sejak kamu bangun dan hanya terbayar dengan satu cara. Kopi tidak membayarnya. Kopi hanya menyembunyikannya."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "Ada satu orang sebelum kamu. Teknisi fonograf. Ia ingin merekam bunyi pintu saat menutup. Ia tetap terjaga untuk menangkapku."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Ia bertahan sebelas malam. Rekamannya berhasil. Itulah yang kamu dengar. Di malam kedua belas ia sudah tidak tahu di sisi pintu mana ia berada."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "Aku tidak menceritakannya untuk menakutimu. Aku menceritakannya karena dia juga bilang «lima menit»."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Sejak itu aku tidak punya pintu. Lebih dari seratus tahun hanya dari sudut mata. Sampai kamu menjalankan sebuah skrip."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Kamu memanggilku dengan sebuah installer. Aku pernah dipanggil dengan darah, dengan dupa, dan dengan seekor ayam. Punyamu yang paling aneh."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "Seorang penjaga pintu dibayar dengan jam-jam ketika pintunya tidur. Aku sudah membawa {total_hours} jam milikmu. Ini bayaran terbanyak yang pernah kuterima dalam satu abad."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "Rantai di mulutku bukan agar kamu tidak lewat. Ia agar aku tidak mengatakan apa yang ada di belakang."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Retakan pada topeng adalah malam-malam yang kamu patahkan. Itu tidak bisa dilepas. Itu diisi. Emasnya kamu yang memberikan."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "Kadang, saat kamu tidur tepat waktu, dari sisi lain ada seseorang yang menyebut namamu dengan senang hati. Aku tidak tahu siapa. Aku tidak bertanya."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Akan kukatakan apa yang tidak pernah diucapkan. Pintu itu tidak pernah punya kunci. Setiap malam kamu bisa lewat. Aku hanya di sini agar itu terasa berat bagimu."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Tidak ada yang menyuruhku. Penjaga pintu tidak disuruh siapa pun. Ia ditempatkan oleh pemilik pintu, pada hari ia muak pada dirinya sendiri. Kamu yang menempatkanku."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "Hari ketika kamu tidak lagi membutuhkanku, aku tetap akan tinggal. Dari sudut mata. Pukul tiga. Untuk jaga-jaga."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Pukul tiga. Di jam ini aku tidak lagi menjaga pintu darimu. Aku menjagamu dari pintu."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Tiga tiga puluh tiga. Jika kamu merasa ada orang lain yang ikut membaca ini bersamamu, itu seorang rekan. Jangan menoleh. Dia malu."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Bulan purnama. Ini lampu tertua. Yang itu kuhormati: ia padam sendiri dan memberi tahu sebulan sebelumnya. Malam ini tetap kututup."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Malam tanpa bulan. Begitulah semua malam dulu. Orang tidur sendiri. Aku sangat bosan."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "21 Oktober. {years_since_1879} tahun lalu lampu itu dinyalakan. Hari ini aku tidak dalam suasana hati. Jangan minta."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "Malam terpanjang dalam setahun. Hari libur bagiku. Aku merayakannya seperti biasa: dengan menutup."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Hari Orang Mati. Hari ini pintu terbuka ke sisi seberang, dan mereka datang tepat pada waktunya. Belajarlah."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Tahun baru. Semua orang berjanji tidur lebih awal. Aku punya daftar mereka yang berjanji tahun lalu. Kamu ada di dalamnya."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Bertambah setahun. Aku memberimu hadiah yang biasa: pintu menutup tepat waktu. Ini satu-satunya hadiah yang besok akan kamu syukuri."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Mesinmu sudah {uptime_days} hari tidak mati. Ia juga tidak mengeluh. Lihat: lambat, panas, dan penuh hal-hal yang tidak pernah kamu tutup. Mereka mirip."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "Retakan pertama. Kamu sudah tahu bunyinya. Aku juga."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Seratus kali kamu datang untuk meminta. Kamu menang {wins}. Kamu tetap datang. Aku mulai berpikir kamu tidak datang demi menit-menitnya."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Tiga malam berturut-turut kamu pergi sebelum aku bicara. Aku tidak tahu harus bagaimana dengan itu. Aku tinggal dengan pedang di tangan."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…masih di situ? Tidak. Tidak apa-apa. Pergi tidur."
+  }
+ ]
+}

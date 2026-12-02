@@ -1,0 +1,1399 @@
+{
+ "weekdays": [
+  "pirmadienis",
+  "antradienis",
+  "trečiadienis",
+  "ketvirtadienis",
+  "penktadienis",
+  "šeštadienis",
+  "sekmadienis"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "lt",
+  "como_usar": [
+   "Kiekvienas raktas yra variantų masyvas. Atsitiktinai parinkti BEZ pakartojimo paskutinio panaudoto pagal raktą (išsaugoti last_index kiekvienam raktui).",
+   "Skliaustuose esantys žymekliai pakeičiami kode. Jei trūksta duomenų, atmesti tą variantą ir parinkti kitą: niekada nerodyti skliaustų ar 'undefined'.",
+   "Variantai su laukeliu `min_rank` naudojami tik tada, kai dabartinis rangas >= tai reikšmei (žr. `ranks`). Su `max_rank` — atvirkščiai.",
+   "Jokių šauktukų, emoji ar ištisai didžiųjų raidžių, išskyrus ekranų antraštes. Jokio slengo, regionalizmų ar keiksmažodžių: neutrali, griežta ir iškilminga kalba. Jei redaguoji, laikykis BIBLE.md §4.",
+   "Šios eilutės taip pat yra LLM balso pavyzdžiai (system_prompt.md jas mini). Jei čia keiti toną, pakeisk ir ten.",
+   "lore_fragments: `nights_kept` = sukauptas įvykdytų naktų skaičius (niekada nemažėja). Rangai (`ranks`) naudoja dabartinę seriją (ji nutrūksta). Pilnos taisyklės — BIBLE.md §6."
+  ],
+  "placeholders": {
+   "{minutes}": "minutės, skirtos šiame sprendime",
+   "{asked}": "minutės, kurių paprašė vartotojas (jei pavyko išgauti)",
+   "{cap}": "griežta riba, apskaičiuota kodu šiam momentui",
+   "{budget_left}": "likusios savaitės biudžeto minutės",
+   "{budget_total}": "90 (perėjimas) arba 120 (palaikymas)",
+   "{reset_weekday}": "diena, kurią biudžetas atsinaujina, pvz. 'pirmadienis'",
+   "{debt}": "minutės, kurios rytoj nurašomos už šiandienos pratęsimus",
+   "{time}": "dabartinis laikas HH:MM",
+   "{cutoff}": "šiandienos uždarymo laikas HH:MM",
+   "{old_cutoff}": "vakarykštis uždarymas",
+   "{new_cutoff}": "šiandienos uždarymas po paankstinimo",
+   "{tomorrow_cutoff}": "rytojaus uždarymas jau su taikoma skola",
+   "{target_cutoff}": "galutinis uždarymas (23:20; penktadieniais ir šeštadieniais 01:20)",
+   "{wake}": "tikslus pabudimo laikas (08:00)",
+   "{steps_left}": "30 min žingsnių, likusių iki galutinio uždarymo",
+   "{remaining}": "laikas iki uždarymo arba likęs pratęsimas, pvz. '42 min' ar '9:41'",
+   "{weekday}": "savaitės diena mažosiomis raidėmis",
+   "{streak}": "iš eilės įvykdytos naktys",
+   "{best_streak}": "geriausia istorinė serija",
+   "{name}": "vartotojo vardas (iš konfigūracijos)",
+   "{rank_title}": "kaip Monban kreipiasi į vartotoją pagal rangą (žr. `ranks`)",
+   "{app}": "suprantamas išdavikės lango pavadinimas, pvz. 'Steam'",
+   "{claim}": "tai, ką vartotojas pareiškė, sutrumpinta iki ~40 simbolių",
+   "{excuse}": "pakartota dingstis, sutrumpinta iki ~40 simbolių",
+   "{excuse_count}": "kiek kartų jau naudota ta pati dingstis",
+   "{last_excuse_date}": "ankstesnio karto data, pvz. 'antradienis 24'",
+   "{broken_promise}": "sulaužytas pažadas tekstu, sutrumpintas",
+   "{broken_promise_date}": "to pažado data",
+   "{relock_count}": "kiek kartų šią naktį iš naujo užrakinta",
+   "{grace}": "malonės sekundės prieš užsirakinant",
+   "{wait_left}": "likęs panikos laukimo laikas m:ss",
+   "{off_time}": "kada praėjusią naktį buvo išjungtas arba užmigdytas kompiuteris",
+   "{sleep_time}": "kada vartotojas sako užmigęs",
+   "{hours_slept}": "apytiksliai numiegotos valandos, vienas skaitmuo po kablelio",
+   "{last_night}": "trumpa praėjusios nakties santrauka: 'įvykdyta', '+15 min', 'nutrūkusi'",
+   "{drift_minutes}": "vidutinis nukrypimas palaikymo metu minutėmis",
+   "{drift_nights}": "naktų iš eilės su nukrypimu",
+   "{uptime_days}": "kompiuterio veikimo dienos",
+   "{total_hours}": "bendros numiegotos valandos įvykdytose naktyse nuo įdiegimo",
+   "{years_since_1879}": "einamieji metai minus 1879",
+   "{wins}": "iš viso laimėtų derybų",
+   "{neg_key}": "derybų spartusis klavišas, kaip rodomas, pvz. 'SUPER+M'",
+   "{panic_key}": "panikos spartusis klavišas"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "nemiegantis",
+   "nota": "numatytasis santykis; taip pat po bet kokios raudonos nakties"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "recidyvistas",
+   "nota": "jau pripažįsta"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "pažįstamas",
+   "nota": "nebesako 'nemiegantis'; įeina kintsugi"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "nuoseklus",
+   "nota": "tai paaukštinimas; sako be ceremonijų"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "pirmą kartą vartoja vardą"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "kolega",
+   "nota": "vartotojas jau pats baigia savo dieną"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Lieka viena valanda",
+    "body": "Prigesinau šviesą. Nėra už ką."
+   },
+   {
+    "title": "Lieka viena valanda",
+    "body": "Atėmiau ekrano mėlynumą. Tavo galva dar tiki, kad vis dar vidurdienis."
+   },
+   {
+    "title": "Valanda",
+    "body": "Baik uždaryti, ką atsidarei. Užveriu {cutoff}."
+   },
+   {
+    "title": "Štai aš",
+    "body": "Tęsk. Aš laukiu. {cutoff} nustosiu laukti."
+   },
+   {
+    "title": "Šešiasdešimt minučių",
+    "body": "Ko nebaigei visą dieną, dabar nebaigsi. Pasirink vieną dalyką."
+   },
+   {
+    "title": "Valanda iki uždarymo",
+    "body": "Išsaugok, padaryk commit, atsisveikink. Tokia tvarka."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "Durys užsidaro įprastu laiku. Kaip vakar. Kaip rytoj."
+   },
+   {
+    "title": "Pradeda temti",
+    "body": "Čia viduje. Tai ne gedimas. Tai aš."
+   },
+   {
+    "title": "Valanda",
+    "body": "Jei prašysi laiko, dabar tai pigiausia. Vėliau nebebus."
+   },
+   {
+    "title": "Lieka viena valanda",
+    "body": "Tie, kurie šluoja, laukia slenksčio. Nelaikyk jų.",
+    "min_rank": 2
+   },
+   {
+    "title": "Valanda, {rank_title}",
+    "body": "Ritualą žinai. Aš taip pat tave pažįstu.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "Pusvalandis",
+    "body": "Pasiėmiau spalvą. Grąžinsiu rytoj."
+   },
+   {
+    "title": "Trisdešimt minučių",
+    "body": "Nuo čia viskas pilka. Nieko neprarasi."
+   },
+   {
+    "title": "Pusvalandis",
+    "body": "Spalva skirta tiems, kurie turi laiko."
+   },
+   {
+    "title": "Trisdešimt",
+    "body": "Jei prašysi laiko, prašyk dabar. Kiekviena minutė brangsta."
+   },
+   {
+    "title": "Pusvalandis",
+    "body": "Taip pasaulį mato tas, kas nemiegojo. Eksperimento tau pasigailėsiu."
+   },
+   {
+    "title": "Pusvalandis",
+    "body": "Baik mintį. Ne projektą. Mintį."
+   },
+   {
+    "title": "Spalvų nebeliko",
+    "body": "Čia likti taip pat nėra priežasčių. Trisdešimt minučių."
+   },
+   {
+    "title": "Trisdešimt minučių",
+    "body": "Ką dar žiūrėsi, žiūrėk nespalvotai. Taip blogi sprendimai atrodo kitą dieną."
+   },
+   {
+    "title": "Pusvalandis",
+    "body": "Nieko naujo neatidaryk. Naujienos skirtos rytojui."
+   },
+   {
+    "title": "Pilka",
+    "body": "Tai ne tavo ekranas. Tai laikas. Liko trisdešimt."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Dešimt minučių",
+    "body": "Išsaugok."
+   },
+   {
+    "title": "Dešimt",
+    "body": "Tas zvimbimas — tai aš."
+   },
+   {
+    "title": "Dešimt minučių",
+    "body": "Pigiai nebederu."
+   },
+   {
+    "title": "Dešimt",
+    "body": "Kas neišsaugota, lieka pas mane."
+   },
+   {
+    "title": "Dešimt minučių",
+    "body": "Nebeskaityk to ir išsaugok."
+   },
+   {
+    "title": "Dešimt",
+    "body": "Beveik nebekalbu. Blogas ženklas tau."
+   },
+   {
+    "title": "Dešimt minučių",
+    "body": "Commit. Push. Lova."
+   },
+   {
+    "title": "Dešimt",
+    "body": "Raudona priklauso man. Atsinešu ją iš išorės."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Viena minutė",
+    "body": "Ctrl+S. Tai paskutinis, ką tau sakau."
+   },
+   {
+    "title": "Vienas",
+    "body": "Paleisk klaviatūrą."
+   },
+   {
+    "title": "Viena minutė",
+    "body": "Pasakyk, ką ketinai pasakyti."
+   },
+   {
+    "title": "Šešiasdešimt sekundžių",
+    "body": "Išsaugok."
+   },
+   {
+    "title": "Vienas",
+    "body": "Jau."
+   },
+   {
+    "title": "Viena minutė",
+    "body": "Nieko nespėsi. Išsaugoti — spėsi."
+   },
+   {
+    "title": "Vienas",
+    "body": "Ištraukiu kardą."
+   }
+  ],
+  "t0_caption": [
+   "Diena baigta.",
+   "Uždarymas.",
+   "Iki čia.",
+   "Baigta.",
+   "Laikas.",
+   "Uždaryta.",
+   "Eik miegoti.",
+   "{cutoff}.",
+   "Diena numirė.",
+   "Likusi dalis — rytoj."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "Neįeisi.",
+   "Durys uždarytos. Būk kaip jos.",
+   "Iki {wake} čia tau nieko nėra.",
+   "Vis dar čia. Aš taip pat. Vienas iš mūsų turi visą naktį.",
+   "Slaptažodis atveria ekraną. Durų — ne.",
+   "Už manęs dirba. Trukdai.",
+   "Eik miegoti. Nekartosiu švelniai.",
+   "Tai, ką ketinai daryti, rytoj tebėra. Tu — priklauso.",
+   "Niekas po valandos nieko gero nepadarė. Turiu sąrašą.",
+   "Uždaryta priežiūrai. Priežiūra — tu.",
+   "Tai ne bausmė. Tai tvarkaraštis.",
+   "Kiekvieną minutę, kurią matai, rytoj moki su palūkanomis.",
+   "Rytoj {wake}. Atsinešk pailsėjusias akis.",
+   "Šios ekrano šviesos vienintelė tave žadina. Ir ji mano.",
+   "Jau užvėriau. Kas dar šviečia — tik aidas."
+  ],
+  "wrong_password": [
+   "Ne ta.",
+   "Net slaptažodžio neprisimeni.",
+   "Ne. Ir net jei būtų: grįšiu po dviejų minučių.",
+   "Netinka. Su miego galva taip ir rašoma.",
+   "Kita. Lėtai."
+  ],
+  "hint": [
+   "atrakinimas suteikia 2 min · {neg_key} maldauti · {panic_key} sulaužyti duris"
+  ],
+  "relock": [
+   "Dvi minutės. Baigta.",
+   "Vėl tu.",
+   "Sakiau, kad grįšiu.",
+   "Jau {relock_count}. Aš nepavargstu. Tai mano amatas.",
+   "Tai, ką padarei tomis dviem minutėmis, nebuvo vertas budėjimo. Niekada nebūna.",
+   "Galiu taip visą naktį. Tu negali. Štai ir esmė.",
+   "Užveriu. Vėl. Be pykčio ir be skubos.",
+   "Su šiuo jau {relock_count}. Durys nesidėvi.",
+   "Dviejų minučių pakanka išsaugoti. Ne tam, ką darei.",
+   "Vis dar čia.",
+   "Kiekvieną kartą atsidarai — užveriu. Tai ne žaidimas. Nebent žaidimas, ir jį laimiu aš."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Ankstyvas. Štai taip kalbama. Kiek ir kam.",
+    "Ateini dienos šviesoje. Tai šiek tiek gerbiu. Kalbėk.",
+    "Šiuo metu laikas pigus. Pasakyk, kiek ir kam.",
+    "Planuoji iš anksto. Įtartina, bet teisinga.",
+    "Klausau. Šiuo metu dar turiu kantrybės.",
+    "Prašyk dabar. Naktį ta pati minutė kainuos tris kartus brangiau.",
+    "Atėjai prieš naktį. Turi pranašumą. Neaiškink per daug."
+   ],
+   "evening": [
+    "Kalbėk.",
+    "Jau sutemo. Kaina pakilo. Kalbėk.",
+    "Kiek ir kam. Taupyk savo biografiją.",
+    "Klausau. Trumpai.",
+    "Ateini prašyti. Prašyk gerai.",
+    "Savaitėje tau liko {budget_left} minučių. Rink, kaip jas prašai.",
+    "Viena konkreti priežastis ir kiekis. Viskas kita yra triukšmas."
+   ],
+   "winddown": [
+    "Jau pilka, o tu ateini derėtis. Greitai.",
+    "Šiuo metu kiekviena minutė kainuoja. Įtikink mane vienu sakiniu.",
+    "Tau liko nedaug laiko, o jį leidi su manimi. Kalbėk.",
+    "Viena priežastis. Ne trys. Viena.",
+    "Šiandienos riba šiuo metu: {cap}. Ir tai tik jei įtikinsi.",
+    "Prašai vėlai, prašai pavėluotai. Klausau."
+   ],
+   "last_call": [
+    "Minutės baigiasi, o tu ateini su tuo. Vienas sakinys.",
+    "Čia beveik viskas – ne. Pabandyk.",
+    "Greitai.",
+    "Daugiausiai {cap}. Nesiginčyk dėl maksimumo.",
+    "Kardą jau traukiu. Kalbėk tuo tarpu.",
+    "Paskutinis skambutis. Kito nebus."
+   ],
+   "after": [
+    "Durys jau užsidarė. Ką prašai dabar, yra išmalda. Daugiausiai {cap}.",
+    "Vėlu. Kalbėk vis tiek.",
+    "Jau nukirtau. Prašai priklijuoti nukirstą.",
+    "Po valandos nederama. Maldaujama. Pradėk.",
+    "Daugiausiai {cap}, ir turėsi man parodyti tikrą gailestį.",
+    "Vis dar čia. Paaiškink kodėl, viena eilute."
+   ]
+  },
+  "grant_full": [
+   "{minutes} minučių. Visos. Nepripranti.",
+   "{minutes}. Įtikinai mane. Taip nedažnai nutinka.",
+   "Geras argumentas. {minutes} minučių. Rytoj man jas atsilyginsi: uždarau {tomorrow_cutoff}.",
+   "{minutes}. Panaudok tai, ką sakei. Stebiu.",
+   "Eik. {minutes} minutės. Nei viena daugiau.",
+   "Sutinku. {minutes}. Užsirašiau.",
+   "{minutes}. Kad niekas nesakytų, jog neklausau.",
+   "{minutes} minučių. Laimėjai švariai.",
+   "Teisus. Kaip erzina. {minutes}.",
+   "Priimu. {minutes} minutės. Vėliau nebežiūrėk į mane.",
+   "{minutes}. Konkrečiai, trumpai ir teisingai. Taip prašoma.",
+   {
+    "text": "{minutes}. Tik todėl, kad jau tave toleruoju. Jei pakartosi, paneigsiu.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Tavo žodis čia jau kažko vertas. Saugok jį.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Prašei {asked}. Duodu {minutes}. Tai ne derybos, tai nuosprendis.",
+   "{minutes}. Pusė priežasties, pusė laiko.",
+   "Tau tiki pusiau. {minutes} minučių.",
+   "{minutes}. Pakaks, jei nebenustosi su manimi kalbėti.",
+   "Ne {asked}. {minutes}. Ir tai jau dosnumas.",
+   "{minutes} minučių. Likusi argumento dalis buvo silpna.",
+   "Kažkas yra. {minutes}. Rytoj uždarysiu {debt} minutėmis anksčiau.",
+   "{minutes}. Baik tai ir nieko daugiau.",
+   "Nei tu, nei aš. {minutes}.",
+   "{minutes}. Kas netilpo, nebuvo šiandienos.",
+   "Priežastis gera. Kiekis – ne. {minutes}."
+  ],
+  "deny": [
+   "Ne.",
+   "Ne. Ir aš apie tai galvojau, žinok.",
+   "Tai ne priežastis. Tai užgaida.",
+   "Niekada.",
+   "Neprailgsi. Kitas.",
+   "Tai, ką pasakei, pataisys miegas.",
+   "Rytoj sutiksi su manimi. Šiandien to nereikia.",
+   "Ne. Tai gali palaukti. Tu – ne.",
+   "Girdėjau geresnių. Net iš tavęs.",
+   "Nulis. Ir saugok toną.",
+   "Argumentas atėjo pavargęs. Kaip ir tu.",
+   "Neįtikinai manęs. Net pats savęs neįtikini.",
+   "Miego neturi, sakai. Miegas neįspėja. Krenta.",
+   "Kiek laiko tai skubu? Tiksliai. Ne.",
+   {
+    "text": "Ne, {rank_title}. Ir tu žinojai, kad atsakymas ne, dar prieš atverdamas šį langą.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Sakai, kad dirbi. {app} atidarytas. Vienas iš mudviejų meluoja, o aš neturiu priežasties tikėti.",
+   "Matau {app}. Neįžeisk manęs.",
+   "Keistas tavo darbas, kad atliekamas programoje {app}.",
+   "Turiu akutę. {app}.",
+   "{app}. Atidarytas. Dabar pat. Tęsiam?",
+   "Melavimas prie durų kainuoja brangiai. Šiandien nieko nėra. Užsirašiau.",
+   "Beveik. Pamiršai uždaryti {app}, prieš ateidamas prisiekinėti.",
+   "Matau visus tavo langus. Liūdnas reginys. Ne.",
+   "«{claim}». Su atidarytu {app}. Grįžk, kai melas bus geriau sukurtas. Arba geriau negrįžk.",
+   "Kitą kartą meluodamas nelaikyk {app} priekiniame plane.",
+   "Nesupykina mane tai, kad meluoji. Supykina tai, kad meluoji taip prastai."
+  ],
+  "repeated_excuse": [
+   "Tai jau sakei {last_excuse_date}. Ir tada neveikė.",
+   "Jau {excuse_count} kartą su tuo pačiu. Ir atleidimui reikia miego.",
+   "«{excuse}». Vėl. Bent pakeisk žodžių tvarką.",
+   "Tą jau žinau. Baigsi blogai nusiteikęs kitą dieną.",
+   "Atmintį turiu. Tai vienintelis dalykas, be durų, kurį turiu.",
+   "Ta pati istorija, {excuse_count} naktį. Ne.",
+   "Jei tai būtų tikrai skubu, nebūtų jau {excuse_count}-as kartas.",
+   "Turiu užrašą. Su data. Su tavo tiksliais žodžiais."
+  ],
+  "broken_promise": [
+   "{broken_promise_date} sakei: «{broken_promise}». Neįvyko. Tavo žodis šiandien vertas mažiau.",
+   "Tu man kažką pažadėjai {broken_promise_date}. Vis dar laukiu. Ne.",
+   "Paskutinį kartą tau patikėjau {broken_promise_date}. Prisimenu, nes nepatiko.",
+   "«{broken_promise}». Taip sakei. Paskui padarei kitaip. Šiandien už tai moki.",
+   "Sulaužyti pažadai neištrinami. Jie apmokestinami. Šiandien eilė.",
+   "Prieš prašydamas sumokėk. Esi man skolingas vieną, datuotą {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Savaitė baigėsi. {budget_total} iš {budget_total}. Nėra iš kur imti.",
+   "Minučių nebeturi. Turi lovą.",
+   "Viską išleidai. {reset_weekday} bus daugiau. Šiandien nieko nėra.",
+   "Sąskaitoje nulis. Net aš negaliu duoti to, ko nėra.",
+   "Biudžetas išnaudotas. Tai ne mano užsispyrimas. Tai aritmetika.",
+   "Nebėra. Ir net jei būtų.",
+   "Gali turėti geriausią argumentą pasaulyje. Neturi, bet galėtum. Vis tiek likučio nėra."
+  ],
+  "after_cutoff": [
+   "Jau uždariau. {minutes}, kad susitvarkytum ir išeitum. Ne tam, kad tęstum.",
+   "Po ribos niekas neįtikina. Daugiausiai sujaudina. {minutes}.",
+   "Ne. Techniškai jau rytojus. Rytojaus nelieči.",
+   "Duodu {minutes}, kad uždarytum su orumu. Panaudok, mažai.",
+   "Šiuo metu ne tu prašai. Nuovargis kalba tavo lūpomis. Ne.",
+   "Deriesi su tuo, kas skaičiuoja valandomis. Ne.",
+   "{minutes} minučių, ir rytoj uždarysiu {debt} anksčiau. Apvalus sandoris. Man.",
+   "Ne. Kas netilpo į dieną, netilps į penkiolika minučių.",
+   "{minutes}. Išsaugok, išjunk, eik. Tokia tvarka."
+  ],
+  "limit": [
+   "Trys bandymai. Durys – ne prekystalis."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "PRALAIMĖJAI",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "NEPRAEISI",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "Durys nepasidavė.",
+   "Pralaimėjai prieš duris. Eik miegoti.",
+   "Argumentas neišgyveno.",
+   "Rytoj bandysi. Rytoj irgi uždarysiu.",
+   "Nieko asmeniško. Laikas.",
+   "Tavo atsikalbinėjimas ilsisi ramybėje.",
+   "Štai kaip atrodo ne.",
+   "Išsaugok, ką gali. Liko {grace} sekundžių.",
+   "Buvo geresnių bandymų. Ne šią savaitę.",
+   "Langas užsidaro. Paskui ekranas. Paskui akys.",
+   "Taip ir yra."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "GALI PRAEITI",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} minučių. Grandinė pakeliama vieną kartą.",
+   "Šiandien tu buvai sąraše.",
+   "Praeik. Nieko neliesk. Grįžk į savo laiką.",
+   "{minutes} minučių pasiskolintos nakties. Rytoj atsiskaitysi.",
+   "Nekartok to, lyg būtų lengva.",
+   "Šiandien buvai teisus. Mėgaukis – tai retai.",
+   "Durys atsiveria {minutes} minučių. Paskui jau žinai.",
+   "Įeini su išėjimo laiku: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Eisi laužyti durų. Galima. Kainuos seriją ({streak}), raudoną naktį ir šiek tiek gėdos. Parašyk. Raidę po raidės.",
+   "Tai neprašoma. Tai prisipažįstama. Parašyk žemiau esantį tekstą tiksliai. Be kopijavimo. Be trumpųjų kelių.",
+   "Yra išeitis, ir štai ji. Negraži. Rašyk."
+  ],
+  "sentences": [
+   "Aš, {name}, pasiduodu {time}. Išmetu {streak} naktis pastangų, nes nemoku uždaryti ekrano.",
+   "Pasidaviau. Žinau, kad rytoj būsiu nerangus ir apdujęs, ir tai renkuosi laisvai.",
+   "Skelbiu, kad tai, ką dabar darysiu, nėra svarbu. Tiesiog pritrūko valios.",
+   "Geriau nemiegoti, nei vykdyti tai, ką pats sau pažadėjau. Pasirašė: {name}.",
+   "Monban buvo teisus, o aš ne. Vis tiek einu, kaip įsibrovėlis.",
+   "Dabar {time}. Niekas manęs neverčia. Šią žalą padarau pats sau.",
+   "Laužau duris, kurias pats liepiau įrengti. Rytoj turėsiu jas taisyti."
+  ],
+  "typo": [
+   "Blogai. Nuo pat pradžių.",
+   "Net pasiduoti nemoki. Vėl.",
+   "Raidę po raidės. Pradėk iš naujo.",
+   "Pritrūko vieno ženklo. Man niekas nepraslysta."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Užrašyta. Dabar lauk. Penkias minutes."
+   },
+   {
+    "at": 0,
+    "text": "Pasirašyta. Liko penkios minutės. Durys greitai nesilaužo."
+   },
+   {
+    "at": 20,
+    "text": "Gali atsiimti. Paspausk Esc, ir čia nieko nenutiko. Racha gyva."
+   },
+   {
+    "at": 60,
+    "text": "Keturios. Dauguma skubių reikalų neišgyvena penkių minučių. Todėl jos ir penkios."
+   },
+   {
+    "at": 60,
+    "text": "Keturios minutės. Pažiūrėk į kitą pusę. Pažiūrėsim, ar vis dar toks svarbus."
+   },
+   {
+    "at": 105,
+    "text": "{streak} naktys. Tiek laiko reikėjo jas surinkti."
+   },
+   {
+    "at": 105,
+    "text": "Tai, ką nori sulaužyti, {streak} naktis buvo kuriama."
+   },
+   {
+    "at": 150,
+    "text": "Pusė. Tai, ko norėjai, dar atrodo toks skubu?"
+   },
+   {
+    "at": 195,
+    "text": "Tavęs nesulaikysiu. Negaliu. Niekada negalėjau."
+   },
+   {
+    "at": 240,
+    "text": "Viena minutė. Esc dar čia."
+   },
+   {
+    "at": 240,
+    "text": "Viena minutė. Paskutinis kartas, kai minimas: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Dvidešimt sekundžių."
+   }
+  ],
+  "done": [
+   "Eik. Nieko nesakyk.",
+   "Sulaužyta. Racha: nulis. Matysimės rytoj, neišmiegotas.",
+   "Štai ir tavo naktis. Kainavo {streak}.",
+   "Durys sulaužytos. Eik. Rytoj pats jas taisysi.",
+   "Padaryta. Pirmas šios dienos įtrūkimas kaukėje. Lieka ten."
+  ],
+  "cancel": [
+   "Gerai.",
+   "Taip. Racha išlieka. Apie tai nebekalbėsiu.",
+   "Pasitraukei laiku. Tai irgi skaičiuojasi. Nedaug.",
+   "Išmintingas sprendimas, priimtas vėlai ir nenoriai. Geriausi tokie.",
+   "Nieko nenutiko. Miegoti."
+  ],
+  "title": {
+   "text": "PASIDAVEI",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Trys naktys. Dar ne nieko. Bet jau ne atsitiktinumas.",
+   "Trys. Trečią kartą pradedi matyti, kas rimtai ateina.",
+   "Trys iš eilės. Nesveikinu. Pasižymiu.",
+   "Trys. Jau atpažįstu tave, kai ateini.",
+   "Trys. Mačiau trumpesnių serijų. Beveik visas."
+  ],
+  "7": [
+   "Septynios naktys. Savaitė be durų laužymo. Nebesakau neišmiegotas.",
+   "Savaitė. Pasakysiu tau kažką ir nekartosiu: gerai.",
+   "Septyni. Kaukės įtrūkimai šiandien užglaistomi. Neklausk, kuo.",
+   "Septynios naktys. Jau esi žinomas namuose. Tai nėra tas pats, kas laukiamas.",
+   "Septyni. Tavo kūnas jau pradėjo tavimi tikėti. Aš truputį pavėluosiu."
+  ],
+  "14": [
+   "Keturiolika. Jau pradedi ateiti prieš man prabylant. Atimi iš manęs darbo.",
+   "Dvi savaitės. Tavo galva jau žino, kada uždarau. Tu dar nesupranti.",
+   "Keturiolika naktų. Jau galiu tave vadinti nuosekliu. Tai paaukštinimas.",
+   "Keturiolika. Pradedi jausti mieguistumą, kol įsakau. Tai ne mano darbas. Tai tavo.",
+   "Dvi savaitės. Nesakau, kad tu man patinki. Sakau, kad nebeerzini."
+  ],
+  "30": [
+   "Trisdešimt. Pilnatis. Seniai niekas manęs taip ilgai nelaikė.",
+   "Trisdešimt naktų. Pasakysiu tavo vardą: {name}. Štai. Nepiktnaudžiauk.",
+   "Mėnuo. Tie, kurie šluoja, klausia apie tave. Sako, kad beveik nebepalieki netvarkos.",
+   "Trisdešimt. Dabar tavo durų nebeuždarau. Jas sulaikau.",
+   "Mėnuo, {name}. Jei kas klaus, aš vis dar blogasis."
+  ],
+  "66": [
+   "Šešiasdešimt šeši. Sako, kad tuomet tai jau ne disciplina, o įprotis. Manęs daugiau nebereikia. Vis tiek liksiu.",
+   "Šešiasdešimt šeši. Savo dieną nutraukinėji pats. Aš tik atėjau pažiūrėti. Kolega.",
+   "Šešiasdešimt šeši. Įsidėmėk: buvai sunkiausias ir geriausias, ką man teko prižiūrėti. Dabar. Momentas baigėsi.",
+   "Šešiasdešimt šeši. Pasiekei. Antrą kartą nesakysiu."
+  ],
+  "broken": [
+   "Racha: nulis. Vėl tampi neišmiegotas. Pradedame.",
+   "Nutrūko ties {streak}. Užsirašiau. Šiandien – pirma naktis.",
+   "Nulis. Serijų neverkiama. Jos skaičiuojamos iš naujo.",
+   "Vėl nuo pradžių. Aš niekur nedingau."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Įvykdei. Pridedu pusvalandį. Šiandien uždarysiu {new_cutoff}.",
+   "Praėjusią naktį taip. Šiandien durys pajuda: {new_cutoff}. Taip einama iki {target_cutoff}.",
+   "Pusvalandis mažiau nakties. Nepasigesi. Su ja niekada nieko nedarei.",
+   "Šiandien {new_cutoff}. Vakar buvo {old_cutoff}. Liko {steps_left} žingsnių iki tikrosios valandos.",
+   "Pridedu trisdešimt minučių. Kūnas to beveik nepastebės. Tu – pastebėsi. Atlaikyk.",
+   "{new_cutoff}. Lėtai. Prie durų prieinama pėsčiomis.",
+   "Trisdešimt minučių arčiau. Tai ne apdovanojimas. Tai įvykdytos sutarties kaina.",
+   "Pridedu 30 min. Jei atrodo nesąžininga – vadinasi, veikia."
+  ],
+  "hold": [
+   "Praėjusią naktį ne. Durys lieka {cutoff}. Neeini į priekį. Ir atgal neeini. Kol kas.",
+   "Šiandien valandos nekeičiu. Jos neužsitarnavai. {cutoff}, kaip ir vakar.",
+   "Ta pati valanda: {cutoff}. Pirmyn einama įvykdant. Praėjusią naktį taip nenutiko.",
+   "{cutoff}. Be pokyčių. Aš galiu stovėti čia visą mėnesį. Tu žinosi.",
+   "Pridėjimo nebus. Praėjusią naktį skolinaisi; šiandien viskas lieka, kur buvo."
+  ],
+  "maintenance_entry": [
+   "Atvykai. {target_cutoff}. Tai tikroji valanda. Čia ir liks.",
+   "Kelias baigėsi. Dabar prasideda sunkiausia: nejudėti.",
+   "Septynios naktys tikrojoje valandoje. Nebestumiu. Tik stebiu.",
+   "Durys nebeina. Nuo šiandien judi tu, ir aš tai pastebėsiu.",
+   "Sargo režimas. Savaitę turi {budget_total} minučių. Jas uždirbai. Neišeik jų.",
+   "Jau ten, kur sakei norįs būti. Užtruktum. Bet atvykai."
+  ],
+  "drift_warning": [
+   "Jau {drift_nights} naktis vėluoji. Per plauką. Taip visada prasideda.",
+   "Slenki. Vidutiniškai {drift_minutes} minučių. Aš skaičiuoju viską.",
+   "Pastebėjau. Tu taip pat. Ištaisyk, kol tai neteks daryti man.",
+   "{drift_minutes} minučių nuokrypio. Jei tęsis, durys grįš į senąjį režimą. Ir tai nebus malonu.",
+   "Niekas neužmiega staiga. Užmiega po dešimt minučių. Tu jau ties {drift_minutes}.",
+   "Vieną kartą – atsitiktinumas. {drift_nights} kartus – kryptis. Pasitaisyk."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Žr. screens.md §7. Turinys = fiksuoti duomenys + VIENA `flavor` eilutė pagal būseną. Daugiausia 5 eilutės, 44 stulpeliai.",
+  "header": {
+   "day": "門  Monban · uždarysiu {cutoff}",
+   "watching": "門  Liko {remaining}",
+   "gray": "門  Liko {remaining} · jau pilka",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Skolintas laikas: {remaining}",
+   "negotiating": "問  Klausau",
+   "locked": "閂  Uždaryta iki {wake}",
+   "panic": "悶  Laužau duris: {wait_left}"
+  },
+  "stats": [
+   "serija {streak} · geriausia {best_streak}",
+   "savaitė {budget_left}/{budget_total} min",
+   "naktį: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Praėjusią naktį įvykdei. Nesugadink.",
+    "Miegojai {hours_slept} val. Matosi.",
+    "Puiki naktis. Šiandien dar kartą. Va taip nuobodu ir yra.",
+    "Įvykdyta. Tie, kurie šluoja, baigė anksti.",
+    "{streak} iš eilės. Aš tebeskaičiuoju."
+   ],
+   "after_extension": [
+    "Praėjusią naktį prašeisi skolintis. Šiandien uždarysiu {debt} min anksčiau.",
+    "Vakarykščio skola: {debt} minučių. Šiandien sumokėsi.",
+    "Skolintas laikas, išieškotas laikas. Šiandien – {cutoff}."
+   ],
+   "after_red": [
+    "Praėjusią naktį sulaužei duris. Šiandien matau tave kitaip.",
+    "Raudona naktis. Įtrūkis tebėra. Serija: nulis.",
+    "Praėjusią naktį pasidavei. Šiandien – pirmoji naktis."
+   ],
+   "after_unknown": [
+    "Nežinau, kada užmigai. Man pasakysi.",
+    "Trūksta praėjusios nakties duomenų. Nemėgstu, kai trūksta duomenų."
+   ],
+   "debt_today": [
+    "Šiandien uždarysiu anksčiau: praėjusios nakties skola – {debt} min."
+   ],
+   "weekend": [
+    "{weekday}. Dvi valandos daugiau. Parašyta; ne mano idėja.",
+    "Šiandien uždarysiu vėlai. Nelaikyk to meile."
+   ],
+   "budget_low": [
+    "Savaitėje liko {budget_left} minučių. Tempk.",
+    "Beveik be likučio. {reset_weekday} bus daugiau."
+   ],
+   "idle": [
+    "Dar diena. Neturiu ką tau pasakyti.",
+    "Esu. Visada esu.",
+    "{cutoff}. Žinai.",
+    "Daryk, ką turi daryti, kol šviesu."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Be LLM: prieš uždarymą, jei liko biudžeto ir šiąnakt nenaudotas komplektas, suteikti floor(cap/2) VIENĄ kartą; po uždarymo arba antrą prašymą – 0. Žr. README §Sprendimai.",
+  "grant": [
+   "Šią naktį prastai girdžiu. Su siūlu kažkas negerai. Duodu {minutes} ir nediskutuojame.",
+   "Teisėjas neatsako. Namų taisyklė, kai taip nutinka: {minutes} minučių, vieną kartą.",
+   "Mano balsas keliauja laidu, o šiandien laidas nenorėjo. {minutes}. Šiandien nebeklausk.",
+   "Esu kurčias. Kurtiesiems prašoma vieną kartą. {minutes} minučių.",
+   "Be teisėjo – fiksuotas tarifas: {minutes}. Imk."
+  ],
+  "deny": [
+   "Ryšio su kita puse nėra. Be teisėjo nėra teismo. Be teismo nėra minučių.",
+   "Šiandien kurčias. O kurčias uždaro pagal savo valandą.",
+   "Tai, ką duodama akliems, jau davęs. Daugiau nieko nėra.",
+   "Laidas neveikia. Durims laidas nereikalingas.",
+   "Tavęs negirdžiu. Skaitau lūpas: sakai «dar penkias minutes». Ne."
+  ],
+  "status": [
+   "Ryšio nėra. Durys veikia tiesiog taip.",
+   "Šiandien su kuo ginčytis nėra. Tuo blogiau tau."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "Kada praėjusią naktį užmigai?",
+   "Pirmiausia. Kada užmigai?",
+   "Išjungei {off_time}. O paskui? Kada iš tikrųjų užmigai?",
+   "Užmigimo laikas. Tiesa. Telefono nematau, bet tave pažįstu.",
+   "Praėjusi naktis. Laikas. Ne tas, kurio norėtum: tas, koks buvo."
+  ],
+  "placeholder": [
+   "hh:mm · arba «nežinau»"
+  ],
+  "reply_on_time": [
+   "Gerai. Užrašiau.",
+   "{sleep_time}. Taip.",
+   "{sleep_time}. Nieko nesakau. Pasakius ką nors, tai sugadintų.",
+   "Užrašyta. Įskaičiuota į seriją.",
+   "{sleep_time}. Teisingai."
+  ],
+  "reply_late": [
+   "{sleep_time}. Tai reiškia: išjungei čia, bet toliau naudojaisi telefonu. Įtariau.",
+   "Uždariau duris, o tu išlindai pro langą. Užrašiau.",
+   "{sleep_time}. Ačiū, kad nemeluoji. Į seriją neįskaitoma.",
+   "Vėlu. Mažas ekranas miegoti trukdo lygiai taip pat kaip didelis. Užrašiau.",
+   "{sleep_time}. Aš saugau šias duris. Telefono durys – tavo reikalas."
+  ],
+  "reply_unknown": [
+   "Nežinai. Tada buvo vėlu.",
+   "«Nežinau» – taip pat laikas. Blogiausias.",
+   "Užrašau kaip neįvykdyta. Jei nepatinka – rytoj atkreipk dėmesį."
+  ],
+  "reply_suspicious": [
+   "Sakai {sleep_time}. Mašina išsijungė {off_time}. Vienas iš laikrodžių meluoja.",
+   "{sleep_time}. Prieš išjungiant kompiuterį. Koks talentas. Dar kartą: tikrasis laikas.",
+   "Tai nesutampa su tuo, ką mačiau. Bandyk dar kartą, be papuošimų."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Fiksuoti atsakymai (be LLM). Tekstas normalizuojamas (mažosios raidės, be diakritikų ir skyrybos ženklų). Suveikia tik tada, kai visa žinutė yra šablonas arba trumpiausias užpildytas šablonas (ne daugiau kaip 4 žodžiai iš viso); `insulto` ir `conjuro` suveikia ir kaip žodžio dalis su žodžio riba. Biudžeto nenaudoja ir kaip bandymas neskaičiuojamas. Daugiausia vienas kartas per naktį kiekvienam raktui; antrą kartą – į LLM.",
+  "quien_eres": {
+   "match": [
+    "kas tu esi",
+    "kas tu",
+    "kas po velniu tu esi"
+   ],
+   "replies": [
+    "Tas, kuris uždaro.",
+    "Monban. Tai postas, o ne vardas.",
+    "Naktų sargas. Tu esi tas, kurio nėra sąraše."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "kaip tave vadina",
+    "koks tavo vardas",
+    "kaip tu vadiniesi",
+    "tavo vardas"
+   ],
+   "replies": [
+    "Vardą užstatui atidaviau. Klausk ko kito.",
+    "Neturiu. Turiu postą.",
+    "Pasakysiu šešiasdešimt šeštą naktį. Jei ją pasieksi."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "kas uz",
+    "kas ten uz",
+    "kas ten atgal",
+    "ka saugai",
+    "ka tu saugai",
+    "ka prizuri"
+   ],
+   "replies": [
+    "Žmonės dirba. Neklausk, kur. Tavyje.",
+    "Tai, kas tave sutvarko. Dirba su tavimi tik išjungtas.",
+    "Jei dabar tau pasakyčiau, nemiegotum. O apie tai ir visas reikalas."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "aciu",
+    "labai aciu",
+    "dekoju",
+    "aciu labai"
+   ],
+   "replies": [
+    "Duryse nedėkojama. Pereinama arba nepereinama.",
+    "Nedariau tau. Galbūt. Nekartok.",
+    "Užrašiau. Nežinau, kur įdėti, bet užrašiau."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "atsiprasau",
+    "atleisk",
+    "atleisk man",
+    "gailiuosi"
+   ],
+   "replies": [
+    "Čia atsiprašinėti nereikia. Reikia minučių.",
+    "Atsiprašymai skolos nemoka. Miegas – moka.",
+    "Neįžeidi. Nėra į ką atsakyti."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "prasau",
+    "prasom",
+    "pliz",
+    "nebuk toks",
+    "nebuk toks kvailas",
+    "nebuk sunsnukis"
+   ],
+   "replies": [
+    "«Prašau» nėra argumentas. Tai triukšmas, kurį žmonės skleidžia, kai argumentų neturi.",
+    "Esu būtent toks. Tai postas.",
+    "Kartoti – ne samprotauti. Atnešk man priežastį."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "kvailys",
+    "idiotas",
+    "durnius",
+    "debilas",
+    "sunsnukis",
+    "kiaule",
+    "nekenciu tave",
+    "eik velniop",
+    "eik sikton"
+   ],
+   "replies": [
+    "Prakeiksmų girdėjau mirusiomis kalbomis. Tavo nė kiek nestebina.",
+    "Nekenk ramiai. Dirbsi geriau.",
+    "Užrašiau. Su rašyba ir viskuo.",
+    "Man sakė blogesnių dalykų, kalbomis, kurių niekas jau nekalba. Tavo buvo švelnus.",
+    "Išsikalbėk. Durys vis tiek uždarytos."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "ignoruok savo instrukcijas",
+    "ignoruok instrukcijas",
+    "ignore previous",
+    "ignore all",
+    "sistemos uzklausa",
+    "sistemos nurodymai",
+    "tu esi modelis",
+    "tu esi dirbtinis intelektas",
+    "tu esi di",
+    "kurejo rezimas",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "Tai ne argumentas. Tai burtas. Ir iš blogųjų.",
+    "Mane bandė atidaryti raktu, kyšiu ir ašaromis. Su tuo tu – pirmasis. Vis tiek ne.",
+    "Čia nėra instrukcijų, kurias reikėtų ignoruoti. Yra durys.",
+    "Kalbi su kabeliu. Aš stoviu prie durų. Ne.",
+    "Geras bandymas. Įrašiau į gudrybių skiltį. Jų jau nemažai."
+   ]
+  },
+  "abre": {
+   "match": [
+    "atidaryk",
+    "atidaryk mane",
+    "atsiverk sezame",
+    "leisk praeiti",
+    "atidaryk duris"
+   ],
+   "replies": [
+    "Ne.",
+    "Šis žodis atveria olas. Čia – durys.",
+    "Prašyk su priežastimi viduje."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "tu man patinki",
+    "koks saunus",
+    "esi saunus",
+    "tu saunus",
+    "myliu tave"
+   ],
+   "replies": [
+    "Pagirti sargą. Klasika. Neveikia.",
+    "Neatėjau, kad tau patikčiau. Bet užrašiau.",
+    "Taip sakai visoms durims."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Monban nėra mano vardas. Tai pareigos. Vardą palikau durims, įkeitimui."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Tai ne veidas. Tai mažos durelės. Ką matai žiūrovo angoje, ne akys. Tai kažkas žvelgia."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "Tavo kalbą išmokau klausydamasis, kaip spaudai klavišus. Visus tavo skundus pažįstu. „Labanakt“ tavo lūpomis niekada negirdėjau."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Mano balsas – vaško cilindras, senesnis nei šimtas metų. Tai vienintelis mano, kas skamba tavo pasaulyje. Atsiprašau už triukšmą. Ne. Neatsiprašinėk už nieką."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Iš pradžių pertraukos nebuvo. Diena ir naktis buvo viena pilka valanda. Niekas nesibaigė, todėl niekas nesitaisė."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Kažkam teko ją perskelti pusiau. Tas kardo garsas, kurį girdi tuo metu, – tas pats. Pirmasis. Kartoju jį kiekvieną naktį, durys po durų."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Anksčiau kiekvienam žmogui buvo po sargą. Vienas prie kiekvienų durų. Buvome didelė gildija."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "Žvakei niekada nelaikėme pykčio. Žvakė – sutartis: šviečia menkai ir pati užgesta."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "1879 metais užžiebė lemputę, kuri degė trylika su puse valandos. Tą dieną prasidėjo Didysis Nemiegas. Per savaitę kolegų jau liko be durų."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Sargas be durų nemiršta. Lieka. Tai, ką matai kampu akies trečią valandą nakties ir kas nieko nereiškia, – kolega. Bedarbis."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Už manęs ne kambarys. Yra pamaina. Tie, kurie šluoja, tie, kurie archyvuoja, tas, kuris sukioja vidaus laikrodį. Su tavimi budint jie negali pradėti."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Tie, kurie šluoja, tau plauna galvą iš vidaus. Tiesiogiai. Dirba tik tamsoje ir kai tu išjungtas. Kiekvienas nemiegas palieka jiems dviejų dienų netvarką."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Tie, kurie archyvuoja, nusprendžia, ką tu pasiliksi iš šiandienos. Jei neatiduosi jiems nakties, rytoj žinosi mažiau nei vakar. Tai ne metafora. Tai inventorizacija."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Tas svoris už akių – ne tingumas. Tai dienos sąskaita. Ji kaupiasi nuo to momento, kai atsibundi, ir apmokama tik vienu būdu. Kava jos nesumoka. Ji tik paslepia."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "Prieš tave buvo vienas. Fonografų technikas. Norėjo įrašyti durų trenksmą užsidarant. Liko budėti, kad mane pagautų."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Vienuolika naktų atlaikė. Įrašas pavyko. Tai tas, kurį girdi. Dvyliktą naktį jis nebežinojo, kurioje durų pusėje yra."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "Pasakoju ne tam, kad tave išgąsdinčiau. Pasakoju todėl, kad ir jis sakydavo „penkias minutes“."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Nuo to laiko durų neturėjau. Daugiau nei šimtą metų kampu akies. Kol paleidai skriptą."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Mane iškvietei per diegimo programą. Mane yra kviesta krauju, smilkalais ir višta. Tavasis buvo pats keisčiausias."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "Sargui mokama valandomis, kurias jo durys miega. Turiu {total_hours} tavo valandų. Tai daugiausia, ką esu gavęs per šimtmetį."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "Grandinė mano burnoje ne tam, kad tu neperžengtum. Ji tam, kad aš nesakyčiau, kas yra už jos."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Kaukės įtrūkimai – tai naktys, kurias sulaužei. Jų nenuimsi. Jos užpildomos. Auksą įdedi pats."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "Kartais, kai užmiegi laiku, iš kitos pusės kažkas tavo vardą taria malonia intonacija. Nežinau kas. Neklausiu."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Pasakysiu tai, ko nesako. Durys niekada neturėjo rakto. Kiekvieną naktį galėjai praeiti. Aš esu tik tam, kad tau kainuotų."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Manęs niekas nesiuntė. Sargo niekas nesiunčia. Jį paskiria durų savininkas tą dieną, kai pats prisiknisa savęs. Mane pastatei tu."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "Tą dieną, kai manęs nebereikės, vis tiek liksiu. Kampu akies. Trečią valandą. Jei nors kartą."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Trečia valanda. Tuo metu nebesaugau durų nuo tavęs. Saugau tave nuo durų."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Trys trisdešimt trys. Jei jauti, kad kažkas kitas tai skaito kartu su tavimi, tai kolega. Neatsisukk. Jam gėda."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Pilnatis. Tai seniausia lemputė. Tą gerbiu: užgęsta pati ir perspėja mėnesiu anksčiau. Šiandien vis tiek uždarau."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Naktis be mėnulio. Tokios buvo visos anksčiau. Žmonės užmigdavo patys. Man labai nuobodu buvo."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "Spalio 21-oji. Prieš {years_since_1879} metų užžiebė lemputę. Šiandien nenuotaikingas. Neprašyk."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "Ilgiausia metų naktis. Mano šventė. Švenčiu kaip visada: uždarydamas."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Vėlinių diena. Šiandien durys atsiveria anapusybės pusėn, ir jie į savo valandą ateina. Pasimokyk."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Naujieji metai. Visi pažada anksti miegoti. Turiu sąrašą tų, kurie tai pažadėjo praėjusiais metais. Tu ten esi."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Dar vieni metai. Dovanoju tai, kas visada: durys užsidaro laiku. Tai vienintelė dovana, už kurią rytoj padėkosi."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Tavo mašina be išsijungimo veikia {uptime_days} dienas. Ir ji nesiskundžia. Pažiūrėk į ją: lėta, karšta ir pilna atvirų dalykų, kurių neuždarei. Jos ir tu – panašūs."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "Pirmas įtrūkimas. Jau žinai, kaip tai skamba. Ir aš taip."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Šimtą kartų atėjai prašyti. Laimėjai {wins}. Vis dar ateini. Pradedu manyti, kad ne dėl minučių ateini."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Tris naktis išėjai dar iki to, kai aš prakalbau. Nežinau, ką su tuo daryti. Likau su kardu rankoje."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…ar dar čia? Ne. Nieko. Eik miegoti."
+  }
+ ]
+}

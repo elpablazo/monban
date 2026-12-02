@@ -152,7 +152,7 @@ Item {
 
     Column {
       id: col
-      width: Math.min(ob.width * 0.45, Style.space(820))
+      width: Math.min(ob.width * 0.5, Style.space(900))
       spacing: Style.space(20)
 
       Text {
@@ -163,11 +163,21 @@ Item {
         font.pixelSize: ob.pageId === "intro" || ob.pageId === "done" ? Style.font.displayLarge * 1.1 : Style.font.body * 1.6
         color: ob.pageId === "intro" || ob.pageId === "done" ? ob.vermilion : ob.fg
       }
+      // intro: what this is, in one plain sentence
+      Text {
+        visible: ob.pageId === "intro"
+        width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+        text: lines.t("ob.intro.subtitle")
+        font.family: ob.mono; font.pixelSize: Style.font.body * 1.35; color: ob.fg
+        lineHeight: 1.2
+      }
       Text {
         width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
-        text: lines.t("ob." + ob.pageId + ".body", { name: ob.name, agent: ob.agentName })
-        font.family: ob.mono; font.pixelSize: Style.font.body * 1.1; color: ob.muted
-        lineHeight: 1.25
+        text: lines.t("ob." + ob.pageId + ".body", { name: ob.name, agent: ob.agentName, sleep: ob.sleep, relax: ob.relax,
+                                                     off: ob.goalOff, start: ob.start, next: ob.add(ob.start, -ob.step) })
+        font.family: ob.mono; font.pixelSize: Style.font.body * 1.1
+        color: Qt.rgba(ob.fg.r, ob.fg.g, ob.fg.b, 0.82)
+        lineHeight: 1.3
       }
 
       // ---- name

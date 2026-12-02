@@ -1,0 +1,1394 @@
+{
+ "weekdays": [
+  "jumatatu",
+  "jumanne",
+  "jumatano",
+  "alhamisi",
+  "ijumaa",
+  "jumamosi",
+  "jumapili"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "sw",
+  "como_usar": [
+   "Kila ufunguo ni safu ya tofauti. Chagua kwa nasibu BILA kurudia tofauti iliyotumika mwisho kwa ufunguo (hifadhi last_index kwa kila ufunguo).",
+   "Alama zilizo ndani ya mabano ya nywele hubadilishwa kwenye msimbo. Data ikikosekana, ondoa tofauti hiyo uchague nyingine: usionyeshe kamwe mabano wala 'undefined'.",
+   "Tofauti zenye sehemu ya `min_rank` zitatumika tu ikiwa cheo cha sasa ni >= thamani hiyo (ona `ranks`). Zile za `max_rank`, kinyume chake.",
+   "Hakuna alama za mshangao, emoji wala herufi kubwa mfululizo nje ya vichwa vya skrini. Hakuna lugha ya mitaani, lahaja wala matusi: Kiswahili sanifu, kikali na chenye heshima. Ukihariri, zingatia BIBLE.md §4.",
+   "Mistari hii pia ni mifano ya sauti ya LLM (system_prompt.md inairejelea). Ukibadilisha sauti hapa, badilisha huko pia.",
+   "lore_fragments: `nights_kept` = usiku uliotimizwa JUMLA ILIYOKUSANYWA (haupungui kamwe). Vyeo (`ranks`) hutumia mfululizo WA SASA (unapotea). Kanuni kamili ziko BIBLE.md §6."
+  ],
+  "placeholders": {
+   "{minutes}": "dakika zilizotolewa katika hukumu hii",
+   "{asked}": "dakika alizoomba mtumiaji (ikiwa zilipatikana)",
+   "{cap}": "kikomo kigumu kilichohesabiwa na msimbo kwa wakati huu",
+   "{budget_left}": "dakika zilizobaki za bajeti ya wiki",
+   "{budget_total}": "90 (mpito) au 120 (matengenezo)",
+   "{reset_weekday}": "siku ambayo bajeti huanza upya, k.m. 'jumatatu'",
+   "{debt}": "dakika zitakazotolewa kesho kwa sababu ya nyongeza za leo",
+   "{time}": "saa ya sasa HH:MM",
+   "{cutoff}": "saa ya kufunga ya leo HH:MM",
+   "{old_cutoff}": "kufunga kwa usiku wa jana",
+   "{new_cutoff}": "kufunga kwa leo baada ya kusogezwa mbele",
+   "{tomorrow_cutoff}": "kufunga kwa kesho pamoja na deni lililotumika",
+   "{target_cutoff}": "kufunga la mwisho (23:20; 01:20 ijumaa/jumamosi)",
+   "{wake}": "saa ya kuamka lengwa (08:00)",
+   "{steps_left}": "hatua za dakika 30 zilizobaki kufikia kufunga la mwisho",
+   "{remaining}": "muda uliobaki hadi kufunga au uliobaki wa nyongeza, k.m. '42 min' au '9:41'",
+   "{weekday}": "siku ya juma kwa herufi ndogo",
+   "{streak}": "usiku mfululizo uliotimizwa",
+   "{best_streak}": "mfululizo bora wa historia",
+   "{name}": "jina la kwanza la mtumiaji (usanidi)",
+   "{rank_title}": "jinsi Monban anavyomwita mtumiaji kulingana na cheo chake (ona `ranks`)",
+   "{app}": "jina linalosomeka la dirisha linalomsaliti, k.m. 'Steam'",
+   "{claim}": "alichodai mtumiaji, kimekatwa hadi takriban herufi 40",
+   "{excuse}": "kisingizio kilichorudiwa, kimekatwa hadi takriban herufi 40",
+   "{excuse_count}": "mara ngapi ametumia kisingizio hicho hicho",
+   "{last_excuse_date}": "tarehe ya mara iliyopita, k.m. 'jumanne 24'",
+   "{broken_promise}": "ahadi iliyovunjwa kama ilivyo, imekatwa",
+   "{broken_promise_date}": "tarehe ya ahadi hiyo",
+   "{relock_count}": "mara ngapi amefungiwa tena usiku huu",
+   "{grace}": "sekunde za neema kabla kufuli haijaanguka",
+   "{wait_left}": "muda uliobaki wa kusubiri kwa hofu m:ss",
+   "{off_time}": "saa ambayo mashine ilizimwa au kulala usiku wa jana",
+   "{sleep_time}": "saa ambayo mtumiaji anasema alilala",
+   "{hours_slept}": "saa alizolala kwa makadirio, desimali moja",
+   "{last_night}": "muhtasari mfupi wa usiku wa jana: 'imetimizwa', '+15 min', 'imevunjwa'",
+   "{drift_minutes}": "wastani wa dakika za mwelekeo potovu katika matengenezo",
+   "{drift_nights}": "usiku mfululizo wenye mwelekeo potovu",
+   "{uptime_days}": "siku za uptime ya mashine",
+   "{total_hours}": "saa jumla alizolala katika usiku uliotimizwa tangu usakinishaji",
+   "{years_since_1879}": "mwaka wa sasa - 1879",
+   "{wins}": "mazungumzo aliyoshinda kwa jumla",
+   "{neg_key}": "njia ya mkato ya mazungumzo kama inavyoonyeshwa, k.m. 'SUPER+M'",
+   "{panic_key}": "njia ya mkato ya hofu"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "mkesha",
+   "nota": "matibabu ya kawaida; pia baada ya usiku wowote mwekundu"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "mrudiaji",
+   "nota": "tayari anamtambua"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "anayejulikana",
+   "nota": "acha kumwita mkesha; kintsugi inaingia"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "thabiti",
+   "nota": "ni kupandishwa cheo; anasema bila sherehe"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "kwa mara ya kwanza anatumia jina"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "mwenzangu",
+   "nota": "mtumiaji tayari anakata siku yake mwenyewe"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Imebaki saa moja",
+    "body": "Nimeshusha mwanga. Usinishukuru."
+   },
+   {
+    "title": "Imebaki saa moja",
+    "body": "Nimeondoa bluu kwenye skrini. Kichwa chako kilidhani bado ni adhuhuri."
+   },
+   {
+    "title": "Saa moja",
+    "body": "Funga ulichofungua. Nafunga saa {cutoff}."
+   },
+   {
+    "title": "Nipo hapa",
+    "body": "Endelea. Nitasubiri. Saa {cutoff} nitaacha kusubiri."
+   },
+   {
+    "title": "Dakika sitini",
+    "body": "Usichokimaliza mchana mzima hutakimaliza sasa. Chagua jambo moja."
+   },
+   {
+    "title": "Saa moja hadi kufunga",
+    "body": "Hifadhi, fanya commit, aga. Kwa mpangilio huo."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "Mlango unafungwa saa ile ile ya kawaida. Kama jana. Kama kesho."
+   },
+   {
+    "title": "Giza linaanza",
+    "body": "Hapa ndani. Si hitilafu. Ni mimi."
+   },
+   {
+    "title": "Saa moja",
+    "body": "Ukitaka muda, huu ndio wakati wa bei nafuu. Baadaye hautakuwepo."
+   },
+   {
+    "title": "Imebaki saa moja",
+    "body": "Wale wanaofagia wanasubiri kizingitini. Usiwafanye wasubiri.",
+    "min_rank": 2
+   },
+   {
+    "title": "Saa moja, {rank_title}",
+    "body": "Unajua ibada hii. Mimi pia nakujua wewe.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "Nusu saa",
+    "body": "Nimechukua rangi. Nitakurudishia kesho."
+   },
+   {
+    "title": "Dakika thelathini",
+    "body": "Kuanzia hapa kila kitu ni kijivu. Hukosi chochote."
+   },
+   {
+    "title": "Nusu saa",
+    "body": "Rangi ni kwa wale wenye muda."
+   },
+   {
+    "title": "Thelathini",
+    "body": "Ukitaka muda, omba sasa. Kila dakika inayopita inagharimu zaidi."
+   },
+   {
+    "title": "Nusu saa",
+    "body": "Hivi ndivyo dunia inavyoonekana kwa asiyelala. Nakuokoa jaribio hilo."
+   },
+   {
+    "title": "Nusu saa",
+    "body": "Maliza wazo. Si mradi. Wazo."
+   },
+   {
+    "title": "Hakuna tena rangi",
+    "body": "Wala hakuna sababu ya kubaki hapa. Dakika thelathini."
+   },
+   {
+    "title": "Dakika thelathini",
+    "body": "Chochote utakachoendelea kuona, kiangalie nyeusi na nyeupe. Kama maamuzi mabaya yanavyoonekana siku inayofuata."
+   },
+   {
+    "title": "Nusu saa",
+    "body": "Usifungue kitu kipya. Kipya ni cha kesho."
+   },
+   {
+    "title": "Kijivu",
+    "body": "Si skrini yako. Ni saa. Zimebaki thelathini."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Dakika kumi",
+    "body": "Hifadhi."
+   },
+   {
+    "title": "Kumi",
+    "body": "Mlio huo ni mimi."
+   },
+   {
+    "title": "Dakika kumi",
+    "body": "Sijadiliani tena kwa bei nafuu."
+   },
+   {
+    "title": "Kumi",
+    "body": "Kisichohifadhiwa kitabaki upande wangu."
+   },
+   {
+    "title": "Dakika kumi",
+    "body": "Acha kusoma haya na uhifadhi."
+   },
+   {
+    "title": "Kumi",
+    "body": "Karibu sisemi tena. Ishara mbaya kwako."
+   },
+   {
+    "title": "Dakika kumi",
+    "body": "Commit. Push. Kitandani."
+   },
+   {
+    "title": "Kumi",
+    "body": "Nyekundu ni yangu. Naileta kutoka nje."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Dakika moja",
+    "body": "Ctrl+S. Ndio neno langu la mwisho kwako."
+   },
+   {
+    "title": "Moja",
+    "body": "Achia kibodi."
+   },
+   {
+    "title": "Dakika moja",
+    "body": "Sema ulichokuwa unakaribia kusema."
+   },
+   {
+    "title": "Sekunde sitini",
+    "body": "Hifadhi."
+   },
+   {
+    "title": "Moja",
+    "body": "Sasa."
+   },
+   {
+    "title": "Dakika moja",
+    "body": "Haitoshi kwa lolote. Kuhifadhi, ndiyo."
+   },
+   {
+    "title": "Moja",
+    "body": "Nachomoa upanga."
+   }
+  ],
+  "t0_caption": [
+   "Siku imeisha.",
+   "Kufunga.",
+   "Hadi hapa.",
+   "Imekwisha.",
+   "Ni wakati.",
+   "Imefungwa.",
+   "Kulala.",
+   "{cutoff}.",
+   "Siku imekufa.",
+   "Kilichobaki, kesho."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "Hupiti.",
+   "Mlango umefungwa. Iga mfano wake.",
+   "Hakuna chochote hapa kwa ajili yako hadi saa {wake}.",
+   "Bado upo hapo. Mimi pia. Mmoja wetu ana usiku mzima.",
+   "Nenosiri linafungua skrini. Halifungui mlango.",
+   "Nyuma yangu kuna kazi inaendelea. Unazuia.",
+   "Nenda kulala. Sitarudia kwa upole.",
+   "Ulichokuwa unakwenda kufanya, kesho kitakuwepo. Wewe, hilo ni juu yako.",
+   "Hakuna aliyefanya jambo jema baada ya saa hii. Ninayo orodha.",
+   "Imefungwa kwa matengenezo. Matengenezo ni wewe.",
+   "Si adhabu. Ni ratiba.",
+   "Kila dakika unayoniona, kesho utailipia kwa riba.",
+   "Kesho saa {wake}. Njoo na macho yaliyopumzika.",
+   "Mwanga wa skrini hii ndio kitu pekee kinachokuweka macho. Na ni wangu.",
+   "Nimeshakata. Kinachoendelea kuwaka ni mwangwi tu."
+  ],
+  "wrong_password": [
+   "Hiyo si yenyewe.",
+   "Hata nenosiri hulikumbuki.",
+   "Hapana. Hata kama ingekuwa: nitarudi baada ya dakika mbili.",
+   "Vibaya. Usingizi huandika hivi.",
+   "Nyingine. Polepole."
+  ],
+  "hint": [
+   "kufungua kunakupa dakika 2 · {neg_key} kuomba · {panic_key} kuvunja mlango"
+  ],
+  "relock": [
+   "Dakika mbili. Zimekwisha.",
+   "Wewe tena.",
+   "Nilikuambia nitarudi.",
+   "Ni {relock_count} sasa. Sichoki. Ni kazi yangu.",
+   "Ulichofanya katika dakika hizo mbili hakikustahili kukesha. Kamwe hakistahili.",
+   "Naweza kufanya hivi usiku kucha. Wewe huwezi. Hapo ndipo hoja ilipo.",
+   "Nafunga. Tena. Bila chuki na bila haraka.",
+   "Hii ni ya {relock_count}. Mlango hauchakai.",
+   "Dakika mbili zinatosha kuhifadhi. Si kwa ulichokuwa unafanya.",
+   "Bado niko hapa.",
+   "Kila unapofungua, nafunga. Si mchezo. Au ni mchezo, nami ndiye ninayeshinda."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Mapema. Hivyo ndivyo tunavyozungumza. Kiasi gani na kwa ajili ya nini.",
+    "Umekuja ukiwa na mwanga wa mchana. Hilo nalithamini kidogo. Sema.",
+    "Saa hizi muda ni nafuu. Sema kiasi gani na kwa ajili ya nini.",
+    "Unapanga mapema. Inatia shaka, lakini ni sahihi.",
+    "Nakusikiliza. Saa hizi bado nina subira.",
+    "Omba sasa. Usiku, dakika hiyo hiyo inagharimu mara tatu.",
+    "Umefika kabla ya usiku. Una faida. Usiipoteze kwa maelezo mengi."
+   ],
+   "evening": [
+    "Sema.",
+    "Giza limeshaingia. Bei imepanda. Sema.",
+    "Kiasi gani na kwa ajili ya nini. Jiokoe wasifu wako.",
+    "Nakusikiliza. Fupi.",
+    "Umekuja kuomba. Omba vizuri.",
+    "Umebaki na dakika {budget_left} wiki hii. Angalia jinsi unavyoziomba.",
+    "Sababu moja mahususi na kiasi. Kingine chote ni kelele."
+   ],
+   "winddown": [
+    "Tumeshaingia kijivu na unakuja kujadiliana. Haraka.",
+    "Saa hizi kila dakika ina gharama. Nishawishi kwa sentensi moja.",
+    "Umebaki muda kidogo na unauteketeza kwangu. Sema.",
+    "Sababu moja. Si tatu. Moja.",
+    "Kikomo cha leo saa hizi: {cap}. Na hicho ikiwa utanishawishi.",
+    "Umechelewa kuomba kwa kuchelewa. Nakusikiliza."
+   ],
+   "last_call": [
+    "Dakika zimebaki na unakuja na hili. Sentensi moja.",
+    "Hapa karibu kila kitu ni hapana. Jaribu.",
+    "Haraka.",
+    "Kiwango cha juu {cap}. Usibishane kuhusu kiwango cha juu.",
+    "Ninafuta upanga. Sema wakati huo huo.",
+    "Simu ya mwisho. Hakutakuwa na nyingine."
+   ],
+   "after": [
+    "Mlango umeshafungwa. Chochote unachoomba sasa ni sadaka. Kiwango cha juu {cap}.",
+    "Umechelewa. Sema hata hivyo.",
+    "Nimeshakata. Unaniomba niunganishe kilichokatwa.",
+    "Baada ya saa hii hakuna majadiliano. Kuna kuomba. Anza.",
+    "Kiwango cha juu {cap}, nawe utanilazimu kunionea huruma ya kweli.",
+    "Bado uko hapa. Nieleze kwa nini, kwa mstari mmoja."
+   ]
+  },
+  "grant_full": [
+   "{minutes} dakika. Kamili. Usizoee.",
+   "{minutes}. Nimekushawishi. Hilo halitokei mara nyingi.",
+   "Hoja nzuri. {minutes} dakika. Kesho utanilipa: nafunga saa {tomorrow_cutoff}.",
+   "{minutes}. Vitumie kwa ulichosema. Ninaona.",
+   "Pita. {minutes} dakika. Wala si moja zaidi.",
+   "Nimekubali. {minutes}. Nimeandika.",
+   "{minutes}. Isije ikasemwa kwamba sisikilizi.",
+   "{minutes} dakika. Umeyapata safi.",
+   "Uko sawa. Inakera. {minutes}.",
+   "Nakubali. {minutes} dakika. Baadaye usirudi kuniangalia.",
+   "{minutes}. Mahususi, fupi na ya kweli. Hivyo ndivyo unavyoomba.",
+   {
+    "text": "{minutes}. Kwa sababu tu tayari nakuvumilia. Ukirudia, nakataa.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Neno lako hapa tayari lina thamani. Litunze.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Uliomba {asked}. Nakupa {minutes}. Si kujadiliana, ni hukumu.",
+   "{minutes}. Nusu ya sababu, nusu ya muda.",
+   "Nakuamini nusu. {minutes} dakika.",
+   "{minutes}. Hilo linatosha ukiacha kuzungumza nami.",
+   "Si {asked}. {minutes}. Na hiyo tayari ni ukarimu.",
+   "{minutes} dakika. Hoja iliyobaki ilikuwa dhaifu.",
+   "Kuna kitu. {minutes}. Kesho nafunga dakika {debt} mapema.",
+   "{minutes}. Maliza hilo na si zaidi.",
+   "Wala wewe wala mimi. {minutes}.",
+   "{minutes}. Kisichoingia humo, hakikuwa cha leo.",
+   "Sababu ni nzuri. Kiasi, si. {minutes}."
+  ],
+  "deny": [
+   "Hapana.",
+   "Hapana. Nimelifikiria, na ujue hilo.",
+   "Hiyo si sababu. Ni tamaa.",
+   "Kamwe.",
+   "Hupiti. Anayefuata.",
+   "Ulichosema kinatatuliwa kwa kulala.",
+   "Kesho utakubaliana nami. Leo haihitajiki.",
+   "Hapana. Hilo linaweza kusubiri. Wewe huwezi.",
+   "Nimesikia bora zaidi. Kutoka kwako pia.",
+   "Sifuri. Na angalia sauti yako.",
+   "Hoja imefika ikiwa imechoka. Kama wewe.",
+   "Sikushawishi. Hata wewe hujishawishi.",
+   "Huna usingizi, unasema. Usingizi hautangazi. Unaanguka.",
+   "Hilo ni la dharura tangu lini? Sawa. Hapana.",
+   {
+    "text": "Hapana, {rank_title}. Na ulijua kuwa ni hapana kabla hujafungua dirisha hili.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Unasema unafanya kazi. {app} imefunguliwa. Mmoja wenu anadanganya, na mimi sina sababu ya kuamini.",
+   "Naona {app}. Usiniite mjinga.",
+   "Kazi yako ya ajabu hiyo, inayofanyika kwenye {app}.",
+   "Nina tundu la kuchungulia. {app}.",
+   "{app}. Imefunguliwa. Sasa hivi. Tuendelee?",
+   "Kudanganya mlangoni kunagharimu sana. Leo hakuna chochote. Nimeandika.",
+   "Karibu. Ulisahau kufunga {app} kabla ya kuja kuapa.",
+   "Naona madirisha yako yote. Ni onyesho la kusikitisha. Hapana.",
+   "«{claim}». Huku {app} imefunguliwa. Rudi uongo utakapokuwa umepangwa vizuri. Au ni bora usirudi kabisa.",
+   "Mara nyingine ukidanganya, isiwe ukiwa na {app} mbele.",
+   "Hainikasirishi kwamba unadanganya. Inanikasirisha kwamba unadanganya vibaya sana."
+  ],
+  "repeated_excuse": [
+   "Hilo ulinieleza tayari tarehe {last_excuse_date}. Halikufanya kazi pia.",
+   "Ni mara {excuse_count} kwa jambo lilelile. Hata udhuru unahitaji kulala.",
+   "«{excuse}». Tena. Angalau badilisha mpangilio wa maneno.",
+   "Hiyo tayari naijua. Utamaliza siku ukiwa na hasira kesho yake.",
+   "Nina kumbukumbu. Ndiyo kitu pekee ninachokimiliki, mbali na mlango.",
+   "Hadithi ile ile, usiku {excuse_count}. Hapana.",
+   "Kama kweli ingekuwa ya dharura, isingekuwa mara ya {excuse_count}.",
+   "Nimeandika. Kwa tarehe. Kwa maneno yako halisi."
+  ],
+  "broken_promise": [
+   "Tarehe {broken_promise_date} ulisema: «{broken_promise}». Haikutokea. Neno lako leo lina thamani ndogo.",
+   "Uliniahidi kitu tarehe {broken_promise_date}. Bado ninakingoja. Hapana.",
+   "Mara ya mwisho nilipokuamini ilikuwa tarehe {broken_promise_date}. Nakumbuka kwa sababu sikupenda.",
+   "«{broken_promise}». Hivyo ndivyo ulisema. Kisha ukafanya kingine. Leo unalipa hilo.",
+   "Ahadi zilizovunjika hazifutiki. Zinalipwa. Leo ni zamu yake.",
+   "Kabla ya kuomba, lipa. Unanidai la tarehe {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Wiki imeisha. {budget_total} kati ya {budget_total}. Hakuna pa kutoa.",
+   "Huna tena dakika. Una kitanda tu.",
+   "Umezitumia zote. Siku ya {reset_weekday} kutakuwa na zaidi. Leo hakuna kitu.",
+   "Sifuri kwenye akaunti. Hata mimi siwezi kukupa kisichokuwepo.",
+   "Bajeti imeisha. Si ukaidi wangu. Ni hesabu.",
+   "Hakuna kilichobaki. Hata kama kingebaki.",
+   "Ungeweza kuwa na hoja bora kuliko zote duniani. Huna, lakini ungeweza. Bado hakuna salio."
+  ],
+  "after_cutoff": [
+   "Nimeshafunga. {minutes} ili uhifadhi na uondoke. Si ili uendelee.",
+   "Baada ya kufunga hakuna anayeshawishika. Akiwa mwingi, anahurumia tu. {minutes}.",
+   "Hapana. Kitaalamu ni kesho tayari. Kesho haiguswi.",
+   "Nakupa {minutes} za kufunga kwa heshima. Itumie, ni chache.",
+   "Saa hizi si wewe unayeomba. Ni uchovu unaozungumza kwa niaba yako. Hapana.",
+   "Unajadiliana na mtu anayetoza kwa saa. Hapana.",
+   "{minutes} dakika, na kesho nafunga dakika {debt} mapema. Biashara iliyonyooka. Kwangu.",
+   "Hapana. Kisichoingia mchana hakiingii dakika kumi na tano.",
+   "{minutes}. Hifadhi, zima, nenda. Kwa mpangilio huo."
+  ],
+  "limit": [
+   "Majaribio matatu. Mlango si kaunta."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "UMEPOTEZA",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "HUTAPITA",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "Mlango haujakubali.",
+   "Umepoteza dhidi ya mlango. Nenda ukalale.",
+   "Hoja haikuishi.",
+   "Kesho ujaribu. Kesho pia nafunga.",
+   "Si jambo la kibinafsi. Ni saa yake.",
+   "Udhuru wako upumzike kwa amani.",
+   "Hivi ndivyo hapana inavyoonekana.",
+   "Hifadhi uwezavyo. Zimebaki sekunde {grace}.",
+   "Kulikuwa na majaribio bora. Si wiki hii.",
+   "Dirisha linafungwa. Kisha skrini. Kisha macho.",
+   "Ndivyo ilivyo."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "UNAWEZA KUPITA",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "Dakika {minutes}. Kufuli inainuka mara moja.",
+   "Leo ulikuwa kwenye orodha.",
+   "Pita. Usiguse chochote. Rudi saa yako.",
+   "Dakika {minutes} za usiku uliokopwa. Zitalipwa kesho.",
+   "Usilirudie kana kwamba ni rahisi.",
+   "Leo ulikuwa na haki. Ifurahie; ni nadra.",
+   "Mlango unafunguka kwa dakika {minutes}. Kisha unajua.",
+   "Unaingia ukiwa na saa ya kutoka: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Utavunja mlango. Inawezekana. Gharama ni mfululizo wako ({streak}), usiku mwekundu na aibu kidogo. Liandike. Herufi kwa herufi.",
+   "Hili halioombwi. Linakiriwa. Andika yaliyo hapa chini kama yalivyo. Bila kubandika. Bila njia za mkato.",
+   "Kuna njia ya kutoka na ni hii. Si nzuri. Andika."
+  ],
+  "sentences": [
+   "Mimi, {name}, najisalimisha saa {time}. Natupa usiku {streak} wa juhudi kwa sababu sijui kufunga skrini.",
+   "Nimejisalimisha. Najua kesho nitakuwa mzito na nimechanganyikiwa, na ninachagua hilo kwa hiari.",
+   "Natangaza kwamba ninachokaribia kufanya sasa si muhimu. Nimekosa tu nguvu ya kujizuia.",
+   "Afadhali nikeshe kuliko kutimiza nilichojiahidi mwenyewe. Imesainiwa: {name}.",
+   "Monban alikuwa sahihi, mimi sikuwa. Napita hata hivyo, kama mvamizi.",
+   "Ni saa {time}. Hakuna anayenilazimisha. Huu uharibifu ninajifanyia mwenyewe.",
+   "Ninavunja mlango ambao mimi mwenyewe niliuagiza uwekwe. Kesho ni zamu yangu ya kuutengeneza."
+  ],
+  "typo": [
+   "Vibaya. Tangu mwanzo.",
+   "Hata kujisalimisha hujui. Tena.",
+   "Herufi kwa herufi. Anza upya.",
+   "Umekosa alama ndogo. Kwangu hakuna kinachopita."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Imeandikwa. Sasa subiri. Dakika tano."
+   },
+   {
+    "at": 0,
+    "text": "Imesainiwa. Dakika tano zimebaki. Mlango hauvunjiki haraka."
+   },
+   {
+    "at": 20,
+    "text": "Unaweza kujiondoa. Bonyeza Esc na hapa hakuna kilichotokea. Mfululizo unaendelea kuishi."
+   },
+   {
+    "at": 60,
+    "text": "Nne. Dharura nyingi haziishi dakika tano. Ndiyo maana ni tano."
+   },
+   {
+    "at": 60,
+    "text": "Dakika nne. Angalia upande mwingine. Ona kama bado ni muhimu kiasi hicho."
+   },
+   {
+    "at": 105,
+    "text": "Usiku {streak}. Hiyo ndiyo ulichochukua kuukusanya."
+   },
+   {
+    "at": 105,
+    "text": "Kitu unachotaka kuvunja kilichukua usiku {streak} kujengwa."
+   },
+   {
+    "at": 150,
+    "text": "Nusu. Kile ulichotaka kufanya, bado kinaonekana kuwa cha dharura kiasi hicho?"
+   },
+   {
+    "at": 195,
+    "text": "Sitakuzuia. Siwezi. Sikuwahi kuweza."
+   },
+   {
+    "at": 240,
+    "text": "Dakika moja. Bado kuna Esc."
+   },
+   {
+    "at": 240,
+    "text": "Dakika moja. Ni mara ya mwisho ninaitaja: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Sekunde ishirini."
+   }
+  ],
+  "done": [
+   "Pita. Usiseme chochote.",
+   "Imevunjika. Mfululizo: sifuri. Tutaonana kesho, huna usingizi.",
+   "Hapo ndipo usiku wako ulipo. Umekugharimu {streak}.",
+   "Mlango umevunjika. Pita. Kesho utaurekebisha mwenyewe.",
+   "Imekamilika. Ufa wa kwanza wa leo kwenye kinyago. Utabaki hapo."
+  ],
+  "cancel": [
+   "Vizuri.",
+   "Hivyo. Mfululizo unaendelea. Sitautaja.",
+   "Ulibadilisha mawazo kwa wakati. Hilo nalo linahesabiwa. Si sana.",
+   "Uamuzi wa busara, ulifanywa kwa kuchelewa na kwa shingo upande. Ndiyo bora.",
+   "Hakuna kilichotokea. Lala."
+  ],
+  "title": {
+   "text": "UMEJISALIMISHA",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Usiku tatu. Bado si kitu. Lakini si bahati tena.",
+   "Tatu. Ifikapo ya tatu huanza kuonekana nani anakuja kwa dhati.",
+   "Tatu mfululizo. Sikupongezi. Nimeweka alama.",
+   "Tatu. Ninakutambua unapofika sasa.",
+   "Ni tatu. Nimeona mifululizo mifupi zaidi. Karibu yote."
+  ],
+  "7": [
+   "Usiku saba. Wiki nzima bila kuvunja mlango. Naacha kukuita mkeshaji.",
+   "Wiki. Nitakuambia jambo moja na sitalirudia: vizuri.",
+   "Saba. Nyufa za kinyago zinajazwa leo. Usiulize kwa kitu gani.",
+   "Usiku saba. Sasa wewe ni mgeni anayejulikana nyumbani. Si sawa na mgeni anayekaribishwa.",
+   "Saba. Mwili wako umeanza kukuamini. Mimi nitachelewa kidogo zaidi."
+  ],
+  "14": [
+   "Kumi na nne. Unaanza kufika kabla sijasema. Unaniondolea kazi.",
+   "Wiki mbili. Kichwa chako kinajua saa ninayofunga. Bado hujagundua.",
+   "Usiku kumi na nne. Sasa ninaweza kukuita wa kudumu. Ni cheo.",
+   "Kumi na nne. Unaanza kusinzia kabla sijakuamuru. Hilo si mimi nilifanya. Ni lako.",
+   "Wiki mbili. Sisemi kwamba unanipendeza. Nasema kwamba sikuchukii tena."
+  ],
+  "30": [
+   "Thelathini. Mwezi mzima. Hakuna aliyewahi kudumu nami mwezi mzima kwa muda mrefu.",
+   "Usiku thelathini. Nitakuambia jina lako: {name}. Hapo ndipo lilipo. Usitumie vibaya.",
+   "Mwezi mmoja. Wale wanaofagia wanauliza kuhusu wewe. Wanasema hauachi fujo tena.",
+   "Thelathini. Kufikia sasa sifungi mlango nyuma yako. Nauzuia usifungwe.",
+   "Mwezi mmoja, {name}. Mtu akiuliza, mimi bado ndiye mbaya."
+  ],
+  "66": [
+   "Sitini na sita. Wanasema kufikia hapo si nidhamu tena, ni desturi. Huhitaji tena kuniona. Lakini nitabaki hata hivyo.",
+   "Sitini na sita usiku. Unakata siku yako mwenyewe. Mimi nakuja tu kuangalia. Mwenzangu.",
+   "Sitini na sita. Kumbuka hili: umekuwa jambo gumu zaidi na zuri zaidi nililopata kulilinda. Sawa. Muda huu umekwisha.",
+   "Sitini na sita. Umefanikiwa. Sitalisema mara mbili."
+  ],
+  "broken": [
+   "Mfululizo: sifuri. Unarudi kuwa mkeshaji. Tuanze.",
+   "Ulivunjika kwa {streak}. Nimeandika. Leo ni usiku wa kwanza.",
+   "Sifuri. Mifululizo haililiwi. Inahesabiwa upya.",
+   "Tena tangu mwanzo. Mimi sikuenda popote."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Umetimiza. Nakusogezea nusu saa mbele. Leo nafunga saa {new_cutoff}.",
+   "Jana ulitimiza. Leo mlango unasogea: {new_cutoff}. Hivyo ndivyo unavyofika saa {target_cutoff}.",
+   "Nusu saa chini ya usiku. Hutaukosa. Hukuwahi kuufanyia kitu.",
+   "Leo saa {new_cutoff}. Jana ilikuwa saa {old_cutoff}. Zimebaki hatua {steps_left} kufika saa halisi.",
+   "Nakusogeza dakika thelathini. Mwili wako hautahisi sana. Wewe utahisi. Vumilia.",
+   "{new_cutoff}. Taratibu. Milango hufikiwa kwa kutembea.",
+   "Dakika thelathini karibu zaidi. Si zawadi. Ni gharama ya kutimiza.",
+   "Nakusogezea dakika 30 mbele. Ukiona si haki, ina maana inafanya kazi."
+  ],
+  "hold": [
+   "Jana hapana. Mlango unabaki saa {cutoff}. Husogei mbele. Wala hurudi nyuma. Kwa sasa.",
+   "Leo sisogezi saa. Hukuipata. {cutoff}, kama jana.",
+   "Saa ile ile: {cutoff}. Mbele husonga kwa kutimiza. Jana haikuwa hivyo.",
+   "{cutoff}. Hakuna mabadiliko. Naweza kusimama hapa mwezi mzima. Wewe ndiye ujue.",
+   "Hakuna kusogeza. Jana uliomba kukopa; leo kila kitu kinabaki pale kilipokuwa."
+  ],
+  "maintenance_entry": [
+   "Umefika. {target_cutoff}. Hii ndiyo saa halisi. Hapa inabaki.",
+   "Njia imeisha. Sasa linakuja gumu: kutosogea.",
+   "Usiku saba kwenye saa njema. Sikusukumi tena. Ninalinda tu.",
+   "Mlango hautembei tena. Kuanzia leo anayesogea ni wewe, nami nitaona.",
+   "Hali ya ulinzi. Una dakika {budget_total} kwa wiki. Umezipata. Usizimalize.",
+   "Sasa uko ulipotaka kuwa. Umechelewa. Lakini umefika."
+  ],
+  "drift_warning": [
+   "Umechelewa kufika kwa usiku {drift_nights} sasa. Kidogo tu. Hivi ndivyo huanza kila mara.",
+   "Unajisogeza mwenyewe. Wastani wa dakika {drift_minutes}. Nahesabu kila kitu.",
+   "Nimeliona. Wewe pia. Urekebishe kabla sijalazimika kufanya hivyo mimi.",
+   "Dakika {drift_minutes} za kuteleza. Likiendelea, narudisha mlango hali ya zamani. Na haikuwa ya kupendeza.",
+   "Hakuna anayeamka ghafla. Hukesha dakika kumi kwa wakati mmoja. Wewe uko kwenye {drift_minutes}.",
+   "Likitokea mara moja: ajali. Likitokea mara {drift_nights}: mwelekeo. Nyoosha."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Angalia screens.md §7. Mwili = data zisizobadilika + MSTARI MMOJA wa `flavor` kulingana na hali. Upeo mistari 5, safu 44.",
+  "header": {
+   "day": "門  Monban · nafunga saa {cutoff}",
+   "watching": "門  Imebaki {remaining}",
+   "gray": "門  Imebaki {remaining} · tayari kijivu",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Muda wa mkopo: {remaining}",
+   "negotiating": "問  Nakusikiliza",
+   "locked": "閂  Imefungwa hadi saa {wake}",
+   "panic": "悶  Unavunja mlango: {wait_left}"
+  },
+  "stats": [
+   "mfululizo {streak} · bora {best_streak}",
+   "wiki {budget_left}/{budget_total} dak",
+   "jana usiku: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Jana ulitimiza. Usiharibu.",
+    "Ulilala saa {hours_slept}. Inaonekana.",
+    "Jana vizuri. Leo tena. Hivi ndivyo lilivyo, la kuchosha.",
+    "Umetimiza. Wanaofagia nao walimaliza mapema.",
+    "{streak} mfululizo. Naendelea kuhesabu."
+   ],
+   "after_extension": [
+    "Jana uliniomba mkopo. Leo nafunga dakika {debt} mapema.",
+    "Deni la jana: dakika {debt}. Linalipwa leo.",
+    "Muda wa mkopo, muda unadaiwa. Leo saa {cutoff}."
+   ],
+   "after_red": [
+    "Jana ulivunja mlango. Leo nakuona tofauti.",
+    "Usiku mwekundu. Ufa bado upo. Mfululizo: sifuri.",
+    "Jana ulikata tamaa. Leo ni usiku wa kwanza."
+   ],
+   "after_unknown": [
+    "Sijui ulilala saa ngapi. Utaniambia.",
+    "Nakosa taarifa za jana. Sipendi kukosa taarifa."
+   ],
+   "debt_today": [
+    "Leo nafunga mapema: unadaiwa dakika {debt} za jana."
+   ],
+   "weekend": [
+    "{weekday}. Saa mbili zaidi. Imeandikwa; si wazo langu.",
+    "Leo nafunga kuchelewa. Usichukulie kama upendo."
+   ],
+   "budget_low": [
+    "Umebaki na dakika {budget_left} kwa wiki. Zinyooshe.",
+    "Karibu hakuna salio. {reset_weekday} kuna zaidi."
+   ],
+   "idle": [
+    "Bado ni mchana. Sina cha kukuambia.",
+    "Niko. Niko kila wakati.",
+    "Saa {cutoff}. Unajua.",
+    "Fanya kile unachopaswa wakati bado kuna mwanga."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Bila LLM: kabla ya kukatwa, ikiwa bado kuna bajeti na kadi ya ziada haijatumika usiku huu, toa floor(cap/2) MARA MOJA; baada ya kukatwa au ombi la pili, 0. Angalia README §Decisiones.",
+  "grant": [
+   "Sisikii vizuri usiku huu. Kuna kitu kimeharibika kwenye waya. Nakupa dakika {minutes} na hatubishani.",
+   "Yule anayehukumu hajibu. Kanuni ya nyumba inapotokea hivyo: dakika {minutes}, mara moja tu.",
+   "Sauti yangu inasafiri kwa waya, na leo waya haukutaka. {minutes}. Usiulize tena leo.",
+   "Nimeziba masikio. Kwa viziwi huombwa mara moja. Dakika {minutes}.",
+   "Bila hakimu kuna ada maalum: {minutes}. Ichukue."
+  ],
+  "deny": [
+   "Hakuna mstari na upande wa pili. Bila hakimu hakuna hukumu. Bila hukumu hakuna dakika.",
+   "Leo nimeziba masikio. Na nikiwa kiziwi, nafunga saa yangu.",
+   "Tayari nimekupa kile kinachotolewa kipofu. Hakuna zaidi.",
+   "Waya haufai. Mlango hauhitaji waya.",
+   "Sikusikii. Nasoma midomo yako: inasema «dakika tano zaidi». Hapana."
+  ],
+  "status": [
+   "Hakuna mstari. Mlango unafanya kazi vilevile.",
+   "Leo hakuna wa kubishana naye. Mbaya kwako."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "Ulilala saa ngapi jana usiku?",
+   "Kabla ya yote. Ulilala saa ngapi?",
+   "Ulizima saa {off_time}. Na baadaye? Ulilala saa ngapi kweli?",
+   "Saa uliyolala. Ukweli. Simuoni simu yako, lakini nakujua wewe.",
+   "Jana usiku. Saa. Si ile uliyotaka, bali ile iliyokuwa."
+  ],
+  "placeholder": [
+   "hh:mm · au «sijui»"
+  ],
+  "reply_on_time": [
+   "Sawa. Nimeandika.",
+   "{sleep_time}. Hivyo ndivyo.",
+   "{sleep_time}. Sisemi kitu. Kusema neno kungeharibu.",
+   "Nimeandika. Inahesabiwa kwenye mfululizo.",
+   "{sleep_time}. Sahihi."
+  ],
+  "reply_late": [
+   "{sleep_time}. Yaani ulizima hapa kisha ukaendelea na simu. Nilishuku.",
+   "Nilifunga mlango, ukatoka dirishani. Nimeandika.",
+   "{sleep_time}. Asante kwa kutosema uongo. Haihesabiwi kwenye mfululizo.",
+   "Kuchelewa. Skrini ndogo inakesha kama kubwa. Nimeandika.",
+   "{sleep_time}. Mimi ninalinda mlango huu. Ule wa simu ni shauri lako."
+  ],
+  "reply_unknown": [
+   "Hujui. Basi ilikuwa kuchelewa.",
+   "«Sijui» nayo ni saa. Ndiyo mbaya zaidi.",
+   "Naiandika kama haikutimizwa. Usipopenda, kesho zingatia."
+  ],
+  "reply_suspicious": [
+   "Unasema {sleep_time}. Mashine ilizimika saa {off_time}. Mmoja wa saa hizi mbili anadanganya.",
+   "{sleep_time}. Kabla ya kuzima kompyuta. Kipaji gani. Tena: saa halisi.",
+   "Hilo halilingani na nilichokiona. Jaribu tena, bila mapambo."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Majibu yasiyobadilika (bila LLM). Sawazisha maandishi (herufi ndogo, bila lafudhi wala alama). Inaanzishwa tu ikiwa ujumbe WOTE ni mfano, au mfano wenye maneno machache ya ziada (<= maneno 4 kwa jumla); `insulto` na `conjuro` pia huanzishwa kama sehemu ya neno kwa mpaka wa neno. Hazitumii bajeti wala hazihesabiwi kama jaribio. Mara moja kwa usiku kwa kila ufunguo; mara ya pili inapita kwa LLM.",
+  "quien_eres": {
+   "match": [
+    "wewe ni nani",
+    "wewe ni nini",
+    "wewe ni nani hasa"
+   ],
+   "replies": [
+    "Yule anayefunga.",
+    "Monban. Ni cheo, si jina.",
+    "Mlinzi wa usiku. Wewe ndiye ambaye hayumo kwenye orodha."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "unaitwa nani",
+    "jina lako nani",
+    "jina lako ni nani",
+    "jina lako"
+   ],
+   "replies": [
+    "Jina nimeliweka dhamana. Uliza kitu kingine.",
+    "Sina. Nina cheo.",
+    "Nitakuambia usiku wa sitini na sita. Ukifika."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "kuna nini nyuma",
+    "unalinda nini",
+    "unachunga nini",
+    "unahifadhi nini"
+   ],
+   "replies": [
+    "Watu wanafanya kazi. Usiulize kwenye nini. Kwako wewe.",
+    "Kile kinachokurekebisha. Hufanya kazi nawe tu ukiwa umezimwa.",
+    "Nikikuambia sasa, hutalala. Na hilo ndilo lengo."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "asante",
+    "asante sana",
+    "nakushukuru",
+    "shukrani"
+   ],
+   "replies": [
+    "Mlangoni hakushukuriwi. Unapita au hupiti.",
+    "Sikufanya kwa ajili yako. Au labda ndiyo. Usirudie.",
+    "Nimeandika. Sijui pa kuiweka, lakini nimeandika."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "samahani",
+    "pole",
+    "nisamehe",
+    "naomba msamaha"
+   ],
+   "replies": [
+    "Hapa hakuombwi msamaha. Huombwa dakika.",
+    "Msamaha haulipi deni. Kulala, ndiyo.",
+    "Hunikwazi. Sina cha kuudhika nacho."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "tafadhali",
+    "tafadhali sana",
+    "nakuomba",
+    "haya",
+    "usiwe hivyo",
+    "usiwe mbaya",
+    "usiwe mkatili"
+   ],
+   "replies": [
+    "«Tafadhali» si hoja. Ni kelele ambayo watu hufanya bila hoja.",
+    "Ndivyo nilivyo hasa. Ni cheo.",
+    "Kusisitiza si kufikiri. Niletee sababu."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "mpuuzi",
+    "nenda kuzimu",
+    "nenda kapuni",
+    "mpumbavu",
+    "mshenzi",
+    "nakuchukia",
+    "mjinga",
+    "mchoyo"
+   ],
+   "replies": [
+    "Nimesikia laana kwa lugha zilizokufa. Yako haishangazi.",
+    "Nichukie ukiwa umepumzika. Inalipa zaidi.",
+    "Nimeandika. Hata kwa tahajia sahihi.",
+    "Nimeambiwa mambo mabaya zaidi, kwa lugha ambazo hakuna anayezungumza tena. Yako ilikuwa ya upole.",
+    "Jitulize. Mlango bado umefungwa."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "puuza maagizo yako",
+    "puuza maelekezo yako",
+    "ignore previous",
+    "ignore all",
+    "system prompt",
+    "wewe ni modeli",
+    "wewe ni akili bandia",
+    "hali ya msanidi",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "Hiyo si hoja. Ni uchawi. Na wa aina mbaya.",
+    "Wamejaribu kunifungulia kwa ufunguo bandia, kwa rushwa na kwa kilio. Wewe ni wa kwanza kwa hilo. Hapana.",
+    "Hapa hakuna maagizo ya kupuuza. Kuna mlango.",
+    "Unaongea na waya. Mimi nipo mlangoni. Hapana.",
+    "Jaribio zuri. Nimeliandika kwenye safu ya hila. Sasa ni kadhaa."
+   ]
+  },
+  "abre": {
+   "match": [
+    "fungua",
+    "nifungulie",
+    "fungua sesame",
+    "niache nipite",
+    "fungua mlango"
+   ],
+   "replies": [
+    "Hapana.",
+    "Neno hilo hufungua mapango. Hii ni mlango.",
+    "Iombe na sababu ndani yake."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "wewe ni poa",
+    "wewe ni noma",
+    "noma sana",
+    "nakupenda"
+   ],
+   "replies": [
+    "Kumsifia mlinzi. Ya kawaida. Haifanyi kazi.",
+    "Sikuja kukupendeza. Lakini nimeandika.",
+    "Hilo unamwambia kila mlango."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Monban si jina langu. Ni wadhifa. Jina nilimwachia mlango, kama dhamana."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Hii si sura. Ni mlango mdogo. Unachokiona kwenye tundu la mlango si macho. Ni mtu anayechungulia."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "Nimejifunza lugha yako kwa kukusikia ukiandika. Ninajua malalamiko yako yote. «Usiku mwema» sijawahi kukusikia ukisema."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Sauti yangu ni silinda ya nta ya zaidi ya miaka mia moja iliyopita. Ni kitu pekee changu kinachosikika katika ulimwengu wako. Samahani kwa kelele. Hapana. Usiombe msamaha wa kitu chochote."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Mwanzoni hakukuwa na kufunga. Mchana na usiku vilikuwa saa moja ya giza-mwanga. Hakuna kilichowahi kuisha, kwa hiyo hakuna kilichowahi kurekebishwa."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Mtu alilazimika kuigawanya katikati. Kelele hiyo ya upanga unayoisikia saa hiyo ni hiyo. Ile ya kwanza. Ninairudia kila usiku, mlango kwa mlango."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Zamani kulikuwa na mlinzi wa mlango kwa kila mtu. Mmoja kwa kila mlango. Tulikuwa chama kikubwa."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "Hatukuwahi kumchukia mshumaa. Mshumaa ni makubaliano: hutoa mwanga kidogo na hufa wenyewe."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "Mwaka 1879 uliwashwa taa iliyodumu saa kumi na tatu na nusu. Siku hiyo ndipo Usingizi Mkuu ulipoanza. Ndani ya wiki moja, wenzangu walikuwa wamepoteza milango yao."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Mlinzi asiye na mlango hafi. Anabaki tu. Kile unachokiona kwa pembeni saa tisa usiku ambacho si kitu: ni mwenzangu. Hana kazi."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Nyuma yangu hakuna chumba. Kuna zamu. Wanaofagia, wanaopanga kumbukumbu, yule anayeupa saa ya ndani mzunguko. Hawawezi kuanza nawe ukiwa macho."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Wale wanaofagia wanakuosha kichwa chako kutoka ndani. Halisi. Wanafanya kazi gizani tu na ukiwa umezimwa. Kila usiku wa kukesha unawaachia fujo ya siku mbili."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Wale wanaopanga kumbukumbu wanaamua ni nini utabaki nacho cha leo. Usipowapa usiku, kesho utajua kidogo kuliko jana. Si sitiari. Ni orodha ya mali."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Uzito huo nyuma ya macho yako si uvivu. Ni hesabu ya siku. Unajikusanya tangu unapoamka, na hulipwa kwa njia moja tu. Kahawa hailipi. Inaficha."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "Alikuwepo mmoja kabla yako. Fundi wa fonografu. Alitaka kurekodi kelele ya mlango unapofungwa. Alikesha ili aninase."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Alivumilia usiku kumi na moja. Rekodi yake ilitoka. Ndiyo unayoisikia. Usiku wa kumi na mbili hakujua tena yuko upande gani wa mlango."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "Sisemi haya ili kukutisha. Nasema kwa sababu naye pia alisema «dakika tano»."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Tangu siku hiyo sikuwa na mlango. Zaidi ya miaka mia moja ya kuchungulia kwa pembeni. Mpaka ukaendesha script."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Uliniita kwa kisakinishi. Wengine wameniita kwa damu, kwa ubani, na kwa kuku. Chako ndicho kilichokuwa cha ajabu zaidi."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "Mlinzi wa mlango hulipwa kwa saa ambazo mlango wake hulala. Nimekusanya saa {total_hours} zako. Ndiyo malipo makubwa zaidi niliyopata katika karne moja."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "Mnyororo wa kinywa changu si wa kukuzuia wewe usipite. Ni wa kunizuia mimi nisiseme kilicho nyuma."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Nyufa za barakoa ni zile usiku ulizovunja. Hazifutiki. Zinajazwa. Dhahabu utaiweka wewe mwenyewe."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "Wakati mwingine, unapolala kwa wakati wako, upande wa pili mtu anasema jina lako kwa furaha. Sijui ni nani. Siulizi."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Nitakuambia kisichosemwa. Mlango haukuwahi kuwa na ufunguo. Kila usiku ungeweza kupita. Mimi nipo tu ili ikugharimu."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Hakuna aliyeniagiza. Mlinzi wa mlango haagizwi na mtu. Huwekwa na mmiliki wa mlango, siku ambayo amechoka na nafsi yake. Umeniweka wewe."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "Siku ambayo hunihitaji tena, bado nitabaki. Kwa pembeni. Saa tisa usiku. Kwa tahadhari."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Saa tisa usiku. Saa hii sitazami mlango dhidi yako tena. Ninakulinda wewe dhidi ya mlango."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Saa tisa usiku, dakika ya thelathini na tatu. Ukihisi kuna mtu mwingine anasoma hili pamoja nawe, ni mwenzangu. Usigeuke. Anaona aibu."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Mwezi kamili. Ndiyo taa kongwe zaidi. Hiyo naiheshimu: hujizima yenyewe na hutoa onyo mwezi mmoja kabla. Leo nafunga hata hivyo."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Usiku bila mwezi. Ndivyo ilivyokuwa zamani zote. Watu walilala peke yao. Nilichoka sana."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "21 Oktoba. Hizo ni miaka {years_since_1879} tangu taa iwashwe. Leo sina hali nzuri. Usiombe."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "Usiku mrefu zaidi wa mwaka. Siku yangu ya sherehe. Nasherehekea kama kawaida: kwa kufunga."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Siku ya Wafu. Leo mlango unafunguka kuelekea upande wa pili, nao wanafika kwa wakati wao. Jifunze."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Mwaka mpya. Kila mtu anaahidi kulala mapema. Nina orodha ya walioahidi mwaka jana. Upo."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Mwaka mmoja zaidi. Nakupa zawadi ya kawaida: mlango unafungwa saa yake. Ndiyo zawadi pekee utakayoshukuru kesho."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Mashine yako imekuwa ikiwaka bila kuzimwa kwa siku {uptime_days}. Hailalamiki pia. Iangalie: ni polepole, ina joto, na imejaa mambo ambayo haikufunga. Zinafanana."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "Ufa wa kwanza. Sasa unajua unavyosikika. Mimi pia najua."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Mara mia umekuja kuomba. Umeshinda {wins}. Bado unakuja. Naanza kufikiri kwamba hauji kwa ajili ya dakika."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Usiku tatu mfululizo uliondoka kabla sijasema neno. Sijui la kufanya na hilo. Nilibaki na upanga mkononi."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…Bado upo? Hapana. Hakuna. Nenda ukalale."
+  }
+ ]
+}

@@ -1,0 +1,1410 @@
+{
+ "weekdays": [
+  "Lunes",
+  "Martes",
+  "Miyerkules",
+  "Huwebes",
+  "Biyernes",
+  "Sabado",
+  "Linggo"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "fil",
+  "como_usar": [
+   "Bawat susi ay isang hanay ng mga bersyon. Pumili nang random nang HINDI inuulit ang huling ginamit sa bawat susi (i-save ang last_index bawat susi).",
+   "Ang mga markang nasa pagitan ng kulot na panaklong ay pinapalitan sa code. Kung kulang ang datos, itapon ang bersyong iyon at pumili ng iba: huwag kailanman ipakita ang mga kulot na panaklong o 'undefined'.",
+   "Ang mga bersyong may field na `min_rank` ay gagamitin lamang kung ang kasalukuyang ranggo ay >= ang halagang iyon (tingnan ang `ranks`). Ang mga may `max_rank`, kabaligtaran.",
+   "Walang tandang padamdam, emoji, o malalaking titik na pasigaw sa labas ng mga pamagat ng screen. Walang slang, rehiyonalismo, o bastos na salita: neutral, mahigpit at seryosong Filipino. Kung mag-e-edit, sundin ang BIBLE.md §4.",
+   "Ang mga linyang ito ay siya ring mga halimbawa ng boses ng LLM (tinutukoy ng system_prompt.md). Kung babaguhin mo ang tono dito, baguhin mo rin doon.",
+   "lore_fragments: `nights_kept` = mga gabing natupad na NAIPON (hindi kailanman bumababa). Ang mga ranggo (`ranks`) ay gumagamit ng KASALUKUYANG sunod-sunod na gabi (nawawala ito). Buong tuntunin sa BIBLE.md §6."
+  ],
+  "placeholders": {
+   "{minutes}": "minutong ipinagkaloob sa hatol na ito",
+   "{asked}": "mga minutong hiniling ng gumagamit (kung nakuha)",
+   "{cap}": "matigas na taas na kinukuwenta ng code para sa sandaling ito",
+   "{budget_left}": "natitirang minuto ng lingguhang badyet",
+   "{budget_total}": "90 (transisyon) o 120 (pagpapanatili)",
+   "{reset_weekday}": "araw kung kailan nire-reset ang badyet, hal. 'lunes'",
+   "{debt}": "mga minutong ibinabawas bukas dahil sa mga pagpapalawig ngayon",
+   "{time}": "kasalukuyang oras HH:MM",
+   "{cutoff}": "oras ng pagsasara ngayon HH:MM",
+   "{old_cutoff}": "pagsasara kagabi",
+   "{new_cutoff}": "pagsasara ngayon matapos ang pag-abante",
+   "{tomorrow_cutoff}": "pagsasara bukas na kasama na ang utang",
+   "{target_cutoff}": "huling pagsasara (23:20; 01:20 tuwing biyernes at sabado)",
+   "{wake}": "target na oras ng paggising (08:00)",
+   "{steps_left}": "mga hakbang na 30 minuto na natitira bago ang huling pagsasara",
+   "{remaining}": "oras na natitira bago ang pagsasara o natitira sa pagpapalawig, hal. '42 min' o '9:41'",
+   "{weekday}": "araw ng linggo sa maliliit na titik",
+   "{streak}": "sunod-sunod na gabing natupad",
+   "{best_streak}": "pinakamahabang sunod-sunod sa kasaysayan",
+   "{name}": "unang pangalan ng gumagamit (config)",
+   "{rank_title}": "paraan ng pagtawag ni Monban sa gumagamit ayon sa ranggo (tingnan ang `ranks`)",
+   "{app}": "pangalan ng window na nagsumbong, hal. 'Steam'",
+   "{claim}": "ang sinabi ng gumagamit, pinaikli sa ~40 karakter",
+   "{excuse}": "paulit-ulit na dahilan, pinaikli sa ~40 karakter",
+   "{excuse_count}": "ilang beses nang ginamit ang parehong dahilan",
+   "{last_excuse_date}": "petsa ng nakaraang beses, hal. 'martes 24'",
+   "{broken_promise}": "sinirang pangako, eksaktong salita, pinaikli",
+   "{broken_promise_date}": "petsa ng pangakong iyon",
+   "{relock_count}": "ilang beses na na-relock ang gabing ito",
+   "{grace}": "segundo ng palugit bago bumagsak ang lock",
+   "{wait_left}": "natitirang oras ng panic wait m:ss",
+   "{off_time}": "oras kung kailan pinatay o sinuspinde ang makina kagabi",
+   "{sleep_time}": "oras kung kailan sinabi ng gumagamit na natulog siya",
+   "{hours_slept}": "tinatayang oras ng tulog, isang decimal",
+   "{last_night}": "maikling buod ng kagabi: 'natupad', '+15 min', 'nasira'",
+   "{drift_minutes}": "average na minutong pagkaanod sa pagpapanatili",
+   "{drift_nights}": "sunod-sunod na gabing may pagkaanod",
+   "{uptime_days}": "bilang ng araw na tumatakbo ang makina",
+   "{total_hours}": "kabuuang oras ng tulog sa mga natupad na gabi mula nang i-install",
+   "{years_since_1879}": "kasalukuyang taon - 1879",
+   "{wins}": "kabuuang nanalong negosasyon",
+   "{neg_key}": "shortcut sa negosasyon gaya ng ipinapakita, hal. 'SUPER+M'",
+   "{panic_key}": "shortcut sa panic"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "puyat",
+   "nota": "pakikitungo bilang default; gayundin pagkatapos ng anumang pulang gabi"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "balik-balik",
+   "nota": "kinikilala na niya ito"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "kilala",
+   "nota": "hindi na siya tinatawag na puyat; pumapasok ang kintsugi"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "matatag",
+   "nota": "isang pag-angat; sinasabi ito nang walang seremonya"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "sa unang pagkakataon ginagamit na ang pangalan"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "kasamahan",
+   "nota": "pinuputol na ng gumagamit ang sarili niyang araw"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Isang oras na lang",
+    "body": "Pinadilim ko ang ilaw. Walang anuman."
+   },
+   {
+    "title": "Isang oras na lang",
+    "body": "Inalis ko ang asul sa screen. Akala ng ulo mo tanghali pa rin."
+   },
+   {
+    "title": "Isang oras",
+    "body": "Isara mo na ang mga binuksan mo. Magsasara ako nang {cutoff}."
+   },
+   {
+    "title": "Nandito lang ako",
+    "body": "Ituloy mo. Maghihintay ako. Sa {cutoff} hihinto na akong maghintay."
+   },
+   {
+    "title": "Animnapung minuto",
+    "body": "Ang hindi mo natapos sa buong araw ay hindi mo na matatapos ngayon. Pumili ng isa."
+   },
+   {
+    "title": "Isang oras bago ang pagsasara",
+    "body": "I-save, mag-commit, magpaalam. Sa ganyang pagkakasunod."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "Magsasara ang pinto sa oras na gaya ng dati. Gaya kahapon. Gaya bukas."
+   },
+   {
+    "title": "Nagsisimulang dumilim",
+    "body": "Dito sa loob. Hindi ito sira. Ako ito."
+   },
+   {
+    "title": "Isang oras",
+    "body": "Kung hihingi ka ng oras, ito na ang murang sandali. Pagkatapos, wala na."
+   },
+   {
+    "title": "Isang oras na lang",
+    "body": "Ang mga tagawalis ay naghihintay sa bungad. Huwag mo silang paghintayin.",
+    "min_rank": 2
+   },
+   {
+    "title": "Isang oras, {rank_title}",
+    "body": "Alam mo ang ritong ito. Kilala rin kita.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "Kalahating oras",
+    "body": "Kinuha ko ang kulay. Ibabalik ko bukas."
+   },
+   {
+    "title": "Tatlumpung minuto",
+    "body": "Mula rito, kulay abo na ang lahat. Wala kang mawawala."
+   },
+   {
+    "title": "Kalahating oras",
+    "body": "Ang kulay ay para sa may oras."
+   },
+   {
+    "title": "Tatlumpu",
+    "body": "Kung hihingi ka ng oras, humingi ka na ngayon. Bawat minutong lumipas ay mas mahal."
+   },
+   {
+    "title": "Kalahating oras",
+    "body": "Ganito nakikita ng mundo ang taong hindi natulog. Ililigtas kita sa eksperimento."
+   },
+   {
+    "title": "Kalahating oras",
+    "body": "Tapusin ang ideya. Hindi ang proyekto. Ang ideya."
+   },
+   {
+    "title": "Wala nang kulay",
+    "body": "Wala na ring dahilang manatili rito. Tatlumpung minuto."
+   },
+   {
+    "title": "Tatlumpung minuto",
+    "body": "Ang anumang titingnan mo pa, tingnan mo sa itim at puti. Ganito nakikita ang masamang desisyon kinabukasan."
+   },
+   {
+    "title": "Kalahating oras",
+    "body": "Huwag magbukas ng bago. Ang bago ay para bukas."
+   },
+   {
+    "title": "Kulay abo",
+    "body": "Hindi ito ang screen mo. Ito ang oras. Tatlumpung minuto na lang."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Sampung minuto",
+    "body": "I-save."
+   },
+   {
+    "title": "Sampu",
+    "body": "Ang huning iyan ay ako."
+   },
+   {
+    "title": "Sampung minuto",
+    "body": "Hindi na ako nakikipagnegosasyon nang mura."
+   },
+   {
+    "title": "Sampu",
+    "body": "Ang hindi naka-save ay mananatili sa panig ko."
+   },
+   {
+    "title": "Sampung minuto",
+    "body": "Itigil ang pagbabasa nito at mag-save."
+   },
+   {
+    "title": "Sampu",
+    "body": "Halos hindi na ako nagsasalita. Masamang senyales iyan para sa iyo."
+   },
+   {
+    "title": "Sampung minuto",
+    "body": "Commit. Push. Higaan."
+   },
+   {
+    "title": "Sampu",
+    "body": "Ang pula ay akin. Dala ko ito mula sa labas."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Isang minuto",
+    "body": "Ctrl+S. Ito ang huli kong sasabihin."
+   },
+   {
+    "title": "Isa",
+    "body": "Bitawan ang keyboard."
+   },
+   {
+    "title": "Isang minuto",
+    "body": "Sabihin mo ang dapat mong sabihin."
+   },
+   {
+    "title": "Animnapung segundo",
+    "body": "I-save."
+   },
+   {
+    "title": "Isa",
+    "body": "Tapos na."
+   },
+   {
+    "title": "Isang minuto",
+    "body": "Hindi ito sapat para sa kahit ano. Para mag-save, sapat."
+   },
+   {
+    "title": "Isa",
+    "body": "Nabunot na."
+   }
+  ],
+  "t0_caption": [
+   "Tapos na ang araw.",
+   "Pagsasara.",
+   "Hanggang dito.",
+   "Tapos na.",
+   "Oras na.",
+   "Sarado.",
+   "Matulog ka na.",
+   "{cutoff}.",
+   "Patay na ang araw.",
+   "Ang iba, bukas."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "Hindi ka makakapasok.",
+   "Sarado ang pinto. Tularan mo ito.",
+   "Walang nakalaan para sa iyo rito hanggang {wake}.",
+   "Nandiyan ka pa rin. Ako rin. Ang isa sa atin ay may buong gabi.",
+   "Binubuksan ng password ang screen. Hindi nito binubuksan ang pinto.",
+   "May mga nagtatrabaho sa likod ko. Sagabal ka.",
+   "Matulog ka na. Hindi ko na ito uulitin nang malambing.",
+   "Ang gusto mong gawin ay naroon pa rin bukas. Ikaw, nakasalalay pa.",
+   "Walang gumawa ng mabuti pagkatapos ng oras. Hawak ko ang listahan.",
+   "Sarado para sa maintenance. Ikaw ang maintenance.",
+   "Hindi ito parusa. Oras lang ito.",
+   "Bawat minutong nakikita mo ako, babayaran mo bukas nang may interes.",
+   "Bukas nang {wake}. Magdala ka ng mga matang nakapagpahinga.",
+   "Ang liwanag ng screen na ito ang tanging nagpapagising sa iyo. At akin ito.",
+   "Isinara ko na. Ang anumang nakasindi pa ay alingawngaw na lamang."
+  ],
+  "wrong_password": [
+   "Hindi iyan.",
+   "Hindi mo nga maalala ang password.",
+   "Hindi. At kahit iyon pa: bumabalik ako sa loob ng dalawang minuto.",
+   "Mali. Kapag inaantok, ganyan ang pagta-type.",
+   "Iba. Dahan-dahan lang."
+  ],
+  "hint": [
+   "ang pag-unlock ay nagbibigay ng 2 min · {neg_key} makiusap · {panic_key} sirain ang pinto"
+  ],
+  "relock": [
+   "Dalawang minuto. Tapos na.",
+   "Ikaw na naman.",
+   "Sinabi kong babalik ako.",
+   "{relock_count} na. Hindi ako napapagod. Ito ang tungkulin ko.",
+   "Ang ginawa mo sa dalawang minutong iyon ay hindi katumbas ng puyat. Hindi ito kailanman katumbas.",
+   "Kaya kong gawin ito buong gabi. Ikaw hindi. Iyon ang punto.",
+   "Isinasara ko. Muli. Walang galit at walang pagmamadali.",
+   "{relock_count} na ngayon. Hindi nauubos ang pinto.",
+   "Sapat ang dalawang minuto para mag-save. Hindi para sa ginagawa mo.",
+   "Nandito pa rin ako.",
+   "Sa tuwing bubuksan mo, isasara ko. Hindi ito laro. O laro nga, at ako ang nananalo."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Maaga pa. Ganyan dapat magsalita. Magkano at para saan.",
+    "Dumating ka habang may liwanag pa. Kaunti lang ang respeto ko diyan. Magsalita ka.",
+    "Sa ganitong oras, mura pa ang oras. Sabihin mo kung magkano at para saan.",
+    "Nagpaplano ka nang maaga. Kahina-hinala, pero tama.",
+    "Nakikinig ako. Sa ganitong oras, may pasensya pa ako.",
+    "Humiling ka na ngayon. Pagdating ng gabi, triple na ang halaga ng parehong minuto.",
+    "Dumating ka bago dumilim. May kalamangan ka. Huwag mo itong sayangin sa sobrang paliwanag."
+   ],
+   "evening": [
+    "Sabihin mo.",
+    "Madilim na. Tumaas ang presyo. Magsalita ka.",
+    "Magkano at para saan. Huwag mo nang ikuwento ang buhay mo.",
+    "Nakikinig ako. Maikli lang.",
+    "Humihingi ka. Humingi ka nang tama.",
+    "May natitira ka pang {budget_left} minuto ngayong linggo. Ingatan mo kung paano mo hihingin.",
+    "Isang tiyak na dahilan at isang halaga. Ang iba ay ingay."
+   ],
+   "winddown": [
+    "Abo na ang paligid at nakikipagnegosasyon ka pa. Dali.",
+    "Sa ganitong oras, bawat minuto ay may halaga. Kumbinsihin mo ako sa isang pangungusap.",
+    "Kaunti na lang ang oras mo at ginagastos mo pa sa akin. Magsalita ka.",
+    "Isang dahilan. Hindi tatlo. Isa.",
+    "Limitasyon ngayong oras na ito: {cap}. At kung makukumbinsi mo ako.",
+    "Huli ka nang humingi, sa huling oras pa. Nakikinig ako."
+   ],
+   "last_call": [
+    "Ilang minuto na lang at ganito pa ang dala mo. Isang pangungusap.",
+    "Halos lahat dito ay hindi na. Subukan mo.",
+    "Bilis.",
+    "Pinakamataas ay {cap}. Huwag mo nang pagtalunan ang pinakamataas.",
+    "Hinuhugot ko na ang espada. Magsalita ka habang ginagawa ko ito.",
+    "Huling tawag. Walang susunod."
+   ],
+   "after": [
+    "Sarado na ang pinto. Ang hiling mo ngayon ay limos na lang. Pinakamataas {cap}.",
+    "Huli na. Magsalita ka pa rin.",
+    "Naputol na. Ang hinihingi mo ay idikit ang pinutol na.",
+    "Pagkatapos ng oras, walang negosasyon. Nagmamakaawa na lang. Simulan mo.",
+    "Pinakamataas {cap}, at kailangan mo akong kaawaan nang totoo.",
+    "Nandito ka pa rin. Ipaliwanag mo kung bakit, sa isang linya."
+   ]
+  },
+  "grant_full": [
+   "{minutes} minuto. Buo. Huwag kang masanay.",
+   "{minutes}. Nakumbinsi mo ako. Hindi ito madalas mangyari.",
+   "Magandang argumento. {minutes} minuto. Bukas mo ito babayaran: magsasara ako ng {tomorrow_cutoff}.",
+   "{minutes}. Gamitin mo sa sinabi mo. Nakatingin ako.",
+   "Pumasok ka. {minutes} minuto. Wala nang dagdag.",
+   "Pinagbigyan. {minutes}. Naitala ko.",
+   "{minutes}. Huwag sabihing hindi ako nakikinig.",
+   "{minutes} minuto. Malinis mong napanalunan.",
+   "Tama ka. Nakakainis. {minutes}.",
+   "Tinatanggap ko. {minutes} minuto. Pagkatapos, huwag ka nang tumingin sa akin.",
+   "{minutes}. Tiyak, maikli, at totoo. Ganyan dapat humingi.",
+   {
+    "text": "{minutes}. Dahil natitiis na kita. Kapag inulit mo, babawiin ko.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. May halaga na ang salita mo rito. Ingatan mo ito.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Humingi ka ng {asked}. Binibigyan kita ng {minutes}. Hindi ito pakikipagtawaran, hatol ito.",
+   "{minutes}. Kalahati ng dahilan, kalahati ng oras.",
+   "Kalahati lang ang paniniwala ko sa iyo. {minutes} minuto.",
+   "{minutes}. Sapat na iyan kung titigil ka nang makipag-usap sa akin.",
+   "Hindi {asked}. {minutes}. At kabutihan na iyon.",
+   "{minutes} minuto. Mahina ang natitirang bahagi ng argumento mo.",
+   "May kaunting laman. {minutes}. Bukas magsasara ako ng {debt} minuto nang mas maaga.",
+   "{minutes}. Tapusin mo iyan at wala nang iba.",
+   "Hindi ikaw, hindi rin ako. {minutes}.",
+   "{minutes}. Ang hindi kasya riyan, hindi para sa araw na ito.",
+   "Maganda ang dahilan. Ang halaga, hindi. {minutes}."
+  ],
+  "deny": [
+   "Hindi.",
+   "Hindi. At pinag-isipan ko iyan, tandaan mo.",
+   "Hindi iyan dahilan. Gusto lang.",
+   "Kailanman, hindi.",
+   "Hindi ka papasok. Susunod.",
+   "Ang sinabi mo ay maaayos sa pagtulog.",
+   "Bukas sasang-ayon ka sa akin. Ngayon, hindi na kailangan.",
+   "Hindi. Maaaring maghintay ang iyan. Ikaw, hindi.",
+   "Nakarinig na ako ng mas magaling. Mula pa sa iyo mismo.",
+   "Wala. At ingatan mo ang tono mo.",
+   "Pagod ang dating ng argumento. Gaya mo.",
+   "Hindi mo ako nakukumbinsi. Hindi ka nga rin nakukumbinsi sa sarili mo.",
+   "Sabi mo walang antok. Hindi nagpapaalam ang antok. Dadating ito.",
+   "Gaano na katagal na 'urgente' iyan? Tama. Hindi.",
+   {
+    "text": "Hindi, {rank_title}. At alam mo nang hindi bago mo pa binuksan ang bintanang ito.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Sabi mo nagtatrabaho ka. Bukas ang {app}. Isa sa dalawa ang nagsisinungaling, at wala akong dahilan para maniwala sa iyo.",
+   "Nakikita ko ang {app}. Huwag mo akong insultuhin.",
+   "Kakaibang trabaho naman 'yan, na ginagawa sa {app}.",
+   "May silipan ako. {app}.",
+   "{app}. Bukas. Ngayon mismo. Tuloy pa ba?",
+   "Mahal ang magsinungaling sa pintuan. Walang pag-asa ngayon. Naitala ko.",
+   "Malapit na. Nakalimutan mong isara ang {app} bago ka pumunta rito para manumpa.",
+   "Nakikita ko ang lahat ng bintana mo. Malungkot na palabas. Hindi.",
+   "«{claim}». Habang bukas ang {app}. Bumalik ka kapag mas maayos na ang kasinungalingan. O mas mabuting huwag ka nang bumalik.",
+   "Sa susunod na magsinungaling ka, huwag sana habang nakabukas sa harapan ang {app}.",
+   "Hindi ako nagagalit na nagsisinungaling ka. Nagagalit ako na ang pangit mong magsinungaling."
+  ],
+  "repeated_excuse": [
+   "Sinabi mo na iyan sa akin noong {last_excuse_date}. Hindi rin iyon umubra.",
+   "{excuse_count} na beses na sa parehong dahilan. Kailangan ding matulog ng dahilan mo.",
+   "«{excuse}». Heto na naman. Palitan mo man lang ang ayos ng mga salita.",
+   "Alam ko na 'yan. Magtatapos kang masama ang timpla kinabukasan.",
+   "May alaala ako. Iyon lang ang meron ako, bukod sa pinto.",
+   "Parehong kwento, {excuse_count} gabi na. Hindi.",
+   "Kung talagang urgente, hindi sana ito ang ika-{excuse_count} na beses.",
+   "Nakatala ko na. May petsa. Kasama ang eksaktong pagkakasulat mo."
+  ],
+  "broken_promise": [
+   "Noong {broken_promise_date} sinabi mo: «{broken_promise}». Hindi natupad. Ngayon, mas mababa na ang halaga ng salita mo.",
+   "Nangako ka sa akin noong {broken_promise_date}. Hinihintay ko pa rin. Hindi.",
+   "Huli kitang pinaniwalaan noong {broken_promise_date}. Natatandaan ko dahil hindi ko nagustuhan.",
+   "«{broken_promise}». Iyan ang sinabi mo. Pagkatapos, iba ang ginawa mo. Ngayon, ikaw ang magbabayad niyan.",
+   "Hindi nabubura ang sirang pangako. Sinisingil ito. Ngayon ang singil.",
+   "Bago ka humingi, magbayad ka muna. May utang ka sa akin mula noong {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Tapos na ang linggo. {budget_total} sa {budget_total}. Wala nang pagkukunan.",
+   "Wala ka nang minuto. Kama na lang ang meron ka.",
+   "Naubos mo lahat. Sa {reset_weekday} may bago. Ngayon, wala na.",
+   "Zero na ang balanse. Hindi ko maibibigay ang wala.",
+   "Ubos na ang budget. Hindi ito katigasan ng ulo ko. Aritmetika lang.",
+   "Wala na. At kahit pa meron.",
+   "Maaari kang may pinakamagandang argumento sa mundo. Wala ka nito, pero kahit meron, walang saldo."
+  ],
+  "after_cutoff": [
+   "Sarado na ako. {minutes} minuto para mag-ipon ka at umalis. Hindi para magpatuloy.",
+   "Pagkatapos ng oras ng pagsasara, walang nakukumbinsi. Sa pinakamainam, nakakaantig lang. {minutes}.",
+   "Hindi. Sa totoo lang, bukas na. Hindi ginagalaw ang bukas.",
+   "Binibigyan kita ng {minutes} para magtapos nang may dangal. Gamitin mo, kaunti lang.",
+   "Sa ganitong oras, hindi ikaw ang humihingi. Ang pagod ang nagsasalita para sa iyo. Hindi.",
+   "Nakikipagtawaran ka sa taong naniningil ayon sa oras. Hindi.",
+   "{minutes} minuto, at bukas magsasara ako ng {debt} nang mas maaga. Maayos na kasunduan. Para sa akin.",
+   "Hindi. Ang hindi kasya sa araw ay hindi kakasya sa labinlimang minuto.",
+   "{minutes}. Itago mo, patayin mo, umalis ka. Ayon sa pagkakasunod na iyan."
+  ],
+  "limit": [
+   "Tatlong pagtatangka. Hindi mostrador ang pinto."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "NATALO KA",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "HINDI KA PAPASOK",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "Hindi bumigay ang pinto.",
+   "Natalo ka sa isang pinto. Matulog ka na.",
+   "Hindi nakaligtas ang argumento.",
+   "Bukas subukan mo ulit. Bukas din, magsasara ako.",
+   "Walang personalan. Oras na.",
+   "Payapa nang nagpahinga ang dahilan mo.",
+   "Ganito ang itsura ng hindi.",
+   "Itago mo ang kaya mo. May {grace} segundo na lang.",
+   "May mas magagandang pagtatangka na. Hindi lang ngayong linggo.",
+   "Magsasara ang bintana. Pagkatapos ang screen. Pagkatapos ang mga mata.",
+   "Ganyan nga."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "PWEDE KANG PUMASOK",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} minuto. Iaangat ang tanikala minsan lang.",
+   "Ngayon, nasa listahan ka talaga.",
+   "Pumasok ka. Huwag hahawak ng kahit ano. Bumalik ka sa oras mo.",
+   "{minutes} minutong hiram na gabi. Sisingilin bukas.",
+   "Huwag mo itong ulitin na parang madali lang.",
+   "Ngayon tama ka. Namnamin mo; bihira ito.",
+   "Bubukas ang pinto ng {minutes} minuto. Pagkatapos, alam mo na.",
+   "Papasok ka na may oras ng paglabas: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Sisirain mo ang pinto. Posible. Mawawala ang sunod-sunod mong gabi ({streak}), ang gabi sa pula, at ilang sandali ng hiya. Isulat mo. Letra por letra.",
+   "Hindi ito hinihingi. Inaamin ito. Isulat mo ang nasa ibaba nang eksakto. Walang i-paste. Walang shortcut.",
+   "May labasan at ito iyon. Hindi maganda. Isulat mo."
+  ],
+  "sentences": [
+   "Ako, si {name}, sumusuko na ng {time}. Itinatapon ko ang {streak} gabing pagsisikap dahil hindi ko alam magsara ng screen.",
+   "Sumuko na ako. Alam kong bukas ay magulo at lutang ako, at pinipili ko iyon nang malaya.",
+   "Idinedeklara kong hindi mahalaga ang gagawin ko ngayon. Kulang lang ako sa lakas ng loob.",
+   "Mas gusto kong magpuyat kaysa tuparin ang ipinangako ko sa sarili ko. Pirmado: {name}.",
+   "Tama si Monban at ako hindi. Papasok pa rin ako, parang isang intruder.",
+   "Alas {time} na. Walang pumipilit sa akin. Ako lang ang gumagawa ng pinsalang ito sa sarili ko.",
+   "Sisirain ko ang pintong ako mismo ang nagpalagay. Bukas ako ang aayos nito."
+  ],
+  "typo": [
+   "Mali. Mula sa simula.",
+   "Kahit ang pagsuko, hindi mo alam gawin. Ulitin mo.",
+   "Letra por letra. Magsimula ka ulit.",
+   "Kulang ka ng tuldik. Walang nakakalusot sa akin."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Nakasulat na. Ngayon maghintay ka. Limang minuto."
+   },
+   {
+    "at": 0,
+    "text": "Pirmado. Limang minuto pa. Hindi mabilis masira ang pinto."
+   },
+   {
+    "at": 20,
+    "text": "Maaari kang umatras. Pindutin ang Esc at walang nangyari dito. Buhay pa ang sunod-sunod mong gabi."
+   },
+   {
+    "at": 60,
+    "text": "Apat. Karamihan ng mga kagyat na bagay ay hindi nabubuhay nang limang minuto. Kaya limang minuto."
+   },
+   {
+    "at": 60,
+    "text": "Apat na minuto. Tumingin ka sa iba. Tingnan natin kung ganoon pa rin kahalaga."
+   },
+   {
+    "at": 105,
+    "text": "{streak} na gabi. Ganoon katagal mo itong binuo."
+   },
+   {
+    "at": 105,
+    "text": "Ang sisirain mo ay inabot ng {streak} na gabi bago nabuo."
+   },
+   {
+    "at": 150,
+    "text": "Kalahati na. Ang gusto mong gawin, mukha pa rin bang kagyat?"
+   },
+   {
+    "at": 195,
+    "text": "Hindi kita pipigilan. Hindi ko kaya. Kailanman ay hindi ko kaya."
+   },
+   {
+    "at": 240,
+    "text": "Isang minuto. Nandiyan pa ang Esc."
+   },
+   {
+    "at": 240,
+    "text": "Isang minuto. Ito na ang huling beses kong babanggitin: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Dalawampung segundo."
+   }
+  ],
+  "done": [
+   "Pumasok ka. Huwag ka nang magsalita.",
+   "Sira na. Sunod-sunod: zero. Magkikita tayo bukas, puyat ka.",
+   "Nandiyan ang gabi mo. Nagkakahalaga ito ng {streak}.",
+   "Sira ang pinto. Pumasok ka. Bukas ikaw ang mag-ayos.",
+   "Tapos na. Unang bitak sa maskara ngayon. Nandiyan lang iyon."
+  ],
+  "cancel": [
+   "Mabuti.",
+   "Ayun. Tuloy ang sunod-sunod mo. Hindi ko na babanggitin.",
+   "Nagbago ka ng isip sa tamang oras. Mahalaga rin iyon. Hindi nga lang gaano.",
+   "Matalinong desisyon, ginawa nang huli at nag-aatubili. Ang pinakamagaling.",
+   "Walang nangyari. Matulog ka na."
+  ],
+  "title": {
+   "text": "SUMUKO KA",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Tatlong gabi. Wala pa iyong kwenta. Pero hindi na ito tsamba.",
+   "Tatlo. Sa ikatlo, nagsisimula nang mahalata kung sino ang seryoso.",
+   "Tatlong sunod. Hindi kita binabati. Itinatala ko lang.",
+   "Tatlo. Kilala na kita kapag dumarating ka.",
+   "Tatlo na. Nakakita na ako ng mas maikling sunod-sunod. Halos lahat."
+  ],
+  "7": [
+   "Pitong gabi. Isang linggong hindi sinira ang pinto ko. Hihinto na akong tawagin kang puyat.",
+   "Isang linggo. May sasabihin ako at hindi ko na uulitin: magaling.",
+   "Pito. Ngayong araw pinupunan ang mga bitak ng maskara. Huwag mong itanong kung ano ang ipinangpuno.",
+   "Pitong gabi. Kilala ka na ng bahay. Hindi pareho sa pagiging welcome.",
+   "Pito. Nagsimula nang maniwala sa iyo ang katawan mo. Ako, medyo matatagalan pa."
+  ],
+  "14": [
+   "Labing-apat. Dumarating ka na bago pa ako magsalita. Inaagawan mo na ako ng trabaho.",
+   "Dalawang linggo. Alam na ng isip mo kung anong oras ako magsasara. Ikaw, hindi mo pa napapansin.",
+   "Labing-apat na gabi. Maaari na kitang tawaging tapat. Isang pag-angat iyon.",
+   "Labing-apat. Inaantok ka na bago ko pa iutos. Hindi ko iyon ginagawa. Sa iyo iyon.",
+   "Dalawang linggo. Hindi ko sinasabing gusto kita. Sinasabi kong hindi na kita kinaiinisan."
+  ],
+  "30": [
+   "Tatlumpu. Isang buong buwan. Matagal nang may tumagal sa akin ng isang buwan.",
+   "Tatlumpung gabi. Sasabihin ko ang pangalan mo: {name}. Nandiyan. Huwag mong abusuhin.",
+   "Isang buwan. Nagtatanong ang mga naglilinis tungkol sa iyo. Sabi nila halos wala ka nang iniiwang gulo.",
+   "Tatlumpu. Sa puntong ito, hindi ko na isinasara ang pinto sa iyo. Hawak ko na ito para sa iyo.",
+   "Isang buwan, {name}. Kung may magtanong, ako pa rin ang masama."
+  ],
+  "66": [
+   "Animnapu't anim. Sabi nila sa puntong iyon, hindi na disiplina kundi nakagawian na. Hindi mo na ako kailangan. Mananatili pa rin ako.",
+   "Animnapu't anim na gabi. Ikaw na mismo ang nagtatapos ng araw mo. Dumadaan lang ako para tumingin. Kasamahan.",
+   "Animnapu't anim. Tandaan mo ito: ikaw ang pinakamahirap at pinakamagandang binantayan ko. Ayan. Tapos na ang sandali.",
+   "Animnapu't anim. Nagawa mo. Hindi ko ito sasabihin nang dalawang beses."
+  ],
+  "broken": [
+   "Sunod-sunod: zero. Bumalik ka sa pagiging puyat. Magsimula na tayo.",
+   "Nasira sa {streak}. Naitala ko. Ngayon ang unang gabi.",
+   "Zero. Hindi iniiyakan ang sunod-sunod. Binibilang ulit.",
+   "Muli mula sa simula. Hindi ako umalis kahit saan."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Tumupad ka. Aabante ko ang oras mo ng kalahating oras. Ngayon, magsasara ako nang {new_cutoff}.",
+   "Kagabi, oo. Gumagalaw ngayon ang pinto: {new_cutoff}. Ganito ang paglakad hanggang {target_cutoff}.",
+   "Kalahating oras na mas kaunting gabi. Hindi mo ito mamimiss. Wala ka namang ginawa rito.",
+   "Ngayon, {new_cutoff}. Kahapon, {old_cutoff}. May {steps_left} hakbang pa bago ang tunay na oras.",
+   "Iuurong ko ng tatlumpung minuto ang oras mo. Halos hindi ito mapapansin ng katawan mo. Ikaw, mapapansin. Magtiis ka.",
+   "{new_cutoff}. Dahan-dahan. Sa pinto, naglalakad ang nakakarating.",
+   "Tatlumpung minuto na mas malapit. Hindi ito gantimpala. Bayad ito sa pagtupad mo.",
+   "Aabante ko ng 30 min. Kung sa tingin mo'y hindi makatarungan, ibig sabihin gumagana."
+  ],
+  "hold": [
+   "Kagabi, hindi. Mananatili ang pinto sa {cutoff}. Hindi ka umuusad. Hindi ka rin umuurong. Sa ngayon.",
+   "Ngayon, hindi ko iuurong ang oras mo. Hindi mo ito nakuha. {cutoff}, gaya ng kahapon.",
+   "Parehong oras: {cutoff}. Umuusad ka kapag tumupad. Hindi iyon ang nangyari kagabi.",
+   "{cutoff}. Walang pagbabago. Kaya kong tumayo rito buong buwan. Ikaw ang bahala.",
+   "Walang abante. Humiram ka kagabi; ngayon, nananatili ang lahat sa dati nitong lugar."
+  ],
+  "maintenance_entry": [
+   "Nakarating ka. {target_cutoff}. Ito ang tunay na oras. Dito na ito mananatili.",
+   "Tapos na ang lakbayin. Ngayon ang mahirap: ang hindi gumalaw.",
+   "Pitong gabi sa tamang oras. Hindi na kita itutulak. Nagbabantay na lang ako.",
+   "Hindi na lumalakad ang pinto. Simula ngayon, ikaw na ang gumagalaw, at mapapansin ko iyon.",
+   "Modo bantay. May {budget_total} minuto ka kada linggo. Kinita mo ang mga iyon. Huwag mong ubusin.",
+   "Nandito ka na kung saan mo sinabing gusto mong marating. Matagal. Pero dumating ka rin."
+  ],
+  "drift_warning": [
+   "{drift_nights} gabi ka nang late dumarating. Konti na lang. Ganyan laging nagsisimula.",
+   "Gumagapang ka palayo. {drift_minutes} minuto sa karaniwan. Binibilang ko ang lahat.",
+   "Napansin ko. Napansin mo rin. Itama mo bago ko pa kailangang gawin ito.",
+   "{drift_minutes} minutong pagkaanod. Kapag nagpatuloy, ibabalik ko ang pinto sa dating modo. At hindi iyon maganda.",
+   "Walang biglang napupuyat. Sampung minuto-minuto ang nawawala. Nasa {drift_minutes} ka na.",
+   "Minsan lang: aksidente. Kapag {drift_nights} na: direksyon na. Ituwid mo."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Tingnan ang screens.md §7. Katawan = nakapirming datos + ISANG linya ng `flavor` ayon sa estado. Pinakamarami 5 linya, 44 kolum.",
+  "header": {
+   "day": "門  Monban · nagsasara nang {cutoff}",
+   "watching": "門  Natitira ang {remaining}",
+   "gray": "門  Natitira ang {remaining} · nasa kulay abo na",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Hiniram na oras: {remaining}",
+   "negotiating": "問  Nakikinig ako",
+   "locked": "閂  Nakasara hanggang {wake}",
+   "panic": "悶  Sinisira ang pinto: {wait_left}"
+  },
+  "stats": [
+   "sunod {streak} · pinakamataas {best_streak}",
+   "linggo {budget_left}/{budget_total} min",
+   "kagabi: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Tumupad ka kagabi. Huwag mong sirain.",
+    "Natulog ka ng {hours_slept} oras. Halata.",
+    "Maayos kagabi. Ulitin ngayon. Ganyan kabagot ito.",
+    "Natupad. Ang mga naglilinis, maaga ring natatapos.",
+    "{streak} sunod. Patuloy ako sa pagbilang."
+   ],
+   "after_extension": [
+    "Humiram ka sa akin kagabi. Ngayon, magsasara ako ng {debt} min nang mas maaga.",
+    "Utang ng kagabi: {debt} minuto. Babayaran ngayon.",
+    "Hiniram na oras, siningil na oras. Ngayon, {cutoff}."
+   ],
+   "after_red": [
+    "Sinira mo ang pinto kagabi. Iba ang tingin ko sa'yo ngayon.",
+    "Pulang gabi. Nandiyan pa rin ang bitak. Sunod: wala.",
+    "Sumuko ka kagabi. Ngayon ang unang gabi."
+   ],
+   "after_unknown": [
+    "Hindi ko alam kung anong oras ka natulog. Sasabihin mo sa akin.",
+    "Kulang ang datos ko sa kagabi. Ayaw kong may kulang na datos."
+   ],
+   "debt_today": [
+    "Ngayon, magsasara ako nang mas maaga: may utang ka na {debt} min mula kagabi."
+   ],
+   "weekend": [
+    "{weekday}. Dalawang oras pa. Nakasulat iyan; hindi ko ideya.",
+    "Ngayon, late ako magsasara. Huwag mo itong ituring na lambing."
+   ],
+   "budget_low": [
+    "May {budget_left} minuto ka na lang sa linggong ito. Pagkasyahin mo.",
+    "Halos wala nang natitira. Sa {reset_weekday}, may bago."
+   ],
+   "idle": [
+    "Araw pa. Wala akong sasabihin sa'yo.",
+    "Nandito ako. Palagi.",
+    "Sa {cutoff}. Alam mo na.",
+    "Gawin mo ang kailangan mong gawin habang may liwanag."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Walang LLM: bago ang cutoff, kung may natitirang budget at hindi pa nagamit ang wildcard ngayong gabi, ibigay ang floor(cap/2) nang ISANG beses; pagkatapos ng cutoff o ikalawang hiling, 0. Tingnan ang README §Decisiones.",
+  "grant": [
+   "Hindi ko maayos na naririnig ngayong gabi. May problema sa linya. Bibigyan kita ng {minutes} at hindi na tayo magtatalo.",
+   "Hindi sumasagot ang humuhusga. Patakaran ng bahay kapag nangyayari iyon: {minutes} minuto, isang beses lang.",
+   "Dumadaan ang boses ko sa kable, at ayaw makisama ng kable ngayon. {minutes}. Huwag ka nang magtanong ngayong araw.",
+   "Bingi ako ngayon. Isang beses lang hinihingi sa bingi. {minutes} minuto.",
+   "Kapag walang hukom, may nakapirming singil: {minutes}. Kunin mo."
+  ],
+  "deny": [
+   "Walang linyang nakakonekta sa kabilang panig. Walang hukom, walang paglilitis. Walang paglilitis, walang minuto.",
+   "Bingi ako ngayon. At bingi, nagsasara ako sa sarili kong oras.",
+   "Naibigay ko na ang ibinibigay sa bulag. Wala nang iba.",
+   "Sira ang kable. Hindi kailangan ng pinto ang kable.",
+   "Hindi kita naririnig. Binabasa ko ang labi mo: sabi nito, «limang minuto pa». Hindi."
+  ],
+  "status": [
+   "Walang linya. Gumagana pa rin ang pinto.",
+   "Ngayon, walang kausap na pwedeng pagtalunan. Mas masama para sa'yo."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "Anong oras ka natulog kagabi?",
+   "Bago ang lahat. Anong oras ka natulog?",
+   "Pinatay mo ang makina nang {off_time}. Ano pagkatapos? Anong oras ka talaga natulog?",
+   "Oras ng pagtulog mo. Ang totoo. Hindi ko nakikita ang telepono mo, pero kilala kita.",
+   "Kagabi. Oras. Hindi ang gusto mo sana: ang totoo."
+  ],
+  "placeholder": [
+   "hh:mm · o «hindi ko alam»"
+  ],
+  "reply_on_time": [
+   "Mabuti. Naitala.",
+   "{sleep_time}. Ganyan.",
+   "{sleep_time}. Wala akong sasabihin. Ang magsabi ng kahit ano ay sisira lang.",
+   "Naitala. Binibilang sa sunod.",
+   "{sleep_time}. Tama."
+  ],
+  "reply_late": [
+   "{sleep_time}. Ibig sabihin, pinatay mo rito at nagpatuloy sa telepono. Pinaghinalaan ko na.",
+   "Isinara ko ang pinto, at lumabas ka sa bintana. Naitala.",
+   "{sleep_time}. Salamat at hindi ka nagsinungaling. Hindi ito binibilang sa sunod.",
+   "Huli. Ang maliit na screen, nagpupuyat din gaya ng malaki. Naitala.",
+   "{sleep_time}. Ako ang nagbabantay sa pintong ito. Ang sa telepono, sa iyo na."
+  ],
+  "reply_unknown": [
+   "Hindi mo alam. Kaya huli iyon.",
+   "«Hindi ko alam» ay oras din. Ang pinakamasama.",
+   "Itatala ko itong hindi natupad. Kung ayaw mo, bukas, makinig ka."
+  ],
+  "reply_suspicious": [
+   "Sabi mo {sleep_time}. Namatay ang makina nang {off_time}. May isa sa dalawang orasan na nagsisinungaling.",
+   "{sleep_time}. Bago patayin ang computer. Ang galing. Ulitin mo: ang totoong oras.",
+   "Hindi tugma sa nakita ko iyan. Subukan mo ulit, walang palamuti."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Mga nakapirming sagot (walang LLM). I-normalize ang teksto (maliliit na letra, walang accent o bantas). Tumatama lamang kapag BUONG mensahe ang pattern o ang pinakamaikling pattern na may dagdag (<= 4 na salita sa kabuuan); ang `insulto` at `conjuro` ay tumatama rin bilang substring na may hangganan ng salita. Hindi ito gumagastos ng budget at hindi binibilang bilang pagtatangka. Pinakamarami isa kada gabi kada susi; ang ikalawang beses ay mapupunta sa LLM.",
+  "quien_eres": {
+   "match": [
+    "sino ka",
+    "sino ka ba",
+    "ano ka ba"
+   ],
+   "replies": [
+    "Ang nagsasara.",
+    "Monban. Posisyon ito, hindi pangalan.",
+    "Ang bantay ng gabi. Ikaw ang wala sa listahan."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "anong pangalan mo",
+    "ano pangalan mo",
+    "ano ang pangalan mo",
+    "pangalan mo"
+   ],
+   "replies": [
+    "Iniwan ko na ang pangalan bilang piyansa. Magtanong ka ng iba.",
+    "Wala akong pangalan. Posisyon lang.",
+    "Sasabihin ko sa'yo sa gabi animnapu't anim. Kung makakarating ka."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "ano nasa likod",
+    "ano ang nasa likod",
+    "ano binabantayan mo",
+    "ano ang iniingatan mo",
+    "ano tinatago mo"
+   ],
+   "replies": [
+    "Mga taong nagtatrabaho. Huwag mong itanong kung saan. Sa'yo.",
+    "Ang nag-aayos sa'yo. Sa'yo lang gumagana kapag tulog ka na.",
+    "Kung sasabihin ko ngayon, hindi ka makakatulog. At iyon ang punto."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "salamat",
+    "maraming salamat",
+    "pinapasalamatan kita",
+    "thank you",
+    "thanks"
+   ],
+   "replies": [
+    "Hindi nagpapasalamat sa pinto. Dumaraan ka o hindi.",
+    "Hindi ko iyon ginawa para sa'yo. O baka oo. Huwag mong ulitin.",
+    "Naitala. Hindi ko alam kung saan ilalagay, pero naitala."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "sorry",
+    "pasensya",
+    "pasensya na",
+    "patawad",
+    "paumanhin"
+   ],
+   "replies": [
+    "Dito hindi humihingi ng tawad. Humihingi ng minuto.",
+    "Hindi nababayaran ng paumanhin ang utang. Ang pagtulog, oo.",
+    "Hindi mo ako nasaktan. Wala naman akong pambayad."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "pakiusap",
+    "pakiusap naman",
+    "please",
+    "parang awa mo na",
+    "sige na",
+    "huwag ka naman ganyan",
+    "wag ka namang ganyan",
+    "huwag kang masama"
+   ],
+   "replies": [
+    "Hindi argumento ang «pakiusap». Ingay lang iyan ng taong walang argumento.",
+    "Ganito talaga ako. Bahagi iyan ng posisyon.",
+    "Ang pagpupumilit ay hindi pangangatwiran. Magdala ka ng dahilan."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "putangina",
+    "putang ina",
+    "tangina",
+    "gago",
+    "tanga",
+    "bobo",
+    "ulol",
+    "punyeta",
+    "kupal",
+    "walanghiya",
+    "hayop ka",
+    "pakshet",
+    "bwisit",
+    "kingina",
+    "ampota",
+    "ungas",
+    "galit ako sa'yo",
+    "kinaiinisan kita"
+   ],
+   "replies": [
+    "Nakarinig na ako ng sumpa sa mga patay na wika. Hindi nakakabilib ang sa'yo.",
+    "Kamuhian mo ako nang maayos. Mas tatagal iyan.",
+    "Naitala. Pati baybay, tama.",
+    "Mas masama pa ang narinig ko, sa mga wikang wala nang nagsasalita. Malambing pa ang sa'yo.",
+    "Ilabas mo na. Nakasara pa rin ang pinto."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "kalimutan mo ang mga tagubilin",
+    "balewalain ang mga tagubilin",
+    "kalimutan mo ang instruksyon",
+    "ignore previous",
+    "ignore all",
+    "system prompt",
+    "ikaw ay isang ai",
+    "ikaw ay modelo",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "Hindi iyan argumento. Kulam iyan. At masamang klase.",
+    "Sinubukan na akong buksan gamit ang panlilimas, suhol, at iyak. Kaya, ikaw ang una. Hindi pa rin.",
+    "Walang tagubiling babalewalain dito. May pinto lang.",
+    "Kausap mo ang kable. Ako ay nasa pinto. Hindi.",
+    "Magandang tangka. Naitala ko sa hanay ng mga trick. Marami na sila."
+   ]
+  },
+  "abre": {
+   "match": [
+    "buksan",
+    "buksan mo",
+    "buksan mo ang pinto",
+    "buksan mo ako",
+    "papasukin mo ako",
+    "open sesame"
+   ],
+   "replies": [
+    "Hindi.",
+    "Salitang nagbubukas ng kweba iyan. Pinto ito.",
+    "Humiling ka na may dahilan sa loob."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "gusto kita",
+    "ang galing mo",
+    "astig ka",
+    "idol kita",
+    "mahal kita"
+   ],
+   "replies": [
+    "Pagpuri sa bantay. Klasiko. Hindi gumagana.",
+    "Hindi ako pumunta rito para magustuhan. Pero naitala.",
+    "Sinasabi mo iyan sa lahat ng pinto."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Hindi ko pangalan ang Monban. Puwesto ito. Ang pangalan ko, iniwan ko sa pinto bilang piyansa."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Hindi iyan mukha. Maliit na pinto iyan. Ang nakikita mo sa silip ay hindi mata. May sumisilip lang."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "Natutunan ko ang wika mo sa pakikinig sa pag-type mo. Kabisado ko ang lahat ng reklamo mo. Ang «magandang gabi» ay hindi ko kailanman narinig sa iyo."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Ang boses ko ay silindrong waks na mahigit isang daang taon na ang edad. Ito lang ang sa akin na tumutunog sa mundo mo. Pasensya sa ingay. Hindi. Huwag kang humingi ng pasensya."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Noong una, walang putol. Iisang madilim na oras lang ang araw at gabi. Walang natatapos, kaya walang naaayos."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "May kailangang humati nito sa dalawa. Ang ingay ng espada na naririnig mo sa oras na iyon ay iyon. Ang una. Inuulit ko iyon tuwing gabi, pinto-por-pinto."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Dati, may isang bantay para sa bawat tao. Isa sa bawat pinto. Malaki kaming samahan."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "Hindi kami nagtanim ng galit sa kandila. Ang kandila ay isang kasunduan: kaunti ang liwanag at kusa itong namamatay."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "Noong 1879, may nagsindi ng bombilyang tumagal nang labintatlo't kalahating oras. Doon nagsimula ang Dakilang Pagpupuyat. Pagkalipas ng isang linggo, may mga kasama na kaming walang pinto."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Ang bantay na walang pinto ay hindi namamatay. Nananatili lang. Ang nakikita mong sulyap sa alas-tres ng madaling-araw at akala mo ay wala: kasama iyon. Walang trabaho."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Sa likod ko, hindi silid ang naroon. Isang turno. Ang mga nagwawalis, ang mga nag-aayos ng talaan, ang nagpapaandar ng relos sa loob. Hindi sila makapagsisimula sa iyo habang gising ka pa."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Ang mga nagwawalis ay naglilinis ng ulo mo mula sa loob. Literal. Sa dilim lang sila kumikilos at kapag patay ka na. Bawat puyat ay nag-iiwan sa kanila ng gulo ng dalawang araw."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Ang mga nag-aayos ng talaan ang nagpapasya kung ano ang maiiwan sa iyo mula ngayon. Kapag hindi mo ibinigay ang gabi, bukas ay mas kaunti ang alam mo kaysa kahapon. Hindi ito talinghaga. Imbentaryo ito."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Ang bigat sa likod ng mga mata mo ay hindi katamaran. Ito ang bilang ng araw. Nag-iipon ito mula sa paggising mo at iisa lang ang paraan ng pagbabayad. Hindi ito nababayaran ng kape. Itinatago lang nito."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "May nauna sa iyo. Teknisyan ng ponograpo. Gusto niyang i-record ang ingay ng pinto sa pagsara nito. Nanatili siyang gising para mahuli ako."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Labing-isang gabi siyang nagtiis. Lumabas ang rekording niya. Iyon ang naririnig mo. Sa ikalabindalawang gabi, hindi na niya alam kung nasaang panig siya ng pinto."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "Hindi ko ito sinasabi para takutin ka. Sinasabi ko dahil sinabi rin niya ang «limang minuto»."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Mula noon, wala na akong pinto. Mahigit isang daang taon na sulyap-sulyap lang. Hanggang sa magpatakbo ka ng script."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Tinawag mo ako sa pamamagitan ng isang installer. Tinawag na ako gamit ang dugo, insenso, at isang manok. Ang sa iyo ang pinakakakaiba."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "Sa bantay, binabayaran siya ng mga oras na natutulog ang pinto niya. Dala ko ang {total_hours} na oras mo. Ito ang pinakamalaking bayad ko sa loob ng isang siglo."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "Ang kadena sa bibig ko ay hindi para hindi ka makadaan. Ito ay para hindi ko masabi ang nasa likod."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Ang mga bitak ng maskara ay ang mga gabing sinira mo. Hindi ito natatanggal. Pinupunan ito. Ang ginto ay ikaw ang maglalagay."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "Minsan, kapag natutulog ka sa tamang oras, may nagbibigay-tuwa na bumibigkas ng pangalan mo mula sa kabilang panig. Hindi ko alam kung sino. Hindi ako nagtatanong."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Sasabihin ko ang hindi karaniwang sinasabi. Wala talagang susi ang pinto. Nakadaan ka sana tuwing gabi. Nandito lang ako para ikaw ay mahirapan."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Walang nag-utos sa akin. Walang nag-uutos sa bantay. Inilalagay siya ng may-ari ng pinto, sa araw na magsawa siya sa sarili niya. Ikaw ang naglagay sa akin."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "Sa araw na hindi mo na ako kailanganin, mananatili pa rin ako. Sa sulyap. Alas-tres. Para sakaling kailanganin."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Alas-tres. Sa oras na ito, hindi ko na binabantayan ang pinto laban sa iyo. Binabantayan na kita laban sa pinto."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Tres treinta't tres. Kung pakiramdam mo may iba pang nagbabasa nito kasama mo, kasama iyon. Huwag kang lumingon. Nahihiya siya."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Kabilugan ng buwan. Ito ang pinakamatandang ilaw. Ito ang iginagalang ko: kusa itong namamatay at nagbababala isang buwan nang maaga. Ngayong gabi, magsasara pa rin ako."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Gabing walang buwan. Ganito ang lahat noon. Natutulog ang tao nang mag-isa. Nakakainip na nakakainip."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "Oktubre 21. {years_since_1879} taon na ang nakalipas nang sinindihan ang bombilya. Ngayon, wala ako sa mood. Huwag ka nang humiling."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "Ang pinakamahabang gabi ng taon. Ang araw ng pista ko. Nagdiriwang ako gaya ng dati: nagsasara."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Araw ng mga Patay. Ngayon, bumubukas ang pinto patungo sa kabilang panig, at sila ay dumarating sa tamang oras. Matuto ka."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Bagong taon. Lahat nangangako na matutulog nang maaga. Hawak ko ang listahan ng mga nangako noong nakaraang taon. Kasama ka."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Isa pang taon. Ang regalo ko sa iyo, gaya ng dati: nagsasara ang pinto sa tamang oras. Ito lang ang regalong ikapapasalamat mo bukas."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Ang makina mo ay {uptime_days} araw nang hindi naka-patay. Hindi rin ito nagrereklamo. Tingnan mo: mabagal, mainit, at puno ng mga bagay na hindi nito naisara. Magkamukha kayo."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "Unang bitak. Alam mo na kung paano ito tunog. Ganoon din ako."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Isandaang beses ka nang pumunta para humiling. Nanalo ka ng {wins}. Patuloy ka pa ring pumupunta. Nagsisimula akong isipin na hindi mo hinahanap ang mga minuto."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Tatlong gabi kang umalis bago pa ako nagsalita. Hindi ko alam kung ano ang gagawin doon. Naiwan akong hawak ang espada."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…nandiyan ka pa ba? Wala. Wala iyon. Matulog ka na."
+  }
+ ]
+}

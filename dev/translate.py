@@ -39,7 +39,25 @@ accents if the language uses them optionally. For "at" numbers, keep them.
 Short lines must stay short. Sound like a person, not a translation."""
 
 
+CLAUDE = os.environ.get("MONBAN_TRANSLATE_WITH") == "claude"   # use the local Claude Code CLI instead
+
+
+def ask_claude(model, lang, english, payload):
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        p = subprocess.run(["claude", "-p", "--model", model, "--tools", "", "--strict-mcp-config", "--no-session-persistence",
+                            "--setting-sources", "", "--system-prompt", GUIDE.format(lang=lang, english=english),
+                            json.dumps(payload, ensure_ascii=False)], capture_output=True, text=True, timeout=900,
+                           cwd=tmp, stdin=subprocess.DEVNULL)
+    m = re.search(r"\{.*\}", p.stdout, re.S)
+    if not m:
+        raise ValueError("no json: " + (p.stdout or p.stderr)[:200])
+    return json.loads(m.group(0))
+
+
 def ask(model, lang, english, payload):
+    if CLAUDE:
+        return ask_claude("sonnet" if model == STRONG else "haiku", lang, english, payload)
     body = {"model": model, "temperature": 0.4, "max_tokens": 12000,
             "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": GUIDE.format(lang=lang, english=english)},
@@ -96,10 +114,16 @@ def translate(code):
     ui = json.loads((I18N / "en/ui.json").read_text())
     out_dir = I18N / code
     out_dir.mkdir(exist_ok=True)
+    only = os.environ.get("MONBAN_ONLY_KEYS")       # a file of ui keys: refresh just those, keep the rest
+    if only:
+        keys = set(Path(only).read_text().split())
+        ui = {k: v for k, v in ui.items() if k in keys}
     for name, src in (("ui", ui), ("lines", lines)):
         if code == "en" and name == "ui":
             continue
-        result = {}
+        if only and name == "lines":
+            continue
+        result = json.loads((out_dir / "ui.json").read_text()) if only and (out_dir / "ui.json").exists() else {}
         for part in chunks(src):
             for attempt in range(3):
                 try:
@@ -117,7 +141,7 @@ def translate(code):
 def main():
     want = sys.argv[1:] or [c for c in LOCALES if c not in SKIP]
     done, failed = [], []
-    with ThreadPoolExecutor(8) as ex:
+    with ThreadPoolExecutor(int(os.environ.get("MONBAN_JOBS", "8"))) as ex:
         for code, fut in [(c, ex.submit(translate, c)) for c in want]:
             try:
                 fut.result(); done.append(code); print("ok", code, flush=True)
