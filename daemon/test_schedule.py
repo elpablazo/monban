@@ -1,0 +1,264 @@
+"""Schedule/rules tests. Run: python3 -m unittest daemon/test_schedule.py"""
+import datetime as dt
+import os
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+os.environ["MONBAN_DRY"] = "1"
+import monban as M  # noqa: E402
+
+CFG = tomllib.loads(M.DEFAULT_CONFIG)
+T = dt.datetime.fromisoformat
+
+
+class Schedule(unittest.TestCase):
+    def h(self, **kw):
+        h = M.empty_history()
+        h.update(kw)
+        return h
+
+    def test_night_key_boundary(self):
+        self.assertEqual(M.night_key(T("2026-12-02T23:00")), "2026-12-02")
+        self.assertEqual(M.night_key(T("2026-12-03T02:00")), "2026-12-02")
+        self.assertEqual(M.night_key(T("2026-12-03T15:00")), "2026-12-03")
+
+    def test_weekday_cutoff(self):  # Wed 2026-12-02
+        self.assertEqual(M.cutoff(CFG, self.h(), "2026-12-02"), T("2026-12-02T23:20"))
+        self.assertEqual(M.wake_time(CFG, "2026-12-02"), T("2026-12-03T08:00"))
+
+    def test_weekend_cutoff(self):  # Fri 2026-12-04
+        self.assertEqual(M.cutoff(CFG, self.h(), "2026-12-04"), T("2026-12-05T01:20"))
+        self.assertEqual(M.wake_time(CFG, "2026-12-04"), T("2026-12-05T09:00"))
+
+    def test_offset_and_clamp(self):
+        h = self.h(offset_min=150)
+        self.assertEqual(M.cutoff(CFG, h, "2026-12-02"), T("2026-12-03T01:50"))
+        h = self.h(offset_min=900)  # clamp: 1 h before wake
+        self.assertEqual(M.cutoff(CFG, h, "2026-12-02"), T("2026-12-03T07:00"))
+
+    def test_phases(self):
+        h = self.h()
+        cases = {"21:00": "dia", "22:20": "aviso", "22:50": "gris", "23:10": "ultimos"}
+        for hhmm, want in cases.items():
+            self.assertEqual(M.phase_at(CFG, h, T("2026-12-02T" + hhmm))[0], want, hhmm)
+        self.assertEqual(M.phase_at(CFG, h, T("2026-12-03T01:00"))[0], "cerrado")
+        self.assertEqual(M.phase_at(CFG, h, T("2026-12-03T08:01"))[0], "dia")
+
+    def test_tregua(self):
+        h = self.h()
+        M.night_record(h, "2026-12-02")["tregua_until"] = "2026-12-03T00:30:00"
+        self.assertEqual(M.phase_at(CFG, h, T("2026-12-03T00:10"))[0], "tregua")
+        self.assertEqual(M.phase_at(CFG, h, T("2026-12-03T00:31"))[0], "cerrado")
+
+    def test_transition_advances_on_compliance(self):
+        h = self.h(offset_min=150)
+        r = M.night_record(h, "2026-12-02")
+        r["last_seen"] = "2026-12-03T01:50:00"
+        M.evaluate_night(CFG, h, "2026-12-02")
+        self.assertTrue(r["complied"])
+        self.assertEqual(h["offset_min"], 120)
+        self.assertEqual(h["streak"], 1)
+
+    def test_late_does_not_advance(self):
+        h = self.h(offset_min=150, streak=4)
+        r = M.night_record(h, "2026-12-02")
+        r["last_seen"] = "2026-12-03T02:30:00"
+        M.evaluate_night(CFG, h, "2026-12-02")
+        self.assertFalse(r["complied"])
+        self.assertEqual(h["offset_min"], 150)
+        self.assertEqual(h["streak"], 0)
+
+    def test_extension_complies_but_does_not_advance_and_creates_debt(self):
+        h = self.h(offset_min=60)
+        r = M.night_record(h, "2026-12-02")
+        r["extension_min"] = 40
+        r["last_seen"] = "2026-12-03T01:00:00"   # 23:20 + 60 + 40 = 01:00
+        M.evaluate_night(CFG, h, "2026-12-02")
+        self.assertTrue(r["complied"])
+        self.assertEqual(h["offset_min"], 60)
+        self.assertEqual(h["nights"]["2026-12-03"]["debt_min"], 20)
+
+    def test_panic_breaks(self):
+        h = self.h()
+        r = M.night_record(h, "2026-12-02")
+        r["panic"] = 1
+        M.evaluate_night(CFG, h, "2026-12-02")
+        self.assertFalse(r["complied"])
+
+    def test_maintenance_after_7_at_target(self):
+        h = self.h(offset_min=0)
+        d = dt.date(2026, 12, 1)
+        for i in range(7):
+            k = (d + dt.timedelta(days=i)).isoformat()
+            M.night_record(h, k)["last_seen"] = M.iso(M.cutoff(CFG, h, k) - dt.timedelta(minutes=5))
+            M.evaluate_night(CFG, h, k)
+        self.assertEqual(h["mode"], "mantenimiento")
+
+    def test_drift_sets_strict(self):
+        h = self.h(mode="mantenimiento")
+        d = dt.date(2026, 12, 1)
+        for i in range(3):
+            k = (d + dt.timedelta(days=i)).isoformat()
+            M.night_record(h, k)["last_seen"] = M.iso(M.cutoff(CFG, h, k) + dt.timedelta(minutes=60))
+            M.evaluate_night(CFG, h, k)
+        self.assertTrue(h["strict"])
+        self.assertEqual(M.weekly_budget(CFG, h), 90)
+
+
+class Commands(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        base = Path(self.tmp.name)
+        M.CONFIG_PATH = base / "config.toml"
+        M.STATE_DIR = base / "state"
+        M.HISTORY_PATH = M.STATE_DIR / "history.json"
+        M.RUN_DIR = base / "run"
+        M.LIVE_PATH = M.RUN_DIR / "state.json"
+        M.SOCK_PATH = M.RUN_DIR / "ctl.sock"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_setup_offset_from_real_bedtime(self):
+        os.environ["MONBAN_NOW"] = "2026-12-02T18:00"
+        try:
+            d = M.Daemon()
+            d.handle("setup 01:50")
+            self.assertEqual(d.h["offset_min"], 150)  # 01:50 vs 23:20
+            d.tick()
+            self.assertTrue(M.LIVE_PATH.exists())
+        finally:
+            del os.environ["MONBAN_NOW"]
+
+    def test_panic_requires_wait(self):
+        os.environ["MONBAN_NOW"] = "2026-12-03T01:00"
+        try:
+            d = M.Daemon()
+            d.handle("panic-start")
+            d.handle("panic-confirm")
+            key = "2026-12-02"
+            self.assertEqual(d.h["nights"][key]["panic"], 0)
+            d.h["nights"][key]["panic_started"] = "2026-12-03T00:50:00"
+            d.handle("panic-confirm")
+            self.assertEqual(d.h["nights"][key]["panic"], 1)
+            self.assertEqual(M.phase_at(d.cfg, d.h, M.now())[0], "tregua")
+        finally:
+            del os.environ["MONBAN_NOW"]
+
+
+class AntiCheat(Commands):
+    def daemon_at(self, when):
+        os.environ["MONBAN_NOW"] = when
+        M._T0 = __import__("time").monotonic()
+        d = M.Daemon()
+        d.handle("setup 01:30")
+        return d
+
+    def tearDown(self):
+        os.environ.pop("MONBAN_NOW", None)
+        M.DEMO_SHIFT[0] = M.dt.timedelta(0)
+        super().tearDown()
+
+    def test_start_only_earlier(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        d.handle("set start 02:30")
+        self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-02").strftime("%H:%M"), "01:30")
+        d.handle("set start 01:00")
+        self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-02").strftime("%H:%M"), "01:00")
+
+    def test_loosening_waits_a_week(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        d.handle("set fin_de_semana_extra_min 240")
+        self.assertEqual(d.cfg["horario"]["fin_de_semana_extra_min"], 120)
+        self.assertEqual(d.h["pending"][0]["applyOn"], "2026-12-03")
+        d.handle("set fin_de_semana_extra_min 60")      # stricter: immediate, drops the request
+        self.assertEqual(d.cfg["horario"]["fin_de_semana_extra_min"], 60)
+        self.assertEqual(d.h["pending"], [])
+
+    def test_wake_later_waits_earlier_is_instant(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        d.handle("set despertar 09:00")                 # sleeping in: looser, waits
+        self.assertEqual(d.cfg["horario"]["despertar"], "08:00")
+        self.assertEqual(d.h["pending"][0]["name"], "despertar")
+        d.handle("set despertar 07:30")                 # earlier: stricter, immediate
+        self.assertEqual(d.cfg["horario"]["despertar"], "07:30")
+        d.handle("set despertar 06:30")                 # would leave < 7 h: refused
+        self.assertEqual(d.cfg["horario"]["despertar"], "07:30")
+
+    def test_demo_is_throwaway(self):
+        d = self.daemon_at("2026-12-02T16:00")
+        before = M.json.dumps(d.h, sort_keys=True)
+        d.handle("demo")
+        self.assertTrue(d.demo)
+        d.demo["t0"] -= 30                     # jump to the last 20 s...
+        d.tick()
+        M.DEMO_SHIFT[0] += M.dt.timedelta(seconds=30)   # ...and past the cut
+        d.tick()
+        ph = M.phase_at(d.cfg, d.h, M.now())[0]
+        self.assertEqual(ph, "cerrado")
+        d.handle("panic-start")
+        d.handle("demo-end")
+        self.assertEqual(M.json.dumps(d.h, sort_keys=True), before)
+        self.assertEqual(M.DEMO_SHIFT[0], M.dt.timedelta(0))
+
+    def test_config_file_cannot_loosen_any_rule(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        txt = M.CONFIG_PATH.read_text().replace("presupuesto_transicion_min = 90", "presupuesto_transicion_min = 600")
+        txt = txt.replace('no_cerrar = ["org.omarchy.agent"]', 'no_cerrar = ["org.omarchy.agent", "firefox"]')
+        M.CONFIG_PATH.write_text(txt)
+        d.cfg_mtime = 0
+        d.reload_config()
+        self.assertEqual(d.cfg["extensiones"]["presupuesto_transicion_min"], 90)
+        self.assertNotIn("firefox", d.cfg["corte"]["no_cerrar"])
+
+    def test_bad_config_values_fall_back(self):
+        cfg = M.coerce({"corte": {"temperatura_luz": "3200"}, "panico": {"espera_min": -4}, "horario": {"dormir": "25:99"}})
+        self.assertEqual(cfg["corte"]["temperatura_luz"], 3200)
+        self.assertEqual(cfg["panico"]["espera_min"], 5)
+        self.assertEqual(cfg["horario"]["dormir"], "00:00")
+
+    def test_daytime_grant_goes_to_tonight(self):
+        d = self.daemon_at("2026-12-03T10:00")      # morning after the night of the 2nd
+        d.grant(15, M.now())
+        self.assertEqual(d.h["nights"]["2026-12-03"]["extension_min"], 15)
+        self.assertEqual(d.h["nights"].get("2026-12-02", {}).get("extension_min", 0), 0)
+
+    def test_minutes_won_after_cut_are_not_lateness(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        rec = M.night_record(d.h, "2026-12-02")
+        c = M.cutoff(d.cfg, d.h, "2026-12-02")
+        rec["tregua_until"] = M.iso(c + M.dt.timedelta(minutes=20))
+        rec["last_seen"] = M.iso(c + M.dt.timedelta(minutes=19))
+        M.evaluate_night(d.cfg, d.h, "2026-12-02")
+        self.assertTrue(rec["complied"])
+
+    def test_demo_refused_at_night(self):
+        d = self.daemon_at("2026-12-02T22:00")
+        d.handle("demo")
+        self.assertIsNone(d.demo)
+
+    def test_goal_change_keeps_tonight(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        d.handle("set dormir 23:30")
+        self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-02").strftime("%H:%M"), "01:30")
+        self.assertEqual(M.target_cutoff(d.cfg, "2026-12-02").strftime("%H:%M"), "22:50")
+
+    def test_config_file_cannot_loosen(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        M.CONFIG_PATH.write_text(M.CONFIG_PATH.read_text().replace('dormir = "00:00"', 'dormir = "03:00"'))
+        d.cfg_mtime = 0
+        d.reload_config()
+        self.assertEqual(d.cfg["horario"]["dormir"], "00:00")
+
+    def test_no_edits_at_night(self):
+        d = self.daemon_at("2026-12-02T22:30")
+        d.handle("set relajacion_min 90")
+        self.assertEqual(d.cfg["horario"]["relajacion_min"], 40)
+
+
+if __name__ == "__main__":
+    unittest.main()

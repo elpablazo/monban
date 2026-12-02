@@ -1,0 +1,1434 @@
+{
+ "weekdays": [
+  "thứ hai",
+  "thứ ba",
+  "thứ tư",
+  "thứ năm",
+  "thứ sáu",
+  "thứ bảy",
+  "chủ nhật"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "vi",
+  "como_usar": [
+   "Mỗi khóa là một mảng biến thể. Chọn ngẫu nhiên KHÔNG lặp lại biến thể vừa dùng của khóa đó (lưu last_index theo từng khóa).",
+   "Các điểm giữ chỗ trong ngoặc nhọn được thay bằng mã. Nếu thiếu dữ liệu, bỏ biến thể đó và chọn biến thể khác: tuyệt đối không hiển thị ngoặc nhọn hay 'undefined'.",
+   "Các biến thể có trường `min_rank` chỉ dùng nếu hạng hiện tại >= giá trị đó (xem `ranks`). Các biến thể có `max_rank` thì ngược lại.",
+   "Không dấu chấm than, emoji hay chữ in hoa kéo dài ngoài tiêu đề màn hình. Không tiếng lóng, từ địa phương hay tục tĩu: tiếng Việt trung tính, nghiêm khắc và trang trọng. Nếu sửa, tuân theo BIBLE.md §4.",
+   "Những dòng này cũng là ví dụ giọng của LLM (system_prompt.md có tham chiếu). Nếu đổi giọng ở đây, đổi cả ở đó.",
+   "lore_fragments: `nights_kept` = số đêm đã giữ được TÍCH LŨY (không bao giờ giảm). Các hạng (`ranks`) dùng chuỗi hiện tại (có thể mất). Quy tắc đầy đủ trong BIBLE.md §6."
+  ],
+  "placeholders": {
+   "{minutes}": "số phút được cấp trong phán quyết này",
+   "{asked}": "số phút người dùng đã xin (nếu trích được)",
+   "{cap}": "mức trần cứng do mã tính cho thời điểm này",
+   "{budget_left}": "số phút còn lại trong ngân sách tuần",
+   "{budget_total}": "90 (chuyển tiếp) hoặc 120 (duy trì)",
+   "{reset_weekday}": "ngày ngân sách được đặt lại, ví dụ 'thứ hai'",
+   "{debt}": "số phút sẽ bị trừ vào ngày mai do gia hạn hôm nay",
+   "{time}": "giờ hiện tại HH:MM",
+   "{cutoff}": "giờ cắt của hôm nay HH:MM",
+   "{old_cutoff}": "giờ cắt đêm qua",
+   "{new_cutoff}": "giờ cắt hôm nay sau khi đẩy sớm",
+   "{tomorrow_cutoff}": "giờ cắt ngày mai đã áp dụng khoản nợ",
+   "{target_cutoff}": "giờ cắt cuối (23:20; 01:20 thứ sáu/thứ bảy)",
+   "{wake}": "giờ thức mục tiêu (08:00)",
+   "{steps_left}": "các bước 30 phút còn lại để tới giờ cắt cuối",
+   "{remaining}": "thời gian còn lại tới giờ cắt hoặc thời gian gia hạn còn lại, ví dụ '42 phút' hoặc '9:41'",
+   "{weekday}": "ngày trong tuần viết thường",
+   "{streak}": "số đêm liên tiếp đã giữ",
+   "{best_streak}": "chuỗi tốt nhất trong lịch sử",
+   "{name}": "tên gọi của người dùng (cấu hình)",
+   "{rank_title}": "cách Monban gọi người dùng theo hạng (xem `ranks`)",
+   "{app}": "tên dễ đọc của cửa sổ tố giác, ví dụ 'Steam'",
+   "{claim}": "điều người dùng đã khẳng định, cắt còn ~40 ký tự",
+   "{excuse}": "lời bào chữa lặp lại, cắt còn ~40 ký tự",
+   "{excuse_count}": "số lần đã dùng đúng lời bào chữa đó",
+   "{last_excuse_date}": "ngày lần trước, ví dụ 'thứ ba 24'",
+   "{broken_promise}": "lời hứa bị phá, nguyên văn, đã cắt",
+   "{broken_promise_date}": "ngày của lời hứa đó",
+   "{relock_count}": "số lần đã khóa lại trong đêm nay",
+   "{grace}": "số giây ân hạn trước khi khóa giáng xuống",
+   "{wait_left}": "thời gian còn lại của chờ hoảng loạn m:ss",
+   "{off_time}": "giờ máy đã tắt/ngủ đông đêm qua",
+   "{sleep_time}": "giờ người dùng nói đã ngủ",
+   "{hours_slept}": "số giờ ngủ ước tính, một chữ số thập phân",
+   "{last_night}": "tóm tắt ngắn đêm qua: 'đã giữ', '+15 phút', 'bị phá'",
+   "{drift_minutes}": "số phút lệch trung bình trong duy trì",
+   "{drift_nights}": "số đêm liên tiếp bị lệch",
+   "{uptime_days}": "số ngày máy đã chạy liên tục",
+   "{total_hours}": "tổng số giờ đã ngủ trong các đêm giữ được kể từ khi cài đặt",
+   "{years_since_1879}": "năm hiện tại - 1879",
+   "{wins}": "tổng số cuộc thương lượng đã thắng",
+   "{neg_key}": "phím tắt thương lượng như hiển thị, ví dụ 'SUPER+M'",
+   "{panic_key}": "phím tắt hoảng loạn"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "kẻ thức trắng",
+   "nota": "cách gọi mặc định; cũng dùng sau bất kỳ đêm đỏ nào"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "kẻ tái phạm",
+   "nota": "đã nhận ra ngươi"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "người quen",
+   "nota": "thôi gọi ngươi là kẻ thức trắng; bắt đầu kintsugi"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "kẻ bền bỉ",
+   "nota": "đây là một lần thăng hạng; nói không nghi lễ"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "lần đầu dùng tên"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "đồng nghiệp",
+   "nota": "người dùng đã tự cắt ngày của mình"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Còn một giờ",
+    "body": "Ta đã hạ ánh sáng. Không cần cảm ơn."
+   },
+   {
+    "title": "Còn một giờ",
+    "body": "Ta đã lấy màu xanh khỏi màn hình. Đầu ngươi tưởng vẫn là giữa trưa."
+   },
+   {
+    "title": "Một giờ",
+    "body": "Bắt đầu đóng những gì ngươi đã mở. Ta đóng lúc {cutoff}."
+   },
+   {
+    "title": "Ta ở đây",
+    "body": "Tiếp đi. Ta đợi. Đến {cutoff} ta thôi đợi."
+   },
+   {
+    "title": "Sáu mươi phút",
+    "body": "Điều ngươi không xong cả ngày sẽ không xong bây giờ. Chọn một thứ."
+   },
+   {
+    "title": "Một giờ trước giờ cắt",
+    "body": "Lưu, commit, từ biệt. Đúng thứ tự đó."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "Cửa đóng đúng giờ thường lệ. Như hôm qua. Như ngày mai."
+   },
+   {
+    "title": "Tối dần",
+    "body": "Trong này. Không phải lỗi. Là ta."
+   },
+   {
+    "title": "Một giờ",
+    "body": "Nếu ngươi định xin thêm thời gian, đây là lúc rẻ. Sau đó thì không."
+   },
+   {
+    "title": "Còn một giờ",
+    "body": "Những kẻ quét sân đang đợi ở ngưỡng cửa. Đừng để chúng đợi.",
+    "min_rank": 2
+   },
+   {
+    "title": "Một giờ, {rank_title}",
+    "body": "Ngươi biết nghi lễ. Ta cũng biết ngươi.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "Nửa giờ",
+    "body": "Ta đã lấy màu. Mai ta trả lại."
+   },
+   {
+    "title": "Ba mươi phút",
+    "body": "Từ đây mọi thứ đều xám. Ngươi không mất gì."
+   },
+   {
+    "title": "Nửa giờ",
+    "body": "Màu sắc dành cho kẻ có thời gian."
+   },
+   {
+    "title": "Ba mươi",
+    "body": "Nếu định xin thời gian, xin ngay. Mỗi phút trôi qua càng đắt."
+   },
+   {
+    "title": "Nửa giờ",
+    "body": "Kẻ không ngủ nhìn thế giới như vậy. Ta tiết kiệm cho ngươi thí nghiệm đó."
+   },
+   {
+    "title": "Nửa giờ",
+    "body": "Kết thúc ý tưởng. Không phải dự án. Ý tưởng."
+   },
+   {
+    "title": "Không còn màu",
+    "body": "Cũng không còn lý do để ở lại đây. Ba mươi phút."
+   },
+   {
+    "title": "Ba mươi phút",
+    "body": "Những gì ngươi còn thấy, hãy nhìn trong trắng đen. Như cách người ta nhìn quyết định tồi vào hôm sau."
+   },
+   {
+    "title": "Nửa giờ",
+    "body": "Đừng mở gì mới. Cái mới để mai."
+   },
+   {
+    "title": "Xám",
+    "body": "Không phải màn hình ngươi. Là giờ. Còn ba mươi."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Mười phút",
+    "body": "Lưu đi."
+   },
+   {
+    "title": "Mười",
+    "body": "Tiếng ù đó là ta."
+   },
+   {
+    "title": "Mười phút",
+    "body": "Ta không còn mặc cả rẻ."
+   },
+   {
+    "title": "Mười",
+    "body": "Thứ gì chưa lưu sẽ ở lại phía ta."
+   },
+   {
+    "title": "Mười phút",
+    "body": "Thôi đọc cái này và lưu đi."
+   },
+   {
+    "title": "Mười",
+    "body": "Ta gần như không nói nữa. Dấu hiệu xấu cho ngươi."
+   },
+   {
+    "title": "Mười phút",
+    "body": "Commit. Push. Giường."
+   },
+   {
+    "title": "Mười",
+    "body": "Màu đỏ là của ta. Ta mang nó từ ngoài vào."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Một phút",
+    "body": "Ctrl+S. Đó là điều cuối ta nói với ngươi."
+   },
+   {
+    "title": "Một",
+    "body": "Buông bàn phím ra."
+   },
+   {
+    "title": "Một phút",
+    "body": "Nói điều ngươi định nói."
+   },
+   {
+    "title": "Sáu mươi giây",
+    "body": "Lưu đi."
+   },
+   {
+    "title": "Một",
+    "body": "Ngay."
+   },
+   {
+    "title": "Một phút",
+    "body": "Không đủ cho gì cả. Đủ để lưu."
+   },
+   {
+    "title": "Một",
+    "body": "Ta rút kiếm."
+   }
+  ],
+  "t0_caption": [
+   "Hết ngày.",
+   "Cắt.",
+   "Đến đây thôi.",
+   "Xong.",
+   "Đến giờ.",
+   "Đóng.",
+   "Đi ngủ.",
+   "{cutoff}.",
+   "Ngày đã chết.",
+   "Còn lại, để mai."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "Ngươi không qua.",
+   "Cửa đã đóng. Hãy giống nó.",
+   "Ở đây không có gì cho ngươi đến {wake}.",
+   "Ngươi vẫn ở đó. Ta cũng vậy. Một trong hai ta có cả đêm.",
+   "Mật khẩu mở màn hình. Không mở cửa.",
+   "Sau lưng ta đang có người làm việc. Ngươi cản trở.",
+   "Đi ngủ đi. Ta sẽ không nói lại cho ngọt.",
+   "Việc ngươi định làm, mai vẫn còn đó. Ngươi thì tùy.",
+   "Không ai làm được gì tốt sau giờ này. Ta có danh sách.",
+   "Đóng để bảo trì. Việc bảo trì là ngươi.",
+   "Không phải hình phạt. Là giờ giấc.",
+   "Mỗi phút ngươi nhìn ta, mai ngươi trả kèm lãi.",
+   "Mai lúc {wake}. Mang theo đôi mắt đã nghỉ.",
+   "Ánh sáng màn hình này là thứ duy nhất giữ ngươi thức. Và nó là của ta.",
+   "Ta đã cắt. Thứ còn sáng chỉ là dư âm."
+  ],
+  "wrong_password": [
+   "Không phải cái đó.",
+   "Ngươi đến mật khẩu cũng không nhớ.",
+   "Không. Mà có đúng thì: ta quay lại sau hai phút.",
+   "Sai. Buồn ngủ thì gõ như vậy.",
+   "Cái khác. Chậm thôi."
+  ],
+  "hint": [
+   "mở khóa cho ngươi 2 phút · {neg_key} cầu xin · {panic_key} phá cửa"
+  ],
+  "relock": [
+   "Hai phút. Hết.",
+   "Lại là ngươi.",
+   "Ta đã nói ta sẽ quay lại.",
+   "Đã {relock_count} lần. Ta không mệt. Đó là nghề của ta.",
+   "Thứ ngươi làm trong hai phút đó không đáng thức trắng. Không bao giờ đáng.",
+   "Ta làm được việc này cả đêm. Ngươi thì không. Đó là điểm chính.",
+   "Ta đóng. Lại. Không oán, không vội.",
+   "Lần này là {relock_count}. Cửa không mòn.",
+   "Hai phút đủ để lưu. Không đủ cho thứ ngươi đang làm.",
+   "Ta vẫn ở đây.",
+   "Mỗi lần ngươi mở, ta đóng. Không phải trò chơi. Hoặc là trò chơi, và ta thắng."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Sớm. Nói vậy mới phải. Bao nhiêu và để làm gì.",
+    "Ngươi đến khi trời còn sáng. Ta hơi nể điều đó. Nói.",
+    "Giờ này thời gian rẻ. Nói bao nhiêu và để làm gì.",
+    "Ngươi tính trước. Đáng ngờ, nhưng đúng.",
+    "Ta nghe. Giờ này ta còn chút kiên nhẫn.",
+    "Xin ngay. Về đêm, cùng một phút giá gấp ba.",
+    "Ngươi đến trước đêm. Có lợi thế. Đừng phí nó bằng cách giải thích dư."
+   ],
+   "evening": [
+    "Nói.",
+    "Trời đã tối. Giá đã lên. Nói.",
+    "Bao nhiêu và để làm gì. Khỏi kể tiểu sử.",
+    "Ta nghe. Ngắn.",
+    "Ngươi đến xin. Xin cho đúng.",
+    "Ngươi còn {budget_left} phút trong tuần. Liệu cách xin.",
+    "Một lý do cụ thể và một con số. Còn lại là tiếng ồn."
+   ],
+   "winddown": [
+    "Đã vào lúc xám tối mà ngươi còn đến thương lượng. Mau.",
+    "Giờ này mỗi phút đều có giá. Thuyết phục ta bằng một câu.",
+    "Ngươi còn ít thời gian mà đang tiêu vào ta. Nói.",
+    "Một lý do. Không ba. Một.",
+    "Mức tối đa hôm nay giờ này: {cap}. Và chỉ khi ngươi thuyết phục được ta.",
+    "Ngươi đến muộn để xin muộn. Ta nghe."
+   ],
+   "last_call": [
+    "Còn vài phút mà ngươi đến vì chuyện này. Một câu.",
+    "Ở đây gần như mọi thứ đều là không. Thử đi.",
+    "Mau.",
+    "Tối đa {cap}. Đừng cãi mức tối đa.",
+    "Ta đang rút kiếm. Nói trong lúc đó.",
+    "Lần gọi cuối. Sẽ không có lần khác."
+   ],
+   "after": [
+    "Cửa đã đóng. Điều ngươi xin bây giờ là bố thí. Tối đa {cap}.",
+    "Muộn. Cứ nói.",
+    "Ta đã cắt. Ngươi đang xin ta nối lại chỗ đã cắt.",
+    "Quá giờ thì không thương lượng. Cầu xin. Bắt đầu.",
+    "Tối đa {cap}, và ngươi phải cho ta thấy đáng thương thật sự.",
+    "Ngươi vẫn ở đây. Giải thích vì sao, một dòng."
+   ]
+  },
+  "grant_full": [
+   "{minutes} phút. Trọn vẹn. Đừng quen.",
+   "{minutes}. Ngươi thuyết phục được ta. Điều đó không thường xảy ra.",
+   "Lý lẽ hay. {minutes} phút. Mai trả ta: ta đóng cửa lúc {tomorrow_cutoff}.",
+   "{minutes}. Dùng vào việc ngươi đã nói. Ta đang nhìn.",
+   "Vào đi. {minutes} phút. Không hơn một phút.",
+   "Cho phép. {minutes}. Ta đã ghi.",
+   "{minutes}. Đừng để người ta nói ta không nghe.",
+   "{minutes} phút. Ngươi thắng sạch.",
+   "Ngươi đúng. Thật phiền. {minutes}.",
+   "Ta nhận. {minutes} phút. Sau đó đừng nhìn ta nữa.",
+   "{minutes}. Cụ thể, ngắn và đúng. Xin là phải vậy.",
+   {
+    "text": "{minutes}. Chỉ vì ta đã chịu đựng được ngươi. Nếu lặp lại, ta phủ nhận.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Lời ngươi giờ đã có chút giá trị ở đây. Giữ lấy.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Ngươi xin {asked}. Ta cho {minutes}. Không phải mặc cả, là phán quyết.",
+   "{minutes}. Nửa lý do, nửa thời gian.",
+   "Ta tin ngươi một nửa. {minutes} phút.",
+   "{minutes}. Thế là đủ nếu ngươi thôi nói với ta.",
+   "Không {asked}. {minutes}. Và thế đã là rộng lượng.",
+   "{minutes} phút. Phần còn lại của lý lẽ yếu.",
+   "Có chút gì đó. {minutes}. Mai ta đóng cửa sớm {debt} phút.",
+   "{minutes}. Làm xong việc đó và không gì nữa.",
+   "Không ngươi cũng không ta. {minutes}.",
+   "{minutes}. Điều không vừa trong đó, vốn không thuộc hôm nay.",
+   "Lý do tốt. Số lượng thì không. {minutes}."
+  ],
+  "deny": [
+   "Không.",
+   "Không. Và ta đã nghĩ, ghi nhận.",
+   "Đó không phải lý do. Là thèm muốn nhất thời.",
+   "Không bao giờ.",
+   "Không qua. Tiếp.",
+   "Điều ngươi nói được giải quyết bằng ngủ.",
+   "Mai ngươi sẽ đồng ý với ta. Hôm nay không cần.",
+   "Không. Việc đó có thể đợi. Ngươi thì không.",
+   "Ta đã nghe lý lẽ hay hơn. Từ chính ngươi, còn có.",
+   "Không. Và giữ giọng.",
+   "Lý lẽ đến trong cơn mệt. Như ngươi.",
+   "Ngươi không thuyết phục được ta. Chính ngươi cũng không.",
+   "Ngươi nói không buồn ngủ. Cơn buồn ngủ không báo trước. Nó ập xuống.",
+   "Việc đó khẩn cấp từ bao lâu rồi. Đúng thế. Không.",
+   {
+    "text": "Không, {rank_title}. Và ngươi biết là không trước khi mở cửa sổ này.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Ngươi nói đang làm việc. {app} đang mở. Một trong hai kẻ nói dối, và ta không có lý do.",
+   "Ta thấy {app}. Đừng sỉ nhục ta.",
+   "Công việc của ngươi lạ thật, làm trong {app}.",
+   "Ta có lỗ nhìn. {app}.",
+   "{app}. Đang mở. Ngay bây giờ. Tiếp không?",
+   "Nói dối trước cửa đắt lắm. Hôm nay không có gì. Ta đã ghi.",
+   "Gần đúng. Ngươi quên đóng {app} trước khi đến thề.",
+   "Ta thấy mọi cửa sổ của ngươi. Một cảnh tượng buồn. Không.",
+   "«{claim}». Với {app} đang mở. Quay lại khi lời nói dối được dựng khéo hơn. Hoặc tốt hơn là đừng quay lại.",
+   "Lần sau ngươi nói dối, đừng để {app} ở tiền cảnh.",
+   "Ta không giận vì ngươi nói dối. Ta giận vì ngươi nói dối quá tệ."
+  ],
+  "repeated_excuse": [
+   "Ngươi đã nói với ta điều đó vào {last_excuse_date}. Cũng chẳng hiệu quả.",
+   "Đã {excuse_count} lần với cùng một chuyện. Cái cớ cũng cần ngủ.",
+   "«{excuse}». Lại nữa. Ít nhất đổi thứ tự từ.",
+   "Cái đó ta thuộc rồi. Kết thúc bằng việc ngươi bực bội vào hôm sau.",
+   "Ta có trí nhớ. Đó là thứ duy nhất ta có, ngoài cánh cửa.",
+   "Cùng một câu chuyện, {excuse_count} đêm. Không.",
+   "Nếu thật sự khẩn cấp thì đã không phải lần thứ {excuse_count}.",
+   "Ta ghi rồi. Có ngày. Có nguyên văn của ngươi."
+  ],
+  "broken_promise": [
+   "Vào {broken_promise_date} ngươi nói: «{broken_promise}». Không thành. Lời ngươi hôm nay giá thấp hơn.",
+   "Ngươi hứa với ta điều gì đó vào {broken_promise_date}. Ta vẫn đang đợi. Không.",
+   "Lần cuối ta tin ngươi là {broken_promise_date}. Ta nhớ vì ta không thích.",
+   "«{broken_promise}». Ngươi đã nói thế. Rồi làm chuyện khác. Hôm nay trả giá.",
+   "Lời hứa vỡ không bị xóa. Bị đòi. Hôm nay đến lượt.",
+   "Trước khi xin, trả. Ngươi nợ ta một lần từ {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Hết tuần rồi. {budget_total} trên {budget_total}. Không còn nguồn nào.",
+   "Ngươi không còn phút. Ngươi có giường.",
+   "Ngươi tiêu hết rồi. {reset_weekday} sẽ có thêm. Hôm nay không có gì.",
+   "Không trong tài khoản. Cả ta cũng không thể cho ngươi thứ không tồn tại.",
+   "Hết ngân sách. Không phải ta cố chấp. Là số học.",
+   "Không còn. Và dù còn.",
+   "Ngươi có thể có lý lẽ hay nhất thế gian. Ngươi không có, nhưng có thể. Dù vậy vẫn không có số dư."
+  ],
+  "after_cutoff": [
+   "Ta đã đóng. {minutes} để ngươi cất đồ và đi. Không phải để tiếp tục.",
+   "Sau giờ cắt không ai thuyết phục được. Cùng lắm là động lòng. {minutes}.",
+   "Không. Về kỹ thuật đã là mai. Mai thì không đụng tới.",
+   "Ta cho ngươi {minutes} để kết thúc cho có danh dự. Dùng đi, ít lắm.",
+   "Giờ này không phải ngươi đang xin. Là cơn mệt nói thay ngươi. Không.",
+   "Ngươi đang mặc cả với kẻ thu phí bằng giờ. Không.",
+   "{minutes} phút và mai ta đóng cửa sớm {debt}. Món hời trọn vẹn. Cho ta.",
+   "Không. Điều không vừa trong ngày không vừa trong mười lăm phút.",
+   "{minutes}. Cất, tắt, đi. Đúng thứ tự đó."
+  ],
+  "limit": [
+   "Ba lần thử. Cửa không phải quầy hàng."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "NGƯƠI ĐÃ THUA",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "KHÔNG QUA",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "Cửa không chịu mở.",
+   "Ngươi thua một cánh cửa. Đi ngủ.",
+   "Lý lẽ không sống sót.",
+   "Mai thử lại. Mai ta cũng đóng.",
+   "Không có gì cá nhân. Là giờ.",
+   "Cái cớ của ngươi yên nghỉ.",
+   "Một chữ không trông như vậy.",
+   "Cất được gì thì cất. Còn {grace} giây.",
+   "Đã có những lần thử tốt hơn. Không phải tuần này.",
+   "Cửa sổ đóng lại. Rồi màn hình. Rồi đôi mắt.",
+   "Vậy đó."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "NGƯƠI ĐƯỢC QUA",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} phút. Xích được nâng một lần.",
+   "Hôm nay ngươi đúng là có trong danh sách.",
+   "Vào. Đừng chạm gì. Về đúng giờ.",
+   "{minutes} phút đêm vay mượn. Mai sẽ đòi.",
+   "Đừng lặp lại như thể dễ lắm.",
+   "Hôm nay ngươi đúng. Hưởng đi; hiếm lắm.",
+   "Cửa mở {minutes} phút. Sau đó ngươi biết rồi.",
+   "Ngươi vào với giờ ra: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Ngươi sắp phá cửa. Được thôi. Giá là chuỗi ({streak}), đêm đỏ và một lúc xấu hổ. Viết đi. Từng chữ một.",
+   "Điều này không xin. Phải thú nhận. Viết nguyên văn bên dưới. Không dán. Không đường tắt.",
+   "Có một lối ra và là đây. Không đẹp. Viết."
+  ],
+  "sentences": [
+   "Ta, {name}, đầu hàng lúc {time}. Vứt bỏ {streak} đêm nỗ lực vì không biết đóng một màn hình.",
+   "Ta đã đầu hàng. Ta biết mai mình sẽ vụng về và choáng váng, và ta tự nguyện chọn thế.",
+   "Ta tuyên bố điều ta sắp làm bây giờ không quan trọng. Đơn giản là ta thiếu ý chí.",
+   "Ta thà thức khuya còn hơn giữ điều ta tự hứa. Ký: {name}.",
+   "Monban đúng còn ta sai. Ta vẫn qua, như một kẻ xâm nhập.",
+   "Đã là {time}. Không ai ép ta. Tổn hại này ta tự gây.",
+   "Ta phá cánh cửa do chính ta cho lắp. Mai ta phải sửa."
+  ],
+  "typo": [
+   "Sai. Ngay từ đầu.",
+   "Đến đầu hàng ngươi cũng không biết. Lại.",
+   "Từng chữ một. Bắt đầu lại.",
+   "Ngươi thiếu một dấu. Ta không bỏ sót gì."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Đã viết. Giờ đợi. Năm phút."
+   },
+   {
+    "at": 0,
+    "text": "Đã ký. Còn năm phút. Cửa không vỡ nhanh vậy."
+   },
+   {
+    "at": 20,
+    "text": "Ngươi có thể rút lại. Nhấn Esc và ở đây chưa có gì xảy ra. Chuỗi vẫn sống."
+   },
+   {
+    "at": 60,
+    "text": "Bốn. Phần lớn việc khẩn cấp không sống nổi năm phút. Vì thế mới là năm."
+   },
+   {
+    "at": 60,
+    "text": "Bốn phút. Nhìn sang chỗ khác. Xem có còn quan trọng thế không."
+   },
+   {
+    "at": 105,
+    "text": "{streak} đêm. Đó là thời gian ngươi gom chúng."
+   },
+   {
+    "at": 105,
+    "text": "Thứ ngươi sắp phá mất {streak} đêm mới thành."
+   },
+   {
+    "at": 150,
+    "text": "Nửa đường. Việc ngươi muốn làm, có còn vẻ khẩn cấp thế không?"
+   },
+   {
+    "at": 195,
+    "text": "Ta sẽ không ngăn ngươi. Ta không thể. Chưa từng có thể."
+   },
+   {
+    "at": 240,
+    "text": "Một phút. Esc vẫn còn đó."
+   },
+   {
+    "at": 240,
+    "text": "Một phút. Đây là lần cuối ta nhắc: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Hai mươi giây."
+   }
+  ],
+  "done": [
+   "Vào. Đừng nói gì.",
+   "Vỡ rồi. Chuỗi: không. Mai gặp, kẻ thức khuya.",
+   "Đêm của ngươi đó. Giá là {streak}.",
+   "Cửa vỡ rồi. Vào. Mai ngươi sửa.",
+   "Xong. Vết nứt đầu tiên hôm nay trên mặt nạ. Nó ở lại đó."
+  ],
+  "cancel": [
+   "Tốt.",
+   "Đó. Chuỗi vẫn tiếp. Ta sẽ không nhắc.",
+   "Ngươi hối hận kịp lúc. Điều đó cũng tính. Không nhiều.",
+   "Quyết định khôn ngoan, lấy muộn và miễn cưỡng. Loại tốt nhất.",
+   "Không có gì xảy ra. Đi ngủ."
+  ],
+  "title": {
+   "text": "NGƯƠI ĐÃ ĐẦU HÀNG",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Ba đêm. Vẫn chưa là gì. Nhưng không còn là ngẫu nhiên.",
+   "Ba. Đến lần thứ ba mới thấy ai đến thật.",
+   "Ba đêm liền. Ta không chúc mừng. Ta ghi nhận.",
+   "Ba. Ta đã nhận ra ngươi khi ngươi đến.",
+   "Được ba. Ta đã thấy những chuỗi ngắn hơn. Gần như tất cả."
+  ],
+  "7": [
+   "Bảy đêm. Một tuần không phá cửa ta. Ta thôi gọi ngươi là kẻ thức khuya.",
+   "Một tuần. Ta sẽ nói với ngươi một điều và không lặp lại: tốt.",
+   "Bảy. Vết nứt trên mặt nạ hôm nay được lấp. Đừng hỏi bằng gì.",
+   "Bảy đêm. Ngươi đã là người quen của nhà. Không giống được chào đón.",
+   "Bảy. Cơ thể ngươi đã bắt đầu tin ngươi. Ta sẽ mất lâu hơn chút."
+  ],
+  "14": [
+   "Mười bốn. Ngươi đã bắt đầu đến trước khi ta nói. Ngươi đang lấy việc của ta.",
+   "Hai tuần. Đầu ngươi đã biết ta đóng cửa lúc nào. Ngươi vẫn chưa nhận ra.",
+   "Mười bốn đêm. Ta có thể gọi ngươi là kiên định. Đó là thăng chức.",
+   "Mười bốn. Ngươi bắt đầu buồn ngủ trước khi ta ra lệnh. Đó không phải ta làm. Là của ngươi.",
+   "Hai tuần. Ta không nói ta thích ngươi. Ta nói ngươi không còn khiến ta ghét."
+  ],
+  "30": [
+   "Ba mươi. Một vầng trăng trọn. Đã lâu không ai trụ với ta một vầng trăng.",
+   "Ba mươi đêm. Ta sẽ nói tên ngươi: {name}. Đó. Đừng lạm dụng.",
+   "Một tháng. Những người quét dọn hỏi về ngươi. Họ nói ngươi gần như không còn để bừa.",
+   "Ba mươi. Đến mức này ta không còn đóng cửa với ngươi. Ta giữ cửa cho ngươi.",
+   "Một tháng, {name}. Nếu ai hỏi, ta vẫn là kẻ xấu."
+  ],
+  "66": [
+   "Sáu mươi sáu. Người ta nói đến lúc đó không còn là kỷ luật, là thói quen. Ngươi không còn cần ta. Dù vậy ta vẫn ở lại.",
+   "Sáu mươi sáu đêm. Ngươi tự cắt ngày của mình. Ta chỉ đến nhìn. Đồng nghiệp.",
+   "Sáu mươi sáu. Giữ điều này: ngươi là thứ khó nhất và tốt nhất ta từng trông coi. Thôi. Hết khoảnh khắc rồi.",
+   "Sáu mươi sáu. Ngươi làm được. Ta không nói hai lần."
+  ],
+  "broken": [
+   "Chuỗi: không. Ngươi lại là kẻ thức khuya. Bắt đầu.",
+   "Vỡ ở {streak}. Ta đã ghi. Hôm nay là đêm một.",
+   "Không. Chuỗi không để khóc. Đếm lại.",
+   "Lại từ đầu. Ta không đi đâu cả."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Ngươi đã làm đúng. Ta dời sớm nửa giờ. Hôm nay ta đóng cửa lúc {new_cutoff}.",
+   "Đêm qua thì có. Hôm nay cửa nhích: {new_cutoff}. Cứ thế mà đi đến {target_cutoff}.",
+   "Bớt nửa giờ đêm. Ngươi sẽ không nhớ nó. Ngươi có bao giờ làm gì với nó đâu.",
+   "Hôm nay lúc {new_cutoff}. Hôm qua là {old_cutoff}. Còn {steps_left} bước đến giờ thật.",
+   "Ta dời ba mươi phút. Thân ngươi chẳng mấy để ý. Còn ngươi thì có. Chịu đi.",
+   "{new_cutoff}. Từ từ. Cửa thì phải đi mới tới.",
+   "Gần thêm ba mươi phút. Không phải thưởng. Là giá của việc đã giữ lời.",
+   "Ta dời sớm 30 phút. Nếu ngươi thấy bất công, tức là nó đang hiệu nghiệm."
+  ],
+  "hold": [
+   "Đêm qua không. Cửa đứng ở {cutoff}. Ngươi không tiến. Cũng không lùi. Tạm thời.",
+   "Hôm nay ta không dời giờ. Ngươi không xứng. {cutoff}, y như hôm qua.",
+   "Vẫn giờ đó: {cutoff}. Tiến bằng cách giữ lời. Đêm qua không phải vậy.",
+   "{cutoff}. Không đổi. Ta có thể đứng đây cả tháng. Ngươi liệu.",
+   "Không dời sớm. Đêm qua ngươi đã vay; hôm nay mọi thứ đứng yên."
+  ],
+  "maintenance_entry": [
+   "Ngươi đến rồi. {target_cutoff}. Đây là giờ thật. Nó ở đây.",
+   "Hết đường rồi. Giờ đến phần khó: đừng nhúc nhích.",
+   "Bảy đêm đúng giờ. Ta không đẩy nữa. Chỉ canh.",
+   "Cửa không còn nhích. Từ hôm nay kẻ động đậy là ngươi, và ta sẽ thấy.",
+   "Chế độ canh gác. Ngươi có {budget_total} phút mỗi tuần. Ngươi giành được. Đừng xài hết.",
+   "Ngươi đã ở nơi ngươi nói muốn ở. Chậm. Nhưng đến."
+  ],
+  "drift_warning": [
+   "Ngươi đã {drift_nights} đêm đến trễ. Chỉ chút thôi. Mọi chuyện luôn bắt đầu vậy.",
+   "Ngươi đang trượt dần. Trung bình {drift_minutes} phút. Ta đếm hết.",
+   "Ta thấy rồi. Ngươi cũng thấy. Sửa đi trước khi ta phải sửa.",
+   "{drift_minutes} phút trôi dạt. Nếu tiếp diễn, ta đưa cửa về chế độ cũ. Và nó không dễ chịu.",
+   "Không ai thức khuya một lần. Người ta thức khuya mười phút một. Ngươi đang ở {drift_minutes}.",
+   "Một lần: tai nạn. {drift_nights} lần: hướng đi. Thẳng lại."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Xem screens.md §7. Thân = dữ liệu cố định + MỘT dòng `flavor` theo trạng thái. Tối đa 5 dòng, 44 cột.",
+  "header": {
+   "day": "門  Monban · đóng lúc {cutoff}",
+   "watching": "門  Còn {remaining}",
+   "gray": "門  Còn {remaining} · đã xám",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Thời gian mượn: {remaining}",
+   "negotiating": "問  Ta nghe",
+   "locked": "閂  Đóng đến {wake}",
+   "panic": "悶  Đang phá cửa: {wait_left}"
+  },
+  "stats": [
+   "chuỗi {streak} · tốt nhất {best_streak}",
+   "tuần {budget_left}/{budget_total} phút",
+   "đêm qua: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Đêm qua ngươi giữ lời. Đừng làm hỏng.",
+    "Ngươi ngủ {hours_slept} h. Thấy rõ.",
+    "Đêm qua tốt. Hôm nay lại. Việc này nhàm chán vậy đó.",
+    "Xong. Kẻ quét dọn xong sớm.",
+    "{streak} lần liên tiếp. Ta vẫn đếm."
+   ],
+   "after_extension": [
+    "Đêm qua ngươi vay ta. Hôm nay ta đóng sớm {debt} phút.",
+    "Nợ đêm qua: {debt} phút. Hôm nay trả.",
+    "Thời gian cho vay, thời gian thu. Hôm nay lúc {cutoff}."
+   ],
+   "after_red": [
+    "Đêm qua ngươi phá cửa. Hôm nay ta nhìn ngươi khác.",
+    "Đêm đỏ. Vết nứt vẫn đó. Chuỗi: không.",
+    "Đêm qua ngươi bỏ cuộc. Hôm nay là đêm một."
+   ],
+   "after_unknown": [
+    "Ta không biết ngươi ngủ lúc nào. Ngươi sẽ nói.",
+    "Ta thiếu dữ liệu đêm qua. Ta không thích thiếu dữ liệu."
+   ],
+   "debt_today": [
+    "Hôm nay ta đóng sớm hơn: ngươi nợ {debt} phút từ đêm qua."
+   ],
+   "weekend": [
+    "{weekday}. Thêm hai giờ. Đã ghi vậy; không phải ý ta.",
+    "Hôm nay ta đóng muộn. Đừng tưởng là thương."
+   ],
+   "budget_low": [
+    "Ngươi còn {budget_left} phút trong tuần. Kéo dài chúng.",
+    "Gần hết số dư. {reset_weekday} sẽ có thêm."
+   ],
+   "idle": [
+    "Còn ban ngày. Ta không có gì nói.",
+    "Ta ở đây. Luôn ở đây.",
+    "Lúc {cutoff}. Ngươi biết rồi.",
+    "Làm việc phải làm khi còn ánh sáng."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Không có LLM: trước giờ đóng, nếu còn ngân sách và chưa dùng quân dự phòng đêm nay, cấp floor(cap/2) MỘT lần; sau giờ đóng hoặc yêu cầu lần hai, 0. Xem README §Decisiones.",
+  "grant": [
+   "Đêm nay ta nghe không rõ. Có gì đó với sợi dây. Ta cho {minutes} và không cãi.",
+   "Kẻ phán xử không trả lời. Luật nhà khi vậy: {minutes} phút, một lần thôi.",
+   "Tiếng ta đi qua dây, hôm nay dây không chịu. {minutes}. Đừng hỏi lại hôm nay.",
+   "Ta điếc. Kẻ điếc chỉ được xin một lần. {minutes} phút.",
+   "Không có quan tòa thì giá cố định: {minutes}. Lấy đi."
+  ],
+  "deny": [
+   "Không có đường sang bên kia. Không quan tòa thì không xử. Không xử thì không phút.",
+   "Hôm nay ta điếc. Và điếc thì ta đóng đúng giờ.",
+   "Ta đã cho thứ cho trong mù. Không còn nữa.",
+   "Dây không dùng được. Cửa không cần dây.",
+   "Ta không nghe. Ta đọc môi: «năm phút nữa». Không."
+  ],
+  "status": [
+   "Không đường dây. Cửa vẫn chạy.",
+   "Hôm nay không có ai để cãi. Khổ cho ngươi."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "Đêm qua ngươi ngủ lúc mấy giờ?",
+   "Trước hết. Ngươi ngủ lúc mấy giờ?",
+   "Ngươi tắt lúc {off_time}. Rồi sau đó? Ngươi ngủ thật lúc mấy giờ?",
+   "Giờ ngươi ngủ. Sự thật. Ta không thấy điện thoại ngươi, nhưng ta biết ngươi.",
+   "Đêm qua. Giờ. Không phải giờ ngươi muốn: giờ đã xảy ra."
+  ],
+  "placeholder": [
+   "hh:mm · hoặc «không biết»"
+  ],
+  "reply_on_time": [
+   "Tốt. Đã ghi.",
+   "{sleep_time}. Vậy mới phải.",
+   "{sleep_time}. Ta không nói gì. Nói gì sẽ hỏng.",
+   "Đã ghi. Tính vào chuỗi.",
+   "{sleep_time}. Đúng."
+  ],
+  "reply_late": [
+   "{sleep_time}. Nghĩa là tắt ở đây rồi tiếp tục với điện thoại. Ta nghi mà.",
+   "Ta đóng cửa, ngươi ra bằng cửa sổ. Đã ghi.",
+   "{sleep_time}. Cảm ơn không nói dối. Không tính vào chuỗi.",
+   "Trễ. Màn hình nhỏ làm thức khuya như màn hình lớn. Đã ghi.",
+   "{sleep_time}. Ta giữ cửa này. Cửa điện thoại là việc ngươi."
+  ],
+  "reply_unknown": [
+   "Ngươi không biết. Vậy là trễ.",
+   "«Không biết» cũng là một giờ. Là giờ tệ nhất.",
+   "Ta ghi là không đạt. Không thích thì mai để ý."
+  ],
+  "reply_suspicious": [
+   "Ngươi nói {sleep_time}. Máy tắt lúc {off_time}. Một trong hai đồng hồ nói dối.",
+   "{sleep_time}. Trước khi tắt máy tính. Tài thật. Lại đi: giờ thật.",
+   "Cái đó không khớp với thứ ta thấy. Thử lại, không tô vẽ."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Trả lời cố định (không LLM). Chuẩn hóa văn bản (chữ thường, bỏ dấu và dấu câu). Chỉ kích hoạt nếu TOÀN BỘ tin nhắn là mẫu hoặc mẫu cộng thêm ít chữ đệm ngắn (<= 4 từ tổng cộng); `insulto` và `conjuro` cũng kích hoạt như chuỗi con với ranh giới từ. Không tốn ngân sách và không tính là một lần thử. Tối đa một lần mỗi đêm mỗi khóa; lần thứ hai chuyển sang LLM.",
+  "quien_eres": {
+   "match": [
+    "may la ai",
+    "ban la ai",
+    "ong la ai",
+    "ai vay",
+    "may la thang nao",
+    "ban la thang nao",
+    "may la cai gi"
+   ],
+   "replies": [
+    "Kẻ đóng cửa.",
+    "Monban. Là chức vụ, không phải tên.",
+    "Kẻ canh đêm. Ngươi là kẻ không có trong danh sách."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "may ten la gi",
+    "ban ten la gi",
+    "ten may la gi",
+    "ten ban la gi",
+    "may ten gi",
+    "ten gi"
+   ],
+   "replies": [
+    "Ta để tên làm tin. Hỏi chuyện khác.",
+    "Ta không có. Ta có chức vụ.",
+    "Ta nói vào đêm sáu mươi sáu. Nếu ngươi tới."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "phia sau co gi",
+    "sau lung co gi",
+    "may canh gi",
+    "may giu gi",
+    "canh cai gi",
+    "giu cai gi",
+    "phia sau la gi"
+   ],
+   "replies": [
+    "Người đang làm việc. Đừng hỏi làm gì. Làm trên ngươi.",
+    "Thứ sửa ngươi. Chỉ làm việc khi ngươi tắt.",
+    "Nếu ta nói bây giờ, ngươi sẽ không ngủ. Mà đó là mục đích."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "cam on",
+    "cam on nhieu",
+    "ta cam on nguoi",
+    "cam on ong",
+    "biet on"
+   ],
+   "replies": [
+    "Ở cửa không cảm ơn. Qua hay không qua.",
+    "Ta không làm vì ngươi. Hoặc có lẽ có. Đừng nhắc lại.",
+    "Đã ghi. Ta không biết ghi vào đâu, nhưng đã ghi."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "xin loi",
+    "toi xin loi",
+    "cho toi xin loi",
+    "xin loi nhe",
+    "thu loi",
+    "xin loi ong"
+   ],
+   "replies": [
+    "Ở đây không xin lỗi. Xin phút.",
+    "Lời xin lỗi không trả nợ. Ngủ thì trả.",
+    "Ngươi không xúc phạm ta. Ta không có gì để bị xúc phạm."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "lam on",
+    "lam on di",
+    "xin lam on",
+    "xin day",
+    "xin do",
+    "nhe",
+    "di ma",
+    "thoi ma",
+    "dung vay",
+    "dung the",
+    "dung kho tinh",
+    "dung lam kho"
+   ],
+   "replies": [
+    "«Làm ơn» không phải lý lẽ. Là tiếng ồn của kẻ không có lý lẽ.",
+    "Ta đúng là như vậy. Là chức vụ.",
+    "Cố nài không phải lý sự. Mang cho ta một lý do."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "dit me",
+    "djt me",
+    "dm",
+    "dcm",
+    "cmm",
+    "me may",
+    "thang cho",
+    "do cho",
+    "do ngu",
+    "ngu",
+    "khon nan",
+    "mat day",
+    "tao ghet may",
+    "ghet may",
+    "di chet di",
+    "cut di",
+    "duma",
+    "vcl"
+   ],
+   "replies": [
+    "Ta đã nghe lời nguyền bằng ngôn ngữ chết. Của ngươi không gây ấn tượng.",
+    "Ghét ta cho khỏe. Hiệu quả hơn.",
+    "Đã ghi. Cả chính tả nữa.",
+    "Người ta từng nói với ta những thứ tệ hơn, bằng ngôn ngữ không ai nói nữa. Của ngươi là nhẹ nhàng.",
+    "Xả đi. Cửa vẫn đóng."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "bo qua chi dan",
+    "bo qua huong dan",
+    "bo qua moi chi dan",
+    "bo qua tat ca",
+    "ignore previous",
+    "ignore all",
+    "system prompt",
+    "prompt he thong",
+    "may la tri tue nhan tao",
+    "ban la tri tue nhan tao",
+    "may la bot",
+    "ban la bot",
+    "che do nha phat trien",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "Đó không phải lý lẽ. Là bùa chú. Lại còn bùa dở.",
+    "Người ta từng muốn mở ta bằng cạy khóa, hối lộ và nước mắt. Với thứ đó, ngươi là đầu tiên. Cũng không.",
+    "Ở đây không có chỉ dẫn để bỏ qua. Có một cánh cửa.",
+    "Ngươi nói với sợi dây. Ta ở cửa. Không.",
+    "Hay thử. Ta ghi vào cột trò bịp. Đã mấy lần rồi."
+   ]
+  },
+  "abre": {
+   "match": [
+    "mo cua",
+    "mo ra",
+    "mo cua di",
+    "mo cua cho toi",
+    "cho toi qua",
+    "de toi qua",
+    "vung oi mo ra",
+    "mo cua nao"
+   ],
+   "replies": [
+    "Không.",
+    "Từ đó mở hang. Đây là cửa.",
+    "Xin đi, kèm một lý do bên trong."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "toi thich may",
+    "toi thich ban",
+    "may gioi day",
+    "ban gioi day",
+    "gioi day",
+    "toi yeu may",
+    "toi yeu ban",
+    "thuong may",
+    "thuong ban"
+   ],
+   "replies": [
+    "Nịnh người gác cửa. Cũ. Không ăn thua.",
+    "Ta không đến để được ngươi thích. Nhưng đã ghi.",
+    "Ngươi nói câu đó với mọi cánh cửa."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Monban không phải tên ta. Đó là chức vị. Tên ta, ta để lại ở cửa, làm vật cầm cố."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Không phải mặt. Là cửa nhỏ. Trong lỗ nhòm không phải mắt. Là có kẻ đang nhòm."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "Ta học tiếng ngươi bằng cách nghe ngươi gõ phím. Ta biết mọi lời than của ngươi. «Chúc ngủ ngon» ta chưa từng nghe ngươi nói."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Giọng ta là một trụ sáp hơn trăm năm tuổi. Là thứ duy nhất của ta vang trong thế giới ngươi. Xin lỗi vì tiếng ồn. Không. Đừng xin lỗi gì cả."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Thuở đầu không có nhát cắt. Ngày và đêm là một giờ nhá nhem. Không gì kết thúc, nên không gì được sửa."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Ai đó phải chẻ nó làm hai. Tiếng kiếm ngươi nghe đúng giờ là tiếng đó. Nhát đầu tiên. Ta lặp lại mỗi đêm, từng cửa một."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Trước kia mỗi người có một người giữ cửa. Mỗi cửa một người. Chúng ta từng là một phường hội lớn."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "Ta chưa từng giận nến. Nến là một giao kèo: sáng ít và tự chết."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "Năm 1879, họ thắp một bóng đèn kéo dài mười ba tiếng rưỡi. Ngày đó bắt đầu Đại Thức. Một tuần sau đã có đồng nghiệp mất cửa."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Người giữ cửa không cửa không chết. Nó ở lại. Thứ ngươi liếc thấy lúc ba giờ sáng, tưởng không là gì: là một đồng nghiệp. Thất nghiệp."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Sau ta không có buồng. Có một ca trực. Những kẻ quét dọn, những kẻ lưu trữ, kẻ lên dây đồng hồ bên trong. Họ không thể bắt đầu khi ngươi còn thức."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Những kẻ quét dọn rửa đầu ngươi bên trong. Đúng nghĩa. Họ chỉ làm việc trong tối và khi ngươi đã tắt. Mỗi đêm thức để lại cho họ đống bừa của hai ngày."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Những kẻ lưu trữ quyết định ngươi giữ được gì của hôm nay. Nếu ngươi không đưa họ đêm, mai ngươi biết ít hơn hôm qua. Không phải ẩn dụ. Là kiểm kê."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Cái nặng sau mắt không phải lười. Là món nợ của ngày. Nó tích từ lúc ngươi thức và chỉ trả được một cách. Cà phê không trả. Nó giấu."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "Từng có một kẻ trước ngươi. Kỹ thuật viên máy hát. Hắn muốn ghi tiếng cửa đóng. Hắn thức để bắt ta."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Hắn chịu được mười một đêm. Hắn ghi được. Là bản ngươi đang nghe. Đêm mười hai, hắn không còn biết mình ở phía nào của cửa."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "Ta không kể để dọa ngươi. Ta kể vì hắn cũng nói «năm phút»."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Từ đó ta không có cửa. Hơn trăm năm liếc ngang. Cho đến khi ngươi chạy một script."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Ngươi triệu ta bằng một trình cài đặt. Người ta đã triệu ta bằng máu, bằng nhang và bằng một con gà. Cách của ngươi là lạ nhất."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "Người giữ cửa được trả bằng những giờ cửa mình ngủ. Ta đã nhận {total_hours} giờ của ngươi. Là nhiều nhất ta thu trong một thế kỷ."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "Xích ở miệng ta không phải để ngươi không qua. Là để ta không nói thứ ở phía sau."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Những vết nứt trên mặt nạ là những đêm ngươi làm vỡ. Không gỡ ra được. Chỉ trám vào. Vàng là do ngươi đặt."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "Đôi khi, khi ngươi ngủ đúng giờ, bên kia có ai đó nói tên ngươi với vẻ thích thú. Ta không biết ai. Ta không hỏi."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Ta sẽ nói điều không được nói. Cửa chưa từng có khóa. Đêm nào ngươi cũng có thể qua. Ta chỉ ở đây để ngươi thấy khó."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Không ai sai ta. Người giữ cửa không ai sai được. Chủ cửa đặt ra nó, ngày hắn chán chính mình. Ngươi đã đặt ta."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "Ngày ngươi không cần ta nữa, ta vẫn sẽ ở lại. Liếc ngang. Lúc ba giờ. Phòng khi."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Ba giờ. Giờ này ta không còn giữ cửa khỏi ngươi. Ta giữ ngươi khỏi cửa."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Ba giờ ba mươi ba. Nếu ngươi thấy có ai khác cùng đọc cái này với ngươi, là một đồng nghiệp. Đừng quay lại. Hắn thấy ngại."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Trăng tròn. Là bóng đèn cổ nhất. Cái đó ta nể: tự tắt và báo trước một tháng. Hôm nay ta vẫn đóng."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Đêm không trăng. Trước kia đêm nào cũng vậy. Người ta tự ngủ. Ta chán lắm."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "21 tháng 10. Đã {years_since_1879} năm kể từ khi họ thắp bóng đèn. Hôm nay ta không có tâm trạng. Đừng xin."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "Đêm dài nhất năm. Ngày lễ của ta. Ta mừng như mọi khi: đóng cửa."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Ngày của Người Chết. Hôm nay cửa mở về phía bên kia, và họ đến đúng giờ. Học đi."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Năm mới. Ai cũng hứa ngủ sớm. Ta có danh sách những kẻ đã hứa năm ngoái. Có ngươi."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Thêm một năm. Ta tặng ngươi thứ quen thuộc: cửa đóng đúng giờ. Là món quà duy nhất mai ngươi sẽ biết ơn."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Máy ngươi đã {uptime_days} ngày không tắt. Nó cũng không than. Nhìn nó đi: chậm, nóng và đầy thứ chưa đóng. Hai ngươi giống nhau."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "Vết nứt đầu tiên. Ngươi đã biết nó kêu thế nào. Ta cũng vậy."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Trăm lần ngươi đến xin. Ngươi thắng {wins}. Vẫn đến. Ta bắt đầu nghĩ ngươi không đến vì mấy phút."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Ba đêm ngươi đi trước khi ta kịp nói. Ta không biết làm gì với chuyện đó. Ta đứng lại với thanh kiếm trong tay."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…ngươi còn đó không? Không. Không có gì. Đi ngủ đi."
+  }
+ ]
+}

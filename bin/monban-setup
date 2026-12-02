@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Monban first-run setup, called by the onboarding screen in the bar.
+#   monban-setup name=Ana start=02:30 sleep=00:00 wake=08:00 relax=45 \
+#                weekend=120 weekend_wake=60 step=20 ai=agente|openrouter|ninguno
+# Writes the config, installs the user service pointing at this plugin
+# folder, starts it and sets tonight's starting point. If a sealed contract
+# already exists (a reinstall), the old settings stay: reinstalling is not a
+# way to loosen them.
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/monban"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/monban"
+UNIT="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/monban.service"
+RUN="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/monban"
+
+declare -A v=([name]="" [start]="" [sleep]="00:00" [wake]="08:00" [relax]=45 [weekend]=120 [weekend_wake]=60 [step]=20 [ai]=ninguno)
+for kv in "$@"; do v["${kv%%=*}"]="${kv#*=}"; done
+
+hhmm() { [[ $1 =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || { echo "monban-setup: bad time '$1'" >&2; exit 2; }; }
+int() { [[ $1 =~ ^[0-9]{1,3}$ ]] || { echo "monban-setup: bad number '$1'" >&2; exit 2; }; }
+hhmm "${v[sleep]}"; hhmm "${v[wake]}"; [[ -z ${v[start]} ]] || hhmm "${v[start]}"
+for k in relax weekend weekend_wake step; do int "${v[$k]}"; done
+[[ ${v[ai]} =~ ^(agente|openrouter|ninguno|templo|auto)$ ]] || v[ai]=ninguno
+name="${v[name]//[^[:alnum:] áéíóúÁÉÍÓÚñÑüÜ._-]/}"; name="${name:0:40}"
+
+umask 077
+mkdir -p "$CONF" "$STATE"
+chmod 700 "$CONF" "$STATE"
+# the OpenRouter key arrives in the environment, never on a command line
+if [[ -n ${MONBAN_OPENROUTER_KEY:-} ]]; then
+  printf '%s\n' "$MONBAN_OPENROUTER_KEY" > "$CONF/openrouter.key"
+  chmod 600 "$CONF/openrouter.key"
+fi
+sealed=0
+[[ -f $STATE/history.json ]] && jq -e '.setup == true' "$STATE/history.json" >/dev/null 2>&1 && sealed=1
+
+if (( ! sealed )) || [[ ! -f $CONF/config.toml ]]; then
+  cat > "$CONF/config.toml" <<TOML
+# Monban. Settings change from the bar (門), not here: once sealed, this file
+# cannot loosen anything.
+
+[usuario]
+nombre = "$name"
+
+[horario]
+dormir = "${v[sleep]}"              # asleep by
+relajacion_min = ${v[relax]}             # screens off this long before
+despertar = "${v[wake]}"
+fin_de_semana_extra_min = ${v[weekend]}    # Friday and Saturday nights
+fin_de_semana_despertar_extra_min = ${v[weekend_wake]}
+
+[transicion]
+paso_min = ${v[step]}                   # earlier per night kept
+noches_para_mantenimiento = 7
+
+[extensiones]
+presupuesto_transicion_min = 90
+presupuesto_mantenimiento_min = 120
+deuda_porcentaje = 50
+
+[corte]
+no_cerrar = ["org.omarchy.agent"]   # window classes never closed
+temperatura_luz = 3200
+
+[panico]
+espera_min = 5
+tregua_min = 30
+
+[ia]
+motor = "${v[ai]}"                  # agente | openrouter | ninguno
+TOML
+fi
+# the AI choice is not a schedule setting: it may change on a reinstall
+if grep -q '^\[ia\]' "$CONF/config.toml"; then
+  sed -i "s/^motor = .*/motor = \"${v[ai]}\"/" "$CONF/config.toml"
+else
+  printf '\n[ia]\nmotor = "%s"\n' "${v[ai]}" >> "$CONF/config.toml"
+fi
+
+# systemd needs % doubled; quotes keep paths with spaces in one piece
+esc() { local s="${1//%/%%}"; printf '"%s"' "${s//\"/\\\"}"; }
+mkdir -p "$(dirname "$UNIT")"
+umask 022
+cat > "$UNIT" <<UNIT
+[Unit]
+Description=Monban, the night gatekeeper
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+# the plugin folder is gone: don't start (the daemon cleans up the unit itself)
+ExecCondition=/usr/bin/test -f $(esc "$HERE/daemon/monban.py")
+ExecStart=/usr/bin/python3 -I $(esc "$HERE/daemon/monban.py")
+Environment=$(esc "MONBAN_SHARE=$HERE")
+Environment=$(esc "PATH=$PATH")
+Restart=always
+RestartSec=3
+Nice=5
+
+[Install]
+WantedBy=graphical-session.target
+UNIT
+systemctl --user daemon-reload
+systemctl --user enable monban.service >/dev/null 2>&1
+systemctl --user restart monban.service
+
+for _ in $(seq 50); do [[ -S $RUN/ctl.sock ]] && break; sleep 0.1; done
+if (( ! sealed )) && [[ -n ${v[start]} ]]; then
+  "$HERE/bin/monban-send" setup "${v[start]}"
+fi
+echo ok

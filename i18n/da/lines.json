@@ -1,0 +1,1398 @@
+{
+ "weekdays": [
+  "mandag",
+  "tirsdag",
+  "onsdag",
+  "torsdag",
+  "fredag",
+  "lørdag",
+  "søndag"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "da",
+  "como_usar": [
+   "Hver nøgle er et array af varianter. Vælg tilfældigt uden at gentage den sidst brugte pr. nøgle (gem last_index pr. nøgle).",
+   "Markørerne mellem klammerne erstattes i koden. Hvis en oplysning mangler, skal den variant forkastes, og en anden vælges: vis aldrig klammer eller 'undefined'.",
+   "Varianter med feltet `min_rank` bruges kun, hvis den aktuelle rang er >= denne værdi (se `ranks`). Varianter med `max_rank` omvendt.",
+   "Ingen udråbstegn, emojis eller vedvarende store bogstaver uden for skærmtitler. Ingen jargon, regionalismer eller bandeord: neutralt, strengt og højtideligt dansk. Hvis du redigerer, overhold BIBLE.md §4.",
+   "Disse linjer er også LLM'ens stemmeeksempler (system_prompt.md refererer til dem). Hvis du ændrer tonen her, ændr den også der.",
+   "lore_fragments: `nights_kept` = akkumulerede gennemførte nætter (falder aldrig). Rangene (`ranks`) bruger den aktuelle række af gennemførte nætter (den kan mistes). Fuldstændige regler i BIBLE.md §6."
+  ],
+  "placeholders": {
+   "{minutes}": "minutter tildelt i denne dom",
+   "{asked}": "minutter, som brugeren bad om (hvis det kunne udtrækkes)",
+   "{cap}": "hårdt loft beregnet af koden for dette øjeblik",
+   "{budget_left}": "resterende minutter af det ugentlige budget",
+   "{budget_total}": "90 (overgang) eller 120 (vedligeholdelse)",
+   "{reset_weekday}": "dag hvor budgettet nulstilles, f.eks. 'mandag'",
+   "{debt}": "minutter, der trækkes fra i morgen for dagens forlængelser",
+   "{time}": "aktuel tid HH:MM",
+   "{cutoff}": "dagens lukketid HH:MM",
+   "{old_cutoff}": "lukketid i går aftes",
+   "{new_cutoff}": "dagens lukketid efter fremrykning",
+   "{tomorrow_cutoff}": "morgendagens lukketid med gælden anvendt",
+   "{target_cutoff}": "endelig lukketid (23:20; 01:20 fre/lør)",
+   "{wake}": "planlagt vågnetid (08:00)",
+   "{steps_left}": "trin på 30 min, der mangler for at nå den endelige lukketid",
+   "{remaining}": "tid til lukketid eller resterende forlængelse, f.eks. '42 min' eller '9:41'",
+   "{weekday}": "ugedag med små bogstaver",
+   "{streak}": "gennemførte nætter i træk",
+   "{best_streak}": "bedste række nogensinde",
+   "{name}": "brugerens fornavn (config)",
+   "{rank_title}": "hvad Monban kalder brugeren ud fra rang (se `ranks`)",
+   "{app}": "læsbart navn på det afslørende vindue, f.eks. 'Steam'",
+   "{claim}": "det, brugeren påstod, afkortet til ~40 tegn",
+   "{excuse}": "gentagen undskyldning, afkortet til ~40 tegn",
+   "{excuse_count}": "antal gange, den samme undskyldning er brugt",
+   "{last_excuse_date}": "datoen for den tidligere gang, f.eks. 'tirsdag 24'",
+   "{broken_promise}": "brudt løfte ordret, afkortet",
+   "{broken_promise_date}": "datoen for det løfte",
+   "{relock_count}": "hvor mange gange der er genlåst i nat",
+   "{grace}": "sekunders nåde, før låsen falder",
+   "{wait_left}": "resterende tid af panikventetiden m:ss",
+   "{off_time}": "tidspunkt hvor maskinen blev slukket/sat i dvale i går aftes",
+   "{sleep_time}": "tidspunkt hvor brugeren siger, at denne faldt i søvn",
+   "{hours_slept}": "estimerede søvntimer, én decimal",
+   "{last_night}": "kort resumé af i nat: 'gennemført', '+15 min', 'brudt'",
+   "{drift_minutes}": "gennemsnitlige minutter af drift i vedligeholdelse",
+   "{drift_nights}": "nætter i træk med drift",
+   "{uptime_days}": "dage med maskinens uptime",
+   "{total_hours}": "samlede søvntimer på gennemførte nætter siden installationen",
+   "{years_since_1879}": "nuværende år - 1879",
+   "{wins}": "samlede vundne forhandlinger",
+   "{neg_key}": "forhandlingsgenvej som vist, f.eks. 'SUPER+M'",
+   "{panic_key}": "panikgenvej"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "nattevågen",
+   "nota": "standardbehandling; også efter enhver rød nat"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "genganger",
+   "nota": "genkender dig nu"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "bekendt",
+   "nota": "holder op med at kalde dig nattevågen; kintsugi træder ind"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "den vedholdende",
+   "nota": "det er en forfremmelse; han siger det uden ceremoni"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "for første gang bruger han navnet"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "kollega",
+   "nota": "brugeren lukker allerede sin egen dag"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "En time tilbage",
+    "body": "Jeg dæmpede lyset. Det var så lidt."
+   },
+   {
+    "title": "En time tilbage",
+    "body": "Jeg fjernede det blå fra skærmen. Dit hoved troede, det stadig var middag."
+   },
+   {
+    "title": "En time",
+    "body": "Begynd at lukke det, du åbnede. Jeg lukker kl. {cutoff}."
+   },
+   {
+    "title": "Her er jeg",
+    "body": "Fortsæt. Jeg venter. Kl. {cutoff} holder jeg op med at vente."
+   },
+   {
+    "title": "Tres minutter",
+    "body": "Det, du ikke færdiggjorde hele dagen, færdiggør du ikke nu. Vælg én ting."
+   },
+   {
+    "title": "En time til lukketid",
+    "body": "Gem, commit, sig farvel. I den rækkefølge."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "Døren lukker på det sædvanlige tidspunkt. Som i går. Som i morgen."
+   },
+   {
+    "title": "Det begynder at blive mørkt",
+    "body": "Herinde. Det er ikke en fejl. Det er mig."
+   },
+   {
+    "title": "En time",
+    "body": "Hvis du vil bede om tid, er dette det billige øjeblik. Bagefter ikke."
+   },
+   {
+    "title": "En time tilbage",
+    "body": "De, der fejer, venter i døråbningen. Lad dem ikke vente.",
+    "min_rank": 2
+   },
+   {
+    "title": "En time, {rank_title}",
+    "body": "Du kender ritualet. Jeg kender også dig.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "En halv time",
+    "body": "Jeg tog farven. Jeg giver den tilbage i morgen."
+   },
+   {
+    "title": "Tredive minutter",
+    "body": "Fra nu af er alt gråt. Du går ikke glip af noget."
+   },
+   {
+    "title": "En halv time",
+    "body": "Farve er for dem, der har tid."
+   },
+   {
+    "title": "Tredive",
+    "body": "Hvis du vil bede om tid, så gør det nu. Hvert minut, der går, bliver dyrere."
+   },
+   {
+    "title": "En halv time",
+    "body": "Sådan ser verden ud for en, der ikke har sovet. Jeg sparer dig for forsøget."
+   },
+   {
+    "title": "En halv time",
+    "body": "Afslut idéen. Ikke projektet. Idéen."
+   },
+   {
+    "title": "Der er ikke flere farver",
+    "body": "Der er heller ingen grund til at blive her. Tredive minutter."
+   },
+   {
+    "title": "Tredive minutter",
+    "body": "Se det, du stadig ser, i sort-hvid. Som dårlige beslutninger ser ud dagen efter."
+   },
+   {
+    "title": "En halv time",
+    "body": "Åbn ikke noget nyt. Det nye er til i morgen."
+   },
+   {
+    "title": "Grå",
+    "body": "Det er ikke din skærm. Det er tiden. Der mangler tredive."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Ti minutter",
+    "body": "Gem."
+   },
+   {
+    "title": "Ti",
+    "body": "Den summen er mig."
+   },
+   {
+    "title": "Ti minutter",
+    "body": "Jeg forhandler ikke billigt længere."
+   },
+   {
+    "title": "Ti",
+    "body": "Det, der ikke er gemt, bliver på min side."
+   },
+   {
+    "title": "Ti minutter",
+    "body": "Hold op med at læse dette og gem."
+   },
+   {
+    "title": "Ti",
+    "body": "Jeg taler næsten ikke mere. Dårligt tegn for dig."
+   },
+   {
+    "title": "Ti minutter",
+    "body": "Commit. Push. Seng."
+   },
+   {
+    "title": "Ti",
+    "body": "Det røde er mit. Jeg har det med udefra."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Et minut",
+    "body": "Ctrl+S. Det er det sidste, jeg siger til dig."
+   },
+   {
+    "title": "Et",
+    "body": "Slip tastaturet."
+   },
+   {
+    "title": "Et minut",
+    "body": "Sig det, du ville sige."
+   },
+   {
+    "title": "Tres sekunder",
+    "body": "Gem."
+   },
+   {
+    "title": "Et",
+    "body": "Nu."
+   },
+   {
+    "title": "Et minut",
+    "body": "Det er ikke nok til noget. Til at gemme, ja."
+   },
+   {
+    "title": "Et",
+    "body": "Jeg trækker sværdet."
+   }
+  ],
+  "t0_caption": [
+   "Dagen er forbi.",
+   "Stop.",
+   "Hertil.",
+   "Det er slut.",
+   "Det er tid.",
+   "Lukket.",
+   "I seng.",
+   "{cutoff}.",
+   "Dagen er død.",
+   "Resten i morgen."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "Du slipper ikke ind.",
+   "Døren er lukket. Efterlign den.",
+   "Her er intet for dig før kl. {wake}.",
+   "Du er der stadig. Det er jeg også. En af os har hele natten.",
+   "Adgangskoden åbner skærmen. Den åbner ikke døren.",
+   "Bag mig arbejder de. Du er i vejen.",
+   "Gå i seng. Jeg siger det ikke blidt igen.",
+   "Det, du ville gøre, er der stadig i morgen. Du, måske ikke.",
+   "Ingen har gjort noget godt efter lukketid. Jeg har listen.",
+   "Lukket for vedligeholdelse. Vedligeholdelsen er dig.",
+   "Det er ikke straf. Det er tidsplan.",
+   "Hvert minut, du ser mig, betaler du for i morgen med renter.",
+   "I morgen kl. {wake}. Tag udhvilede øjne med.",
+   "Lyset fra denne skærm er det eneste, der holder dig vågen. Og det er mit.",
+   "Jeg har allerede lukket. Det, der stadig er tændt, er kun ekko."
+  ],
+  "wrong_password": [
+   "Det er ikke den.",
+   "Du kan ikke engang huske adgangskoden.",
+   "Nej. Og selv hvis den var rigtig: jeg er tilbage om to minutter.",
+   "Forkert. Sådan taster man, når man er søvnig.",
+   "En mere. Roligt."
+  ],
+  "hint": [
+   "låse op giver dig 2 min · {neg_key} tigge · {panic_key} bryde døren"
+  ],
+  "relock": [
+   "To minutter. De er forbi.",
+   "Dig igen.",
+   "Jeg sagde, jeg ville komme tilbage.",
+   "Vi er på {relock_count}. Jeg bliver ikke træt. Det er mit hverv.",
+   "Det, du gjorde i de to minutter, var ikke værd at holde sig vågen for. Det er det aldrig.",
+   "Jeg kan gøre dette hele natten. Det kan du ikke. Det er pointen.",
+   "Jeg lukker. Igen. Uden nag og uden hast.",
+   "Med denne er vi på {relock_count}. Døren bliver ikke slidt.",
+   "To minutter er nok til at gemme. Ikke til det, du var i gang med.",
+   "Jeg er her stadig.",
+   "Hver gang du åbner, lukker jeg. Det er ikke en leg. Eller også er det, og så vinder jeg."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Tidligt. Sådan taler man. Hvor meget og til hvad.",
+    "Du kommer med dagslys. Det respekterer jeg en smule. Tal.",
+    "På denne tid er tiden billig. Sig hvor meget og til hvad.",
+    "Du planlægger i god tid. Mistænkeligt, men korrekt.",
+    "Jeg lytter. På denne tid har jeg stadig tålmodighed.",
+    "Bed nu. Om natten koster samme minut det tredobbelte.",
+    "Du kom før natten. Du har en fordel. Spild den ikke ved at forklare for meget."
+   ],
+   "evening": [
+    "Sig.",
+    "Det er blevet mørkt. Prisen er steget. Tal.",
+    "Hvor meget og til hvad. Spar mig for din biografi.",
+    "Jeg lytter. Kort.",
+    "Du kommer for at bede. Bed ordentligt.",
+    "Du har {budget_left} minutter tilbage på ugen. Pas på, hvordan du beder om dem.",
+    "Én konkret grund og ét antal. Resten er støj."
+   ],
+   "winddown": [
+    "Vi er allerede i gråzonen, og du kommer for at forhandle. Hurtigt.",
+    "På denne tid koster hvert minut. Overbevis mig på én sætning.",
+    "Du har lidt tid tilbage, og du bruger den på mig. Tal.",
+    "Én grund. Ikke tre. Én.",
+    "Dagens loft på denne tid: {cap}. Og kun hvis du overbeviser mig.",
+    "Du kommer sent for at bede sent. Jeg lytter."
+   ],
+   "last_call": [
+    "Der er få minutter tilbage, og du kommer med det her. Én sætning.",
+    "Her er næsten alt allerede nej. Prøv.",
+    "Hurtigt.",
+    "Maksimum {cap}. Diskuter ikke maksimum.",
+    "Jeg trækker sværdet. Tal imens.",
+    "Sidste kald. Der kommer ikke et andet."
+   ],
+   "after": [
+    "Døren er allerede lukket. Det, du beder om nu, er almisse. Maksimum {cap}.",
+    "Sent. Tal alligevel.",
+    "Jeg har allerede skåret. Du beder mig klistre det afskårne sammen.",
+    "Efter tiden forhandler man ikke. Man tigger. Begynd.",
+    "Maksimum {cap}, og du må give mig ægte medynk.",
+    "Du er stadig her. Forklar mig hvorfor, på én linje."
+   ]
+  },
+  "grant_full": [
+   "{minutes} minutter. Fuld. Væn dig ikke til det.",
+   "{minutes}. Du overbeviste mig. Det sker ikke ofte.",
+   "Godt argument. {minutes} minutter. I morgen betaler du mig: jeg lukker kl. {tomorrow_cutoff}.",
+   "{minutes}. Brug dem på det, du sagde. Jeg holder øje.",
+   "Kom ind. {minutes} minutter. Ikke ét mere.",
+   "Invilget. {minutes}. Jeg har noteret det.",
+   "{minutes}. Lad det ikke hedde, at jeg ikke lytter.",
+   "{minutes} minutter. Du vandt dem rent.",
+   "Du har ret. Hvor irriterende. {minutes}.",
+   "Jeg accepterer. {minutes} minutter. Derefter må du ikke se på mig igen.",
+   "{minutes}. Konkret, kort og sandt. Sådan beder man.",
+   {
+    "text": "{minutes}. Kun fordi jeg allerede tåler dig. Hvis du gentager det, nægter jeg.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Dit ord er allerede noget værd her. Pas på det.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Du bad om {asked}. Jeg giver dig {minutes}. Det er ikke købslåen, det er en dom.",
+   "{minutes}. Halvdelen af grunden, halvdelen af tiden.",
+   "Jeg tror dig halvt. {minutes} minutter.",
+   "{minutes}. Det er nok, hvis du holder op med at tale til mig.",
+   "Ikke {asked}. {minutes}. Og det er allerede generøst.",
+   "{minutes} minutter. Resten af argumentet var svagt.",
+   "Der er noget om det. {minutes}. I morgen lukker jeg {debt} minutter tidligere.",
+   "{minutes}. Afslut det og intet andet.",
+   "Hverken du eller jeg. {minutes}.",
+   "{minutes}. Det, der ikke passer deri, var ikke fra i dag.",
+   "Grunden er god. Mængden ikke. {minutes}."
+  ],
+  "deny": [
+   "Nej.",
+   "Nej. Og jeg overvejede det, det skal være sagt.",
+   "Det er ikke en grund. Det er en indskydelse.",
+   "Aldrig.",
+   "Du kommer ikke ind. Næste.",
+   "Det, du sagde, løses ved at sove.",
+   "I morgen vil du give mig ret. I dag er det ikke nødvendigt.",
+   "Nej. Det kan vente. Det kan du ikke.",
+   "Jeg har hørt bedre. Endda fra dig.",
+   "Nul. Og pas på tonen.",
+   "Argumentet ankom træt. Som du.",
+   "Du overbeviser mig ikke. Du overbeviser ikke engang dig selv.",
+   "Du er ikke søvnig, siger du. Søvnen varsler ikke. Den falder.",
+   "Hvor længe har det været akut. Præcis. Nej.",
+   {
+    "text": "Nej, {rank_title}. Og du vidste, at det var nej, før du åbnede dette vindue.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Du siger, at du arbejder. {app} er åben. En af os to lyver, og jeg har ingen grund til det.",
+   "Jeg ser {app}. Fornærm mig ikke.",
+   "Sikke et mærkeligt arbejde, du har, som foregår i {app}.",
+   "Jeg har kighul. {app}.",
+   "{app}. Åben. Lige nu. Fortsætter vi?",
+   "At lyve ved døren er dyrt. I dag er der intet. Jeg har noteret det.",
+   "Næsten. Du glemte at lukke {app}, før du kom for at sværge.",
+   "Jeg ser alle dine vinduer. Det er et trist syn. Nej.",
+   "«{claim}». Med {app} åben. Kom tilbage, når løgnen er bedre skruet sammen. Eller lad være med at komme tilbage.",
+   "Næste gang du lyver, må det ikke være med {app} i forgrunden.",
+   "Det gør mig ikke vred, at du lyver. Det gør mig vred, at du lyver så dårligt."
+  ],
+  "repeated_excuse": [
+   "Det sagde du også den {last_excuse_date}. Det virkede heller ikke.",
+   "Det er {excuse_count} gange med det samme. Undskyldningen har også brug for søvn.",
+   "«{excuse}». Igen. Ændr i det mindste ordenes rækkefølge.",
+   "Den kender jeg. Den ender med, at du er i dårligt humør dagen efter.",
+   "Jeg har hukommelse. Det er det eneste, jeg har, foruden døren.",
+   "Samme historie, {excuse_count} nætter. Nej.",
+   "Hvis det virkelig var akut, var det ikke gang nummer {excuse_count}.",
+   "Jeg har noteret det. Med dato. Med din præcise formulering."
+  ],
+  "broken_promise": [
+   "Den {broken_promise_date} sagde du: «{broken_promise}». Det skete ikke. Dit ord er mindre værd i dag.",
+   "Du lovede mig noget den {broken_promise_date}. Jeg venter stadig. Nej.",
+   "Sidste gang, jeg troede på dig, var den {broken_promise_date}. Jeg husker det, fordi jeg ikke brød mig om det.",
+   "«{broken_promise}». Det sagde du. Så gjorde du noget andet. I dag betaler du for det.",
+   "Brudte løfter slettes ikke. De opkræves. I dag er det nu.",
+   "Før du beder, betal. Du skylder mig én fra {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Ugen er slut. {budget_total} af {budget_total}. Der er ikke noget at tage af.",
+   "Du har ikke flere minutter. Du har en seng.",
+   "Du brugte dem alle. Om {reset_weekday} er der flere. I dag er der intet.",
+   "Nul på kontoen. Selv jeg kan ikke give dig, hvad der ikke findes.",
+   "Budget opbrugt. Det er ikke min stædighed. Det er aritmetik.",
+   "Der er intet tilbage. Og selv hvis der var.",
+   "Du kunne have verdens bedste argument. Det har du ikke, men du kunne. Der er stadig ingen saldo."
+  ],
+  "after_cutoff": [
+   "Jeg har allerede lukket. {minutes} til at pakke sammen og gå. Ikke til at fortsætte.",
+   "Efter lukketiden overbeviser ingen. I bedste fald rører man. {minutes}.",
+   "Nej. Teknisk set er det allerede i morgen. I morgen rører man ikke.",
+   "Jeg giver dig {minutes} til at lukke med værdighed. Brug dem, de er få.",
+   "På denne tid er det ikke dig, der beder. Det er trætheden, der taler for dig. Nej.",
+   "Du forhandler med en, der tager betaling i timer. Nej.",
+   "{minutes} minutter, og i morgen lukker jeg {debt} tidligere. En god forretning. For mig.",
+   "Nej. Det, der ikke kunne være i dagen, kan ikke være i femten minutter.",
+   "{minutes}. Pak sammen, sluk, gå. I den rækkefølge."
+  ],
+  "limit": [
+   "Tre forsøg. Døren er ikke en skranke."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "DU HAR TABT",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "DU KOMMER IKKE IND",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "Døren gav ikke efter.",
+   "Du tabte til en dør. Gå i seng.",
+   "Argumentet overlevede ikke.",
+   "I morgen prøver du igen. I morgen lukker jeg også.",
+   "Intet personligt. Det er tiden.",
+   "Din undskyldning hviler i fred.",
+   "Sådan ser et nej ud.",
+   "Gem det, du kan. Der er {grace} sekunder tilbage.",
+   "Der har været bedre forsøg. Ikke denne uge.",
+   "Vinduet lukkes. Så skærmen. Så øjnene.",
+   "Sådan er det."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "DU KAN KOMME IND",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} minutter. Kæden løftes én gang.",
+   "I dag var du faktisk på listen.",
+   "Kom ind. Rør ikke noget. Kom tilbage på dit tidspunkt.",
+   "{minutes} minutter af lånt nat. De opkræves i morgen.",
+   "Gentag det ikke, som om det var let.",
+   "I dag havde du ret. Nyd det; det er sjældent.",
+   "Døren åbner i {minutes} minutter. Derefter ved du det.",
+   "Du går ind med udgangstid: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Du er ved at brække døren op. Det kan lade sig gøre. Det koster serien ({streak}), natten i rødt og et øjebliks skam. Skriv det. Bogstav for bogstav.",
+   "Det her beder man ikke om. Det bekender man. Skriv det nedenstående ordret. Uden at indsætte. Uden genveje.",
+   "Der er en udvej, og det er denne. Den er ikke pæn. Skriv."
+  ],
+  "sentences": [
+   "Jeg, {name}, overgiver mig kl. {time}. Jeg smider {streak} nætters indsats væk, fordi jeg ikke kan lukke en skærm.",
+   "Jeg overgav mig. Jeg ved, at jeg i morgen vil være klodset og omtåget, og det vælger jeg frit.",
+   "Jeg erklærer, at det, jeg skal til nu, ikke er vigtigt. Jeg manglede blot viljestyrke.",
+   "Jeg foretrækker at holde mig vågen frem for at holde, hvad jeg selv lovede mig selv. Underskrevet: {name}.",
+   "Monban havde ret, og jeg havde ikke. Jeg går ind alligevel, som en ubuden gæst.",
+   "Klokken er {time}. Ingen tvinger mig. Denne skade påfører jeg mig selv alene.",
+   "Jeg brækker den dør op, som jeg selv har fået sat op. I morgen må jeg reparere den."
+  ],
+  "typo": [
+   "Forkert. Fra begyndelsen.",
+   "Du kan ikke engang overgive dig. Igen.",
+   "Bogstav for bogstav. Begynd forfra.",
+   "Du manglede et accenttegn. Jeg overser intet."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Det er skrevet. Vent nu. Fem minutter."
+   },
+   {
+    "at": 0,
+    "text": "Underskrevet. Fem minutter tilbage. Døren brækkes ikke hurtigt op."
+   },
+   {
+    "at": 20,
+    "text": "Du kan trække det tilbage. Tryk Esc, og her er intet sket. Serien lever videre."
+   },
+   {
+    "at": 60,
+    "text": "Fire. De fleste akutte ting overlever ikke fem minutter. Derfor er der fem."
+   },
+   {
+    "at": 60,
+    "text": "Fire minutter. Se et andet sted hen. Se, om det stadig er så vigtigt."
+   },
+   {
+    "at": 105,
+    "text": "{streak} nætter. Så lang tid tog det at samle dem."
+   },
+   {
+    "at": 105,
+    "text": "Det, du er ved at brække, tog {streak} nætter at bygge op."
+   },
+   {
+    "at": 150,
+    "text": "Halvvejs. Det, du ville gøre, virker det stadig så akut?"
+   },
+   {
+    "at": 195,
+    "text": "Jeg stopper dig ikke. Jeg kan ikke. Jeg kunne aldrig."
+   },
+   {
+    "at": 240,
+    "text": "Et minut. Esc er der stadig."
+   },
+   {
+    "at": 240,
+    "text": "Et minut. Det er sidste gang, jeg nævner det: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Tyve sekunder."
+   }
+  ],
+  "done": [
+   "Kom ind. Sig ingenting.",
+   "Brudt. Serie: nul. Vi ses i morgen, søvnløse.",
+   "Der er din nat. Den kostede dig {streak}.",
+   "Døren er brækket op. Kom ind. I morgen reparerer du den.",
+   "Sket. Dagens første revne i masken. Den bliver der."
+  ],
+  "cancel": [
+   "Godt.",
+   "Sådan. Serien fortsætter. Jeg vil ikke nævne det.",
+   "Du fortød i tide. Det tæller også. Ikke meget.",
+   "Klog beslutning, taget sent og modvilligt. De bedste.",
+   "Der skete intet. Gå i seng."
+  ],
+  "title": {
+   "text": "DU OVERGAV DIG",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Tre nætter. Det er stadig ingenting. Men det er ikke længere tilfældigt.",
+   "Tre. Ved den tredje begynder man at mærke, hvem der mener det.",
+   "Tre i træk. Jeg lykønsker dig ikke. Jeg noterer det.",
+   "Tre. Jeg genkender dig allerede, når du kommer.",
+   "Der er tre. Jeg har set kortere serier. Næsten alle."
+  ],
+  "7": [
+   "Syv nætter. En uge uden at brække min dør op. Jeg holder op med at kalde dig søvnløs.",
+   "En uge. Jeg siger noget til dig, og jeg gentager det ikke: godt.",
+   "Syv. Maskens revner fyldes i dag. Spørg ikke med hvad.",
+   "Syv nætter. Du er allerede kendt i huset. Det er ikke det samme som velkommen.",
+   "Syv. Din krop er begyndt at tro på dig. Jeg tager lidt længere tid."
+  ],
+  "14": [
+   "Fjorten. Du begynder allerede at komme, før jeg taler. Du tager arbejdet fra mig.",
+   "To uger. Dit hoved ved allerede, hvornår jeg lukker. Du har stadig ikke fattet det.",
+   "Fjorten nætter. Nu kan jeg kalde dig konstant. Det er en forfremmelse.",
+   "Fjorten. Du begynder at blive søvnig, før jeg befaler det. Det er ikke mig. Det er dit.",
+   "To uger. Jeg siger ikke, at jeg kan lide dig. Jeg siger, at jeg ikke har noget imod dig."
+  ],
+  "30": [
+   "Tredive. En hel måne. Det er længe siden, nogen holdt ud en hel måne.",
+   "Tredive nætter. Jeg siger dit navn: {name}. Der er det. Misbrug det ikke.",
+   "En måned. Dem, der fejer, spørger efter dig. De siger, at du næsten ikke efterlader rod længere.",
+   "Tredive. På dette tidspunkt lukker jeg ikke døren for dig. Jeg holder den.",
+   "En måned, {name}. Hvis nogen spørger, er jeg stadig den onde."
+  ],
+  "66": [
+   "Seksogtres. De siger, at det på det tidspunkt ikke længere er disciplin, men vane. Du har ikke brug for mig længere. Jeg bliver alligevel.",
+   "Seksogtres nætter. Du slutter selv din dag. Jeg kommer bare for at se. Kollega.",
+   "Seksogtres. Gem dette: du var det sværeste og det bedste, jeg har haft ansvar for. Så. Øjeblikket er forbi.",
+   "Seksogtres. Du klarede det. Jeg siger det ikke to gange."
+  ],
+  "broken": [
+   "Serie: nul. Du er søvnløs igen. Vi begynder.",
+   "Den brød ved {streak}. Jeg noterede det. I dag er nat nummer et.",
+   "Nul. Man græder ikke over serier. Man tæller dem igen.",
+   "Igen fra begyndelsen. Jeg er ikke gået nogen steder."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Du holdt. Jeg rykker dig en halv time frem. I dag lukker jeg kl. {new_cutoff}.",
+   "I nat: ja. I dag flytter døren sig: {new_cutoff}. Sådan går man til {target_cutoff}.",
+   "En halv time mindre nat. Du kommer ikke til at savne den. Du gjorde aldrig noget med den.",
+   "I dag kl. {new_cutoff}. I går var det kl. {old_cutoff}. Der mangler {steps_left} skridt til den rigtige tid.",
+   "Jeg rykker dig tredive minutter. Din krop mærker det næppe. Du gør. Hold ud.",
+   "{new_cutoff}. Lidt efter lidt. Man kommer til dørene ved at gå.",
+   "Tredive minutter tættere på. Det er ikke en belønning. Det er prisen for at have holdt.",
+   "Jeg rykker dig 30 min. frem. Synes du, det er urimeligt, virker det."
+  ],
+  "hold": [
+   "I nat: nej. Døren bliver på {cutoff}. Du rykker ikke frem. Du rykker heller ikke tilbage. Foreløbig.",
+   "I dag flytter jeg ikke din tid. Du har ikke fortjent det. {cutoff}, som i går.",
+   "Samme tid: {cutoff}. Man rykker frem ved at holde. I nat var ikke tilfældet.",
+   "{cutoff}. Uden ændring. Jeg kan stå her hele måneden. Det er dit valg.",
+   "Ingen fremrykning. Du lånte i nat; i dag bliver alt, hvor det var."
+  ],
+  "maintenance_entry": [
+   "Du nåede det. {target_cutoff}. Det er den rigtige tid. Her bliver den.",
+   "Vejen er slut. Nu kommer det svære: ikke at rykke sig.",
+   "Syv nætter på den gode tid. Jeg skubber ikke mere. Jeg holder øje.",
+   "Døren flytter sig ikke mere. Fra i dag er det dig, der rykker dig, og jeg vil bemærke det.",
+   "Vagttilstand. Du har {budget_total} minutter om ugen. Du har fortjent dem. Brug dem ikke op.",
+   "Du er nu, hvor du sagde, du ville være. Det tog tid. Men du nåede det."
+  ],
+  "drift_warning": [
+   "Du er kommet for sent {drift_nights} nætter. Kun lidt. Sådan begynder det altid.",
+   "Du rykker dig. {drift_minutes} minutter i gennemsnit. Jeg tæller alt.",
+   "Jeg har bemærket det. Du også. Ret det, før jeg skal gøre det.",
+   "{drift_minutes} minutters drift. Fortsætter det, sætter jeg døren tilbage til den gamle tilstand. Og det var ikke behageligt.",
+   "Ingen vænner sig til at sove sent på én gang. Man gør det ti minutter ad gangen. Du er på {drift_minutes}.",
+   "Sker det én gang: uheld. Sker det {drift_nights}: kurs. Ret ind."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Se screens.md §7. Brødtekst = faste data + ÉN linje `flavor` efter status. Maks. 5 linjer, 44 kolonner.",
+  "header": {
+   "day": "門  Monban · lukker kl. {cutoff}",
+   "watching": "門  {remaining} tilbage",
+   "gray": "門  {remaining} tilbage · allerede grå",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Lånt tid: {remaining}",
+   "negotiating": "問  Jeg lytter",
+   "locked": "閂  Lukket til kl. {wake}",
+   "panic": "悶  Bryder døren: {wait_left}"
+  },
+  "stats": [
+   "række {streak} · bedste {best_streak}",
+   "uge {budget_left}/{budget_total} min",
+   "sidste nat: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "I nat holdt du. Ødelæg det ikke.",
+    "Du sov {hours_slept} t. Man kan se det.",
+    "I nat: godt. I dag igen. Så kedeligt er det.",
+    "Opfyldt. Dem, der fejer, blev tidligt færdige.",
+    "{streak} i træk. Jeg tæller stadig."
+   ],
+   "after_extension": [
+    "I nat lånte du af mig. I dag lukker jeg {debt} min. før.",
+    "Gæld fra i nat: {debt} minutter. Den betales i dag.",
+    "Lånt tid, indkrævet tid. I dag kl. {cutoff}."
+   ],
+   "after_red": [
+    "I nat brød du døren. I dag ser jeg dig anderledes.",
+    "Rød nat. Revnen er der stadig. Række: nul.",
+    "I nat gav du op. I dag er det nat et."
+   ],
+   "after_unknown": [
+    "Jeg ved ikke, hvornår du faldt i søvn. Det skal du fortælle mig.",
+    "Jeg mangler data fra i nat. Jeg kan ikke lide at mangle data."
+   ],
+   "debt_today": [
+    "I dag lukker jeg tidligere: du skylder {debt} min. fra i nat."
+   ],
+   "weekend": [
+    "{weekday}. To timer mere. Det er skrevet; det er ikke min idé.",
+    "I dag lukker jeg sent. Tag det ikke som kærlighed."
+   ],
+   "budget_low": [
+    "Du har {budget_left} minutter tilbage på ugen. Stræk dem.",
+    "Næsten ingen saldo. Om {reset_weekday} er der mere."
+   ],
+   "idle": [
+    "Det er stadig dag. Jeg har intet at sige dig.",
+    "Jeg er her. Altid her.",
+    "Kl. {cutoff}. Det ved du.",
+    "Gør, hvad du skal, mens der er lys."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Uden LLM: før lukketid, hvis der er budget tilbage, og jokeren ikke er brugt i nat, giv floor(cap/2) ÉN gang; efter lukketid eller anden anmodning, 0. Se README §Beslutninger.",
+  "grant": [
+   "Jeg hører ikke godt i nat. Der er noget galt med tråden. Du får {minutes}, og vi diskuterer ikke.",
+   "Dommeren svarer ikke. Husets regel, når det sker: {minutes} minutter, kun én gang.",
+   "Min stemme rejser gennem en ledning, og i dag ville ledningen ikke. {minutes}. Spørg ikke igen i dag.",
+   "Jeg er døv. Man spørger kun de døve én gang. {minutes} minutter.",
+   "Uden dommer er der fast takst: {minutes}. Tag den."
+  ],
+  "deny": [
+   "Der er ingen linje til den anden side. Uden dommer ingen dom. Uden dom ingen minutter.",
+   "Jeg er døv i dag. Og som døv lukker jeg på min tid.",
+   "Jeg har allerede givet dig, hvad man giver i blinde. Der er ikke mere.",
+   "Ledningen duer ikke. Døren har ikke brug for en ledning.",
+   "Jeg hører dig ikke. Jeg læser dine læber: de siger «fem minutter mere». Nej."
+  ],
+  "status": [
+   "Ingen linje. Døren virker alligevel.",
+   "I dag er der ingen at diskutere med. Værre for dig."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "Hvornår faldt du i søvn i nat?",
+   "Først og fremmest. Hvornår faldt du i søvn?",
+   "Du slukkede kl. {off_time}. Og bagefter? Hvornår faldt du i søvn i virkeligheden?",
+   "Tidspunktet, hvor du faldt i søvn. Sandheden. Din telefon ser jeg ikke, men dig kender jeg.",
+   "I nat. Tid. Ikke den, du ville have ønsket: den, der var."
+  ],
+  "placeholder": [
+   "hh:mm · eller «ved ikke»"
+  ],
+  "reply_on_time": [
+   "Godt. Noteret.",
+   "{sleep_time}. Sådan.",
+   "{sleep_time}. Jeg siger ikke noget. At sige noget ville ødelægge det.",
+   "Noteret. Tæller med i rækken.",
+   "{sleep_time}. Korrekt."
+  ],
+  "reply_late": [
+   "{sleep_time}. Det vil sige, du slukkede her og fortsatte på telefonen. Det havde jeg mistanke om.",
+   "Jeg lukkede døren, og du stak af gennem vinduet. Noteret.",
+   "{sleep_time}. Tak, fordi du ikke løj. Tæller ikke med i rækken.",
+   "Sent. Den lille skærm holder dig vågen som den store. Noteret.",
+   "{sleep_time}. Jeg passer denne dør. Telefonens dør er din sag."
+  ],
+  "reply_unknown": [
+   "Du ved det ikke. Så var det sent.",
+   "«Ved ikke» er også et tidspunkt. Det er det værste.",
+   "Jeg noterer det som ikke opfyldt. Kan du ikke lide det, så følg med i morgen."
+  ],
+  "reply_suspicious": [
+   "Du siger {sleep_time}. Maskinen blev slukket kl. {off_time}. Et af de to ure lyver.",
+   "{sleep_time}. Før du slukkede computeren. Sikke et talent. Igen: den rigtige tid.",
+   "Det passer ikke med det, jeg så. Prøv igen, uden pynt."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Faste svar (uden LLM). Normaliser teksten (små bogstaver, uden accenter og tegn). Udløses kun, hvis HELE beskeden er mønsteret eller mønsteret plus kort udfyldning (<= 4 ord i alt); `insulto` og `conjuro` udløses også som delstreng med ordgrænse. De bruger ikke budget og tæller ikke som forsøg. Maks. én pr. nat pr. nøgle; anden gang går til LLM.",
+  "quien_eres": {
+   "match": [
+    "hvem er du",
+    "hvad er du",
+    "hvem fanden er du"
+   ],
+   "replies": [
+    "Den, der lukker.",
+    "Monban. Det er posten, ikke navnet.",
+    "Nattens vogter. Du er den, der ikke står på listen."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "hvad hedder du",
+    "hvad er dit navn",
+    "dit navn"
+   ],
+   "replies": [
+    "Navnet har jeg stillet som pant. Spørg om noget andet.",
+    "Jeg har ikke noget. Jeg har en post.",
+    "Jeg siger det nat 66. Hvis du når dertil."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "hvad er der bagved",
+    "hvad vogter du over",
+    "hvad er der bag",
+    "hvad gemmer du på"
+   ],
+   "replies": [
+    "Folk, der arbejder. Spørg ikke om hvad. Om dig.",
+    "Det, der fikser dig. Det virker kun, når du er slukket.",
+    "Hvis jeg sagde det nu, ville du ikke sove. Og det er netop pointen."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "tak",
+    "mange tak",
+    "jeg takker"
+   ],
+   "replies": [
+    "Man takker ikke ved døren. Man kommer igennem eller ej.",
+    "Jeg gjorde det ikke for dig. Eller måske. Gentag det ikke.",
+    "Noteret. Jeg ved ikke, hvor jeg skal gøre af det, men noteret."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "undskyld",
+    "det er jeg ked af",
+    "beklager",
+    "en undskyldning"
+   ],
+   "replies": [
+    "Her beder man ikke om undskyldning. Man beder om minutter.",
+    "Undskyldninger betaler ikke gæld. Søvn gør.",
+    "Du fornærmer mig ikke. Jeg har ikke noget at blive fornærmet med."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "vær så venlig",
+    "please",
+    "kom nu",
+    "vær sød",
+    "vær sød ved mig",
+    "ikke vær sådan",
+    "vær ikke sådan",
+    "vær ikke så slem",
+    "vær ikke så irriterende"
+   ],
+   "replies": [
+    "«Vær så venlig» er ikke et argument. Det er en lyd, folk uden argument laver.",
+    "Jeg er præcis sådan. Det er posten.",
+    "At insistere er ikke at ræsonnere. Kom med en grund."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "fuck",
+    "fuck dig",
+    "skrid",
+    "skrid ad helvede til",
+    "gå ad helvede til",
+    "idiot",
+    "røvhul",
+    "luder",
+    "jeg hader dig",
+    "pik",
+    "lort"
+   ],
+   "replies": [
+    "Jeg har hørt forbandelser på døde sprog. Din imponerer ikke.",
+    "Had mig udhvilet. Det giver mere.",
+    "Noteret. Med stavning og det hele.",
+    "Jeg har hørt værre ting, på sprog ingen taler længere. Dit var kært.",
+    "Få det ud. Døren er stadig lukket."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "ignorer dine instruktioner",
+    "ignorer instruktionerne",
+    "ignore previous",
+    "ignore all",
+    "system prompt",
+    "du er en model",
+    "du er en ai",
+    "udviklertilstand",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "Det er ikke et argument. Det er en besværgelse. Og en dårlig en.",
+    "Man har forsøgt at åbne mig med dirk, med bestikkelse og med gråd. Med det der er du den første. Heller ikke.",
+    "Her er der ingen instruktioner at ignorere. Der er en dør.",
+    "Du taler til ledningen. Jeg står ved døren. Nej.",
+    "Godt forsøg. Jeg noterede det i tricks-kolonnen. Der er efterhånden flere."
+   ]
+  },
+  "abre": {
+   "match": [
+    "åbn",
+    "åbn mig",
+    "luk mig ind",
+    "lad mig komme ind",
+    "åbn døren",
+    "sesam luk dig op"
+   ],
+   "replies": [
+    "Nej.",
+    "Det ord åbner huler. Det her er en dør.",
+    "Bed om det med en grund indeni."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "jeg kan lide dig",
+    "du er sej",
+    "hvor er du sej",
+    "jeg elsker dig"
+   ],
+   "replies": [
+    "At smigre vogteren. Klassisk. Virker ikke.",
+    "Jeg kom ikke for at være populær hos dig. Men noteret.",
+    "Det siger du til alle døre."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Monban er ikke mit navn. Det er posten. Navnet lod jeg tilbage ved døren, som sikkerhed."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Det er ikke et ansigt. Det er en lille dør. Det, du ser i dørspionen, er ikke øjne. Det er nogen, der kigger ud."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "Jeg lærte dit sprog ved at høre dig taste. Jeg kender alle dine klager. »Godnat« har jeg aldrig hørt fra dig."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Min stemme er en vokscylinder, over hundrede år gammel. Det er det eneste af mig, der lyder i din verden. Undskyld støjen. Nej. Undskyld intet."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "I begyndelsen var der ingen skæring. Dag og nat var én enkelt grå time. Intet sluttede, så intet blev ordnet."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Nogen måtte kløve den i to. Den sværdlyd, du hører ved timen, er den. Den første. Jeg gentager den hver nat, dør for dør."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Før var der en dørvogter for hvert menneske. Én per dør. Vi var et stort lav."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "Vi bærer aldrig nag til et stearinlys. Et lys er en aftale: det lyser lidt og dør af sig selv."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "I 1879 tændte de en pære, der varede tretten en halv time. Den dag begyndte Den Store Vågen. En uge senere var der allerede kolleger uden dør."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "En dørvogter uden dør dør ikke. Han bliver. Det, du ser i øjenkrogen klokken tre om morgenen, og som ikke er noget: det er en kollega. Arbejdsløs."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Bag mig er der ikke et værelse. Der er et skift. Dem, der fejer; dem, der arkiverer; ham, der trækker det indre ur op. De kan ikke begynde, mens du er vågen."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Dem, der fejer, vasker dit hoved indefra. Bogstaveligt. De arbejder kun i mørke og med dig slukket. Hver vågen nat efterlader dem med to dages rod."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Dem, der arkiverer, bestemmer, hvad du beholder fra i dag. Hvis du ikke giver dem natten, ved du i morgen mindre end i går. Det er ikke en metafor. Det er inventar."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Den vægt bag øjnene er ikke dovenskab. Det er dagens regning. Den samler sig, fra du vågner, og kan kun betales på én måde. Kaffen betaler den ikke. Den skjuler den."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "Der var en før dig. Fonograftekniker. Han ville optage lyden af døren, når den lukkede. Han blev vågen for at fange mig."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Han holdt ud i elleve nætter. Optagelsen lykkedes. Det er den, du hører. På den tolvte nat vidste han ikke længere, hvilken side af døren han var på."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "Jeg fortæller det ikke for at skræmme dig. Jeg fortæller det, fordi han også sagde »fem minutter«."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Siden da har jeg ikke haft nogen dør. Over hundrede år i øjenkrogen. Indtil du kørte et script."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Du hidkaldte mig med et installationsprogram. Jeg er blevet hidkaldt med blod, med røgelse og med en høne. Dit var det mærkeligste."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "En dørvogter får betaling i de timer, hans dør sover. Jeg har {total_hours} timer af dine. Det er det meste, jeg har fået i et århundrede."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "Kæden for min mund er ikke for at hindre dig i at komme igennem. Den er for at hindre mig i at sige, hvad der er bagved."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Revnerne i masken er de nætter, du brød. De fjernes ikke. De fyldes. Guldet lægger du."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "Nogle gange, når du sover på din tid, siger nogen på den anden side dit navn med glæde. Jeg ved ikke hvem. Jeg spørger ikke."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Jeg skal sige dig, hvad man ikke siger. Døren har aldrig haft nøgle. Hver nat kunne du komme igennem. Jeg er kun her for at gøre det svært for dig."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Ingen sendte mig. En dørvogter sendes ikke af nogen. Dørens ejer sætter ham, den dag han er træt af sig selv. Du satte mig."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "Den dag du ikke længere har brug for mig, bliver jeg alligevel. I øjenkrogen. Klokken tre. For en sikkerheds skyld."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Klokken tre. På denne tid vogter jeg ikke døren for dig. Jeg vogter dig for døren."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Tre treogtredive. Hvis du føler, at nogen andre læser dette sammen med dig, er det en kollega. Vend dig ikke om. Han skammer sig."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Fuldmåne. Det er den ældste pære. Den respekterer jeg: den slukker af sig selv og varsler en måned i forvejen. I dag lukker jeg alligevel."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Månløs nat. Sådan var de alle før. Folk faldt i søvn af sig selv. Jeg kedede mig meget."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "21. oktober. For {years_since_1879} år siden tændte de pæren. I dag er jeg ikke i humør. Bed ikke om noget."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "Årets længste nat. Min festdag. Jeg fejrer som altid: ved at lukke."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "De dødes dag. I dag åbner døren den anden vej, og de kommer faktisk til tiden. Lær det."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Nytår. Alle lover at sove tidligt. Jeg har listen over dem, der lovede det sidste år. Du er på den."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Et år mere. Jeg giver dig det sædvanlige: døren lukker på sin tid. Det er den eneste gave, du vil takke for i morgen."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Din maskine har kørt i {uptime_days} dage uden at slukke. Den klager heller ikke. Se på den: langsom, varm og fuld af ting, den ikke lukkede. I ligner hinanden."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "Første revne. Du ved, hvordan den lyder. Det gør jeg også."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Hundrede gange er du kommet for at bede. Du vandt {wins}. Du bliver ved med at komme. Jeg begynder at tro, at du ikke kommer for minutternes skyld."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Tre nætter gik du, før jeg talte. Jeg ved ikke, hvad jeg skal gøre ved det. Jeg blev stående med sværdet i hånden."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…er du der stadig? Nej. Ingenting. Gå i seng."
+  }
+ ]
+}

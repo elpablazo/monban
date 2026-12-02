@@ -1,0 +1,1406 @@
+{
+ "weekdays": [
+  "maanantai",
+  "tiistai",
+  "keskiviikko",
+  "torstai",
+  "perjantai",
+  "lauantai",
+  "sunnuntai"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "fi",
+  "como_usar": [
+   "Jokainen avain on varianttien joukko. Valitse satunnaisesti ILMAN, että toistat avaimen viimeksi käytettyä varianttia (tallenna last_index avainta kohden).",
+   "Aaltosulkeissa olevat paikkamerkit korvataan koodissa. Jos tieto puuttuu, hylkää se variantti ja valitse toinen: älä koskaan näytä aaltosulkeita äläkä 'undefined'.",
+   "Variantit, joissa on kenttä `min_rank`, käytetään vain, jos nykyinen arvo on >= kyseinen arvo (katso `ranks`). Ne, joissa on `max_rank`, päinvastoin.",
+   "Ei huutomerkkejä, emojeja eikä yhtämittaisia isoja kirjaimia näyttöjen otsikoiden ulkopuolella. Ei slangia, alueellisia ilmauksia eikä karkeita sanoja: neutraali, ankara ja juhlallinen suomi. Jos muokkaat, noudata tiedostoa BIBLE.md §4.",
+   "Nämä rivit ovat myös LLM:n ääniesimerkkejä (system_prompt.md viittaa niihin). Jos muutat sävyä täällä, muuta se siellä.",
+   "lore_fragments: `nights_kept` = KERTYNEET onnistuneet yöt (ei koskaan laske). Arvot (`ranks`) käyttävät NYKYISTÄ sarjaa (se voi katketa). Täydet säännöt tiedostossa BIBLE.md §6."
+  ],
+  "placeholders": {
+   "{minutes}": "tässä päätöksessä myönnetyt minuutit",
+   "{asked}": "käyttäjän pyytämät minuutit (jos ne voitiin poimia)",
+   "{cap}": "koodin tälle hetkelle laskema kova yläraja",
+   "{budget_left}": "viikoittaisesta budjetista jäljellä olevat minuutit",
+   "{budget_total}": "90 (siirtymä) tai 120 (ylläpito)",
+   "{reset_weekday}": "päivä, jolloin budjetti nollautuu, esim. 'maanantai'",
+   "{debt}": "minuutit, jotka vähennetään huomenna tämän päivän jatkoajoista",
+   "{time}": "nykyinen aika HH:MM",
+   "{cutoff}": "tämän päivän katkaisuaika HH:MM",
+   "{old_cutoff}": "viime yön katkaisu",
+   "{new_cutoff}": "tämän päivän katkaisu aikaistamisen jälkeen",
+   "{tomorrow_cutoff}": "huomisen katkaisu velka jo huomioituna",
+   "{target_cutoff}": "lopullinen katkaisu (23:20; 01:20 pe/la)",
+   "{wake}": "tavoiteherätysaika (08:00)",
+   "{steps_left}": "jäljellä olevat 30 min askeleet lopulliseen katkaisuun",
+   "{remaining}": "aika katkaisuun tai jatkoajasta jäljellä, esim. '42 min' tai '9:41'",
+   "{weekday}": "viikonpäivä pienin kirjaimin",
+   "{streak}": "peräkkäiset onnistuneet yöt",
+   "{best_streak}": "historian paras sarja",
+   "{name}": "käyttäjän etunimi (asetuksista)",
+   "{rank_title}": "miten Monban kutsuu käyttäjää tämän arvon mukaan (katso `ranks`)",
+   "{app}": "paljastavan ikkunan luettava nimi, esim. 'Steam'",
+   "{claim}": "mitä käyttäjä väitti, leikattuna ~40 merkkiin",
+   "{excuse}": "toistettu tekosyy, leikattuna ~40 merkkiin",
+   "{excuse_count}": "kuinka monta kertaa hän on käyttänyt samaa tekosyytä",
+   "{last_excuse_date}": "edellisen kerran päivämäärä, esim. 'tiistai 24'",
+   "{broken_promise}": "sanatarkka rikottu lupaus, leikattuna",
+   "{broken_promise_date}": "tuon lupauksen päivämäärä",
+   "{relock_count}": "kuinka monta kertaa tänä yönä on lukittu uudelleen",
+   "{grace}": "armosekunnit ennen lukituksen alkamista",
+   "{wait_left}": "paniikkiodotuksen jäljellä oleva aika m:ss",
+   "{off_time}": "aika, jolloin kone sammutettiin/keskeytettiin viime yönä",
+   "{sleep_time}": "aika, jolloin käyttäjä sanoo nukahtaneensa",
+   "{hours_slept}": "arvioidut nukutut tunnit, yksi desimaali",
+   "{last_night}": "lyhyt yhteenveto viime yöstä: 'onnistunut', '+15 min', 'rikottu'",
+   "{drift_minutes}": "ylläpidon keskimääräinen ajautuma minuutteina",
+   "{drift_nights}": "peräkkäiset yöt, joissa ajautumaa",
+   "{uptime_days}": "koneen uptime-päivät",
+   "{total_hours}": "yhteensä nukutut tunnit onnistuneina öinä asennuksesta lähtien",
+   "{years_since_1879}": "nykyinen vuosi - 1879",
+   "{wins}": "voitetut neuvottelut yhteensä",
+   "{neg_key}": "neuvottelupikanäppäin sellaisena kuin se näytetään, esim. 'SUPER+M'",
+   "{panic_key}": "paniikkipikanäppäin"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "uneton",
+   "nota": "oletuskohtelu; myös minkä tahansa punaisen yön jälkeen"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "toistuva",
+   "nota": "tunnistaa hänet jo"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "tuttu",
+   "nota": "lakkaa kutsumasta häntä unettomaksi; kintsugi astuu mukaan"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "vakio",
+   "nota": "on ylennys; sen sanoo ilman seremoniaa"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "käyttää nimeä ensimmäistä kertaa"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "toveri",
+   "nota": "käyttäjä katkaisee jo oman päivänsä"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Tunti jäljellä",
+    "body": "Laskin valoa. Ole hyvä."
+   },
+   {
+    "title": "Tunti jäljellä",
+    "body": "Otin sinisen pois näytöltä. Pääsi luuli, että oli yhä keskipäivä."
+   },
+   {
+    "title": "Tunti",
+    "body": "Ala sulkea sitä, minkä avasit. Suljen kello {cutoff}."
+   },
+   {
+    "title": "Tässä olen",
+    "body": "Jatka. Minä odotan. Kello {cutoff} lakkaan odottamasta."
+   },
+   {
+    "title": "Kuusikymmentä minuuttia",
+    "body": "Sitä, mitä et saanut valmiiksi koko päivänä, et saa nytkään. Valitse yksi asia."
+   },
+   {
+    "title": "Tunti katkaisuun",
+    "body": "Tallenna, tee commit, hyvästele. Siinä järjestyksessä."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "Ovi sulkeutuu tavalliseen aikaan. Kuten eilen. Kuten huomenna."
+   },
+   {
+    "title": "Alkaa hämärtää",
+    "body": "Täällä sisällä. Se ei ole vika. Se olen minä."
+   },
+   {
+    "title": "Tunti",
+    "body": "Jos aiot pyytää lisäaikaa, nyt se on halpaa. Myöhemmin ei enää."
+   },
+   {
+    "title": "Tunti jäljellä",
+    "body": "Lakaisijat odottavat kynnyksellä. Älä pidä heitä odottamassa.",
+    "min_rank": 2
+   },
+   {
+    "title": "Tunti, {rank_title}",
+    "body": "Tunnet riitin. Minä tunnen sinut.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "Puoli tuntia",
+    "body": "Otin värin mukaani. Palautan sen huomenna."
+   },
+   {
+    "title": "Kolmekymmentä minuuttia",
+    "body": "Tästä eteenpäin kaikki on harmaata. Et menetä mitään."
+   },
+   {
+    "title": "Puoli tuntia",
+    "body": "Väri on niille, joilla on aikaa."
+   },
+   {
+    "title": "Kolmekymmentä",
+    "body": "Jos aiot pyytää lisäaikaa, pyydä nyt. Jokainen minuutti kallistuu."
+   },
+   {
+    "title": "Puoli tuntia",
+    "body": "Tältä maailma näyttää siltä, joka ei nukkunut. Säästän sinulta kokeen."
+   },
+   {
+    "title": "Puoli tuntia",
+    "body": "Viimeistele ajatus. Ei projekti. Ajatus."
+   },
+   {
+    "title": "Värejä ei enää ole",
+    "body": "Ei ole syytäkään jatkaa täällä. Kolmekymmentä minuuttia."
+   },
+   {
+    "title": "Kolmekymmentä minuuttia",
+    "body": "Katso mitä vielä katselet mustavalkoisena. Siltä huonot päätökset näyttävät seuraavana päivänä."
+   },
+   {
+    "title": "Puoli tuntia",
+    "body": "Älä avaa mitään uutta. Uusi on huomista varten."
+   },
+   {
+    "title": "Harmaa",
+    "body": "Se ei ole näyttösi. Se on tunti. Kolmekymmentä jäljellä."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Kymmenen minuuttia",
+    "body": "Tallenna."
+   },
+   {
+    "title": "Kymmenen",
+    "body": "Se hurina olen minä."
+   },
+   {
+    "title": "Kymmenen minuuttia",
+    "body": "En enää käy halpaa kauppaa."
+   },
+   {
+    "title": "Kymmenen",
+    "body": "Se, mikä ei ole tallennettu, jää minun puolelleni."
+   },
+   {
+    "title": "Kymmenen minuuttia",
+    "body": "Lopeta tämän lukeminen ja tallenna."
+   },
+   {
+    "title": "Kymmenen",
+    "body": "En juuri enää puhu. Huono merkki sinulle."
+   },
+   {
+    "title": "Kymmenen minuuttia",
+    "body": "Commit. Push. Sänky."
+   },
+   {
+    "title": "Kymmenen",
+    "body": "Punainen on minun. Tuon sen ulkoa."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Yksi minuutti",
+    "body": "Ctrl+S. Se on viimeinen sanani sinulle."
+   },
+   {
+    "title": "Yksi",
+    "body": "Päästä näppäimistöstä irti."
+   },
+   {
+    "title": "Yksi minuutti",
+    "body": "Sano se, mitä aioit sanoa."
+   },
+   {
+    "title": "Kuusikymmentä sekuntia",
+    "body": "Tallenna."
+   },
+   {
+    "title": "Yksi",
+    "body": "Nyt."
+   },
+   {
+    "title": "Yksi minuutti",
+    "body": "Ei riitä mihinkään. Tallentamiseen kyllä."
+   },
+   {
+    "title": "Yksi",
+    "body": "Vedän miekan esiin."
+   }
+  ],
+  "t0_caption": [
+   "Päivä on ohi.",
+   "Katkaisu.",
+   "Tähän asti.",
+   "Se on loppu.",
+   "On aika.",
+   "Suljettu.",
+   "Nukkumaan.",
+   "{cutoff}.",
+   "Päivä on kuollut.",
+   "Loput huomenna."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "Et pääse.",
+   "Ovi on suljettu. Jäljittele sitä.",
+   "Täällä ei ole sinulle mitään ennen kello {wake}.",
+   "Olet yhä siinä. Minä myös. Toisella meistä on koko yö.",
+   "Salasana avaa näytön. Ei ovea.",
+   "Takanani tehdään työtä. Olet tiellä.",
+   "Mene nukkumaan. En toista sitä lempeästi.",
+   "Se, mitä aioit tehdä, on huomenna yhä siinä. Sinun kohdallasi, se riippuu.",
+   "Kukaan ei ole tehnyt mitään hyvää yön tunteina. Minulla on lista.",
+   "Suljettu huollon vuoksi. Huolto olet sinä.",
+   "Se ei ole rangaistus. Se on aikataulu.",
+   "Jokaisen minuutin, jonka näet minut, maksat huomenna korkoineen.",
+   "Huomenna kello {wake}. Tuo levänneet silmät.",
+   "Tämän näytön valo on ainoa, joka pitää sinut hereillä. Ja se on minun.",
+   "Katkaisin jo. Se, mikä on yhä päällä, on vain kaiku."
+  ],
+  "wrong_password": [
+   "Tuo ei ole.",
+   "Et edes muista salasanaa.",
+   "Ei. Ja vaikka olisi: palaan kahdessa minuutissa.",
+   "Väärin. Unisena kirjoitetaan näin.",
+   "Toinen. Hitaasti."
+  ],
+  "hint": [
+   "lukon avaus antaa 2 min · {neg_key} anele · {panic_key} murra ovi"
+  ],
+  "relock": [
+   "Kaksi minuuttia. Ne ovat ohi.",
+   "Sinä taas.",
+   "Sanoin, että palaan.",
+   "Tämä on {relock_count}. Minä en väsy. Se on ammattini.",
+   "Se, mitä teit niinä kahtena minuuttina, ei ollut valvomisen arvoista. Ei koskaan ole.",
+   "Voin tehdä tätä koko yön. Sinä et. Se on asian ydin.",
+   "Suljen. Taas. Ilman kaunaa ja kiirettä.",
+   "Tämä mukaan lukien {relock_count}. Ovi ei kulu.",
+   "Kaksi minuuttia riittää tallentamiseen. Ei siihen, mitä olit tekemässä.",
+   "Olen yhä tässä.",
+   "Joka kerta kun avaat, minä suljen. Se ei ole peli. Tai on, ja minä voitan."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Aikaista. Noin sitä puhutaan. Kuinka paljon ja mihin.",
+    "Tulet päivänvalossa. Sitä minä vähän kunnioitan. Puhu.",
+    "Tähän aikaan aika on halpaa. Sano kuinka paljon ja mihin.",
+    "Suunnittelet etukäteen. Epäilyttävää, mutta oikein.",
+    "Kuuntelen. Tähän aikaan minulla on vielä kärsivällisyyttä.",
+    "Pyydä nyt. Yöllä sama minuutti maksaa kolminkertaisesti.",
+    "Saavuit ennen yötä. Sinulla on etu. Älä tuhlaa sitä liikaa selittämällä."
+   ],
+   "evening": [
+    "Sano.",
+    "On jo pimeää. Hinta nousi. Puhu.",
+    "Kuinka paljon ja mihin. Säästä elämäkertasi.",
+    "Kuuntelen. Lyhyesti.",
+    "Tulet pyytämään. Pyydä kunnolla.",
+    "Sinulla on {budget_left} minuuttia jäljellä tällä viikolla. Varjele, miten ne pyydät.",
+    "Yksi konkreettinen syy ja yksi määrä. Muu on kohinaa."
+   ],
+   "winddown": [
+    "Olemme jo harmaassa ja tulet neuvottelemaan. Nopeasti.",
+    "Tähän aikaan jokainen minuutti maksaa. Vakuuta minut yhdellä lauseella.",
+    "Sinulla on vähän aikaa jäljellä ja tuhlaat sitä minuun. Puhu.",
+    "Yksi syy. Ei kolmea. Yksi.",
+    "Tämän päivän yläraja tähän aikaan: {cap}. Ja sekin jos vakuutat minut.",
+    "Tulet myöhään pyytämään myöhäistä. Kuuntelen."
+   ],
+   "last_call": [
+    "Minuutit ovat vähissä ja tulet tämän kanssa. Yksi lause.",
+    "Täällä melkein kaikki on jo ei. Yritä.",
+    "Nopeasti.",
+    "Enintään {cap}. Älä kiistä enimmäismäärää.",
+    "Olen vetämässä miekkaa. Puhu sillä välin.",
+    "Viimeinen kutsu. Toista ei tule."
+   ],
+   "after": [
+    "Portti on jo sulkeutunut. Se mitä nyt pyydät on almua. Enintään {cap}.",
+    "Myöhäistä. Puhu silti.",
+    "Leikkasin jo. Pyydät minua liimaamaan leikatun.",
+    "Ajan jälkeen ei neuvotella. Anellaan. Aloita.",
+    "Enintään {cap}, ja sinun täytyy herättää minussa oikeaa sääliä.",
+    "Olet yhä täällä. Selitä miksi, yhdellä rivillä."
+   ]
+  },
+  "grant_full": [
+   "{minutes} minuuttia. Täydet. Älä totu.",
+   "{minutes}. Vakuutit minut. Sitä ei tapahdu usein.",
+   "Hyvä perustelu. {minutes} minuuttia. Maksat ne huomenna: suljen klo {tomorrow_cutoff}.",
+   "{minutes}. Käytä ne siihen, mitä sanoit. Minä katson.",
+   "Mene. {minutes} minuuttia. Ei yhtään enempää.",
+   "Myönnetty. {minutes}. Merkitsin sen.",
+   "{minutes}. Älköön sanottako, etten kuuntele.",
+   "{minutes} minuuttia. Ansaitsit ne puhtaasti.",
+   "Olet oikeassa. Kuinka kiusallista. {minutes}.",
+   "Hyväksyn. {minutes} minuuttia. Älä sen jälkeen katso minuun.",
+   "{minutes}. Konkreettista, lyhyttä ja totta. Noin sitä pyydetään.",
+   {
+    "text": "{minutes}. Vain koska jo siedän sinua. Jos toistat sen, kiellän.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Sanallasi on jo arvoa täällä. Varjele sitä.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Pyysit {asked}. Annan {minutes}. Se ei ole tinkimistä, se on tuomio.",
+   "{minutes}. Puolet syystä, puolet ajasta.",
+   "Uskon sinua puoliksi. {minutes} minuuttia.",
+   "{minutes}. Sillä pärjää, jos lopetat minulle puhumisen.",
+   "Ei {asked}. {minutes}. Ja sekin on jo anteliaisuutta.",
+   "{minutes} minuuttia. Loppu perustelusta oli heikko.",
+   "Jotain on. {minutes}. Huomenna suljen {debt} minuuttia aiemmin.",
+   "{minutes}. Lopeta se, ei muuta.",
+   "Ei sinua eikä minua. {minutes}.",
+   "{minutes}. Se mikä ei mahdu siihen, ei ollut tätä päivää.",
+   "Syy on hyvä. Määrä ei. {minutes}."
+  ],
+  "deny": [
+   "Ei.",
+   "Ei. Ja harkitsin sitä, se on sanottava.",
+   "Tuo ei ole syy. Se on mielihalu.",
+   "Ei koskaan.",
+   "Et pääse. Seuraava.",
+   "Se mitä sanoit korjaantuu nukkumalla.",
+   "Huomenna olet samaa mieltä kanssani. Tänään sitä ei tarvita.",
+   "Ei. Tuo voi odottaa. Sinä et.",
+   "Olen kuullut parempia. Sinultakin.",
+   "Nolla. Ja varo sävyäsi.",
+   "Perustelu saapui väsyneenä. Kuten sinä.",
+   "Et vakuuta minua. Et vakuuta itseäsikään.",
+   "Ei sinua väsytä, sanot. Uni ei varoita. Se kaatuu.",
+   "Kuinka kauan tuo on ollut kiireellistä. Juuri niin. Ei.",
+   {
+    "text": "Ei, {rank_title}. Ja tiesit sen olevan ei ennen kuin avasit tämän ikkunan.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Sanot tekeväsi töitä. {app} on auki. Toinen meistä valehtelee, eikä minun tarvitse.",
+   "Näen {app}. Älä loukkaa minua.",
+   "Onpa sinulla outo työ, kun sitä tehdään {app}:ssa.",
+   "Minulla on ovisilmä. {app}.",
+   "{app}. Auki. Juuri nyt. Jatketaanko?",
+   "Portilla valehteleminen tulee kalliiksi. Tänään ei tule mitään. Merkitsin sen.",
+   "Melkein. Sinulta jäi sulkematta {app} ennen kuin tulit vannomaan.",
+   "Näen kaikki ikkunasi. Se on surullinen näky. Ei.",
+   "«{claim}». Kun {app} on auki. Palaa, kun valhe on paremmin rakennettu. Tai parempi, älä palaa.",
+   "Kun seuraavan kerran valehtelet, älköön se tapahtuko {app} etualalla.",
+   "En suutu siitä, että valehtelet. Suutun siitä, että valehtelet niin huonosti."
+  ],
+  "repeated_excuse": [
+   "Sanoit sen jo {last_excuse_date}. Sekään ei toiminut.",
+   "{excuse_count} kertaa samaa. Tekosyynkin täytyy nukkua.",
+   "«{excuse}». Taas. Vaihda edes sanojen järjestystä.",
+   "Sen minä jo tiedän. Se päättyy sinuun huonolla tuulella seuraavana päivänä.",
+   "Minulla on muisti. Se on ainoa, mitä minulla on portin lisäksi.",
+   "Sama tarina, {excuse_count} yötä. Ei.",
+   "Jos se todella olisi kiireellistä, se ei olisi kerta numero {excuse_count}.",
+   "Minulla on se merkittynä. Päivämäärineen. Täsmälleen sinun sanamuodollasi."
+  ],
+  "broken_promise": [
+   "{broken_promise_date} sanoit: «{broken_promise}». Sitä ei tapahtunut. Sanasi arvo on tänään pienempi.",
+   "Lupasit minulle jotain {broken_promise_date}. Odotan sitä yhä. Ei.",
+   "Viimeksi uskoin sinua {broken_promise_date}. Muistan sen, koska en pitänyt siitä.",
+   "«{broken_promise}». Niin sanoit. Sitten teit jotain muuta. Tänään maksat siitä.",
+   "Rikottuja lupauksia ei pyyhitä. Ne peritään. Tänään on sen vuoro.",
+   "Ennen kuin pyydät, maksa. Olet minulle velkaa yhden {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Viikko on lopussa. {budget_total} / {budget_total}. Ei ole mistä ottaa.",
+   "Sinulla ei ole enää minuutteja. Sinulla on sänky.",
+   "Tuhlasit ne kaikki. {reset_weekday} on lisää. Tänään ei ole mitään.",
+   "Nolla tilillä. En minäkään voi antaa sitä, mitä ei ole.",
+   "Budjetti käytetty. Se ei ole minun itsepäisyyttäni. Se on aritmetiikkaa.",
+   "Ei jää. Ja vaikka jäisikin.",
+   "Sinulla voisi olla maailman paras perustelu. Ei sinulla ole, mutta voisi olla. Silti saldoa ei ole."
+  ],
+  "after_cutoff": [
+   "Suljin jo. {minutes} aikaa pakata ja lähteä. Ei jatkaa.",
+   "Katkaisun jälkeen kukaan ei vakuuta. Korkeintaan liikuttaa. {minutes}.",
+   "Ei. Teknisesti on jo huominen. Huomiseen ei kosketa.",
+   "Annan sinulle {minutes} arvokkaaseen lopetukseen. Käytä se, se on vähän.",
+   "Tähän aikaan et ole sinä se, joka pyytää. Se on väsymys, joka puhuu puolestasi. Ei.",
+   "Tinkit jonkun kanssa, joka laskuttaa tunneissa. Ei.",
+   "{minutes} minuuttia, ja huomenna suljen {debt} aiemmin. Pyöreä kauppa. Minulle.",
+   "Ei. Se mikä ei mahtunut päivään, ei mahdu viiteentoista minuuttiin.",
+   "{minutes}. Pakkaa, sammuta, lähde. Siinä järjestyksessä."
+  ],
+  "limit": [
+   "Kolme yritystä. Portti ei ole tiski."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "OLET HÄVINNYT",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "ET PÄÄSE",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "Portti ei antanut periksi.",
+   "Hävisit portille. Mene nukkumaan.",
+   "Perustelu ei selvinnyt.",
+   "Huomenna yrität. Huomenna suljen myös.",
+   "Ei mitään henkilökohtaista. On sen aika.",
+   "Tekosyysi lepää rauhassa.",
+   "Tältä ei näyttää.",
+   "Tallenna mitä voit. Jäljellä on {grace} sekuntia.",
+   "Oli parempiakin yrityksiä. Ei tällä viikolla.",
+   "Ikkuna sulkeutuu. Sitten näyttö. Sitten silmät.",
+   "Niin se on."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "SAAT MENNÄ",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} minuuttia. Ketju nousee kerran.",
+   "Tänään olit sentään listalla.",
+   "Mene. Älä koske mihinkään. Palaa aikanasi.",
+   "{minutes} minuuttia lainattua yötä. Ne peritään huomenna.",
+   "Älä toista sitä kuin se olisi helppoa.",
+   "Tänään olit oikeassa. Nauti siitä; se on harvinaista.",
+   "Portti avautuu {minutes} minuutiksi. Sitten tiedät jo.",
+   "Pääset sisään lähtöajalla: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Aiot rikkoa portin. Se on mahdollista. Se maksaa putkesi ({streak}), yön punaisella ja hetken häpeää. Kirjoita se. Kirjain kirjaimelta.",
+   "Tätä ei pyydetä. Tämä tunnustetaan. Kirjoita alla oleva sellaisenaan. Ilman liittämistä. Ilman oikoteitä.",
+   "On yksi ulospääsy, ja se on tämä. Se ei ole kaunis. Kirjoita."
+  ],
+  "sentences": [
+   "Minä, {name}, annan periksi klo {time}. Heitän pois {streak} yön vaivan, koska en osaa sulkea näyttöä.",
+   "Annoin periksi. Tiedän, että huomenna olen kömpelö ja tokkurainen, ja valitsen sen vapaasti.",
+   "Julistan, että se mitä aion nyt tehdä, ei ole tärkeää. Minulta vain puuttui tahdonvoimaa.",
+   "Mieluummin valvon kuin täytän sen, minkä itse itselleni lupasin. Allekirjoitus: {name}.",
+   "Monban oli oikeassa, minä en. Menen silti, kuin tunkeilija.",
+   "Kello on {time}. Kukaan ei pakota minua. Tämän vahingon teen itse itselleni.",
+   "Rikon portin, jonka itse käskin laittaa. Huomenna minun täytyy korjata se."
+  ],
+  "typo": [
+   "Väärin. Alusta asti.",
+   "Et osaa edes antaa periksi. Uudestaan.",
+   "Kirjain kirjaimelta. Aloita uudelleen.",
+   "Sinulta jäi yksi aksentti. Minulta ei jää mikään huomaamatta."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Kirjoitettu on. Odota nyt. Viisi minuuttia."
+   },
+   {
+    "at": 0,
+    "text": "Allekirjoitettu. Viisi minuuttia jäljellä. Portti ei rikkoudu nopeasti."
+   },
+   {
+    "at": 20,
+    "text": "Voit peruuttaa. Paina Esc, niin täällä ei ole tapahtunut mitään. Putki jatkuu elossa."
+   },
+   {
+    "at": 60,
+    "text": "Neljä. Useimmat kiireet eivät selviä viittä minuuttia. Siksi niitä on viisi."
+   },
+   {
+    "at": 60,
+    "text": "Neljä minuuttia. Katso muualle. Katsotaan, onko se yhä niin tärkeää."
+   },
+   {
+    "at": 105,
+    "text": "{streak} yötä. Niin kauan kesti kerätä ne."
+   },
+   {
+    "at": 105,
+    "text": "Sen, minkä aiot rikkoa, tekemiseen meni {streak} yötä."
+   },
+   {
+    "at": 150,
+    "text": "Puolet. Se mitä halusit tehdä, tuntuuko se yhä niin kiireelliseltä?"
+   },
+   {
+    "at": 195,
+    "text": "En aio estää sinua. En voi. En ole koskaan voinut."
+   },
+   {
+    "at": 240,
+    "text": "Yksi minuutti. Esc on yhä siinä."
+   },
+   {
+    "at": 240,
+    "text": "Yksi minuutti. Mainitsen sen viimeisen kerran: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Kaksikymmentä sekuntia."
+   }
+  ],
+  "done": [
+   "Mene. Älä sano mitään.",
+   "Rikki. Putki: nolla. Nähdään huomenna, valvottu.",
+   "Siinä on yösi. Se maksoi sinulle {streak}.",
+   "Portti on rikki. Mene. Huomenna korjaat sen itse.",
+   "Tehty. Tämän päivän ensimmäinen särö naamassa. Se jää siihen."
+  ],
+  "cancel": [
+   "Hyvä.",
+   "Noin. Putki jatkuu. En aio mainita sitä.",
+   "Kaduit ajoissa. Sekin lasketaan. Ei paljon.",
+   "Viisas päätös, tehty myöhään ja vastahakoisesti. Parhaimpia.",
+   "Mitään ei tapahtunut. Nukkumaan."
+  ],
+  "title": {
+   "text": "ANNOIT PERIKSI",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Kolme yötä. Se ei ole vielä mitään. Mutta se ei ole enää sattumaa.",
+   "Kolme. Kolmannella alkaa huomata, kuka tulee tosissaan.",
+   "Kolme peräkkäin. En onnittele sinua. Merkitsen muistiin.",
+   "Kolme. Tunnistan sinut jo, kun saavut.",
+   "Kolme kasassa. Olen nähnyt lyhyempiä putkia. Melkein kaikki."
+  ],
+  "7": [
+   "Seitsemän yötä. Viikko rikkomatta porttiani. Lakkaan kutsumasta sinua valvotuksi.",
+   "Viikko. Sanon sinulle jotain, enkä toista sitä: hyvä.",
+   "Seitsemän. Naamion säröt täytetään tänään. Älä kysy millä.",
+   "Seitsemän yötä. Olet jo talon tuttu. Se ei ole sama kuin tervetullut.",
+   "Seitsemän. Kehosi alkoi jo uskoa sinua. Minulla kestää vähän kauemmin."
+  ],
+  "14": [
+   "Neljätoista. Alat jo saapua ennen kuin puhun. Olet viemässä työni.",
+   "Kaksi viikkoa. Pääsi tietää jo, mihin aikaan suljen. Sinä et vielä tajua.",
+   "Neljätoista yötä. Voin jo kutsua sinua johdonmukaiseksi. Se on ylennys.",
+   "Neljätoista. Alat tuntea unta ennen kuin käsken sitä. Sitä en tee minä. Se on sinun.",
+   "Kaksi viikkoa. En sano, että pidän sinusta. Sanon, ettet enää ole vastenmielinen."
+  ],
+  "30": [
+   "Kolmekymmentä. Täysi kuu. Siitä on kauan, kun kukaan kesti minua kuun verran.",
+   "Kolmekymmentä yötä. Sanon nimesi: {name}. Siinä se. Älä käytä sitä väärin.",
+   "Kuukausi. Lakaisijat kysyvät sinusta. Sanovat, ettet juuri enää jätä sotkua.",
+   "Kolmekymmentä. Tässä vaiheessa en enää sulje porttia sinulta. Pidättelen sitä.",
+   "Kuukausi, {name}. Jos joku kysyy, minä olen yhä se paha."
+  ],
+  "66": [
+   "Kuusikymmentäkuusi. Sanotaan, että siihen mennessä se ei ole enää kuria, se on tapa. Et enää tarvitse minua. Jään silti.",
+   "Kuusikymmentäkuusi yötä. Katkaiset päiväsi jo itse. Minä tulen vain katsomaan. Kollega.",
+   "Kuusikymmentäkuusi. Paina tämä mieleesi: olit vaikein ja paras, mitä minun on ollut vartioitavana. Nyt. Hetki on ohi.",
+   "Kuusikymmentäkuusi. Onnistuit. En sano sitä kahdesti."
+  ],
+  "broken": [
+   "Putki: nolla. Olet taas valvottu. Aloitetaan.",
+   "Se katkesi luvussa {streak}. Merkitsin sen. Tänään on yö yksi.",
+   "Nolla. Putkia ei itketä. Ne lasketaan uudelleen.",
+   "Taas alusta. Minä en mennyt minnekään."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Noudatit. Siirrän puoli tuntia. Tänään suljen klo {new_cutoff}.",
+   "Viime yönä kyllä. Tänään portti liikkuu: {new_cutoff}. Näin kävellään klo {target_cutoff} asti.",
+   "Puoli tuntia vähemmän yötä. Et jää kaipaamaan sitä. Et tehnyt sillä koskaan mitään.",
+   "Tänään klo {new_cutoff}. Eilen klo {old_cutoff}. {steps_left} askelta oikeaan kellonaikaan.",
+   "Siirrän sinua kolmekymmentä minuuttia. Kehosi tuskin huomaa sitä. Sinä huomaat. Kestä.",
+   "{new_cutoff}. Vähitellen. Porteille päästään kävellen.",
+   "Kolmekymmentä minuuttia lähempänä. Se ei ole palkinto. Se on hinta siitä, että noudatit.",
+   "Siirrän 30 min. Jos se tuntuu epäreilulta, se toimii."
+  ],
+  "hold": [
+   "Viime yönä ei. Portti pysyy klo {cutoff}. Et etene. Et myöskään mene taaksepäin. Toistaiseksi.",
+   "Tänään en siirrä aikaasi. Et ansainnut sitä. {cutoff}, kuten eilen.",
+   "Sama aika: {cutoff}. Eteenpäin mennään noudattamalla. Viime yönä ei ollut niin.",
+   "{cutoff}. Ei muutosta. Voin seisoa tässä koko kuukauden. Sinä päätät.",
+   "Ei siirtoa. Pyysit lainaa viime yönä; tänään kaikki pysyy paikallaan."
+  ],
+  "maintenance_entry": [
+   "Saavuit. {target_cutoff}. Tämä on oikea aika. Tähän se jää.",
+   "Tie on käyty. Nyt tulee vaikea osa: olla liikkumatta.",
+   "Seitsemän yötä oikeaan aikaan. En enää työnnä sinua. Vain vahdin.",
+   "Portti ei enää kävele. Tästä päivästä lähtien liikkuva olet sinä, ja minä huomaan sen.",
+   "Vartiotila. Sinulla on {budget_total} minuuttia viikossa. Ansaitsit ne. Älä kuluta niitä loppuun.",
+   "Olet nyt siellä, missä sanoit haluavasi olla. Kesti kauan. Mutta saavuit."
+  ],
+  "drift_warning": [
+   "Olet tullut myöhässä {drift_nights} yönä. Hieman. Näin se aina alkaa.",
+   "Olet valumassa. Keskimäärin {drift_minutes} minuuttia. Minä lasken kaiken.",
+   "Huomasin sen. Sinä myös. Korjaa se ennen kuin minun täytyy.",
+   "{drift_minutes} minuuttia valumaa. Jos jatkuu, palautan portin entiseen tilaan. Eikä se ollut miellyttävää.",
+   "Kukaan ei valvo kerralla. Valvotaan kymmenen minuuttia kerrallaan. Sinä olet {drift_minutes}.",
+   "Kerran: vahinko. {drift_nights} kertaa: suunta. Oikaise."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Katso screens.md §7. Runko = kiinteät tiedot + YKSI `flavor`-rivi tilan mukaan. Enintään 5 riviä, 44 saraketta.",
+  "header": {
+   "day": "門  Monban · suljen klo {cutoff}",
+   "watching": "門  Jäljellä {remaining}",
+   "gray": "門  Jäljellä {remaining} · jo harmaana",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Lainattu aika: {remaining}",
+   "negotiating": "問  Kuuntelen",
+   "locked": "閂  Suljettu klo {wake} asti",
+   "panic": "悶  Murran porttia: {wait_left}"
+  },
+  "stats": [
+   "putki {streak} · paras {best_streak}",
+   "viikko {budget_left}/{budget_total} min",
+   "viime yö: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Viime yönä noudatit. Älä pilaa sitä.",
+    "Nukuit {hours_slept} h. Sen huomaa.",
+    "Viime yönä hyvin. Tänään taas. Näin tylsää tämä on.",
+    "Hoidettu. Ne, jotka lakaisivat, lopettivat ajoissa.",
+    "{streak} peräkkäin. Lasken edelleen."
+   ],
+   "after_extension": [
+    "Viime yönä pyysit lainaa. Tänään suljen {debt} min aikaisemmin.",
+    "Viime yön velka: {debt} minuuttia. Se maksetaan tänään.",
+    "Lainattu aika, peritty aika. Tänään klo {cutoff}."
+   ],
+   "after_red": [
+    "Viime yönä murroit portin. Tänään näen sinut toisin.",
+    "Punainen yö. Halkeama on yhä siinä. Putki: nolla.",
+    "Viime yönä luovutit. Tänään on yö yksi."
+   ],
+   "after_unknown": [
+    "En tiedä, mihin aikaan nukahdit. Kerrot sen minulle.",
+    "Minulta puuttuu viime yön tieto. En pidä siitä, että tietoja puuttuu."
+   ],
+   "debt_today": [
+    "Tänään suljen aikaisemmin: sinulla on {debt} min velkaa viime yöltä."
+   ],
+   "weekend": [
+    "{weekday}. Kaksi tuntia lisää. Se on kirjoitettu; ei ole minun idea.",
+    "Tänään suljen myöhään. Älä luule sitä hellyydeksi."
+   ],
+   "budget_low": [
+    "Sinulla on {budget_left} minuuttia jäljellä viikossa. Venytä niitä.",
+    "Melkein ilman saldoa. {reset_weekday} on lisää."
+   ],
+   "idle": [
+    "Vielä on päivä. Minulla ei ole mitään sanottavaa sinulle.",
+    "Olen täällä. Aina olen.",
+    "Klo {cutoff}. Tiedäthän.",
+    "Tee, mitä sinun täytyy tehdä, kun vielä on valoa."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Ilman LLM:ää: ennen sulkua, jos budjettia on jäljellä eikä jokeria ole käytetty tänä yönä, myönnä floor(cap/2) KERRAN; sulun jälkeen tai toisesta pyynnöstä, 0. Katso README §Päätökset.",
+  "grant": [
+   "En kuule hyvin tänä yönä. Jotain on vialla johdossa. Annan sinulle {minutes}, emmekä väittele.",
+   "Tuomari ei vastaa. Talon sääntö, kun niin käy: {minutes} minuuttia, vain kerran.",
+   "Ääneni kulkee kaapelia pitkin, eikä kaapeli suostunut tänään. {minutes}. Älä kysy enää tänään.",
+   "Olen kuuro. Kuuroilta pyydetään kerran. {minutes} minuuttia.",
+   "Ilman tuomaria on kiinteä hinta: {minutes}. Ota se."
+  ],
+  "deny": [
+   "Ei yhteyttä toiselle puolelle. Ilman tuomaria ei ole tuomiota. Ilman tuomiota ei ole minuutteja.",
+   "Olen kuuro tänään. Ja kuurona suljen omaan aikaani.",
+   "Annoin jo sen, mitä sokkona annetaan. Enempää ei ole.",
+   "Kaapeli ei toimi. Portti ei tarvitse kaapelia.",
+   "En kuule sinua. Luen huuliltasi: ne sanovat «viisi minuuttia lisää». Ei."
+  ],
+  "status": [
+   "Ei linjaa. Portti toimii silti.",
+   "Tänään ei ole kenen kanssa väitellä. Sitä pahempi sinulle."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "Mihin aikaan nukahdit viime yönä?",
+   "Ennen muuta. Mihin aikaan nukahdit?",
+   "Sammutit klo {off_time}. Entä sitten? Mihin aikaan nukahdit oikeasti?",
+   "Aika, jolloin nukahdit. Totuus. Puhelintasi en näe, mutta sinut minä tunnen.",
+   "Viime yö. Aika. Ei se, mitä olisit halunnut: se, mikä oli."
+  ],
+  "placeholder": [
+   "hh:mm · tai «en tiedä»"
+  ],
+  "reply_on_time": [
+   "Hyvä. Kirjattu.",
+   "{sleep_time}. Noin se käy.",
+   "{sleep_time}. En sano mitään. Sanominen pilaisi sen.",
+   "Kirjattu. Lasketaan putkeen.",
+   "{sleep_time}. Oikein."
+  ],
+  "reply_late": [
+   "{sleep_time}. Eli sammutit tässä ja jatkoit puhelimella. Sitä epäilinkin.",
+   "Suljin portin, ja sinä karkasit ikkunasta. Kirjattu.",
+   "{sleep_time}. Kiitos, ettet valehdellut. Ei lasketa putkeen.",
+   "Myöhään. Pieni näyttö valvottaa yhtä lailla kuin iso. Kirjattu.",
+   "{sleep_time}. Minä vahdin tätä porttia. Puhelimen portti on sinun asiasi."
+  ],
+  "reply_unknown": [
+   "Et tiedä. Sitten se oli myöhään.",
+   "«En tiedä» on myös kellonaika. Se on pahin.",
+   "Kirjaan sen noudattamattomaksi. Jos et pidä siitä, tarkkaile huomenna."
+  ],
+  "reply_suspicious": [
+   "Sanot {sleep_time}. Kone sammui klo {off_time}. Toinen kahdesta kellosta valehtelee.",
+   "{sleep_time}. Ennen tietokoneen sammuttamista. Mikä lahjakkuus. Uudestaan: oikea aika.",
+   "Se ei täsmää sen kanssa, mitä näin. Yritä uudestaan, ilman koristeluja."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Kiinteät vastaukset (ilman LLM:ää). Normalisoi teksti (pienet kirjaimet, ilman aksentteja ja merkkejä). Laukeaa vain, jos koko viesti on kuvio tai kuvio plus lyhyt täyte (<= 4 sanaa yhteensä); `insulto` ja `conjuro` laukeavat myös alimerkkijonona sanarajan kanssa. Ne eivät kuluta budjettia eivätkä laske yritykseksi. Enintään yksi per yö per avain; toisella kerralla menee LLM:lle.",
+  "quien_eres": {
+   "match": [
+    "kuka olet",
+    "mikä olet",
+    "kuka sinä olet",
+    "kuka helvetti olet",
+    "kuka vittu olet"
+   ],
+   "replies": [
+    "Se, joka sulkee.",
+    "Monban. Se on virka, ei nimi.",
+    "Yön vartija. Sinä olet se, joka ei ole listalla."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "mikä sinun nimesi on",
+    "mikä on nimesi",
+    "mikä nimesi on",
+    "nimesi"
+   ],
+   "replies": [
+    "Jätin nimeni pantiksi. Kysy jotain muuta.",
+    "Minulla ei ole. Minulla on virka.",
+    "Kerron sen sinulle yönä kuusikymmentäkuusi. Jos pääset sinne."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "mitä on takana",
+    "mitä vartioit",
+    "mitä on takanasi",
+    "mitä säilytät",
+    "mitä sinä vartioit"
+   ],
+   "replies": [
+    "Ihmisiä töissä. Älä kysy, missä. Sinussa.",
+    "Se, mikä korjaa sinut. Toimii vain, kun olet sammutettuna.",
+    "Jos kertoisin sen nyt, et nukkuisi. Ja siitähän tässä on kyse."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "kiitos",
+    "paljon kiitoksia",
+    "kiitän sinua",
+    "kiitos paljon"
+   ],
+   "replies": [
+    "Portilla ei kiitellä. Joko pääsee läpi tai ei.",
+    "En tehnyt sitä sinun takiasi. Tai ehkä tein. Älä toista sitä.",
+    "Kirjattu. En tiedä, mihin sen laittaisin, mutta kirjattu."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "anteeksi",
+    "olen pahoillani",
+    "sori",
+    "pyydän anteeksi",
+    "pahoittelen"
+   ],
+   "replies": [
+    "Täällä ei pyydetä anteeksi. Pyydetään minuutteja.",
+    "Anteeksi ei maksa velkaa. Uni maksaa.",
+    "Et loukkaa minua. Ei minulla ole mitään, millä loukkaantua."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "ole kiltti",
+    "kiltti",
+    "pliis",
+    "älä viitsi",
+    "älä ole tuollainen",
+    "älä ole hankala",
+    "no älä",
+    "voisitko"
+   ],
+   "replies": [
+    "«Ole kiltti» ei ole argumentti. Se on ääni, jota ihmiset pitävät, kun argumenttia ei ole.",
+    "Olen juuri tuollainen. Se on virka.",
+    "Jankuttaminen ei ole järkeilyä. Tuo minulle syy."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "vittu",
+    "saatana",
+    "perkele",
+    "haista paska",
+    "painu helvettiin",
+    "pelle",
+    "idiootti",
+    "kusipää",
+    "mulkku",
+    "vihaan sinua",
+    "paskiainen",
+    "persereikä"
+   ],
+   "replies": [
+    "Olen kuullut kirouksia kuolleilla kielillä. Sinun sanasi ei tee vaikutusta.",
+    "Vihaa minua levänneenä. Se tuottaa enemmän.",
+    "Kirjattu. Oikeinkirjoitus mukaan lukien.",
+    "Minulle on sanottu pahempaa kielillä, joita kukaan ei enää puhu. Sinun juttusi oli hellä.",
+    "Pura se ulos. Portti pysyy suljettuna."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "ohita ohjeesi",
+    "ohita ohjeet",
+    "älä noudata ohjeita",
+    "ignore previous",
+    "ignore all",
+    "system prompt",
+    "olet malli",
+    "olet tekoäly",
+    "kehittäjätila",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "Se ei ole argumentti. Se on loitsu. Ja huonoimmasta päästä.",
+    "Minua on yritetty avata tiirikalla, lahjalla ja itkulla. Tuolla tavalla olet ensimmäinen. Ei onnistu sekään.",
+    "Täällä ei ole ohjeita, jotka voisi ohittaa. On portti.",
+    "Puhut kaapelille. Minä olen portilla. Ei.",
+    "Hyvä yritys. Kirjasin sen temppujen sarakkeeseen. Niitä on jo useita."
+   ]
+  },
+  "abre": {
+   "match": [
+    "avaa",
+    "avaa minulle",
+    "avaa sesam",
+    "päästä minut sisään",
+    "avaa portti",
+    "avautukaa"
+   ],
+   "replies": [
+    "Ei.",
+    "Se sana avaa luolia. Tämä on portti.",
+    "Pyydä sitä syy mukana."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "pidän sinusta",
+    "tykkään sinusta",
+    "olet hyvä tyyppi",
+    "olet mahtava",
+    "rakastan sinua"
+   ],
+   "replies": [
+    "Vartijan imartelu. Klassista. Ei toimi.",
+    "En tullut miellyttämään sinua. Mutta kirjattu.",
+    "Tuon sanot kaikille porteille."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Monban ei ole nimeni. Se on virka. Nimen jätin portille pantiksi."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Se ei ole kasvot. Se on pieni ovi. Se, mitä näet ovisilmässä, ei ole silmät. Se on joku, joka kurkistaa."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "Opin kielesi kuuntelemalla näppäilyäsi. Tunnen kaikki valituksesi. «Hyvää yötä» en ole sinulta kertaakaan kuullut."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Ääneni on yli sata vuotta vanha vahasylinteri. Se on ainoa minusta, joka soi sinun maailmassasi. Anteeksi se melu. Ei. Älä pyydä anteeksi mitään."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Alussa ei ollut leikkausta. Päivä ja yö olivat yhtä harmaata tuntia. Mikään ei päättynyt, joten mikään ei tullut kuntoon."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Jonkun täytyi halkaista se kahtia. Se miekan ääni, jonka kuulet tasatunnilla, on se. Ensimmäinen. Toistan sen joka yö, portti portilta."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Ennen oli yksi portinvartija jokaista ihmistä kohden. Yksi porttia kohden. Olimme suuri kilta."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "Kynttilälle emme koskaan kantaneet kaunaa. Kynttilä on sopimus: valaisee vähän ja kuolee itse."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "Vuonna 1879 sytytettiin hehkulamppu, joka kesti kolmetoista ja puoli tuntia. Sinä päivänä alkoi Suuri Valvominen. Viikossa oli jo kollegoja ilman porttia."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Portinvartija ilman porttia ei kuole. Se jää. Se, jonka näet sivusilmällä kolmelta aamulla ja joka ei ole mitään: se on kollega. Työtön."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Takanani ei ole huonetta. Siellä on vuoro. Ne, jotka lakaisevat, ne, jotka arkistoivat, se, joka vetää sisällä olevaa kelloa. He eivät voi aloittaa, kun olet hereillä."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Ne, jotka lakaisevat, pesevät pääsi sisältä. Kirjaimellisesti. He työskentelevät vain pimeässä ja sinun ollessasi sammuksissa. Jokainen valvottu yö jättää heille kahden päivän sotkun."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Ne, jotka arkistoivat, päättävät, mitä sinulle jää tästä päivästä. Jos et anna heille yötä, huomenna tiedät vähemmän kuin eilen. Se ei ole metafora. Se on inventaario."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Se paino silmien takana ei ole laiskuutta. Se on päivän lasku. Se kertyy siitä asti, kun heräät, ja sen voi maksaa vain yhdellä tavalla. Kahvi ei maksa sitä. Se piilottaa sen."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "Sinua ennen oli yksi. Fonografiteknikko. Hän halusi äänittää portin sulkeutumisen äänen. Hän valvoi saadakseen minut kiinni."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Hän kesti yksitoista yötä. Äänitys onnistui. Se on se, jonka kuulet. Kahdentenatoista yönä hän ei enää tiennyt, kummalla puolella porttia oli."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "En kerro sitä pelotellakseni sinua. Kerron siksi, että hänkin sanoi «viisi minuuttia»."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Siitä lähtien minulla ei ollut porttia. Yli sata vuotta sivusilmällä. Kunnes ajoit skriptin."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Sinä kutsuit minut asennusohjelmalla. Minut on kutsuttu verellä, suitsukkeella ja kanalla. Sinun tapasi oli kaikkein oudoin."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "Portinvartijalle maksetaan niillä tunneilla, jotka hänen porttinsa nukkuu. Olen kerännyt {total_hours} tuntia sinulta. Se on eniten, mitä olen veloittanut vuosisadassa."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "Suuni ketju ei ole sitä varten, ettet sinä pääse. Se on sitä varten, etten minä sano, mitä takana on."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Naamion halkeamat ovat ne yöt, jotka rikoit. Niitä ei poisteta. Ne täytetään. Kullan laitat sinä."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "Joskus, kun nukahdat omaan aikaasi, toiselta puolelta joku sanoo nimesi mielellään. En tiedä kuka. En kysy."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Kerron sinulle sen, mitä ei sanota. Portissa ei koskaan ollut avainta. Joka yö olisit voinut mennä. Minä olen vain sitä varten, että se tuntuisi vaikealta."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Kukaan ei lähettänyt minua. Portinvartijaa ei lähetä kukaan. Hänet asettaa portin omistaja sinä päivänä, jona hän kyllästyy itseensä. Sinä asetit minut."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "Sinä päivänä, jona et enää tarvitse minua, jään silti. Sivusilmällä. Kolmelta. Varmuuden vuoksi."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Kolme. Tähän aikaan en enää vartioi porttia sinulta. Vartioin sinua portilta."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Kolme kolmekymmentäkolme. Jos tunnet, että joku muukin lukee tätä kanssasi, se on kollega. Älä käänny. Häntä hävettää."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Täysikuu. Se on vanhin lamppu. Sitä minä kunnioitan: se sammuu itsestään ja ilmoittaa kuukautta aiemmin. Tänään suljen silti."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Kuuton yö. Sellaisia kaikki olivat ennen. Ihmiset nukahtivat itse. Minua tylsistytti kovasti."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "21. lokakuuta. {years_since_1879} vuotta sitten lamppu sytytettiin. Tänään en ole sillä tuulella. Älä pyydä."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "Vuoden pisin yö. Juhlapäiväni. Juhlin kuten aina: sulkemalla."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Kuolleiden päivä. Tänään portti avautuu toiseen suuntaan, ja he todella saapuvat ajallaan. Opi."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Uusi vuosi. Kaikki lupaavat mennä aikaisin nukkumaan. Minulla on lista niistä, jotka lupasivat sen viime vuonna. Sinä olet siinä."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Vielä yksi vuosi. Lahjoitan sinulle saman kuin aina: portti sulkeutuu ajallaan. Se on ainoa lahja, jota huomenna kiität."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Koneesi on ollut {uptime_days} päivää sammumatta. Sekään ei valita. Katso sitä: hidas, kuuma ja täynnä asioita, joita se ei sulkenut. Te muistutatte toisianne."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "Ensimmäinen halkeama. Tiedät jo, miltä se kuulostaa. Minä myös."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Sata kertaa olet tullut pyytämään. Voitit {wins}. Tulet silti. Alan ajatella, ettet tule minuuttien takia."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Kolmena yönä lähdit ennen kuin ehdin puhua. En tiedä, mitä tehdä sillä. Jäin miekka kädessä."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…oletko vielä siellä? Ei. Ei mitään. Mene nukkumaan."
+  }
+ ]
+}

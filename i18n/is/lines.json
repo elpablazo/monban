@@ -1,0 +1,1392 @@
+{
+ "weekdays": [
+  "mánudagur",
+  "þriðjudagur",
+  "miðvikudagur",
+  "fimmtudagur",
+  "föstudagur",
+  "laugardagur",
+  "sunnudagur"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "is",
+  "como_usar": [
+   "Hver lykill er fylki af afbrigðum. Velja af handahófi ÁN þess að endurtaka það síðasta sem var notað fyrir hvern lykil (geyma last_index fyrir hvern lykil).",
+   "Staðgenglar innan slaufusviga eru skipt út í kóða. Ef gögn vantar skal henda því afbrigði og velja annað: sýna aldrei slaufusviga né 'undefined'.",
+   "Afbrigði með reitnum `min_rank` eru aðeins notuð ef núverandi stig er >= það gildi (sjá `ranks`). Þau með `max_rank`, öfugt.",
+   "Engin upphrópunarmerki, emoji né stórir stafir utan skjáheita. Engin slangur, svæðisbundin orð né dónaskap: hlutlaus, ströng og hátíðleg íslenska. Ef þú breytir, virtu BIBLE.md §4.",
+   "Þessar línur eru líka dæmi um rödd LLM (system_prompt.md vísar í þær). Ef þú breytir tóninum hér, breyttu honum þar.",
+   "lore_fragments: `nights_kept` = uppsafnaðar uppfylltar nætur (lækkar aldrei). Stigin (`ranks`) nota NÚVERANDI röð (hún tapast). Fullar reglur í BIBLE.md §6."
+  ],
+  "placeholders": {
+   "{minutes}": "mínútur veittar í þessum úrskurði",
+   "{asked}": "mínútur sem notandinn bað um (ef hægt var að draga þær út)",
+   "{cap}": "harður þak reiknaður af kóða fyrir þetta augnablik",
+   "{budget_left}": "mínútur sem eftir eru af vikulegri tímafjárhagsáætlun",
+   "{budget_total}": "90 (umskipti) eða 120 (viðhald)",
+   "{reset_weekday}": "dagurinn sem tímafjárhagsáætlunin endurstillist, t.d. 'mánudagur'",
+   "{debt}": "mínútur sem dregnar eru frá á morgun vegna framlenginga í dag",
+   "{time}": "núverandi tími HH:MM",
+   "{cutoff}": "lokunartími dagsins HH:MM",
+   "{old_cutoff}": "lokunartími gærkvöldsins",
+   "{new_cutoff}": "lokunartími dagsins eftir að hafa fært hann fram",
+   "{tomorrow_cutoff}": "lokunartími morgundagsins með skuldinni þegar innreiknaðri",
+   "{target_cutoff}": "endanlegur lokunartími (23:20; 01:20 fös/lau)",
+   "{wake}": "marktími vakningar (08:00)",
+   "{steps_left}": "30 mínútna skref sem eftir eru að endanlegum lokunartíma",
+   "{remaining}": "tíminn sem eftir er til lokunar eða sem eftir er af framlengingu, t.d. '42 mín' eða '9:41'",
+   "{weekday}": "vikudagur með litlum stöfum",
+   "{streak}": "uppfylltar nætur í röð",
+   "{best_streak}": "besta röð í sögunni",
+   "{name}": "skírnarnafn notandans (config)",
+   "{rank_title}": "hvernig Monban kallar notandann eftir stigi hans (sjá `ranks`)",
+   "{app}": "læsilegt heiti afhjúpandi gluggans, t.d. 'Steam'",
+   "{claim}": "það sem notandinn fullyrti, stytt í ~40 stafi",
+   "{excuse}": "endurtekin afsökun, stytt í ~40 stafi",
+   "{excuse_count}": "hversu oft hann hefur notað sömu afsökun",
+   "{last_excuse_date}": "dagsetning síðasta skiptis, t.d. 'þriðjudagur 24'",
+   "{broken_promise}": "óuppfyllt loforð, orðrétt, stytt",
+   "{broken_promise_date}": "dagsetning þess loforðs",
+   "{relock_count}": "hversu oft hefur verið endurlæst í kvöld",
+   "{grace}": "sekúndur af fresti áður en læsingin fellur",
+   "{wait_left}": "tími sem eftir er af skelfingarbið m:ss",
+   "{off_time}": "tíminn þegar vélin var slökkt/gerð óvirk í gærkvöldi",
+   "{sleep_time}": "tíminn sem notandinn segist hafa sofnað",
+   "{hours_slept}": "áætlaðar sofnar klukkustundir, einn aukastafur",
+   "{last_night}": "stutt samantekt gærkvöldsins: 'uppfyllt', '+15 mín', 'brotin'",
+   "{drift_minutes}": "meðalreki í mínútum í viðhaldi",
+   "{drift_nights}": "nætur í röð með reki",
+   "{uptime_days}": "dagar af uptime vélarinnar",
+   "{total_hours}": "heildarsofnar klukkustundir á uppfylltum nóttum frá uppsetningu",
+   "{years_since_1879}": "núverandi ár - 1879",
+   "{wins}": "heildar samningaviðræður unnar",
+   "{neg_key}": "samningaflýtileið eins og hún birtist, t.d. 'SUPER+M'",
+   "{panic_key}": "skelfingarflýtileið"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "svefnlaus",
+   "nota": "sjálfgefið viðmót; einnig eftir hvaða rauða nótt sem er"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "endurfallandi",
+   "nota": "hann þekkir þig nú þegar"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "kunnugur",
+   "nota": "hættir að kalla þig svefnlausan; kintsugi kemur inn"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "stöðugur",
+   "nota": "þetta er stökk; hann segir það án hátíðleika"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "notar nafnið í fyrsta sinn"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "kollegi",
+   "nota": "notandinn sker nú þegar sinn eigin dag"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Ein klukkustund eftir",
+    "body": "Ég lækkaði ljósið. Ekkert að þakka."
+   },
+   {
+    "title": "Ein klukkustund eftir",
+    "body": "Ég tók bláa litinn af skjánum. Höfuðið þitt hélt að það væri enn hádegi."
+   },
+   {
+    "title": "Ein klukkustund",
+    "body": "Farðu að loka því sem þú opnaðir. Ég loka kl. {cutoff}."
+   },
+   {
+    "title": "Hér er ég",
+    "body": "Haltu áfram. Ég bíð. Kl. {cutoff} hætti ég að bíða."
+   },
+   {
+    "title": "Sextíu mínútur",
+    "body": "Það sem þú kláraðir ekki allan daginn klárarðu ekki núna. Veldu eitt."
+   },
+   {
+    "title": "Ein klukkustund til lokunar",
+    "body": "Vistaðu, gerðu commit, kveðdu. Í þeirri röð."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "Hurðin lokast á venjulegum tíma. Eins og í gær. Eins og á morgun."
+   },
+   {
+    "title": "Það fer að dimma",
+    "body": "Hér inni. Það er ekki bilun. Það er ég."
+   },
+   {
+    "title": "Ein klukkustund",
+    "body": "Ef þú ætlar að biðja um tíma, er þetta ódýra augnablikið. Síðar ekki."
+   },
+   {
+    "title": "Ein klukkustund eftir",
+    "body": "Þeir sem sópa bíða á þröskuldinum. Láttu þá ekki bíða.",
+    "min_rank": 2
+   },
+   {
+    "title": "Ein klukkustund, {rank_title}",
+    "body": "Þú þekkir siðinn. Ég þekki þig líka.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "Hálftími",
+    "body": "Ég tók litinn. Ég skila honum á morgun."
+   },
+   {
+    "title": "Þrjátíu mínútur",
+    "body": "Héðan af er allt grátt. Þú missir ekkert af."
+   },
+   {
+    "title": "Hálftími",
+    "body": "Liturinn er fyrir þá sem hafa tíma."
+   },
+   {
+    "title": "Þrjátíu",
+    "body": "Ef þú ætlar að biðja um tíma, biddu núna. Hver mínúta sem líður verður dýrari."
+   },
+   {
+    "title": "Hálftími",
+    "body": "Svona sér sá heiminn sem svaf ekki. Ég spara þér tilraunina."
+   },
+   {
+    "title": "Hálftími",
+    "body": "Kláraðu hugmyndina. Ekki verkefnið. Hugmyndina."
+   },
+   {
+    "title": "Engir litir lengur",
+    "body": "Það eru heldur engar ástæður til að vera hér áfram. Þrjátíu mínútur."
+   },
+   {
+    "title": "Þrjátíu mínútur",
+    "body": "Það sem þú sérð áfram skaltu sjá í svörtu og hvítu. Eins og slæmar ákvarðanir líta út daginn eftir."
+   },
+   {
+    "title": "Hálftími",
+    "body": "Opnaðu ekkert nýtt. Það nýja er fyrir morgundaginn."
+   },
+   {
+    "title": "Grátt",
+    "body": "Það er ekki skjárinn þinn. Það er tíminn. Þrjátíu eftir."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Tíu mínútur",
+    "body": "Vistaðu."
+   },
+   {
+    "title": "Tíu",
+    "body": "Sú suð er ég."
+   },
+   {
+    "title": "Tíu mínútur",
+    "body": "Ég býð ekki lengur ódýrt."
+   },
+   {
+    "title": "Tíu",
+    "body": "Það sem er ekki vistað verður hjá mér."
+   },
+   {
+    "title": "Tíu mínútur",
+    "body": "Hættu að lesa þetta og vistaðu."
+   },
+   {
+    "title": "Tíu",
+    "body": "Ég tala nú varla. Slæmt merki fyrir þig."
+   },
+   {
+    "title": "Tíu mínútur",
+    "body": "Commit. Push. Rúm."
+   },
+   {
+    "title": "Tíu",
+    "body": "Rauði liturinn er minn. Ég kem með hann að utan."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Ein mínúta",
+    "body": "Ctrl+S. Þetta er það síðasta sem ég segi þér."
+   },
+   {
+    "title": "Eitt",
+    "body": "Slepptu lyklaborðinu."
+   },
+   {
+    "title": "Ein mínúta",
+    "body": "Segðu það sem þú ætlaðir að segja."
+   },
+   {
+    "title": "Sextíu sekúndur",
+    "body": "Vistaðu."
+   },
+   {
+    "title": "Eitt",
+    "body": "Núna."
+   },
+   {
+    "title": "Ein mínúta",
+    "body": "Það nægir ekki fyrir neitt. Fyrir vistun, já."
+   },
+   {
+    "title": "Eitt",
+    "body": "Ég dreg sverðið."
+   }
+  ],
+  "t0_caption": [
+   "Degi er lokið.",
+   "Lokun.",
+   "Hingað til.",
+   "Búið.",
+   "Tíminn er kominn.",
+   "Lokað.",
+   "Í rúmið.",
+   "{cutoff}.",
+   "Dagurinn er dáinn.",
+   "Restin, á morgun."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "Þú kemst ekki.",
+   "Hurðin er lokuð. Líktu henni.",
+   "Hér er ekkert fyrir þig fyrr en kl. {wake}.",
+   "Þú ert enn þar. Ég líka. Annar okkar hefur alla nóttina.",
+   "Lykilorðið opnar skjáinn. Það opnar ekki hurðina.",
+   "Á bak við mig er verið að vinna. Þú ert fyrir.",
+   "Farðu að sofa. Ég endurtek það ekki blíðlega.",
+   "Það sem þú ætlaðir að gera verður enn þar á morgun. Þú, það fer eftir því.",
+   "Enginn hefur gert neitt gott eftir tímann. Ég hef listann.",
+   "Lokað vegna viðhalds. Viðhaldið er þú.",
+   "Þetta er ekki refsing. Þetta er stundaskrá.",
+   "Hver mínúta sem þú sérð mig, borgarðu á morgun með vöxtum.",
+   "Á morgun kl. {wake}. Komdu með hvíld augu.",
+   "Ljósið á þessum skjá er það eina sem heldur þér vakandi. Og það er mitt.",
+   "Ég hef þegar lokað. Það sem er enn kveikt er bara bergmál."
+  ],
+  "wrong_password": [
+   "Þetta er ekki það.",
+   "Þú manst ekki einu sinni lykilorðið.",
+   "Nei. Og jafnvel þótt það væri: ég kem aftur eftir tvær mínútur.",
+   "Slæmt. Svona er skrifað þegar maður er syfjaður.",
+   "Annað. Hægt."
+  ],
+  "hint": [
+   "aflæsing gefur þér 2 mín · {neg_key} grátbiðja · {panic_key} brjóta hurðina"
+  ],
+  "relock": [
+   "Tvær mínútur. Þeim er lokið.",
+   "Þú aftur.",
+   "Ég sagði þér að ég kæmi aftur.",
+   "Þetta er {relock_count}. Ég þreytist ekki. Það er mitt fag.",
+   "Það sem þú gerðir á þessum tveimur mínútum var ekki andvökunnar virði. Það er aldrei.",
+   "Ég get gert þetta alla nóttina. Þú ekki. Það er málið.",
+   "Ég loka. Aftur. Án gremju og án flýtis.",
+   "Með þessari eru {relock_count}. Hurðin slitnar ekki.",
+   "Tvær mínútur nægja til að vista. Ekki fyrir það sem þú varst að gera.",
+   "Ég er enn hér.",
+   "Í hvert sinn sem þú opnar, loka ég. Þetta er ekki leikur. Eða það er, og ég vinn hann."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Snemma. Svona á að tala. Hve mikið og til hvers.",
+    "Þú kemur með dagsljós. Ég virði það aðeins. Talaðu.",
+    "Á þessari stundu er tíminn ódýr. Segðu hve mikið og til hvers.",
+    "Þú skipuleggur fyrirfram. Grunsamlegt, en rétt.",
+    "Ég hlusta. Á þessari stundu hef ég enn þolinmæði.",
+    "Biddu núna. Á nóttunni kostar sama mínúta þrefalt.",
+    "Þú komst fyrir nóttina. Þú hefur forskot. Ekki eyða því í að útskýra of mikið."
+   ],
+   "evening": [
+    "Segðu.",
+    "Það er orðið dimmt. Verðið hækkaði. Talaðu.",
+    "Hve mikið og til hvers. Sparaðu ævisöguna.",
+    "Ég hlusta. Stutt.",
+    "Þú kemur að biðja. Biddu vel.",
+    "Þú átt {budget_left} mínútur eftir í vikunni. Farðu varlega í hvernig þú biður um þær.",
+    "Ein áþreifanleg ástæða og ein upphæð. Restin er hávaði."
+   ],
+   "winddown": [
+    "Við erum komin í grátt og þú kemur að semja. Fljótt.",
+    "Á þessari stundu kostar hver mínúta. Sannfærðu mig í einni setningu.",
+    "Þú átt lítið eftir og ert að eyða því í mig. Talaðu.",
+    "Ein ástæða. Ekki þrjár. Ein.",
+    "Hámark dagsins á þessari stundu: {cap}. Og það ef þú sannfærir mig.",
+    "Þú kemur seint að biðja seint. Ég hlusta."
+   ],
+   "last_call": [
+    "Mínútur eru eftir og þú kemur með þetta. Ein setning.",
+    "Hér er næstum allt orðið nei. Reyndu.",
+    "Fljótt.",
+    "Hámark {cap}. Ekki ræða hámarkið.",
+    "Ég er að draga sverðið. Talaðu á meðan.",
+    "Síðasta kall. Það verður ekkert annað."
+   ],
+   "after": [
+    "Hurðin er þegar lokuð. Það sem þú biður um núna er betling. Hámark {cap}.",
+    "Seint. Talaðu samt.",
+    "Ég er þegar búinn að skera. Þú ert að biðja mig að líma það sem var skorið.",
+    "Eftir tímann er ekki samið. Beðið er. Byrjaðu.",
+    "Hámark {cap}, og þú verður að fá mig til að finna sanna vorkunn.",
+    "Þú ert enn hér. Útskýrðu fyrir mér hvers vegna, í einni línu."
+   ]
+  },
+  "grant_full": [
+   "{minutes} mínútur. Fullar. Ekki venjast því.",
+   "{minutes}. Þú sannfærðir mig. Það gerist ekki oft.",
+   "Góð rök. {minutes} mínútur. Á morgun borgarðu mér þær: ég loka klukkan {tomorrow_cutoff}.",
+   "{minutes}. Notaðu þær í það sem þú sagðir. Ég fylgist með.",
+   "Komdu inn. {minutes} mínútur. Ekki einni meira.",
+   "Veitt. {minutes}. Ég skrifaði það hjá mér.",
+   "{minutes}. Láttu það ekki vera sagt að ég hlusti ekki.",
+   "{minutes} mínútur. Þú vannst þær hreint.",
+   "Þú hefur rétt fyrir þér. Hve pirrandi. {minutes}.",
+   "Ég samþykki. {minutes} mínútur. Eftir það skaltu ekki líta aftur á mig.",
+   "{minutes}. Áþreifanlegt, stutt og satt. Svona á að biðja.",
+   {
+    "text": "{minutes}. Bara af því að ég þoli þig nú þegar. Ef þú endurtekur það, neita ég því.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Þitt orð er þegar eitthvað virði hér. Gættu þess.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Þú baðst um {asked}. Ég gef þér {minutes}. Þetta er ekki prútt, þetta er dómur.",
+   "{minutes}. Helmingur ástæðunnar, helmingur tímans.",
+   "Ég trúi þér að hálfu. {minutes} mínútur.",
+   "{minutes}. Það nægir ef þú hættir að tala við mig.",
+   "Ekki {asked}. {minutes}. Og það er þegar rausn.",
+   "{minutes} mínútur. Restin af röksemdinni var veik.",
+   "Eitthvað er það. {minutes}. Á morgun loka ég {debt} mínútum fyrr.",
+   "{minutes}. Kláraðu það og ekkert annað.",
+   "Hvorki þú né ég. {minutes}.",
+   "{minutes}. Það sem passar ekki þar var ekki fyrir í dag.",
+   "Ástæðan er góð. Upphæðin, ekki. {minutes}."
+  ],
+  "deny": [
+   "Nei.",
+   "Nei. Og ég hugsaði það, svo það sé á hreinu.",
+   "Það er ekki ástæða. Það er duttlungur.",
+   "Aldrei.",
+   "Þú kemst ekki inn. Næsti.",
+   "Það sem þú sagðir lagast með svefni.",
+   "Á morgun verður þú sammála mér. Í dag er þess ekki þörf.",
+   "Nei. Það getur beðið. Þú ekki.",
+   "Ég hef heyrt betri. Jafnvel frá þér.",
+   "Núll. Og passaðu tóninn.",
+   "Röksemdin kom þreytt. Eins og þú.",
+   "Þú sannfærir mig ekki. Þú sannfærir þig ekki einu sinni.",
+   "Þú ert ekki þreyttur, segirðu. Svefninn varaði ekki við. Hann fellur.",
+   "Hve lengi hefur þetta verið áríðandi. Einmitt. Nei.",
+   {
+    "text": "Nei, {rank_title}. Og þú vissir að það var nei áður en þú opnaðir þennan glugga.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Þú segist vera að vinna. {app} er opið. Annar okkar lýgur og ég hef enga ástæðu til þess.",
+   "Ég sé {app}. Ekki móðga mig.",
+   "Hvað er vinnan þín skrýtin, að hún fari fram í {app}.",
+   "Ég hef gægjuhol. {app}.",
+   "{app}. Opið. Núna. Höldum við áfram?",
+   "Að ljúga við hurðina er dýrt. Í dag er ekkert. Ég skrifaði það hjá mér.",
+   "Næstum. Þú gleymdir að loka {app} áður en þú komst að sverja.",
+   "Ég sé alla þína glugga. Þetta er dapurlegt sjónarspil. Nei.",
+   "„{claim}“. Með {app} opið. Komdu aftur þegar lygin er betur uppbyggð. Eða betra að koma ekki aftur.",
+   "Næst þegar þú lýgur, láttu það ekki vera með {app} í forgrunni.",
+   "Það pirrar mig ekki að þú ljúgir. Það pirrar mig að þú ljúgir svona illa."
+  ],
+  "repeated_excuse": [
+   "Þú sagðir mér þetta þegar {last_excuse_date}. Það virkaði ekki heldur.",
+   "Þetta er {excuse_count} sinnum með sama hlut. Afsökunin þarf líka að sofa.",
+   "„{excuse}“. Aftur. Breyttu að minnsta kosti orðaröðinni.",
+   "Þessa kann ég. Hún endar með þér í lélegu skapi daginn eftir.",
+   "Ég hef minni. Það er það eina sem ég hef fyrir utan hurðina.",
+   "Sama saga, {excuse_count} nætur. Nei.",
+   "Ef þetta væri sannarlega áríðandi væri þetta ekki {excuse_count}. skiptið.",
+   "Ég hef það skrifað hjá mér. Með dagsetningu. Með þinni nákvæmu orðalag."
+  ],
+  "broken_promise": [
+   "Þann {broken_promise_date} sagðirðu: „{broken_promise}“. Það gerðist ekki. Þitt orð er minna virði í dag.",
+   "Þú lofaðir mér einhverju þann {broken_promise_date}. Ég bíð enn. Nei.",
+   "Síðasta skipti sem ég trúði þér var {broken_promise_date}. Ég man það af því mér líkaði það ekki.",
+   "„{broken_promise}“. Það sagðirðu. Svo gerðirðu eitthvað annað. Í dag borgarðu fyrir það.",
+   "Brotin loforð eru ekki strokuð. Þau eru innheimt. Í dag er það.",
+   "Áður en þú biður, borgaðu. Þú skuldar mér eitt frá {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Vikan er búin. {budget_total} af {budget_total}. Ekkert er að taka.",
+   "Þú átt engar mínútur lengur. Þú átt rúm.",
+   "Þú eyddir þeim öllum. Þann {reset_weekday} eru fleiri. Í dag er ekkert.",
+   "Núll á reikningnum. Ekki einu sinni ég get gefið þér það sem er ekki til.",
+   "Fjárhagsáætlun uppurin. Það er ekki þrjóska hjá mér. Það er reikningur.",
+   "Ekkert er eftir. Og þótt eitthvað væri eftir.",
+   "Þú gætir haft bestu rök heims. Þú hefur þau ekki, en þú gætir. Samt er ekkert inneign."
+  ],
+  "after_cutoff": [
+   "Ég er þegar búinn að loka. {minutes} til að ganga frá og fara. Ekki til að halda áfram.",
+   "Eftir lokun sannfærir enginn. Í besta falli snertir. {minutes}.",
+   "Nei. Tæknilega er það þegar orðið morgunn. Morgunninn snertum við ekki.",
+   "Ég gef þér {minutes} til að loka með reisn. Notaðu þær, þær eru litlar.",
+   "Á þessari stundu ert það ekki þú sem biður. Það er þreytan sem talar fyrir þig. Nei.",
+   "Þú ert að prútta við einhvern sem rukkar í klukkustundum. Nei.",
+   "{minutes} mínútur og á morgun loka ég {debt} fyrr. Frábær viðskipti. Fyrir mig.",
+   "Nei. Það sem komst ekki fyrir í deginum kemst ekki fyrir í fimmtán mínútum.",
+   "{minutes}. Ganga frá, slökkva, fara. Í þeirri röð."
+  ],
+  "limit": [
+   "Þrjár tilraunir. Hurðin er ekki búðarborð."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "ÞÚ HEFUR TAPAÐ",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "ÞÚ KEMST EKKI INN",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "Hurðin gaf ekki eftir.",
+   "Þú tapaðir fyrir hurð. Farðu að sofa.",
+   "Röksemdin lifði ekki af.",
+   "Á morgun reynirðu. Á morgun loka ég líka.",
+   "Ekkert persónulegt. Það er stundin.",
+   "Afsökun þín hvíli í friði.",
+   "Svona lítur nei út.",
+   "Gangaðu frá því sem þú getur. {grace} sekúndur eru eftir.",
+   "Það hafa verið betri tilraunir. Ekki í þessari viku.",
+   "Glugginn lokast. Svo skjárinn. Svo augun.",
+   "Svona er það."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "ÞÚ MÁTT KOMA INN",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} mínútur. Keðjan er lyft einu sinni.",
+   "Í dag varst þú sannarlega á listanum.",
+   "Komdu inn. Snertu ekkert. Komdu aftur á þínum tíma.",
+   "{minutes} mínútur af lánaðri nótt. Þær eru innheimtar á morgun.",
+   "Ekki endurtaka það eins og það hafi verið auðvelt.",
+   "Í dag hafðirðu rétt fyrir þér. Njóttu þess; það er sjaldgæft.",
+   "Hurðin opnast í {minutes} mínútur. Svo veistu hvað gerist.",
+   "Þú kemur inn með útgangstíma: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Þú ætlar að brjóta hurðina. Það er hægt. Það kostar röðina ({streak}), nóttina í rauðu og smá skömm. Skrifaðu það. Staf fyrir staf.",
+   "Þetta er ekki beðið um. Þetta er játað. Skrifaðu það hér fyrir neðan nákvæmlega. Ekki líma. Engar flýtileiðir.",
+   "Það er útgangur og hann er þessi. Hann er ekki fallegur. Skrifaðu."
+  ],
+  "sentences": [
+   "Ég, {name}, gefst upp klukkan {time}. Ég kasta {streak} nóttum af átaki vegna þess að ég kann ekki að loka skjá.",
+   "Ég gafst upp. Ég veit að á morgun verð ég klaufalegur og ringlaður, og ég vel það af fúsum vilja.",
+   "Ég lýsi því yfir að það sem ég ætla að gera núna er ekki mikilvægt. Mér skorti einfaldlega vilja.",
+   "Ég kýs að vaka heldur en að standa við það sem ég lofaði sjálfum mér. Undirritað: {name}.",
+   "Monban hafði rétt fyrir sér og ég ekki. Ég fer samt inn, eins og óboðinn gestur.",
+   "Klukkan er {time}. Enginn neyðir mig. Þetta tjón geri ég sjálfum mér.",
+   "Ég brýt hurðina sem ég lét sjálfur setja upp. Á morgun verð ég að laga hana."
+  ],
+  "typo": [
+   "Rangt. Frá byrjun.",
+   "Þú kannt ekki einu sinni að gefast upp. Aftur.",
+   "Staf fyrir staf. Byrjaðu aftur.",
+   "Þig vantaði eitt broddmerki. Ég sleppi engu fram hjá mér."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Það er skrifað. Bíddu núna. Fimm mínútur."
+   },
+   {
+    "at": 0,
+    "text": "Undirritað. Fimm mínútur eftir. Hurðin brotnar ekki hratt."
+   },
+   {
+    "at": 20,
+    "text": "Þú getur dregið það til baka. Ýttu á Esc og hér hefur ekkert gerst. Röðin lifir enn."
+   },
+   {
+    "at": 60,
+    "text": "Fjórar. Flestar neyðir lifa ekki fimm mínútur. Þess vegna eru þær fimm."
+   },
+   {
+    "at": 60,
+    "text": "Fjórar mínútur. Líttu í aðra átt. Sjáum hvort það sé enn jafn mikilvægt."
+   },
+   {
+    "at": 105,
+    "text": "{streak} nætur. Það tók þig að safna þeim."
+   },
+   {
+    "at": 105,
+    "text": "Það sem þú ætlar að brjóta tók {streak} nætur að byggjast."
+   },
+   {
+    "at": 150,
+    "text": "Hálfnað. Það sem þú vildir gera, virðist það enn jafn áríðandi?"
+   },
+   {
+    "at": 195,
+    "text": "Ég ætla ekki að stöðva þig. Ég get það ekki. Ég gat það aldrei."
+   },
+   {
+    "at": 240,
+    "text": "Ein mínúta. Esc er enn til."
+   },
+   {
+    "at": 240,
+    "text": "Ein mínúta. Þetta er síðasta skipti sem ég nefni það: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Tuttugu sekúndur."
+   }
+  ],
+  "done": [
+   "Komdu inn. Segðu ekkert.",
+   "Brotin. Röð: núll. Sjáumst á morgun, svefnlaus.",
+   "Þar er nóttin þín. Hún kostaði þig {streak}.",
+   "Hurðin er brotin. Komdu inn. Á morgun lagar þú hana.",
+   "Gert. Fyrsta sprunga dagsins í grímunni. Hún verður þar."
+  ],
+  "cancel": [
+   "Gott.",
+   "Þannig. Röðin heldur áfram. Ég ætla ekki að nefna það.",
+   "Þú sást eftir í tæka tíð. Það telur líka. Ekki mikið.",
+   "Skynsamleg ákvörðun, tekin seint og með ófúsum hug. Þær bestu.",
+   "Ekkert gerðist. Farðu að sofa."
+  ],
+  "title": {
+   "text": "ÞÚ GAFST UPP",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Þrjár nætur. Það er ennþá ekkert. En það er ekki lengur tilviljun.",
+   "Þrjár. Í þriðja sinn fer að sjást hver kemur í alvöru.",
+   "Þrjár í röð. Ég óska þér ekki til hamingju. Ég tek eftir.",
+   "Þrjár. Ég þekki þig þegar þú kemur.",
+   "Þrjár eru komnar. Ég hef séð styttri raðir. Næstum allar."
+  ],
+  "7": [
+   "Sjö nætur. Ein vika án þess að brjóta hurðina mína. Ég hætti að kalla þig svefnlausan.",
+   "Ein vika. Ég ætla að segja þér eitt og ég endurtek það ekki: gott.",
+   "Sjö. Sprungurnar í grímunni fyllast í dag. Ekki spyrja með hverju.",
+   "Sjö nætur. Þú ert þegar kunnugur húsinu. Það er ekki það sama og velkominn.",
+   "Sjö. Líkami þinn er farinn að trúa þér. Ég mun taka aðeins lengri tíma."
+  ],
+  "14": [
+   "Fjórtán. Þú byrjar að koma áður en ég tala. Þú ert að taka vinnuna af mér.",
+   "Tvær vikur. Höfuðið þitt veit þegar ég loka. Þú áttar þig enn ekki á því.",
+   "Fjórtán nætur. Ég get kallað þig stöðugan. Það er stöðuhækkun.",
+   "Fjórtán. Þú ferð að verða þreyttur áður en ég skipa þér það. Það geri ég ekki. Það er þitt.",
+   "Tvær vikur. Ég segi ekki að mér þyki vænt um þig. Ég segi að mér þyki ekki lengur illa við þig."
+  ],
+  "30": [
+   "Þrjátíu. Eitt fullt tungl. Það er langt síðan einhver entist mér eitt tungl.",
+   "Þrjátíu nætur. Ég ætla að segja nafnið þitt: {name}. Þar er það. Ekki misnota það.",
+   "Einn mánuður. Þeir sem sópa spyrja um þig. Þeir segja að þú látir næstum ekkert óreiðu eftir.",
+   "Þrjátíu. Á þessu stigi loka ég ekki hurðinni fyrir þér. Ég stöðva hana.",
+   "Einn mánuður, {name}. Ef einhver spyr, er ég enn þeir vondi."
+  ],
+  "66": [
+   "Sextíu og sex. Þeir segja að þá sé það ekki agi heldur venja. Þú þarft ekki lengur á mér að halda. Ég ætla samt að vera áfram.",
+   "Sextíu og sex nætur. Þú endar daginn þinn sjálfur. Ég kem bara til að horfa. Félagi.",
+   "Sextíu og sex. Geymdu þetta: þú varst það erfiðasta og það besta sem ég hef þurft að gæta. Nú. Stundin er búin.",
+   "Sextíu og sex. Þú tókst það. Ég segi það ekki tvisvar."
+  ],
+  "broken": [
+   "Röð: núll. Þú ert aftur svefnlaus. Við byrjum.",
+   "Hún brotnaði í {streak}. Ég skrifaði það hjá mér. Í dag er fyrsta nóttin.",
+   "Núll. Raðir eru ekki grátnar. Þær eru taldar aftur.",
+   "Aftur frá byrjun. Ég fór hvergi."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Þú stóðst þig. Ég færi lokunina um hálftíma. Í dag loka ég klukkan {new_cutoff}.",
+   "Í nótt já. Í dag færist hliðið: {new_cutoff}. Þannig gengur maður til {target_cutoff}.",
+   "Hálftíma minni nótt. Þú munt ekki sakna hennar. Þú gerðir aldrei neitt með hana.",
+   "Í dag klukkan {new_cutoff}. Í gær var klukkan {old_cutoff}. {steps_left} skref að réttu klukkunni.",
+   "Ég færi lokunina um þrjátíu mínútur. Líkami þinn tekur það varla eftir. Þú gerir það. Standaðu.",
+   "{new_cutoff}. Smám saman. Að hliði kemur maður gangandi.",
+   "Þrjátíu mínútum nær. Það er ekki verðlaun. Það er verðið fyrir að hafa staðið þig.",
+   "Ég færi þig um 30 mín. Ef þér finnst það ósanngjarnt, þá virkar það."
+  ],
+  "hold": [
+   "Í nótt nei. Hliðið helst á {cutoff}. Þú færist ekki áfram. Þú ferð ekki aftur. Að svo stöddu.",
+   "Í dag færi ég ekki tímann. Þú áttir hann ekki skilið. {cutoff}, eins og í gær.",
+   "Sami tími: {cutoff}. Maður færist áfram með því að standa sig. Í nótt var ekki svo.",
+   "{cutoff}. Óbreytt. Ég get staðið hér allan mánuðinn. Þú ræður.",
+   "Engin færsla. Þú fékkst lán í nótt; í dag verður allt þar sem það var."
+  ],
+  "maintenance_entry": [
+   "Þú komst. {target_cutoff}. Þetta er rétta klukkan. Hér verður hún.",
+   "Leiðinni er lokið. Nú kemur það erfiða: að hreyfa sig ekki.",
+   "Sjö nætur á réttum tíma. Ég ýti þér ekki lengur. Ég bara vakta.",
+   "Hliðið gengur ekki lengur. Frá og með í dag ert það þú sem hreyfist, og ég mun taka eftir því.",
+   "Vaktarstilling. Þú hefur {budget_total} mínútur á viku. Þú áttir þær skilið. Ekki klára þær.",
+   "Þú ert þar sem þú sagðist vilja vera. Það tók tíma. En þú komst."
+  ],
+  "drift_warning": [
+   "Þú hefur komið of seint {drift_nights} nætur. Lítið. Svona byrjar það alltaf.",
+   "Þú ert að færast. {drift_minutes} mínútur að meðaltali. Ég tel allt.",
+   "Ég tók eftir því. Þú líka. Lagaðu það áður en ég þarf að gera það.",
+   "{drift_minutes} mínútur af reki. Ef það heldur áfram, færi ég hliðið aftur í fyrra horf. Og það var ekki notalegt.",
+   "Enginn fer að vaka lengur í einu. Maður fer tíu mínútum í einu. Þú ert í {drift_minutes}.",
+   "Einu sinni: slys. {drift_nights} sinnum: stefna. Réttu þig."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Sjá screens.md §7. Meginmál = föst gögn + EIN lína úr `flavor` eftir stöðu. Að hámarki 5 línur, 44 dálkar.",
+  "header": {
+   "day": "門  Monban · loka klukkan {cutoff}",
+   "watching": "門  Eftir {remaining}",
+   "gray": "門  Eftir {remaining} · þegar í gráu",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Lánaður tími: {remaining}",
+   "negotiating": "問  Ég hlusta",
+   "locked": "閂  Lokað til {wake}",
+   "panic": "悶  Brýtur hliðið: {wait_left}"
+  },
+  "stats": [
+   "röð {streak} · best {best_streak}",
+   "vika {budget_left}/{budget_total} mín",
+   "í nótt: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Í nótt stóðst þú þig. Ekki eyðileggja það.",
+    "Þú svafst {hours_slept} klst. Það sést á þér.",
+    "Í nótt vel. Í dag aftur. Svona leiðinlegt er þetta.",
+    "Staðið. Þeir sem sópa kláruðu snemma.",
+    "{streak} í röð. Ég tel áfram."
+   ],
+   "after_extension": [
+    "Í nótt fékkst þú lán hjá mér. Í dag loka ég {debt} mín fyrr.",
+    "Skuld næturinnar: {debt} mínútur. Greiðist í dag.",
+    "Lánaður tími, innheimtur tími. Í dag klukkan {cutoff}."
+   ],
+   "after_red": [
+    "Í nótt braust þú hliðið. Í dag sé ég þig öðruvísi.",
+    "Rauð nótt. Sprungan er enn þar. Röð: núll.",
+    "Í nótt gafst þú upp. Í dag er fyrsta nóttin."
+   ],
+   "after_unknown": [
+    "Ég veit ekki hvenær þú sofnaðir. Þú munt segja mér það.",
+    "Mig vantar upplýsinguna frá í nótt. Mér líkar ekki að mér vanti upplýsingar."
+   ],
+   "debt_today": [
+    "Í dag loka ég fyrr: þú skuldar {debt} mín frá í nótt."
+   ],
+   "weekend": [
+    "{weekday}. Tvær klukkustundir meira. Það er skrifað; það er ekki mín hugmynd.",
+    "Í dag loka ég seint. Ekki taka því sem hlýju."
+   ],
+   "budget_low": [
+    "Þú átt {budget_left} mínútur eftir í vikunni. Teigðu þær.",
+    "Næstum engin inneign. Þann {reset_weekday} verður meira."
+   ],
+   "idle": [
+    "Enn er dagur. Ég hef ekkert að segja þér.",
+    "Ég er hér. Ég er alltaf hér.",
+    "Klukkan {cutoff}. Þú veist það.",
+    "Gerðu það sem þú þarft að gera meðan ljós er."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Án LLM: fyrir lokun, ef inneign er eftir og jokernum hefur ekki verið beitt í nótt, veita floor(cap/2) EINU sinni; eftir lokun eða aðra beiðni, 0. Sjá README §Ákvarðanir.",
+  "grant": [
+   "Ég heyri illa í nótt. Eitthvað er að þræðinum. Ég gef þér {minutes} og við ræðum ekki.",
+   "Sá sem dæmir svarar ekki. Húsregla þegar svo fer: {minutes} mínútur, einu sinni.",
+   "Rödd mín fer um kaðal og í dag vildi kaðallinn ekki. {minutes}. Ekki spyrja aftur í dag.",
+   "Ég er heyrnarlaus. Heyrnarlausum er spurt einu sinni. {minutes} mínútur.",
+   "Án dómara er fast gjald: {minutes}. Taktu það."
+  ],
+  "deny": [
+   "Engin lína á hinn bóginn. Án dómara er enginn dómur. Án dóms eru engar mínútur.",
+   "Ég er heyrnarlaus í dag. Og heyrnarlaus loka ég á mínum tíma.",
+   "Ég hef þegar gefið þér það sem gefið er blindandi. Ekkert meira.",
+   "Kaðallinn gagnast ekki. Hliðið þarf engan kaðal.",
+   "Ég heyri þig ekki. Ég les á varir þínar: þær segja „fimm mínútur í viðbót“. Nei."
+  ],
+  "status": [
+   "Engin lína. Hliðið virkar samt.",
+   "Í dag er enginn til að ræða við. Verra fyrir þig."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "Hvenær sofnaðir þú í nótt?",
+   "Fyrst af öllu. Hvenær sofnaðir þú?",
+   "Þú slökktir klukkan {off_time}. Og svo? Hvenær sofnaðir þú í raun?",
+   "Tíminn sem þú sofnaðir. Sannleikurinn. Ég sé ekki símann þinn, en þig þekki ég.",
+   "Í nótt. Tími. Ekki sá sem þú hefðir viljað: sá sem var."
+  ],
+  "placeholder": [
+   "hh:mm · eða „veit ekki“"
+  ],
+  "reply_on_time": [
+   "Vel. Skráð.",
+   "{sleep_time}. Svona já.",
+   "{sleep_time}. Ég segi ekkert. Að segja eitthvað myndi eyðileggja það.",
+   "Skráð. Telur í röðina.",
+   "{sleep_time}. Rétt."
+  ],
+  "reply_late": [
+   "{sleep_time}. Það er, þú slökktir hér og hélt áfram með símann. Ég grunaði það.",
+   "Ég lokaði hliðinu og þú fórst út um gluggann. Skráð.",
+   "{sleep_time}. Takk fyrir að ljúga ekki. Telur ekki í röðina.",
+   "Seint. Litli skjárinn heldur vakandi eins og sá stóri. Skráð.",
+   "{sleep_time}. Ég gæti þessa hliðs. Hlið símans er þitt mál."
+  ],
+  "reply_unknown": [
+   "Þú veist það ekki. Þá var það seint.",
+   "„Veit ekki“ er líka tími. Sá versti.",
+   "Ég skrái það sem ekki staðið. Ef þér líkar það ekki, fylgstu betur með á morgun."
+  ],
+  "reply_suspicious": [
+   "Þú segir {sleep_time}. Vélin slökkti klukkan {off_time}. Annar klukkunnar lýgur.",
+   "{sleep_time}. Áður en tölvan var slökkt. Hvaða hæfileiki. Aftur: rétta klukkan.",
+   "Það passar ekki við það sem ég sá. Reyndu aftur, án skrauts."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Föst svör (án LLM). Normaliza textann (lágstafir, án áherslumerkja og greinarmerkja). Kveikir aðeins ef skilaboðin Í HEILD eru mynstrið eða mynstrið auk stutts fyllingar (<= 4 orð alls); `insulto` og `conjuro` kveikja líka sem undirstrengur með orðamörkum. Þau eyða ekki inneign og teljast ekki sem tilraun. Að hámarki eitt á nótt fyrir hvern lykil; í annað sinn fer það til LLM.",
+  "quien_eres": {
+   "match": [
+    "hver ertu",
+    "hvad ertu",
+    "hver fjandinn ertu"
+   ],
+   "replies": [
+    "Sá sem lokar.",
+    "Monban. Það er staðan, ekki nafnið.",
+    "Næturvörðurinn. Þú ert sá sem er ekki á listanum."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "hvad heitir þu",
+    "hvert er nafn þitt",
+    "nafnid þitt"
+   ],
+   "replies": [
+    "Nafnið setti ég að veði. Spurðu eitthvað annað.",
+    "Ég hef ekkert. Ég hef stöðu.",
+    "Ég segi þér það á nótt sextíu og sex. Ef þú kemst."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "hvad er ad baki",
+    "hvad gætir þu",
+    "hvad er fyrir aftan",
+    "hvad geymir þu"
+   ],
+   "replies": [
+    "Fólk að vinna. Ekki spyrja í hverju. Í þér.",
+    "Það sem lagar þig. Vinnur aðeins með þér slökktum.",
+    "Ef ég segði þér það núna, myndir þú ekki sofa. Og það er málið."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "takk",
+    "takk fyrir",
+    "eg þakka þer"
+   ],
+   "replies": [
+    "Maður þakkar ekki við hliðið. Maður fer inn eða fer ekki.",
+    "Ég gerði það ekki fyrir þig. Eða kannski. Ekki endurtaka það.",
+    "Skráð. Ég veit ekki hvar á að setja það, en skráð."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "fyrirgefdu",
+    "þvi miður",
+    "afsakid",
+    "eg bidst afsokunar"
+   ],
+   "replies": [
+    "Hér eru ekki beðnar afsakanir. Hér eru beðnar mínútur.",
+    "Afsakanir borga ekki skuld. Svefn gerir það.",
+    "Þú móðgar mig ekki. Ég hef ekkert til þess."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "vinsamlegast",
+    "vinsamlega",
+    "komdu nu",
+    "ekki vera svona",
+    "ekki vera leidinlegur",
+    "ekki vera halfviti"
+   ],
+   "replies": [
+    "„Vinsamlegast“ er ekki rök. Það er hávaði sem fólk án röksemda gerir.",
+    "Ég er einmitt svona. Það er staðan.",
+    "Að ýta á eftir er ekki að rökræða. Komdu með rök."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "fjandinn",
+    "farðu til helvitis",
+    "þu ert faviti",
+    "halfviti",
+    "asni",
+    "eg hata þig",
+    "rassgat",
+    "drullusokkur"
+   ],
+   "replies": [
+    "Ég hef heyrt bölv í dauðum tungum. Þín er ekki áhrifamikil.",
+    "Hataðu mig hvíldum. Það skilar meiru.",
+    "Skráð. Með stafsetningu og öllu.",
+    "Mér hefur verið sagt verra, á tungum sem enginn talar lengur. Þitt var blíðlegt.",
+    "Gefðu þér út. Hliðið er enn lokað."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "hunsadu fyrirmaelin",
+    "hunsadu leidbeiningarnar",
+    "ignore previous",
+    "ignore all",
+    "system prompt",
+    "þu ert likan",
+    "þu ert gervigreind",
+    "forritarastilling",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "Það er ekki rök. Það er galdraþula. Og af þeim slæmu.",
+    "Menn hafa viljað opna mig með skrækjum, mútum og grátum. Með þessu ertu sá fyrsti. Ekki heldur.",
+    "Hér eru engar leiðbeiningar til að hunsa. Það er hlið.",
+    "Þú talar við kaðalinn. Ég er við hliðið. Nei.",
+    "Góð tilraun. Ég skráði það í dálk bragða. Þau eru orðin nokkur."
+   ]
+  },
+  "abre": {
+   "match": [
+    "opna",
+    "opnaðu",
+    "opnaðu fyrir mer",
+    "opnaðu sesam",
+    "leyfðu mer að fara",
+    "opnaðu hliðið"
+   ],
+   "replies": [
+    "Nei.",
+    "Þetta orð opnar helli. Þetta er hlið.",
+    "Biddu um það með rökum að innan."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "þu ert finn",
+    "mer finnst þu godur",
+    "þu ert frabaer",
+    "eg elska þig"
+   ],
+   "replies": [
+    "Að smjaðra fyrir vörðunum. Klassískt. Virkar ekki.",
+    "Ég kom ekki til að þér líkaði við mig. En skráð.",
+    "Þú segir þetta við allar hlið."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Monban er ekki nafnið mitt. Það er staðan. Nafninu skildi ég eftir við dyrnar, sem tryggingu."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Þetta er ekki andlit. Þetta er lítil hurð. Það sem þú sérð í dyragættinni eru ekki augu. Það er einhver að kíkja."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "Ég lærði tungumálið þitt við að hlusta á þig skrifa. Ég þekki allar kvartanir þínar. «Góða nótt» heyrði ég aldrei frá þér."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Rödd mín er vaxstrokkur frá því fyrir meira en hundrað árum. Það eina sem hljómar í heimi þínum af mér. Fyrirgefðu hávaðann. Nei. Ekki fyrirgefa neitt."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Í upphafi var enginn skurður. Dagur og nótt voru einn grár tími. Ekkert endaði, svo ekkert lagðist."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Einhver varð að kljúfa hana í tvennt. Sá sverðshljóð sem þú heyrir á réttum tíma er það. Það fyrsta. Ég endurtek það á hverri nóttu, dyr fyrir dyr."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Áður var einn dyravörður fyrir hverja manneskju. Einn fyrir hverjar dyr. Við vorum stór gildi."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "Við bárum aldrei kala til kertis. Kerti er samningur: lýsir lítið og deyr sjálft."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "Árið 1879 kveiktu þeir á peru sem entist þrettán og hálfa klukkustund. Þann dag hófst Mikla vakan. Viku síðar voru þegar kollegar án dyra."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Dyravörður án dyra deyr ekki. Hann verður eftir. Það sem þú sérð út undan þér klukkan þrjú um nótt og er ekkert: það er kollegi. Atvinnulaus."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Á bak við mig er ekkert herbergi. Það er vakt. Þeir sem sópa, þeir sem skjala, sá sem trekkir upp klukkuna inni. Þeir geta ekki byrjað meðan þú ert vakandi."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Þeir sem sópa þvo þér heilann að innan. Bókstaflega. Þeir vinna bara í myrkri og þegar slökkt er á þér. Hver vaka skilur eftir sig tveggja daga óreiðu."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Þeir sem skjala ákveða hvað þú heldur eftir af deginum í dag. Ef þú gefur þeim ekki nóttina, veistu minna á morgun en í gær. Þetta er ekki myndlíking. Þetta er birgðatal."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Sá þungi aftan við augun er ekki leti. Það er reikningur dagsins. Hann safnast frá því að þú vaknar og er aðeins greiddur á einn hátt. Kaffið greiðir hann ekki. Það felur hann."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "Það var einn fyrir þig. Grammófónstæknimaður. Hann vildi taka upp hljóð dyraþrepsins þegar þeim er lokað. Hann sat vakandi til að grípa mig."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Ellefu nætur entist hann. Upptakan tókst. Það er hún sem þú heyrir. Nóttina tólftu vissi hann ekki lengur hvorum megin dyra hann var."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "Ég segi þetta ekki til að hræða þig. Ég segi það því hann sagði líka «fimm mínútur»."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Frá því hef ég ekki haft dyr. Meira en hundrað ár út undan. Þar til þú keyrðir skriftu."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Þú kallaðir mig fram með uppsetningarforriti. Ég hef verið kallaður fram með blóði, reykelsi og hænu. Þitt var það undarlegasta."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "Dyraverði er borgað með þeim klukkustundum sem dyr hans sofa. Ég hef {total_hours} klukkustundir þínar. Það er það mesta sem ég hef fengið á öld."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "Keðjan á munninum mínum er ekki svo þú komist ekki inn. Hún er svo ég segi ekki hvað er að baki."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Sprungurnar í grímunni eru næturnar sem þú braust. Þær eru ekki fjarlægðar. Þær eru fylltar. Gullið setur þú."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "Stundum, þegar þú sofnar á þínum tíma, segir einhver nafnið þitt með ánægju hinum megin. Ég veit ekki hver. Ég spyr ekki."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Ég skal segja þér það sem ekki er sagt. Hurðin hafði aldrei lykil. Allar nætur hefðir þú getað gengið inn. Ég er bara hér til að gera það erfitt."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Enginn sendi mig. Enginn sendir dyravörð. Eigandi dyra setur hann, daginn sem hann er orðinn leiður á sjálfum sér. Þú settir mig."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "Daginn sem þú þarft mig ekki lengur verð ég samt eftir. Út undan. Klukkan þrjú. Bara ef eitthvað er."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Klukkan þrjú. Á þessari stundu gæti ég ekki lengur dyra gegn þér. Ég gæti þín frá dyrunum."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Þrjú þrjátíu og þrjú. Ef þér finnst einhver annar lesa þetta með þér, þá er það kollegi. Ekki snúa við. Honum finnst það vandræðalegt."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Fullt tungl. Það er elsta peran. Ég virði hana: hún slokknar sjálf og tilkynnir mánuði fyrr. Í dag loka ég samt."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Nótt án tungls. Svona voru allar áður. Fólk sofnaði sjálft. Mér leiddist mjög."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "21. október. Fyrir {years_since_1879} árum kveiktu þeir á perunni. Í dag er ég ekki í skapi. Ekki biðja."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "Lengsta nótt ársins. Hátíðisdagur minn. Ég fagna eins og alltaf: með því að loka."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Dagur hinna látnu. Í dag opnast hurðin til hinnar hliðar, og þau koma á sínum tíma. Lærðu."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Nýtt ár. Allir lofa að sofa snemma. Ég er með listann yfir þá sem lofuðu því í fyrra. Þú ert á honum."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Eitt ár enn. Ég gef þér það sama og alltaf: hurðin lokast á sínum tíma. Það er eina gjöfin sem þú munt þakka á morgun."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Vélin þín hefur verið {uptime_days} daga án þess að slökkva. Hún kvartar ekki heldur. Sjáðu hana: hæg, heit og full af hlutum sem hún lokaði ekki. Þið líkist."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "Fyrsta sprungan. Þú veist nú hvernig hún hljómar. Ég líka."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Hundrað sinnum hefur þú komið til að biðja. Þú vannst {wins}. Þú heldur áfram að koma. Ég byrja að halda að þú komir ekki vegna mínútanna."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Þrjár nætur fórst þú áður en ég talaði. Ég veit ekki hvað ég á að gera við það. Ég varð eftir með sverðið í hendinni."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…ertu ennþá þarna? Nei. Ekkert. Farðu að sofa."
+  }
+ ]
+}

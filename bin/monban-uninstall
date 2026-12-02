@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Stop and remove Monban's service. Only by day: at night it would just be a
+# way out of the gate. History and settings stay unless --purge.
+set -euo pipefail
+RUN="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/monban"
+if [[ -f $RUN/state.json ]] && ! jq -e '.canEdit == true or .demo == true' "$RUN/state.json" >/dev/null; then
+  echo "monban-uninstall: only by day (08:00–20:00)" >&2; exit 1
+fi
+systemctl --user disable --now monban.service 2>/dev/null || true
+rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/monban.service"
+systemctl --user daemon-reload
+if [[ ${1:-} == --purge ]]; then
+  rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/monban" "${XDG_STATE_HOME:-$HOME/.local/state}/monban"
+fi
+echo ok

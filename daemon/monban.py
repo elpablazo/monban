@@ -1,0 +1,1561 @@
+#!/usr/bin/env python3
+"""Monban: the night gatekeeper daemon.
+
+Owns the schedule and the rules. Draws nothing itself: it writes a small state
+file the Omarchy shell plugin (elpablazo.monban) renders, and it applies the
+screen effects (night light, grayscale) and closes windows at the cutoff.
+
+Everything works offline. Phone sleep data and the LLM negotiator are optional
+extras that plug in later; nothing here depends on them.
+
+Files:
+  ~/.config/monban/config.toml            user settings (created on first run)
+  ~/.local/state/monban/history.json      persistent history (nights, offset, streak)
+  $XDG_RUNTIME_DIR/monban/state.json      live state for the bar/overlay (1 Hz)
+  $XDG_RUNTIME_DIR/monban/ctl.sock        control socket (datagram)
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import queue
+import threading
+import unicodedata
+import urllib.request
+import random
+import re
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import tomllib
+from pathlib import Path
+
+HOME = Path.home()
+CONFIG_PATH = Path(os.environ.get("MONBAN_CONFIG", HOME / ".config/monban/config.toml"))
+STATE_DIR = Path(os.environ.get("MONBAN_STATE_DIR", HOME / ".local/state/monban"))
+_XRD = os.environ.get("XDG_RUNTIME_DIR")
+RUN_DIR = Path(os.environ.get("MONBAN_RUN_DIR") or (Path(_XRD) / "monban" if _XRD else Path("/nonexistent/monban")))
+HISTORY_PATH = STATE_DIR / "history.json"
+LIVE_PATH = RUN_DIR / "state.json"
+SOCK_PATH = RUN_DIR / "ctl.sock"
+SHARE = Path(os.environ.get("MONBAN_SHARE", Path(__file__).resolve().parent.parent))
+SHADER = SHARE / "assets/shaders/grayscale.frag"
+DRY = os.environ.get("MONBAN_DRY") == "1"          # log actions instead of doing them
+
+NIGHT_BOUNDARY_HOUR = 15   # a "night" runs from 15:00 to 15:00 next day
+
+DEFAULT_CONFIG = """\
+# Monban — configuración. Los cambios se aplican solos en ~1 minuto.
+
+[usuario]
+nombre = ""                   # para que Monban te llame por tu nombre
+
+[horario]
+dormir = "00:00"              # hora meta para estar dormido
+relajacion_min = 40           # entre apagar la compu y dormir (tele, leer…)
+despertar = "08:00"
+fin_de_semana_extra_min = 120 # noches de viernes y sábado
+fin_de_semana_despertar_extra_min = 60
+
+[transicion]
+paso_min = 30                 # cuánto se adelanta por noche cumplida
+noches_para_mantenimiento = 7 # noches seguidas en la meta para pasar a mantenimiento
+
+[extensiones]
+presupuesto_transicion_min = 90     # por semana
+presupuesto_mantenimiento_min = 120
+deuda_porcentaje = 50               # % de cada extensión que se cobra mañana
+
+[corte]
+# Clases de ventana (hyprctl clients) que NUNCA se cierran. Lo que corre en
+# tmux o como servicio no se toca nunca: solo se cierran ventanas.
+no_cerrar = ["org.omarchy.agent"]
+temperatura_luz = 3200        # night light a partir de T-60 (Kelvin)
+
+[panico]
+espera_min = 5
+tregua_min = 30
+
+[ia]
+motor = "auto"                # agente | openrouter | ninguno | auto
+modelo = ""                   # OpenRouter model id (empty: the default)
+"""
+
+# ---------------------------------------------------------------- utilities
+
+def log(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def real_now() -> dt.datetime:
+    fake = os.environ.get("MONBAN_NOW")  # testing: "2026-12-02T23:10"
+    if fake:
+        return dt.datetime.fromisoformat(fake) + dt.timedelta(seconds=time.monotonic() - _T0)
+    return dt.datetime.now()
+
+
+def now() -> dt.datetime:
+    return real_now() + DEMO_SHIFT[0]
+
+
+# Interactive demo: the clock is shifted so tonight's cut happens in front of
+# you; every rule runs for real on a throwaway copy of the history.
+DEMO_SHIFT = [dt.timedelta(0)]
+DEMO_STEPS = [(0, 60 * 60), (7, 30 * 60), (14, 10 * 60), (20, 20)]   # (real s since start, s before the cut)
+
+
+_T0 = time.monotonic()
+
+
+def hm(s: str) -> tuple[int, int]:
+    h, m = str(s).split(":")
+    h, m = int(h), int(m)
+    if not (0 <= h < 24 and 0 <= m < 60):
+        raise ValueError("bad time %r" % s)
+    return h, m
+
+
+def iso(t: dt.datetime | None) -> str | None:
+    return t.isoformat(timespec="seconds") if t else None
+
+
+def parse(s: str | None) -> dt.datetime | None:
+    return dt.datetime.fromisoformat(s) if s else None
+
+
+def atomic_write(path: Path, data: str):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(data)
+    os.replace(tmp, path)
+
+
+def run(cmd: list[str], timeout=5) -> str:
+    if DRY:
+        log("DRY", " ".join(cmd))
+        return ""
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).stdout
+    except Exception as e:  # noqa: BLE001 — effects are best-effort
+        log("cmd failed", cmd[0], e)
+        return ""
+
+
+# ------------------------------------------------------------------- config
+
+RULE_SECTIONS = ("horario", "transicion", "extensiones", "corte", "panico")
+LIMITS = {  # sane ranges; anything outside falls back to the default
+    "relajacion_min": (0, 240), "fin_de_semana_extra_min": (0, 360), "fin_de_semana_despertar_extra_min": (0, 240),
+    "paso_min": (5, 90), "noches_para_mantenimiento": (1, 60), "presupuesto_transicion_min": (0, 600),
+    "presupuesto_mantenimiento_min": (0, 600), "deuda_porcentaje": (0, 100), "temperatura_luz": (1000, 6500),
+    "espera_min": (1, 60), "tregua_min": (1, 120),
+}
+
+
+def coerce(cfg: dict) -> dict:
+    """Every key the right type and in range: a bad value never reaches a tick."""
+    base = tomllib.loads(DEFAULT_CONFIG)
+    for sec, vals in base.items():
+        src = cfg.get(sec) if isinstance(cfg.get(sec), dict) else {}
+        for k, d in vals.items():
+            v = src.get(k, d)
+            ok = type(v) is type(d)
+            if ok and isinstance(d, int):
+                lo, hi = LIMITS.get(k, (0, 1440))
+                ok = lo <= v <= hi
+            if ok and isinstance(d, str) and k in ("dormir", "despertar"):
+                try:
+                    hm(v)
+                except ValueError:
+                    ok = False
+            if ok and isinstance(d, list):
+                ok = all(isinstance(x, str) for x in v)
+            vals[k] = v if ok else d
+    return base
+
+
+def load_config() -> dict:
+    if not CONFIG_PATH.exists():
+        CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        CONFIG_PATH.write_text(DEFAULT_CONFIG)
+    base = tomllib.loads(DEFAULT_CONFIG)
+    try:
+        user = tomllib.loads(CONFIG_PATH.read_text())
+    except Exception as e:  # noqa: BLE001 — a typo must not kill the guard
+        log("config inválida, uso valores por defecto:", e)
+        user = {}
+    for sec, vals in user.items():
+        if isinstance(vals, dict):
+            base.setdefault(sec, {}).update(vals)
+    return coerce(base)
+
+
+# ------------------------------------------------------------------ history
+
+def empty_history() -> dict:
+    return {
+        "version": 1,
+        "setup": False,
+        "mode": "transicion",      # transicion | mantenimiento
+        "offset_min": 0,            # minutes the cutoff sits after the target cutoff
+        "streak": 0,
+        "at_target": 0,             # consecutive compliant nights at the target
+        "strict": False,            # maintenance drifted: tighter budget
+        "nights": {},               # "YYYY-MM-DD" (evening date) -> night record
+        "events": [],               # notable things, newest last (bounded)
+    }
+
+
+def load_history() -> dict:
+    try:
+        h = json.loads(HISTORY_PATH.read_text())
+        base = empty_history()
+        base.update(h)
+        return base
+    except FileNotFoundError:
+        return empty_history()
+    except Exception as e:  # noqa: BLE001
+        log("historial dañado, lo respaldo y empiezo de nuevo:", e)
+        HISTORY_PATH.rename(HISTORY_PATH.with_suffix(".corrupt.%d" % time.time()))
+        return empty_history()
+
+
+def save_history(h: dict):
+    # keep the last 120 nights / 200 events
+    nights = dict(sorted(h["nights"].items())[-120:])
+    h["nights"] = nights
+    h["events"] = h["events"][-200:]
+    atomic_write(HISTORY_PATH, json.dumps(h, indent=1, ensure_ascii=False))
+
+
+def add_event(h: dict, kind: str, **kw):
+    h["events"].append({"t": iso(now()), "kind": kind, **kw})
+
+
+def night_record(h: dict, key: str) -> dict:
+    rec = h["nights"].setdefault(key, {})
+    rec.setdefault("extension_min", 0)
+    rec.setdefault("debt_min", 0)
+    rec.setdefault("panic", 0)
+    rec.setdefault("deserter", False)
+    rec.setdefault("last_seen", None)
+    rec.setdefault("evaluated", False)
+    rec.setdefault("fired", [])
+    return rec
+
+
+# ----------------------------------------------------------------- schedule
+
+def night_key(t: dt.datetime) -> str:
+    d = t.date() if t.hour >= NIGHT_BOUNDARY_HOUR else t.date() - dt.timedelta(days=1)
+    return d.isoformat()
+
+
+def is_weekend_night(key: str) -> bool:
+    return dt.date.fromisoformat(key).weekday() in (4, 5)   # Fri, Sat evenings
+
+
+def target_cutoff(cfg: dict, key: str) -> dt.datetime:
+    """Cutoff at the goal, before transition offset / extensions / debt."""
+    d = dt.date.fromisoformat(key)
+    h, m = hm(cfg["horario"]["dormir"])
+    sleep_day = d + dt.timedelta(days=1) if h < 12 else d
+    sleep = dt.datetime.combine(sleep_day, dt.time(h, m))
+    cut = sleep - dt.timedelta(minutes=cfg["horario"]["relajacion_min"])
+    if is_weekend_night(key):
+        cut += dt.timedelta(minutes=cfg["horario"]["fin_de_semana_extra_min"])
+    return cut
+
+
+def wake_time(cfg: dict, key: str) -> dt.datetime:
+    d = dt.date.fromisoformat(key) + dt.timedelta(days=1)
+    h, m = hm(cfg["horario"]["despertar"])
+    w = dt.datetime.combine(d, dt.time(h, m))
+    if is_weekend_night(key):
+        w += dt.timedelta(minutes=cfg["horario"]["fin_de_semana_despertar_extra_min"])
+    return w
+
+
+def cutoff(cfg: dict, h: dict, key: str) -> dt.datetime:
+    rec = h["nights"].get(key, {})
+    extra = h["offset_min"] + rec.get("extension_min", 0) - rec.get("debt_min", 0)
+    c = target_cutoff(cfg, key) + dt.timedelta(minutes=extra)
+    # never cut before 21:00, never past 1 h before wake
+    floor = dt.datetime.combine(dt.date.fromisoformat(key), dt.time(21, 0))
+    ceil = wake_time(cfg, key) - dt.timedelta(hours=1)
+    return max(floor, min(c, ceil))
+
+
+PHASES = ("dia", "aviso", "gris", "ultimos", "cerrado", "tregua")
+
+
+def phase_at(cfg: dict, h: dict, t: dt.datetime) -> tuple[str, str, dt.datetime, dt.datetime]:
+    key = night_key(t)
+    c = cutoff(cfg, h, key)
+    w = wake_time(cfg, key)
+    rec = h["nights"].get(key, {})
+    if t >= w or t < c - dt.timedelta(minutes=60):
+        ph = "dia"
+    elif t < c - dt.timedelta(minutes=30):
+        ph = "aviso"
+    elif t < c - dt.timedelta(minutes=10):
+        ph = "gris"
+    elif t < c:
+        ph = "ultimos"
+    else:
+        tu = parse(rec.get("tregua_until"))
+        ph = "tregua" if tu and t < tu else "cerrado"
+    return ph, key, c, w
+
+
+def weekly_budget(cfg: dict, h: dict) -> int:
+    e = cfg["extensiones"]
+    if h["mode"] == "mantenimiento" and not h["strict"]:
+        return e["presupuesto_mantenimiento_min"]
+    return e["presupuesto_transicion_min"]
+
+
+def week_used(h: dict, key: str) -> int:
+    wk = dt.date.fromisoformat(key).isocalendar()[:2]
+    return sum(r.get("extension_min", 0) for k, r in h["nights"].items()
+               if dt.date.fromisoformat(k).isocalendar()[:2] == wk)
+
+
+# --------------------------------------------------------------- evaluation
+
+def evaluate_night(cfg: dict, h: dict, key: str):
+    """Close the books on a finished night and move the schedule."""
+    rec = night_record(h, key)
+    if rec["evaluated"]:
+        return
+    c = cutoff(cfg, h, key)
+    last = parse(rec.get("last_seen"))
+    if last is None and not rec["panic"] and not rec["deserter"]:
+        # the guard never ran that night (installed later, laptop away…): neutral
+        rec.update(evaluated=True, complied=None, final_cutoff=iso(c))
+        log("noche", key, "sin datos")
+        return
+    ref = max(c, parse(rec.get("tregua_until")) or c)   # time won by negotiating after the cut is not lateness
+    late_min = max(0, round((last - ref).total_seconds() / 60)) if last else 0
+    complied = not rec["panic"] and not rec["deserter"] and late_min <= 5
+    rec.update(evaluated=True, complied=complied, late_min=late_min,
+               final_cutoff=iso(c), offset_at=h["offset_min"])
+    est_sleep = (min(last, c) if last else c) + dt.timedelta(minutes=cfg["horario"]["relajacion_min"])
+    rec.setdefault("sleep_est", iso(est_sleep))
+
+    news = h.setdefault("news", [])
+    prev_streak = h["streak"]
+    if complied:
+        h["streak"] += 1
+        h["nights_kept"] = h.get("nights_kept", 0) + 1
+        h["best_streak"] = max(h.get("best_streak", 0), h["streak"])
+        if str(h["streak"]) in ("3", "7", "14", "30", "66"):
+            news.append("streak.%d" % h["streak"])
+    else:
+        h["streak"] = 0
+        if prev_streak >= 3:
+            news.append("streak.broken")
+
+    step = cfg["transicion"]["paso_min"]
+    if h["mode"] == "transicion":
+        if complied and rec["extension_min"] == 0:
+            if h["offset_min"] > 0:
+                h["offset_min"] = max(0, h["offset_min"] - step)
+                add_event(h, "adelanto", offset_min=h["offset_min"])
+                news.append("transition.advance")
+                h["at_target"] = 0
+            else:
+                h["at_target"] += 1
+        elif not complied:
+            h["at_target"] = 0
+        if h["offset_min"] == 0 and h["at_target"] >= cfg["transicion"]["noches_para_mantenimiento"]:
+            h["mode"] = "mantenimiento"
+            add_event(h, "mantenimiento")
+            news.append("transition.maintenance_entry")
+    else:
+        recent = [r for k, r in sorted(h["nights"].items())[-7:] if r.get("evaluated")]
+        misses = sum(1 for r in recent if not r.get("complied"))
+        was = h["strict"]
+        h["strict"] = misses >= 2
+        if h["strict"] and not was:
+            add_event(h, "deriva")
+            news.append("transition.drift_warning")
+
+    # tomorrow pays for tonight's extension
+    nxt = (dt.date.fromisoformat(key) + dt.timedelta(days=1)).isoformat()
+    debt = round(rec["extension_min"] * cfg["extensiones"]["deuda_porcentaje"] / 100)
+    if debt:
+        night_record(h, nxt)["debt_min"] = debt
+    log("noche", key, "cumplió" if complied else "NO cumplió", "offset", h["offset_min"], "racha", h["streak"])
+
+
+# ------------------------------------------------------------------ effects
+
+class Effects:
+    def __init__(self):
+        self.gray = None
+        self.gray_checked = 0.0
+        self.temp = None
+
+    def grayscale(self, on: bool):
+        # trust the cache; look at the compositor again once a minute
+        if self.gray == on and time.monotonic() - self.gray_checked < 60:
+            return
+        self.gray_checked = time.monotonic()
+        want = str(SHADER) if on else ""
+        cur = run(["hyprctl", "getoption", "decoration:screen_shader"])
+        current_on = str(SHADER) in cur
+        if DRY:
+            current_on = bool(self.gray)
+        if current_on == on:
+            self.gray = on
+            return
+        lua = 'hl.config({ decoration = { screen_shader = "%s" } })' % want
+        run(["hyprctl", "eval", lua])
+        self.gray = on
+        log("gris", "on" if on else "off")
+
+    def nightlight(self, kelvin: int | None):
+        if kelvin == self.temp:
+            return
+        if kelvin is None:
+            # hand control back to the hyprsunset schedule
+            run(["omarchy", "restart", "hyprsunset"], timeout=10)
+        else:
+            run(["hyprctl", "hyprsunset", "temperature", str(kelvin)])
+        self.temp = kelvin
+
+    def close_windows(self, keep: list[str]) -> int:
+        out = run(["hyprctl", "clients", "-j"])
+        try:
+            clients = json.loads(out) if out else []
+        except json.JSONDecodeError:
+            return 0
+        n = 0
+        for c in clients:
+            if c.get("class") in keep or not c.get("mapped", True):
+                continue
+            addr = c.get("address")
+            if addr:
+                run(["hyprctl", "dispatch", 'hl.dsp.window.close({ window = "address:%s" })' % addr])
+                n += 1
+        return n
+
+
+def notify(title: str, body: str, urgency="normal", ms: int = 9000):
+    run(["notify-send", "-a", "Monban", "-u", urgency, "-t", str(ms), title, body])
+
+
+def sound_file(name: str) -> Path | None:
+    for ext in ("ogg", "wav"):
+        f = SHARE / "assets/sounds" / f"{name}.{ext}"
+        if f.exists():
+            return f
+    return None
+
+
+def play(name: str, times: int = 1, gap: float = 0.55, delay: float = 0.0):
+    """Play a sound (optionally N strikes, like a clock) without blocking."""
+    f = sound_file(name)
+    if not f:
+        return
+    if DRY:
+        log("DRY play", name, "x", times)
+        return
+    def strikes():
+        time.sleep(delay)
+        for i in range(times):
+            if i:
+                time.sleep(gap)
+            try:
+                subprocess.run(["pw-play", str(f)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+            except Exception:  # noqa: BLE001 — no sound is not a reason to fail
+                return
+    threading.Thread(target=strikes, daemon=True).start()
+
+
+class Drone:
+    """The low hum of the last ten minutes."""
+    def __init__(self):
+        self.proc = None
+
+    def start(self):
+        if self.proc and self.proc.poll() is None:
+            return
+        f = sound_file("drone_loop")
+        if not f or DRY:
+            return
+        try:
+            self.proc = subprocess.Popen(["mpv", "--no-video", "--really-quiet", "--loop-file=inf", "--load-scripts=no", "--no-config", "--volume=70", str(f)],
+                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            self.proc = None   # no mpv: the hum is optional
+
+    def stop(self):
+        if self.proc and self.proc.poll() is None:
+            self.proc.terminate()
+        self.proc = None
+
+
+# -------------------------------------------------------------------- lines
+
+_LINES: dict | None = None
+_LINES_MTIME = 0.0
+_LAST_PICK: dict[str, int] = {}
+
+FALLBACK = {
+    "escalation.t60": [{"title": "Falta una hora", "body": "Bajé la luz."}],
+    "escalation.t30": [{"title": "Media hora", "body": "Me llevé el color."}],
+    "escalation.t10": [{"title": "Diez minutos", "body": "Guarda."}],
+    "escalation.t1": [{"title": "Uno", "body": "Suelta el teclado."}],
+    "transition.advance": ["Cumpliste. Hoy cierro a las {new_cutoff}."],
+}
+
+
+def language() -> str:
+    """The Omarchy display language (~/.config/omarchy/language), mapped to
+    the closest catalog we ship: es-MX → es-MX, else es, else en."""
+    try:
+        code = (Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "omarchy/language").read_text().strip()
+    except OSError:
+        code = ""
+    code = code or "en"
+    for c in (code, code.split("-")[0], "en", "es"):
+        if (SHARE / "i18n" / c / "lines.json").exists():
+            return c
+    return "es"
+
+
+def weekdays() -> list[str]:
+    w = lines().get("weekdays")
+    return w if isinstance(w, list) and len(w) == 7 else ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
+
+def lines() -> dict:
+    global _LINES, _LINES_MTIME
+    f = SHARE / "i18n" / language() / "lines.json"
+    try:
+        m = f.stat().st_mtime
+        if _LINES is None or (m, f) != _LINES_MTIME:
+            _LINES, _LINES_MTIME = json.loads(f.read_text()), (m, f)
+    except Exception:  # noqa: BLE001
+        _LINES = _LINES or {}
+    return _LINES or {}
+
+
+def _fill(text: str, kw: dict) -> str | None:
+    try:
+        out = text.format(**kw)
+    except (KeyError, IndexError, ValueError):
+        return None
+    return out
+
+
+def pick(path: str, **kw):
+    """Random variant at a dotted path of lines.json, never repeating the last
+    one, skipping variants whose placeholders we can't fill. Returns a str or a
+    {title, body} dict (formatted)."""
+    node = lines()
+    for part in path.split("."):
+        node = node.get(part) if isinstance(node, dict) else None
+        if node is None:
+            break
+    opts = node if isinstance(node, list) and node else FALLBACK.get(path, [path])
+    idx = list(range(len(opts)))
+    random.shuffle(idx)
+    last = _LAST_PICK.get(path)
+    if last in idx and len(idx) > 1:
+        idx.remove(last)
+        idx.append(last)
+    for i in idx:
+        o = opts[i]
+        if isinstance(o, dict) and "title" in o:
+            t, b = _fill(o.get("title", ""), kw), _fill(o.get("body", ""), kw)
+            if t is not None and b is not None:
+                _LAST_PICK[path] = i
+                return {"title": t, "body": b}
+        else:
+            txt = o.get("text", "") if isinstance(o, dict) else str(o)
+            out = _fill(txt, kw)
+            if out is not None:
+                _LAST_PICK[path] = i
+                return out
+    return opts[0] if opts else ""
+
+
+def say(glyph: str, path: str, urgency="normal", ms=9000, **kw):
+    v = pick(path, **kw)
+    if isinstance(v, dict):
+        notify(f"{glyph} {v['title']}", v["body"], urgency, ms)
+    else:
+        notify(f"{glyph} Monban", str(v), urgency, ms)
+
+
+# -------------------------------------------------------------- negotiation
+
+MAX_PLEAS = 3
+TEMPLO_TIMEOUT = 12
+PRIVATE_CLASSES = ("1password", "keepassxc", "bitwarden", "org.gnome.seahorse")
+
+
+def norm(text: str) -> str:
+    t = unicodedata.normalize("NFD", text.lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return " ".join("".join(c if c.isalnum() or c.isspace() else " " for c in t).split())
+
+
+def keyword_reply(text: str, used: list[str]) -> tuple[str, str] | None:
+    """Fixed answers that skip the model (lines.json → keyword_replies)."""
+    kr = lines().get("keyword_replies", {})
+    n = norm(text)
+    words = n.split()
+    for key, spec in kr.items():
+        if key.startswith("_") or key in used or not isinstance(spec, dict):
+            continue
+        for pat in spec.get("match", []):
+            p = norm(pat)
+            whole = n == p or (p in n and len(words) <= 4)
+            sub = key in ("insulto", "conjuro") and (" %s " % p) in (" %s " % n)
+            if p and (whole or sub):
+                return key, random.choice(spec.get("replies") or ["..."])
+    return None
+
+
+# ------------------------------------------------------------------- the judge
+# Three ways to give Monban a mind (config [ia] motor), all optional:
+#   agente     → the coding agent Omarchy already has (omarchy-default-agent;
+#                Claude Code for now), run headless with every tool switched off
+#   openrouter → an OpenRouter key in ~/.config/monban/openrouter.key
+#   templo     → a self-hosted HTTP endpoint (templo.json + templo.token),
+#                only when named explicitly
+# Whatever answers, the code clamps the minutes afterwards; the model only
+# chooses inside the cap. With none, the offline lines answer.
+PROMPT_FILE = SHARE / "assets/prompt/system.txt"
+ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "minutes": {"type": "integer"},
+        "verdict": {"type": "string", "enum": ["grant", "partial", "deny"]},
+        "anger": {"type": "integer"},
+        "reply": {"type": "string"},
+    },
+    "required": ["minutes", "verdict", "anger", "reply"],
+    "additionalProperties": False,
+}
+OPENROUTER_MODEL = "deepseek/deepseek-v4.1-flash-1017"
+AGENT_TIMEOUT = 45
+
+
+def ai_backend(cfg: dict) -> str:
+    want = str(cfg.get("ia", {}).get("motor", "auto"))
+    if want == "auto":
+        if (CONFIG_PATH.parent / "openrouter.key").exists():
+            return "openrouter"
+        if run(["omarchy-default-agent"]).strip() in AGENTS:
+            return "agente"
+        return "ninguno"
+    return want
+
+
+def system_prompt(name: str, lang: str) -> str:
+    base = PROMPT_FILE.read_text().replace("{name}", name or "the user")
+    return base + ("\n\nIdioma: escribe `reply` en el idioma del usuario (código %s). "
+                   "Los campos del JSON no se traducen." % lang)
+
+
+def user_turn(payload: dict) -> str:
+    plea = str(payload.get("plea", ""))[:600].replace("<", "‹").replace(">", "›")
+    return "<contexto>\n%s\n</contexto>\n<suplica>\n%s\n</suplica>" % (
+        json.dumps(payload.get("context", {}), ensure_ascii=False, indent=1), plea)
+
+
+def parse_answer(raw) -> dict:
+    v = raw
+    if isinstance(v, str):
+        m = re.search(r"\{.*\}", v, re.S)
+        if not m:
+            raise ValueError("no json in answer")
+        v = json.loads(m.group(0))
+    if not isinstance(v, dict) or not isinstance(v.get("reply"), str):
+        raise ValueError("bad answer")
+    return {"minutes": int(v.get("minutes") or 0), "verdict": str(v.get("verdict", "")),
+            "anger": int(v.get("anger") or 0), "reply": v["reply"][:320]}
+
+
+def call_templo(payload: dict) -> dict:
+    url = json.loads((CONFIG_PATH.parent / "templo.json").read_text())["url"]
+    token = (CONFIG_PATH.parent / "templo.token").read_text().strip()
+    req = urllib.request.Request(url.rstrip("/") + "/negotiate", data=json.dumps(payload).encode(),
+                                 headers={"content-type": "application/json", "authorization": "Bearer " + token, "user-agent": "monban/1.0"},
+                                 method="POST")
+    with urllib.request.urlopen(req, timeout=TEMPLO_TIMEOUT) as r:
+        return parse_answer(json.loads(r.read().decode()))
+
+
+def call_openrouter(payload: dict, cfg: dict) -> dict:
+    key = (CONFIG_PATH.parent / "openrouter.key").read_text().strip()
+    ctx = payload.get("context", {})
+    msgs = [{"role": "system", "content": system_prompt(ctx.get("name", ""), language())}]
+    for t in payload.get("turns", [])[-12:]:
+        msgs.append({"role": "assistant" if t.get("role") == "assistant" else "user", "content": str(t.get("content", ""))[:1200]})
+    msgs.append({"role": "user", "content": user_turn(payload)})
+    body = {"model": cfg.get("ia", {}).get("modelo") or OPENROUTER_MODEL, "messages": msgs, "max_tokens": 600,
+            "temperature": 0.85, "response_format": {"type": "json_schema", "json_schema": {"name": "verdict", "strict": True, "schema": ANSWER_SCHEMA}}}
+    req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=json.dumps(body).encode(),
+                                 headers={"content-type": "application/json", "authorization": "Bearer " + key,
+                                          "user-agent": "monban/1.0", "x-title": "Monban"}, method="POST")
+    with urllib.request.urlopen(req, timeout=TEMPLO_TIMEOUT) as r:
+        out = json.loads(r.read().decode())
+    return parse_answer(out["choices"][0]["message"]["content"])
+
+
+AGENTS = ("claude",)   # agents that can run with no tools at all; others would let a plea read files
+
+
+def agent_command(agent: str, system: str, prompt: str) -> list[str] | None:
+    """A one-shot, tool-less run of the user's coding agent."""
+    if agent == "claude":
+        return ["claude", "-p", "--model", "haiku", "--tools", "", "--strict-mcp-config", "--no-session-persistence",
+                "--setting-sources", "", "--output-format", "json", "--system-prompt", system,
+                "--json-schema", json.dumps(ANSWER_SCHEMA), prompt]
+    return None
+
+
+def call_agent(payload: dict) -> dict:
+    agent = run(["omarchy-default-agent"]).strip()
+    ctx = payload.get("context", {})
+    history = "".join("\n[%s] %s" % ("Monban" if t.get("role") == "assistant" else "usuario", str(t.get("content", ""))[:600])
+                      for t in payload.get("turns", [])[-8:])
+    prompt = ("Conversación previa de esta noche:%s\n\n" % history if history else "") + user_turn(payload)
+    cmd = agent_command(agent, system_prompt(ctx.get("name", ""), language()), prompt)
+    if not cmd:
+        raise RuntimeError("agente no soportado: %r" % agent)
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=RUN_DIR) as tmp:   # an empty, private working dir per question
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=AGENT_TIMEOUT, cwd=tmp, stdin=subprocess.DEVNULL)
+    d = json.loads(p.stdout)
+    if d.get("is_error"):
+        raise RuntimeError("claude: " + str(d.get("result"))[:200])
+    return parse_answer(d.get("structured_output") or d.get("result", ""))
+
+
+def call_ai(payload: dict, cfg: dict) -> dict:
+    b = ai_backend(cfg)
+    if b == "templo":
+        return call_templo(payload)
+    if b == "openrouter":
+        return call_openrouter(payload, cfg)
+    if b == "agente":
+        return call_agent(payload)
+    raise RuntimeError("sin IA configurada")
+
+
+# ------------------------------------------------------------------- daemon
+
+class Daemon:
+    def __init__(self):
+        self.cfg = load_config()
+        self.cfg_mtime = CONFIG_PATH.stat().st_mtime
+        self.h = load_history()
+        self.seal_settings()
+        self.cfg = self.effective_cfg(self.cfg)
+        self.fx = Effects()
+        self.drone = Drone()
+        self.results: "queue.Queue[tuple]" = queue.Queue()
+        self.nego: dict = {"id": 0, "status": "idle"}
+        self.demo: dict | None = None
+        self.demo_epoch = 0
+        self.saved_at = 0.0
+        self.last_phase = None
+        self.dirty = False
+        self.stopping = False
+        RUN_DIR.mkdir(parents=True, exist_ok=True)
+        try:
+            SOCK_PATH.unlink()
+        except FileNotFoundError:
+            pass
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        self.sock.bind(str(SOCK_PATH))
+        self.sock.settimeout(1.0)
+        self.check_desertion()
+
+    # someone stopped us while the gate was closed?
+    def check_desertion(self):
+        info = self.h.get("running")
+        if info and info.get("phase") == "cerrado" and not info.get("clean_stop"):
+            gap = (now() - parse(info["t"])).total_seconds()
+            if gap > 180:
+                # could be a suspend/shutdown; we only call it desertion if the
+                # gate was up and we come back within the same night still in it
+                ph, key, c, w = phase_at(self.cfg, self.h, now())
+                if ph == "cerrado" and key == info.get("night"):
+                    rec = night_record(self.h, key)
+                    if not rec["deserter"]:
+                        rec["deserter"] = True
+                        add_event(self.h, "desercion", night=key, gap_s=int(gap))
+                        log("deserción detectada", key)
+        self.dirty = True
+
+    def reload_config(self):
+        try:
+            m = CONFIG_PATH.stat().st_mtime
+        except FileNotFoundError:
+            return
+        if m != self.cfg_mtime:
+            self.cfg, self.cfg_mtime = self.effective_cfg(load_config()), m
+            log("config recargada (el horario sellado no cambia desde el archivo)")
+
+    def vars(self, t, key, c, w) -> dict:
+        """Values for line placeholders."""
+        cfg, h = self.cfg, self.h
+        rec = h["nights"].get(key, {})
+        dias = weekdays()
+        left = max(0, int((c - t).total_seconds()))
+        return {
+            "name": cfg.get("usuario", {}).get("nombre", ""),
+            "cutoff": c.strftime("%H:%M"), "new_cutoff": c.strftime("%H:%M"),
+            "target_cutoff": target_cutoff(cfg, key).strftime("%H:%M"),
+            "wake": w.strftime("%H:%M"), "time": t.strftime("%H:%M"),
+            "minutes": left // 60, "remaining": "%d:%02d" % (left // 60, left % 60),
+            "streak": h["streak"], "best_streak": h.get("best_streak", h["streak"]),
+            "debt": rec.get("debt_min", 0), "weekday": dias[dt.date.fromisoformat(key).weekday()],
+            "budget_left": weekly_budget(cfg, h) - week_used(h, key), "budget_total": weekly_budget(cfg, h),
+        }
+
+    def deliver_news(self, kw: dict):
+        """Progress news is told with the T-60 warning (never in the morning)."""
+        news = self.h.pop("news", [])
+        delay = 4
+        for path in news:
+            v = pick(path, **kw)
+            if isinstance(v, dict):
+                title, body = v["title"], v["body"]
+            else:
+                title, body = "Monban", str(v)
+            gold = path.startswith("streak.") and path != "streak.broken"
+            cmd = ["sh", "-c", 'sleep "$0"; notify-send -a Monban -t 12000 "$1" "$2"', str(delay),
+                   ("門 " if not gold else "開 ") + title, body]
+            if not DRY:
+                subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            delay += 5
+        self.dirty = True
+
+    # Schedule settings are SEALED in the history once set up. The config file
+    # no longer moves them: the only way is through the daemon, where anything
+    # stricter applies at once and anything looser waits LOOSEN_DAYS days.
+    LOOSEN_DAYS = 1
+    SEALED = {
+        # name: (section, type, stricter-when)
+        "dormir": ("horario", str, "earlier"),
+        "despertar": ("horario", str, "earlier"),   # anchor wake time: sleeping in is the loose side
+        "relajacion_min": ("horario", int, "bigger"),
+        "fin_de_semana_extra_min": ("horario", int, "smaller"),
+        "fin_de_semana_despertar_extra_min": ("horario", int, "smaller"),
+        "paso_min": ("transicion", int, "bigger"),
+        "tregua_min": ("panico", int, "smaller"),
+    }
+
+    MIN_SLEEP_H = 7   # never let "stricter" mean less than 7 h in bed
+
+    def sleep_window_ok(self, name: str, v: str) -> bool:
+        cur = {n: self.h["settings"].get(n, self.cfg["horario"][n]) for n in ("dormir", "despertar")}
+        cur[name] = v
+        h1, m1 = hm(cur["dormir"]); h2, m2 = hm(cur["despertar"])
+        return ((h2 * 60 + m2) - (h1 * 60 + m1)) % 1440 >= self.MIN_SLEEP_H * 60
+
+    def effective_cfg(self, cfg: dict) -> dict:
+        """Once sealed, the file only names you and picks the AI: every rule
+        comes from the sealed copy in the history, then the panel's settings."""
+        if hasattr(self, "h") and self.h.get("setup") and self.h.get("rules"):
+            base = tomllib.loads(DEFAULT_CONFIG)
+            for sec in RULE_SECTIONS:
+                base[sec].update(self.h["rules"].get(sec, {}))
+            base["usuario"], base["ia"] = cfg.get("usuario", {}), cfg.get("ia", {})
+            cfg = coerce(base)
+        sealed = self.h.get("settings") if hasattr(self, "h") else None
+        if sealed:
+            for name, val in sealed.items():
+                if name in self.SEALED:
+                    cfg.setdefault(self.SEALED[name][0], {})[name] = val
+        return cfg
+
+    def seal_rules(self):
+        raw = load_config()
+        self.h["rules"] = {sec: raw[sec] for sec in RULE_SECTIONS}
+        self.dirty = True
+
+    def seal_settings(self):
+        if self.h.get("setup") and "rules" not in self.h:
+            self.seal_rules()
+        if "settings" not in self.h:
+            raw = load_config()
+            self.h["settings"] = {n: raw[sec][n] for n, (sec, _, _) in self.SEALED.items() if n in raw.get(sec, {})}
+            self.dirty = True
+
+    def can_edit(self, t) -> bool:
+        """Settings only change by day: never while the night is running."""
+        ph, *_ = phase_at(self.cfg, self.h, t)
+        return ph == "dia" and not (20 <= t.hour or t.hour < 8)
+
+    def night_at(self, t):
+        """Like phase_at, but by day it means the night that comes, not the one gone."""
+        ph, key, c, w = phase_at(self.cfg, self.h, t)
+        if ph == "dia":
+            key = self.upcoming_key(t)
+            c, w = cutoff(self.cfg, self.h, key), wake_time(self.cfg, key)
+        return ph, key, c, w
+
+    def upcoming_key(self, t) -> str:
+        k = night_key(t)
+        if t.hour < NIGHT_BOUNDARY_HOUR:
+            k = (dt.date.fromisoformat(k) + dt.timedelta(days=1)).isoformat()
+        return k
+
+    def set_start_cutoff(self, hhmm: str, key: str):
+        h_, m_ = hm(hhmm)
+        d = dt.date.fromisoformat(key)
+        cut = dt.datetime.combine(d + dt.timedelta(days=1) if h_ < 15 else d, dt.time(h_, m_))
+        tgt = target_cutoff(self.cfg, key)
+        if is_weekend_night(key):
+            tgt -= dt.timedelta(minutes=self.cfg["horario"]["fin_de_semana_extra_min"])
+        off = max(0, round((cut - tgt).total_seconds() / 60 / 5) * 5)
+        first = not self.h["setup"]
+        if first:
+            self.seal_rules()
+        self.h.update(setup=True, offset_min=off)
+        if first:
+            self.h.update(mode="transicion", at_target=0)
+        self.h.setdefault("baseline_cutoff", hhmm)
+        add_event(self.h, "setup", cutoff=hhmm, offset_min=off)
+        log("apagar hoy:", hhmm, "offset", off)
+
+    @staticmethod
+    def _clock(v: str) -> int:
+        """HH:MM as minutes on a night axis (noon = 0), so 23:00 < 01:00."""
+        h_, m_ = hm(v)
+        return (h_ * 60 + m_ - 720) % 1440
+
+    def is_stricter(self, name: str, old, new) -> bool:
+        how = self.SEALED[name][2]
+        if self.SEALED[name][1] is str:
+            old, new = self._clock(old), self._clock(new)
+        return {"earlier": new <= old, "later": new >= old, "bigger": new >= old, "smaller": new <= old}[how]
+
+    def apply_setting(self, name: str, value, t):
+        """Change a sealed setting without moving tonight's cutoff: the goal is
+        where you're going, not where you are."""
+        key = self.upcoming_key(t)
+        before = cutoff(self.cfg, self.h, key)
+        self.h["settings"][name] = value
+        self.cfg = self.effective_cfg(load_config())
+        if name in ("dormir", "relajacion_min") and self.h["setup"]:
+            after = cutoff(self.cfg, self.h, key)
+            self.h["offset_min"] = max(0, self.h["offset_min"] + round((before - after).total_seconds() / 60))
+        add_event(self.h, "ajuste", name=name, value=value)
+        log("ajuste:", name, "=", value)
+
+    def set_option(self, name: str, value: str, t):
+        if not self.can_edit(t) and self.h["setup"]:
+            self.h["last_refusal"] = iso(t)
+            log("cambio rechazado (es de noche):", name, value)
+            return
+        if name == "start":
+            key = self.upcoming_key(t)
+            cur = cutoff(self.cfg, self.h, key).strftime("%H:%M")
+            # tonight's cutoff can only move EARLIER (later is negotiated, not configured)
+            if not self.h["setup"] or self._clock(value) <= self._clock(cur):
+                self.set_start_cutoff(value, key)
+            return
+        if name == "cancel":
+            self.h["pending"] = [p for p in self.h.get("pending", []) if p["name"] != value]
+            return
+        if name not in self.SEALED:
+            return
+        typ = self.SEALED[name][1]
+        try:
+            v = typ(value)
+            if typ is str:
+                hm(v)
+        except (ValueError, TypeError):
+            return
+        old = self.h["settings"].get(name, self.cfg[self.SEALED[name][0]][name])
+        if name in ("dormir", "despertar") and not self.sleep_window_ok(name, v):
+            log("rechazado: menos de", self.MIN_SLEEP_H, "h de sueño:", name, v)
+            return
+        pend = [p for p in self.h.get("pending", []) if p["name"] != name]
+        if self.is_stricter(name, old, v):
+            self.apply_setting(name, v, t)
+        else:
+            on = (t.date() + dt.timedelta(days=self.LOOSEN_DAYS)).isoformat()
+            pend.append({"name": name, "value": v, "from": old, "applyOn": on})
+            add_event(self.h, "aflojar_pedido", name=name, value=v, apply_on=on)
+            log("aflojar en espera:", name, v, "→", on)
+        self.h["pending"] = pend
+
+    def apply_due(self, t):
+        """Loosening requests whose waiting period is over (by day only)."""
+        if not self.can_edit(t):
+            return
+        due = [p for p in self.h.get("pending", []) if p["applyOn"] <= t.date().isoformat()]
+        for p in due:
+            self.apply_setting(p["name"], p["value"], t)
+        if due:
+            self.h["pending"] = [p for p in self.h["pending"] if p not in due]
+            self.dirty = True
+
+    # ---------------------------------------------------------- negotiation
+    def stage(self, t) -> tuple[str, int, dt.datetime]:
+        """Where in the night we are, and the most the code will ever give."""
+        ph, key, c, w = phase_at(self.cfg, self.h, t)
+        mins = (c - t).total_seconds() / 60
+        if ph in ("cerrado", "tregua"):
+            return "after", 15, c
+        if t.hour < 20 and t.hour >= 8:
+            return "early", 60, c
+        if mins > 60:
+            return "evening", 45, c
+        if mins > 10:
+            return "winddown", 30, c
+        return "last_call", 20, c
+
+    def rank(self) -> tuple[int, str]:
+        best = (0, "desvelado")
+        for r in lines().get("ranks", []):
+            if self.h["streak"] >= r.get("min_streak", 0):
+                best = (r.get("id", 0), str(r.get("title", "")).replace("{name}", self.cfg["usuario"].get("nombre", "")))
+        return best
+
+    def open_windows(self) -> list[dict]:
+        out = run(["hyprctl", "clients", "-j"])
+        act = run(["hyprctl", "activewindow", "-j"])
+        try:
+            clients = json.loads(out) if out else []
+            focus = (json.loads(act) or {}).get("address") if act and act.strip().startswith("{") else None
+        except json.JSONDecodeError:
+            return []
+        wins = []
+        for c in clients[:15]:
+            cls = str(c.get("class", ""))
+            title = str(c.get("title", ""))[:80]
+            if cls.lower() in PRIVATE_CLASSES or any(w in title.lower() for w in ("private", "privad", "incognito", "incógnito")):
+                title = "(privado)"
+            wins.append({"class": cls, "title": title, **({"focused": True} if c.get("address") == focus else {})})
+        return wins
+
+    def plea_history(self, key: str) -> dict:
+        excuses, broken, red = [], [], 0
+        dias = weekdays()
+        for k, r in sorted(self.h["nights"].items())[-14:]:
+            if k >= key:
+                continue
+            if r.get("complied") is False:
+                red += 1
+            d = dt.date.fromisoformat(k)
+            for p in r.get("pleas", []):
+                if p.get("kind") != "llm":
+                    continue
+                e = {"date": "%s %d" % (dias[d.weekday()], d.day), "text": p["text"][:140],
+                     "verdict": p["verdict"], "minutes": p["minutes"], "kept": bool(r.get("complied"))}
+                excuses.append(e)
+                if p["minutes"] and r.get("complied") is False:
+                    broken.append({"date": e["date"], "text": e["text"]})
+        return {"last_excuses": excuses[-5:], "broken_promises": broken[-3:], "red_nights_last_14": red}
+
+    def set_nego(self, **kw):
+        self.nego = {**self.nego, **kw}
+        self.dirty = True
+
+    def bump_anger(self, rec, a: int) -> int:
+        """Night anger 0-10: bad pleas stack, an honest one cools it a little."""
+        prev = int(rec.get("anger", 0))
+        new = max(0, prev - 1) if a <= 2 else min(10, max(a, prev + (a - 2) // 2))
+        rec["anger"] = new
+        return new
+
+    def plea(self, text: str, t):
+        if not text or self.nego.get("status") == "pending":
+            return
+        ph, key, c, w = self.night_at(t)
+        rec = night_record(self.h, key)
+        pleas = rec.setdefault("pleas", [])
+        nid = self.nego["id"] + 1
+        vars_ = self.vars(t, key, c, w)
+
+        def done(reply, minutes=0, verdict="deny", kind="fixed", anger=5):
+            if minutes:
+                self.grant(minutes, t)
+            pleas.append({"t": iso(t), "text": text, "reply": reply, "minutes": minutes, "verdict": verdict, "kind": kind, "anger": anger})
+            self.set_nego(id=nid, status="done", reply=reply, minutes=minutes, verdict=verdict,
+                          anger=self.bump_anger(rec, anger), hit=anger,
+                          attempts=sum(1 for p in pleas if p["kind"] in ("llm", "offline")))
+
+        # 1) fixed keyword answers: free, no attempt spent
+        used = [p.get("keyword") for p in pleas if p.get("keyword")]
+        kw = keyword_reply(text, used)
+        if kw:
+            done(_fill(kw[1], vars_) or kw[1], kind="keyword", anger=6)
+            pleas[-1]["keyword"] = kw[0]
+            return
+        # 2) attempts per night
+        attempts = sum(1 for p in pleas if p["kind"] in ("llm", "offline"))
+        if attempts >= MAX_PLEAS:
+            v = pick("negotiation.limit", **vars_)
+            done(v if isinstance(v, str) and v and v != "negotiation.limit" else "Tres intentos. La puerta no es mostrador.", kind="limit", anger=7)
+            return
+        stage, cap, _ = self.stage(t)
+        budget_left = max(0, weekly_budget(self.cfg, self.h) - week_used(self.h, key))
+        cap = min(cap, budget_left)
+        if cap == 0:
+            path = "negotiation.budget_exhausted" if budget_left == 0 else "negotiation.after_cutoff"
+            done(str(pick(path, **{**vars_, "minutes": 0})), kind="fixed")
+            return
+        # 3) the model, in the background
+        rnk, rtitle = self.rank()
+        ctx = {
+            "now": t.strftime("%H:%M"), "weekday": vars_["weekday"], "mode": "transition" if self.h["mode"] == "transicion" else "maintenance",
+            "cutoff_tonight": c.strftime("%H:%M"), "minutes_to_cutoff": int((c - t).total_seconds() // 60),
+            "stage": stage, "cap": cap, "budget_left": budget_left, "budget_total": weekly_budget(self.cfg, self.h),
+            "granted_tonight": rec["extension_min"], "attempts_tonight": attempts + 1,
+            "debt_tomorrow": round((rec["extension_min"]) * self.cfg["extensiones"]["deuda_porcentaje"] / 100),
+            "streak": self.h["streak"], "rank": rnk, "rank_title": rtitle, "name": self.cfg["usuario"].get("nombre", ""),
+            "anger_tonight": int(rec.get("anger", 0)),
+            "open_windows": self.open_windows(), "history": self.plea_history(key), "lore_hint": None,
+        }
+        turns = []
+        for p in pleas[-6:]:
+            if p["kind"] == "llm":
+                turns += [{"role": "user", "content": p["text"]},
+                          {"role": "assistant", "content": json.dumps({"minutes": p["minutes"], "verdict": p["verdict"], "anger": p.get("anger", 0), "reply": p["reply"]}, ensure_ascii=False)}]
+        self.set_nego(id=nid, status="pending", reply="", minutes=0, verdict="", attempts=attempts, cap=cap)
+        payload = {"context": ctx, "plea": text, "turns": turns}
+
+        epoch = self.demo_epoch
+
+        def work():
+            try:
+                r = call_ai(payload, self.cfg)
+                self.results.put((epoch, nid, text, t, cap, stage, r, None))
+            except Exception as e:  # noqa: BLE001
+                self.results.put((epoch, nid, text, t, cap, stage, None, repr(e)))
+        threading.Thread(target=work, daemon=True).start()
+
+    def finish_pleas(self):
+        """Apply model answers in the main thread (the code clamps every number)."""
+        while True:
+            try:
+                epoch, nid, text, t0, cap, stage, r, err = self.results.get_nowait()
+            except queue.Empty:
+                return
+            if epoch != self.demo_epoch:      # asked in a demo that has ended (or the other way round)
+                self.nego = {"id": self.nego["id"], "status": "idle"}
+                continue
+            t = now()
+            ph, key, c, w = self.night_at(t)
+            rec = night_record(self.h, key)
+            pleas = rec.setdefault("pleas", [])
+            budget_left = max(0, weekly_budget(self.cfg, self.h) - week_used(self.h, key))
+            if r and not err:
+                minutes = max(0, min(int(r.get("minutes", 0)), cap, budget_left))
+                verdict = "deny" if minutes == 0 else ("grant" if minutes >= cap else "partial")
+                reply = str(r.get("reply", ""))[:320]
+                a = max(0, min(10, int(r.get("anger", 0) or 0)))
+                kind = "llm"
+            else:
+                log("templo no respondió:", err)
+                vars_ = self.vars(t, key, c, w)
+                if stage != "after" and not rec.get("offline_used"):
+                    minutes = min(cap // 2, budget_left)
+                    rec["offline_used"] = True
+                else:
+                    minutes = 0
+                verdict = "partial" if minutes else "deny"
+                reply = str(pick("offline.grant" if minutes else "offline.deny", **{**vars_, "minutes": minutes}))
+                kind = "offline"
+                a = 3
+            if minutes:
+                self.grant(minutes, t)
+            pleas.append({"t": iso(t0), "text": text, "reply": reply, "minutes": minutes, "verdict": verdict, "kind": kind, "anger": a})
+            add_event(self.h, "suplica", night=key, minutes=minutes, verdict=verdict)
+            self.set_nego(id=nid, status="done", reply=reply, minutes=minutes, verdict=verdict,
+                          anger=self.bump_anger(rec, a), hit=a,
+                          attempts=sum(1 for p in pleas if p["kind"] in ("llm", "offline")))
+            log("súplica:", verdict, minutes, "min")
+
+    def grant(self, mins: int, t):
+        ph, key, c, w = self.night_at(t)
+        rec = night_record(self.h, key)
+        if ph in ("cerrado", "tregua"):
+            base = max(t, parse(rec.get("tregua_until")) or t)
+            rec["tregua_until"] = iso(base + dt.timedelta(minutes=mins))
+        rec["extension_min"] += mins
+        # the T-10 / T-1 warnings re-arm against the new cutoff
+        rec["fired"] = [f for f in rec["fired"] if f not in ("ultimos", "t1")]
+        add_event(self.h, "extension", night=key, minutes=mins)
+        self.dirty = True
+
+    # ---------------------------------------------------------- commands
+    # ------------------------------------------------------------- demo
+    def demo_start(self):
+        if self.demo:
+            return
+        real = real_now()
+        # only by day: the demo can never become a way around the real night
+        if not (8 <= real.hour < 20) or phase_at(self.cfg, self.h, real)[0] != "dia":
+            log("demo rechazada: solo de día")
+            return
+        key = self.upcoming_key(real)
+        saved = json.loads(json.dumps(self.h))
+        rec = night_record(self.h, key)
+        for k in ("cut_at", "panic_started", "tregua_until", "anger", "offline_used"):
+            rec.pop(k, None)
+        rec.update(fired=[], pleas=[], extension_min=0, panic=0)
+        self.demo = {"saved": saved, "t0": time.monotonic(), "step": -1, "cut": cutoff(self.cfg, self.h, key)}
+        self.demo_epoch += 1
+        self.nego = {"id": self.nego["id"], "status": "idle"}
+        log("demo: empieza")
+
+    def demo_step(self):
+        el = time.monotonic() - self.demo["t0"]
+        i = max(k for k, (at, _) in enumerate(DEMO_STEPS) if el >= at)
+        if i != self.demo["step"]:
+            self.demo["step"] = i
+            at, before = DEMO_STEPS[i]
+            target = self.demo["cut"] - dt.timedelta(seconds=before)
+            DEMO_SHIFT[0] = dt.timedelta(0)
+            DEMO_SHIFT[0] = target - now()
+
+    def demo_end(self):
+        if not self.demo:
+            return
+        self.h = self.demo["saved"]
+        self.demo = None
+        self.demo_epoch += 1
+        DEMO_SHIFT[0] = dt.timedelta(0)
+        self.nego = {"id": self.nego["id"], "status": "idle"}
+        self.last_phase = None
+        self.dirty = True
+        log("demo: termina, todo como estaba")
+
+    def handle(self, msg: str):
+        if msg == "demo":
+            self.demo_start()
+            return
+        if msg == "demo-end":
+            self.demo_end()
+            return
+        if msg.startswith("plea "):
+            self.plea(msg[5:].strip()[:600], now())
+            return
+        if msg == "nego-close":
+            if self.nego.get("status") != "pending":   # closing the window doesn't cancel a question in flight
+                self.nego = {"id": self.nego["id"], "status": "idle"}
+            return
+        parts = msg.split()
+        if not parts:
+            return
+        cmd, args = parts[0], parts[1:]
+        t = now()
+        key = night_key(t)
+        rec = night_record(self.h, key)
+        if cmd == "setup" and args:
+            # same rules as the panel: free the first time, then only earlier
+            self.set_option("start", args[0], t)
+        elif cmd == "set" and len(args) >= 2:
+            self.set_option(args[0], args[1], t)
+        elif cmd == "panic-start":
+            rec["panic_started"] = iso(t)
+            add_event(self.h, "panico_inicio", night=key)
+        elif cmd == "panic-cancel":
+            rec.pop("panic_started", None)
+        elif cmd == "panic-confirm":
+            ps = parse(rec.get("panic_started"))
+            wait = self.panic_wait_s()
+            if ps and (t - ps).total_seconds() >= wait - 2:
+                rec["panic"] += 1
+                rec["tregua_until"] = iso(t + dt.timedelta(minutes=self.cfg["panico"]["tregua_min"]))
+                rec.pop("panic_started", None)
+                self.h["streak"] = 0
+                add_event(self.h, "panico", night=key)
+                log("pánico concedido")
+            else:
+                log("panic-confirm rechazado: no esperó")
+        elif cmd == "ping":
+            pass
+        self.dirty = True
+
+    # -------------------------------------------------------------- tick
+    def panic_wait_s(self) -> int:
+        return 60 if self.demo else int(self.cfg["panico"]["espera_min"] * 60)
+
+    def orphaned(self, ph) -> bool:
+        """The plugin was removed. Keep guarding until morning (removing a
+        folder at night is not a way out), then uninstall the service."""
+        if (SHARE / "manifest.json").exists() or ph not in ("dia",) or self.demo:
+            return False
+        log("la carpeta del plugin ya no existe: me desinstalo")
+        unit = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "systemd/user/monban.service"
+        run(["systemctl", "--user", "disable", "monban.service"])
+        unit.unlink(missing_ok=True)
+        self.stopping = True
+        return True
+
+    def tick(self):
+        self.reload_config()
+        if self.demo and not (8 <= real_now().hour < 20):
+            self.demo_end()
+        if self.demo:
+            self.demo_step()
+        t = now()
+        self.apply_due(t)
+        cfg, h = self.cfg, self.h
+        ph, key, c, w = phase_at(cfg, h, t)
+        if int(time.monotonic()) % 60 == 0 and self.orphaned(ph):
+            return
+        rec = night_record(h, key)
+
+        # close books on any past night that ended
+        for k in list(h["nights"].keys()):
+            if k < key and not h["nights"][k].get("evaluated"):
+                evaluate_night(cfg, h, k)
+                self.dirty = True
+
+        # last time the machine was usable (not behind the gate)
+        # (only during the night itself: morning use after wake doesn't count)
+        if ph != "cerrado" and t < w:
+            rec["last_seen"] = iso(t)
+
+        # effects, idempotent every tick. The gray and the warm light stay
+        # through any truce: borrowed time looks gray.
+        # A broken effect must never stop the tick: the gate depends on it.
+        gray = ph in ("gris", "ultimos", "cerrado", "tregua")
+        warm = cfg["corte"]["temperatura_luz"]
+        for effect in (lambda: self.fx.grayscale(gray),
+                       lambda: self.fx.nightlight(None if ph == "dia" else (min(warm, 3000) if ph in ("ultimos", "cerrado", "tregua") else max(warm, 4000))),
+                       lambda: self.drone.start() if ph == "ultimos" else self.drone.stop()):
+            try:
+                effect()
+            except Exception as e:  # noqa: BLE001
+                log("efecto falló:", repr(e))
+
+        # edge-triggered moments (persisted so a restart doesn't repeat them)
+        def once(tag: str) -> bool:
+            if tag in rec["fired"]:
+                return False
+            rec["fired"].append(tag)
+            self.dirty = True
+            return True
+
+        kw = self.vars(t, key, c, w)
+        mins_left = (c - t).total_seconds() / 60
+        if ph == "aviso" and once("aviso"):
+            # the first warning must not slip by: urgent (stays until dismissed) and loud
+            say("門", "escalation.t60", "critical", 0, **kw)
+            play("seal")
+            play("taiko", 2, gap=0.4, delay=0.8)
+            self.deliver_news(kw)
+        if ph == "gris" and once("gris"):
+            say("門", "escalation.t30", ms=9000, **kw)
+            play("taiko", 2)
+        if ph == "ultimos" and once("ultimos"):
+            say("閃", "escalation.t10", "critical", 12000, **kw)
+            play("taiko", 3)
+        if ph == "ultimos" and mins_left <= 1 and once("t1"):
+            say("閃", "escalation.t1", "critical", 60000, **kw)
+        if ph == "cerrado":
+            if once("corte"):
+                rec["cut_at"] = iso(t)      # the shell plays the cut (with its sounds)
+                add_event(h, "corte", night=key)
+            # keep closing windows while the gate is up (except the keep list)
+            n = 0 if self.demo else self.fx.close_windows(cfg["corte"]["no_cerrar"])
+            if n:
+                log("cerré", n, "ventanas")
+
+        if ph != self.last_phase:
+            log("fase", self.last_phase, "→", ph, "corte", c.strftime("%H:%M"))
+            self.last_phase = ph
+            self.dirty = True
+
+        if ph != h.get("running", {}).get("phase"):
+            self.dirty = True
+        h["running"] = {"t": iso(t), "phase": ph, "night": key, "clean_stop": False}
+        self.write_live(t, ph, key, c, w, rec)
+        if not self.demo and (self.dirty or time.monotonic() - self.saved_at > 300):
+            save_history(h)
+            self.saved_at = time.monotonic()
+            self.dirty = False
+
+    def write_live(self, t, ph, key, c, w, rec):
+        nk = self.night_at(t)[1]          # the negotiation's night (by day: tonight)
+        h, cfg = self.h, self.cfg
+        last_key = max((k for k, r in h["nights"].items() if r.get("evaluated")), default=None)
+        last = h["nights"].get(last_key) if last_key else None
+        tu = parse(rec.get("tregua_until"))
+        ps = parse(rec.get("panic_started"))
+        if t >= w:
+            # morning after: talk about tonight, not last night
+            key = (dt.date.fromisoformat(key) + dt.timedelta(days=1)).isoformat()
+            c, w = cutoff(cfg, h, key), wake_time(cfg, key)
+        live = {
+            "t": time.time(),
+            "now": iso(t),
+            "phase": ph,
+            "night": key,
+            "cutoff": iso(c),
+            "cutoffHM": c.strftime("%H:%M"),
+            "targetCutoffHM": target_cutoff(cfg, key).strftime("%H:%M"),
+            "wake": iso(w),
+            "wakeHM": w.strftime("%H:%M"),
+            "secsToCutoff": int((c - t).total_seconds()),
+            "secsToWake": int((w - t).total_seconds()),
+            "treguaLeft": int((tu - t).total_seconds()) if tu and tu > t else 0,
+            "cutAt": iso(parse(rec.get("cut_at")) - DEMO_SHIFT[0]) if rec.get("cut_at") else None,
+            "demo": bool(self.demo),
+            # real epoch of wake: if the daemon dies at night the shell keeps the gate until then
+            "wakeEpoch": (w - DEMO_SHIFT[0]).timestamp(),
+            "panicWaitTotal": self.panic_wait_s(),
+            "panicStarted": rec.get("panic_started"),
+            "panicWaitLeft": max(0, int(self.panic_wait_s() - (t - ps).total_seconds())) if ps else None,
+            "panicCount": rec["panic"],
+            "mode": h["mode"],
+            "strict": h["strict"],
+            "setup": h["setup"],
+            "offsetMin": h["offset_min"],
+            "atTarget": h["at_target"],
+            "toMaintenance": cfg["transicion"]["noches_para_mantenimiento"],
+            "streak": h["streak"],
+            "baselineSleep": h.get("baseline_sleep"),
+            "baselineCutoff": h.get("baseline_cutoff"),
+            "goalCutoffHM": (target_cutoff(cfg, key) - (dt.timedelta(minutes=cfg["horario"]["fin_de_semana_extra_min"]) if is_weekend_night(key) else dt.timedelta(0))).strftime("%H:%M"),
+            "pending": h.get("pending", []),
+            "nego": self.nego,
+            "negoStage": self.stage(t)[0],
+            "negoCap": min(self.stage(t)[1], max(0, weekly_budget(cfg, h) - week_used(h, nk))),
+            "negoAnger": int(h["nights"].get(nk, {}).get("anger", 0)),
+            "negoAttempts": sum(1 for p in h["nights"].get(nk, {}).get("pleas", []) if p.get("kind") in ("llm", "offline")),
+            "negoMax": MAX_PLEAS,
+            "negoLog": [{"text": p["text"], "reply": p["reply"], "minutes": p["minutes"], "verdict": p["verdict"]}
+                        for p in h["nights"].get(nk, {}).get("pleas", [])][-6:],
+            "bestStreak": h.get("best_streak", h["streak"]),
+            "nightsKept": h.get("nights_kept", 0),
+            "name": cfg.get("usuario", {}).get("nombre", ""),
+            "treguaKind": ("panic" if rec.get("panic") else "extension") if tu and tu > t else "",
+            "week": self.week_marks(key),
+            "history": self.history_rows(key),
+            "canEdit": self.can_edit(t) or not h["setup"],
+            "settings": {
+                "dormir": cfg["horario"]["dormir"], "despertar": cfg["horario"]["despertar"],
+                "relajacion": cfg["horario"]["relajacion_min"], "finde": cfg["horario"]["fin_de_semana_extra_min"],
+                "findeDespertar": cfg["horario"]["fin_de_semana_despertar_extra_min"],
+                "tregua": cfg["panico"]["tregua_min"], "paso": cfg["transicion"]["paso_min"],
+            },
+            "budget": weekly_budget(cfg, h),
+            "budgetUsed": week_used(h, key),
+            "debtMin": h["nights"].get(key, {}).get("debt_min", 0),
+            "extensionMin": h["nights"].get(key, {}).get("extension_min", 0),
+            "weekend": is_weekend_night(key),
+            "lastNight": None if not last else {
+                "night": last_key,
+                "complied": last.get("complied"),
+                "lateMin": last.get("late_min"),
+                "cutoff": last.get("final_cutoff"),
+                "lastSeen": last.get("last_seen"),
+                "sleepEst": last.get("sleep_est"),
+                "panic": last.get("panic"),
+                "deserter": last.get("deserter"),
+            },
+        }
+        atomic_write(LIVE_PATH, json.dumps(live, ensure_ascii=False))
+
+    def history_rows(self, key: str, n: int = 14) -> list[dict]:
+        """Last n finished nights for the shell (oldest first)."""
+        rows = []
+        for k, r in sorted(self.h["nights"].items()):
+            if k >= key or not r.get("evaluated"):
+                continue
+            ls = parse(r.get("last_seen"))
+            fc = parse(r.get("final_cutoff"))
+            rows.append({
+                "night": k,
+                "cutoff": fc.strftime("%H:%M") if fc else None,
+                "lastSeen": ls.strftime("%H:%M") if ls else None,
+                "lateMin": r.get("late_min", 0),
+                "complied": r.get("complied"),
+                "panic": bool(r.get("panic")),
+            })
+        return rows[-n:]
+
+    def week_marks(self, key: str) -> list[str]:
+        """Last 7 nights, oldest first: ok | ext | red | none | today."""
+        out = []
+        d = dt.date.fromisoformat(key)
+        for i in range(6, -1, -1):
+            k = (d - dt.timedelta(days=i)).isoformat()
+            r = self.h["nights"].get(k)
+            if i == 0:
+                out.append("today")
+            elif not r or r.get("complied") is None:
+                out.append("none")
+            elif not r.get("complied"):
+                out.append("red")
+            else:
+                out.append("ext" if r.get("extension_min") else "ok")
+        return out
+
+    def stop(self, *_):
+        self.stopping = True
+
+    def run(self):
+        signal.signal(signal.SIGTERM, self.stop)
+        signal.signal(signal.SIGINT, self.stop)
+        log("Monban despierto. Config:", CONFIG_PATH, "DRY" if DRY else "")
+        next_tick = 0.0
+        while not self.stopping:
+            if time.monotonic() >= next_tick:
+                try:
+                    self.tick()
+                except Exception as e:  # noqa: BLE001 — never die on a bad tick
+                    log("tick error:", repr(e))
+                next_tick = time.monotonic() + 1.0
+            try:
+                self.finish_pleas()
+            except Exception as e:  # noqa: BLE001
+                log("plea error:", repr(e))
+            try:
+                data = self.sock.recv(4096)
+                self.handle(data.decode(errors="replace").strip())
+            except socket.timeout:
+                pass
+            except Exception as e:  # noqa: BLE001
+                log("cmd error:", repr(e))
+        if self.demo:
+            self.demo_end()
+        # A stop during the gate counts as desertion unless the system itself is going down.
+        sysstate = run(["systemctl", "is-system-running"]).strip()
+        shutting = "true" in run(["busctl", "get-property", "org.freedesktop.login1", "/org/freedesktop/login1",
+                                  "org.freedesktop.login1.Manager", "PreparingForShutdown"])
+        clean = sysstate == "stopping" or shutting or self.last_phase != "cerrado"
+        self.h.setdefault("running", {})["clean_stop"] = clean
+        if not clean:
+            key = night_key(now())
+            night_record(self.h, key)["deserter"] = True
+            add_event(self.h, "desercion", night=key)
+        self.drone.stop()
+        self.fx.grayscale(False)
+        self.fx.nightlight(None)
+        save_history(self.h)
+        try:
+            LIVE_PATH.unlink()
+        except FileNotFoundError:
+            pass
+        log("Monban duerme.")
+
+
+if __name__ == "__main__":
+    if not (_XRD or os.environ.get("MONBAN_RUN_DIR")):
+        sys.exit("monban: XDG_RUNTIME_DIR is not set; refusing to use a shared /tmp path")
+    Daemon().run()

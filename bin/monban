@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Monban control CLI. Talks to the daemon over a unix datagram socket.
+set -euo pipefail
+RUN="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/monban"
+send() { python3 -c 'import socket,sys; s=socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM); s.sendto(" ".join(sys.argv[2:]).encode(), sys.argv[1])' "$RUN/ctl.sock" "$@"; }
+alive() { [[ -S "$RUN/ctl.sock" ]] && systemctl --user is-active -q monban.service; }
+
+case "${1:-status}" in
+  status)
+    if [[ -f "$RUN/state.json" ]]; then
+      jq -r '"fase: \(.phase)   corte: \(.cutoffHM) (meta \(.targetCutoffHM))   despertar: \(.wakeHM)",
+             "modo: \(.mode)\(if .strict then " (estricto)" else "" end)   adelanto pendiente: \(.offsetMin) min   racha: \(.streak)",
+             "extensiones esta semana: \(.budgetUsed)/\(.budget) min   deuda hoy: \(.debtMin) min"' "$RUN/state.json"
+    else
+      echo "Monban está dormido (servicio apagado)."
+    fi ;;
+  setup)
+    hora="${2:-}"
+    if [[ -z "$hora" ]]; then
+      read -rp "¿A qué hora te quieres dormir HOY? (punto de partida, HH:MM, ej. 01:30): " hora
+    fi
+    [[ "$hora" =~ ^[0-2]?[0-9]:[0-5][0-9]$ ]] || { echo "Formato HH:MM."; exit 1; }
+    alive || { echo "Primero: monban enable"; exit 1; }
+    send setup "$hora"; sleep 1.5; "$0" status ;;
+  demo) alive && send demo ;;
+  demo-end) alive && send demo-end ;;
+  panic|panico)
+    alive || { echo "Monban no está corriendo."; exit 1; }
+    frase="Me rindo esta noche y acepto las consecuencias"
+    echo "Escribe exactamente:"; echo "  $frase"
+    read -rp "> " escrito
+    [[ "$escrito" == "$frase" ]] || { echo "Incorrecto."; exit 1; }
+    send panic-start
+    echo "Ahora espera 5 minutos sin hacer nada. (Ctrl+C para arrepentirte)"
+    trap 'send panic-cancel; echo; echo "Sabia decisión."; exit 0' INT
+    for ((i=300; i>0; i--)); do printf "\r  %d:%02d " $((i/60)) $((i%60)); sleep 1; done
+    send panic-confirm; echo; echo "Tregua concedida. Tu racha murió." ;;
+  start|stop|restart) systemctl --user "$1" monban.service ;;
+  enable)  systemctl --user enable --now monban.service ;;
+  disable) systemctl --user disable --now monban.service ;;
+  logs)    journalctl --user -u monban.service -n "${2:-50}" --no-pager ;;
+  config)  "${EDITOR:-nvim}" "$HOME/.config/monban/config.toml" ;;
+  *) echo "uso: monban {status|setup [HH:MM]|demo|panic|config|start|stop|restart|enable|disable|logs [n]}"; exit 1 ;;
+esac

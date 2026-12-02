@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "elpablazo.monban",
+  "name": "Monban",
+  "version": "1.0.0",
+  "author": "elpablazo",
+  "license": "MIT",
+  "description": "門番 Monban — a samurai gatekeeper for your nights. Walks your bedtime earlier night by night, then locks the screen until morning. Negotiate if you dare.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Monban",
+    "description": "Countdown to the gate closing, and last night's verdict.",
+    "category": "Status",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

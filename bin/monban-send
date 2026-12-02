@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+# Send one command to the Monban daemon socket (used by the shell plugin).
+import os, socket, sys
+rd = os.environ.get("XDG_RUNTIME_DIR")
+if not rd:
+    sys.exit("monban-send: XDG_RUNTIME_DIR is not set")
+p = os.path.join(rd, "monban", "ctl.sock")
+s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+s.sendto(" ".join(sys.argv[1:]).encode(), p)
