@@ -49,6 +49,9 @@ Panel {
     return ["門", "", null]
   }
 
+  // the bar's open-panel mark goes under the glyph, not under glyph + countdown + gap
+  readonly property Item openPanelIndicatorItem: button
+
   // CJK glyphs are wider than an icon slot: keep a gap to the next widget
   implicitWidth: countLabel.width + button.implicitWidth + Style.space(10)
   implicitHeight: button.implicitHeight
@@ -232,7 +235,8 @@ Panel {
     Item {
       id: cluster
       anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-      width: stp.btnW * 2 + stp.valW; height: minusB.implicitHeight
+      // by night only the value is left: give the name the room the buttons had
+      width: root.editable ? stp.btnW * 2 + stp.valW : stp.valW; height: minusB.implicitHeight
       PButton {
         id: minusB
         x: 0; width: stp.btnW
@@ -243,7 +247,7 @@ Panel {
         enabled: root.editable && stp.minusFn !== null; onClicked: stp.minusFn()
       }
       PlainText {
-        x: stp.btnW; width: stp.valW; anchors.verticalCenter: parent.verticalCenter
+        x: root.editable ? stp.btnW : 0; width: stp.valW; anchors.verticalCenter: parent.verticalCenter
         horizontalAlignment: Text.AlignHCenter
         text: stp.shown; font.pixelSize: Style.font.body * 1.2
       }
