@@ -33,7 +33,7 @@
  "ob.seal.rules": "You can change your rules later from 門 in the bar:\n· Make them stricter, and it applies right away.\n· Make them looser, and it applies the next day.\n· From 20:00 to 08:00 nothing changes.\nThat way your rested self decides, not your 1 a.m. self.",
  "ob.seal.hold": "HOLD ENTER TO SEAL THE CONTRACT",
  "ob.seal.busy": "Sealing…",
- "ob.seal.failed": "I couldn't install myself. Check that python3 is installed and try again.",
+ "ob.seal.failed": "I couldn't finish installing: {detail}. Try again; if it keeps failing, report this message.",
  "ob.done.title": "SEALED",
  "ob.done.body": "I'm in the bar now: 門.\n· Click 門 to see your schedule, change your rules or negotiate.\n· Try the demo (by day) to see what awaits you at night, with no consequences.\n\nI'll warn you an hour before. See you tonight, {name}.",
  "ob.notNow": "Not now",
@@ -124,7 +124,7 @@
  "panic.waitHint": "Esc  I take it back · the streak ({streak}) still lives",
  "ob.intro.subtitle": "An Omarchy plugin that helps you sleep on time: it locks your computer at night and, night by night, walks you to an earlier bedtime.",
  "ob.start.limits": "Between 18:00 and 06:00, and at least an hour before you wake.  ← →  or  − +  change it by 15 min.",
- "ob.ai.titles": "Send the AI the names of your windows (recommended)",
+ "ob.ai.titles": "Let the AI see the names of your windows (recommended)",
  "ob.seal.late": "It's already late: tonight I lock at {time} (in one hour). Save what you are working on.",
  "unit.min": "{n} min",
  "unit.h": "{h} h",
@@ -161,7 +161,7 @@
  "bar.key.saved": "Key saved. I now use OpenRouter; testing it.",
  "bar.key.failed": "I couldn't save the key. Try again.",
  "bar.titles": "Send the AI the names of your windows",
- "bar.titles.desc": "Only when you negotiate. Private or incognito windows are never sent.",
+ "bar.titles.desc": "Only when you negotiate. It keeps you from lying about what you're doing. Private or incognito windows are never sent.",
  "bar.name.label": "What I call you",
  "bar.name.saved": "Saved.",
  "bar.uninstall": "Uninstall Monban",
@@ -171,5 +171,7 @@
  "bar.uninstall.nightNote": "You can't uninstall at night. Come back between 08:00 and 20:00.",
  "bar.uninstall.done": "Done. Monban no longer guards this computer. Your history is kept.",
  "bar.uninstall.night": "No. Uninstalling is only allowed by day, between 08:00 and 20:00.",
- "bar.uninstall.failed": "I couldn't uninstall. Try again later."
+ "bar.uninstall.failed": "I couldn't uninstall. Try again later.",
+ "ob.ai.titlesOn": "On: if you say \"it's for work\" while a game or a series is open, I'll notice and give you nothing. In exchange, the names of your windows (for example a tab or document title) are sent to the AI you chose each time you negotiate. Private windows never are.",
+ "ob.ai.titlesOff": "Off: the AI only reads what you type. Nothing from your screen leaves your computer, but I'll be easier to fool. You can change it later from 門."
 }

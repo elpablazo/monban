@@ -16,6 +16,11 @@ RUNTIME="${XDG_DATA_HOME:-$HOME/.local/share}/monban/runtime"
 ID="$(jq -r .id "$HERE/manifest.json")"
 RUN="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/monban"
 
+# one setup at a time (a double click must not run two copies over each other)
+mkdir -p "$RUN"
+exec 9>"$RUN.setup.lock"
+flock -w 30 9 || { echo "monban-setup: another setup is running" >&2; exit 3; }
+
 declare -A v=([name]="" [start]="" [sleep]="00:00" [wake]="08:00" [relax]=45 [weekend]=120 [weekend_wake]=60 [step]=20 [ai]=ninguno [titles]=on)
 for kv in "$@"; do v["${kv%%=*}"]="${kv#*=}"; done
 

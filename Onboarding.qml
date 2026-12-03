@@ -120,16 +120,26 @@ Item {
   // ---------------------------------------------------------------- sealing
   Process {
     id: setup
+    stderr: StdioCollector { id: setupErr }
     onExited: function(code) {
       ob.busy = false
       if (code === 0) {
+        ob.sealed = true
+        ob.error = ""
         ob.play("seal"); ob.vo("ok")
         if (ob.service) ob.service.shake(14)
         ob.page = ob.pages.indexOf("done")
-      } else { ob.error = lines.t("ob.seal.failed"); ob.vo("growl") }
+      } else {
+        // say what actually went wrong (last line of the script's error output)
+        var lastLine = String(setupErr.text || "").trim().split("\n").pop()
+        ob.error = lines.t("ob.seal.failed", { detail: lastLine || ("code " + code) })
+        ob.vo("growl")
+      }
     }
   }
+  property bool sealed: false
   function sealIt() {
+    if (busy || sealed) return          // one contract, one run (Enter and the button can both fire)
     busy = true
     // the key travels in the environment of the setup script, which writes it 0600
     setup.environment = ob.ai === "openrouter" ? ({ "MONBAN_OPENROUTER_KEY": ob.orKey.trim() }) : ({})
@@ -316,6 +326,14 @@ Item {
           label: (ob.sendTitles ? "■  " : "□  ") + lines.t("ob.ai.titles")
           selected: ob.sendTitles
           onPick: ob.sendTitles = !ob.sendTitles
+        }
+        // what that choice actually means
+        Text {
+          visible: ob.ai !== "ninguno"
+          width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+          text: lines.t(ob.sendTitles ? "ob.ai.titlesOn" : "ob.ai.titlesOff")
+          font.family: ob.mono; font.pixelSize: Style.font.body * 0.95
+          color: Qt.rgba(ob.fg.r, ob.fg.g, ob.fg.b, 0.75); lineHeight: 1.25
         }
       }
 

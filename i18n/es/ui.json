@@ -33,7 +33,7 @@
  "ob.seal.rules": "Después puedes cambiar tus reglas desde 門 en la barra:\n· Si las haces más estrictas, se aplican al momento.\n· Si las haces más flexibles, se aplican al día siguiente.\n· De 20:00 a 08:00 no se cambia nada.\nAsí decide tu yo descansado, no tu yo de la 1 a. m.",
  "ob.seal.hold": "MANTÉN ENTER PARA SELLAR EL CONTRATO",
  "ob.seal.busy": "Sellando…",
- "ob.seal.failed": "No pude instalarme. Revisa que tengas python3 instalado y vuelve a intentar.",
+ "ob.seal.failed": "No pude terminar de instalarme: {detail}. Vuelve a intentarlo; si sigue fallando, reporta este mensaje.",
  "ob.done.title": "SELLADO",
  "ob.done.body": "Ya estoy en la barra: 門.\n· Haz clic en 門 para ver tu horario, cambiar tus reglas o negociar.\n· Prueba la demo (de día) para ver lo que te espera en la noche, sin consecuencias.\n\nTe aviso una hora antes. Nos vemos esta noche, {name}.",
  "ob.notNow": "Ahora no",
@@ -124,7 +124,7 @@
  "panic.waitHint": "Esc  me arrepiento · la racha ({streak}) sigue viva",
  "ob.intro.subtitle": "Un plugin para Omarchy que te ayuda a dormir a tu hora: bloquea tu computadora por la noche y te va llevando, noche a noche, a acostarte más temprano.",
  "ob.start.limits": "Entre las 18:00 y las 06:00, y al menos una hora antes de despertar.  ← →  o  − +  cambian 15 min.",
- "ob.ai.titles": "Enviar a la IA los nombres de tus ventanas (recomendado)",
+ "ob.ai.titles": "Dejar que la IA vea los nombres de tus ventanas (recomendado)",
  "ob.seal.late": "Ya es tarde: hoy cierro a las {time} (en una hora). Guarda lo que estés haciendo.",
  "unit.min": "{n} min",
  "unit.h": "{h} h",
@@ -161,7 +161,7 @@
  "bar.key.saved": "Llave guardada. Ahora uso OpenRouter; la estoy probando.",
  "bar.key.failed": "No pude guardar la llave. Intenta de nuevo.",
  "bar.titles": "Enviar a la IA los nombres de tus ventanas",
- "bar.titles.desc": "Solo al negociar. Las ventanas privadas o de incógnito nunca se envían.",
+ "bar.titles.desc": "Solo cuando negocias. Sirve para que no puedas mentir sobre lo que estás haciendo. Las ventanas privadas o de incógnito nunca se envían.",
  "bar.name.label": "Cómo te llamo",
  "bar.name.saved": "Guardado.",
  "bar.uninstall": "Desinstalar Monban",
@@ -171,5 +171,7 @@
  "bar.uninstall.nightNote": "De noche no se puede desinstalar. Vuelve entre las 08:00 y las 20:00.",
  "bar.uninstall.done": "Listo. Monban ya no vigila esta computadora. Tu historial queda guardado.",
  "bar.uninstall.night": "No. Solo se desinstala de día, entre las 08:00 y las 20:00.",
- "bar.uninstall.failed": "No pude desinstalar. Intenta de nuevo más tarde."
+ "bar.uninstall.failed": "No pude desinstalar. Intenta de nuevo más tarde.",
+ "ob.ai.titlesOn": "Activado: si dices «es del trabajo» pero tienes un juego o una serie abierta, me doy cuenta y no te doy minutos. A cambio, los nombres de tus ventanas (por ejemplo, el título de una pestaña o de un documento) se envían a la IA que elegiste cada vez que negocias. Las ventanas privadas nunca.",
+ "ob.ai.titlesOff": "Desactivado: la IA solo lee lo que escribes. Nada de tu pantalla sale de tu computadora, pero será más fácil engañarme. Lo puedes cambiar después desde 門."
 }
