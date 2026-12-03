@@ -151,6 +151,14 @@ class Commands(unittest.TestCase):
             del os.environ["MONBAN_NOW"]
 
 
+class JudgeLanguage(unittest.TestCase):
+    def test_reply_language_is_named_in_english(self):
+        self.assertIn("in English", M.system_prompt("Ana", "en"))
+        if (M.Path("/usr/share/omarchy/default/i18n/locales.json")).exists():
+            self.assertIn("Japanese", M.system_prompt("Ana", "ja"))
+        self.assertNotIn("código", M.system_prompt("Ana", "en").split("LANGUAGE:")[1])
+
+
 class PluginRev(unittest.TestCase):
     def test_reads_loose_and_packed_refs_and_runtime_copy(self):
         import tempfile

@@ -835,10 +835,25 @@ def ai_backend(cfg: dict) -> str:
     return want if want in ("agente", "openrouter", "ninguno") else "ninguno"
 
 
+def language_name(code: str) -> str:
+    """'ja' → 'Japanese (日本語)', from Omarchy's own list of languages."""
+    try:
+        f = Path(os.environ.get("OMARCHY_PATH", "/usr/share/omarchy")) / "default/i18n/locales.json"
+        info = json.loads(f.read_text()).get(code) or {}
+    except (OSError, ValueError):
+        info = {}
+    eng, native = info.get("englishName"), info.get("name")
+    if eng:
+        return eng if not native or native == eng else "%s (%s)" % (eng, native)
+    return {"es": "Spanish (Español)", "en": "English"}.get(code, code)
+
+
 def system_prompt(name: str, lang: str) -> str:
     base = PROMPT_FILE.read_text().replace("{name}", name or "the user")
-    return base + ("\n\nIdioma: escribe `reply` en el idioma del usuario (código %s). "
-                   "Los campos del JSON no se traducen." % lang)
+    # the persona is written in Spanish: say the reply language by name, in English,
+    # or a bare code like "en" reads as the Spanish word for "in"
+    return base + ("\n\nLANGUAGE: write `reply` in %s, always, whatever language the plea, the "
+                   "context or these instructions are written in. JSON keys and enum values stay as they are." % language_name(lang))
 
 
 def user_turn(payload: dict) -> str:
