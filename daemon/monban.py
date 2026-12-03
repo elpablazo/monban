@@ -599,8 +599,14 @@ class Effects:
         return n
 
 
+def notify_argv(title: str, body: str, urgency="normal", ms: int = 9000) -> list[str]:
+    icon = SHARE / "assets/icon.png"
+    return ["notify-send", "-a", "Monban", "-u", urgency, "-t", str(ms)] \
+        + (["-i", str(icon)] if icon.exists() else []) + ["--", title, body]
+
+
 def notify(title: str, body: str, urgency="normal", ms: int = 9000):
-    run(["notify-send", "-a", "Monban", "-u", urgency, "-t", str(ms), title, body])
+    run(notify_argv(title, body, urgency, ms))
 
 
 def sound_file(name: str) -> Path | None:
@@ -1017,8 +1023,8 @@ class Daemon:
             else:
                 title, body = "Monban", str(v)
             gold = path.startswith("streak.") and path != "streak.broken"
-            cmd = ["sh", "-c", 'sleep "$0"; notify-send -a Monban -t 12000 "$1" "$2"', str(delay),
-                   ("門 " if not gold else "開 ") + title, body]
+            cmd = ["sh", "-c", 'sleep "$0"; shift; exec "$@"', str(delay), "_"] \
+                + notify_argv(("門 " if not gold else "開 ") + title, body, ms=12000)
             if not DRY:
                 subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             delay += 5
