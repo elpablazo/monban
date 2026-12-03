@@ -104,7 +104,7 @@ Item {
     textFormat: Text.PlainText
     text: lines.t("demo.badge")
     width: Math.min(implicitWidth, parent.width * 0.9); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
-    font.family: root.mono; font.pixelSize: Style.font.body; font.letterSpacing: 2; color: root.accent
+    font.family: root.mono; font.pixelSize: Style.font.body; font.letterSpacing: root.trackLS(text, 2); color: root.accent
     z: 100
   }
   // What the gate shows. If the daemon died behind a closed gate (lockedStale)
@@ -166,6 +166,8 @@ Item {
   // script, where any gap breaks the joins).
   function spaceable(s) { return /^[\u0000-\u02FF\u0370-\u03FF\u0400-\u052F\u1E00-\u1FFF\u2000-\u2BFF\u3000-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]*$/.test(String(s)) }
   function spaced(s) { s = String(s); return root.spaceable(s) ? Array.from(s).join(" ") : s }
+  // tracking for a title: none for scripts it breaks apart (Arabic joining, Indic and Thai clusters)
+  function trackLS(s, ls) { return /[\u0600-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\u0900-\u0DFF\u0E00-\u0EFF]/.test(String(s)) ? 0 : ls }
   function wideLS(s) { s = String(s); return root.spaceable(s) || /[\u0600-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(s) ? 0 : Style.space(3) }
 
   // Typewriter text: set `full`, it writes itself.
@@ -848,7 +850,7 @@ Item {
           textFormat: Text.PlainText
           text: lines.t("gate.lost")
           font.family: root.serif; font.weight: Font.Black
-          font.pixelSize: surface.height * 0.13; font.letterSpacing: surface.height * 0.13 * 0.12
+          font.pixelSize: surface.height * 0.13; font.letterSpacing: root.trackLS(text, surface.height * 0.13 * 0.12)
           color: root.vermilion
         }
         Text {
@@ -921,7 +923,7 @@ Item {
             textFormat: Text.PlainText
             text: lines.t("gate.lost")
             font.family: root.serif; font.weight: Font.Black
-            font.pixelSize: lockScreen.height * 0.06; font.letterSpacing: lockScreen.height * 0.06 * 0.12
+            font.pixelSize: lockScreen.height * 0.06; font.letterSpacing: root.trackLS(text, lockScreen.height * 0.06 * 0.12)
             color: root.vermilion
           }
           AsciiArt {
@@ -1105,7 +1107,7 @@ Item {
           textFormat: Text.PlainText
           text: lines.t("panic.title")
           font.family: root.serif; font.weight: Font.Black
-          font.pixelSize: parent.height * 0.1; font.letterSpacing: parent.height * 0.012
+          font.pixelSize: parent.height * 0.1; font.letterSpacing: root.trackLS(text, parent.height * 0.012)
           color: root.vermilion
         }
         AsciiArt {
@@ -1154,7 +1156,7 @@ Item {
               width: parent.width; wrapMode: Text.WordWrap
               textFormat: Text.PlainText
               text: lines.t("panic.road.title")
-              font.family: root.mono; font.pixelSize: Style.font.body; font.letterSpacing: 3; color: root.muted
+              font.family: root.mono; font.pixelSize: Style.font.body; font.letterSpacing: root.trackLS(text, 3); color: root.muted
             }
             Item {
               width: parent.width; height: Style.space(30)
@@ -1187,7 +1189,7 @@ Item {
               width: parent.width; wrapMode: Text.WordWrap
               textFormat: Text.PlainText
               text: lines.t("panic.streak.title")
-              font.family: root.mono; font.pixelSize: Style.font.body; font.letterSpacing: 3; color: root.muted
+              font.family: root.mono; font.pixelSize: Style.font.body; font.letterSpacing: root.trackLS(text, 3); color: root.muted
             }
             Flow {
               width: parent.width
@@ -1221,7 +1223,7 @@ Item {
               width: parent.width; wrapMode: Text.WordWrap
               textFormat: Text.PlainText
               text: lines.t("panic.nights.title")
-              font.family: root.mono; font.pixelSize: Style.font.body; font.letterSpacing: 3; color: root.muted
+              font.family: root.mono; font.pixelSize: Style.font.body; font.letterSpacing: root.trackLS(text, 3); color: root.muted
             }
             Repeater {
               model: (st.d.history || []).slice(-7)

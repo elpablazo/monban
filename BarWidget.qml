@@ -125,6 +125,7 @@ Panel {
     flavorText = f
   }
   Connections { target: lines; function onDataChanged() { root.computeFlavor() } }
+  Connections { target: st; function onAliveChanged() { if (st.alive) root.computeFlavor() } }
   Timer { interval: 600000; repeat: true; running: true; triggeredOnStart: true; onTriggered: root.computeFlavor() }
 
   // the countdown, drawn by us (the button's own label doesn't reserve its width)
@@ -392,12 +393,15 @@ Panel {
   }
 
   property string nameMsg: ""
+  // the guard keeps only letters, digits, marks and " ._-'": show what it really saved
+  Timer { id: nameEcho; interval: 1500; onTriggered: if (!nameField.activeFocus) nameField.text = st.d.name || "" }
   // an empty field forgets the name (the daemon takes a bare ["name"])
   function saveName() {
     if (!st.alive) return
     var n = nameField.text.trim()
     st.cmd(["name"].concat(n === "" ? [] : n.split(/\s+/)))
     root.nameMsg = lines.t("bar.name.saved")
+    nameEcho.restart()
     keys.forceActiveFocus()
   }
   onOpenedChanged: if (opened) { root.keyMsg = ""; root.nameMsg = ""; root.uninstallMsg = ""; root.uninstallArmed = false; root.cursor = null; nameField.text = st.d.name || "" }
