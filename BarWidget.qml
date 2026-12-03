@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import QtQuick.Controls
 import Quickshell.Io
 import qs.Ui as Kit
@@ -136,7 +137,7 @@ Panel {
     text: root.look[1]
     font.family: root.bar && root.bar.fontFamily ? root.bar.fontFamily : Style.font.family
     font.pixelSize: Style.font.body
-    color: root.look[2] !== null ? root.look[2] : (Color.bar ? Color.bar.text : Color.foreground)
+    color: root.look[2] !== null ? root.look[2] : (Commons.Color.bar ? Commons.Color.bar.text : Commons.Color.foreground)
     MouseArea { anchors.fill: parent; onClicked: root.clickMain() }
   }
 
@@ -165,15 +166,15 @@ Panel {
       text: root.look[0]
       font.family: "Noto Sans CJK JP"      // noto-fonts-cjk ships with Omarchy
       font.pixelSize: Math.round(Style.bar.iconSize * 1.12)
-      color: root.look[2] !== null ? root.look[2] : (root.bar ? root.bar.barForeground : Color.foreground)
+      color: root.look[2] !== null ? root.look[2] : (root.bar ? root.bar.barForeground : Commons.Color.foreground)
       scale: button.pressScale
       renderType: Text.NativeRendering
     }
   }
 
   // ------------------------------------------------------------ settings panel
-  readonly property color pfg: Color.popups.text
-  readonly property color pbg: Color.popups.background
+  readonly property color pfg: Commons.Color.popups.text
+  readonly property color pbg: Commons.Color.popups.background
   // secondary text, opaque and readable: 70% of the way from the card to the text
   readonly property color pmuted: Qt.rgba(pbg.r * 0.3 + pfg.r * 0.7, pbg.g * 0.3 + pfg.g * 0.7, pbg.b * 0.3 + pfg.b * 0.7, 1)
   readonly property real noteSize: Style.font.body * 0.95

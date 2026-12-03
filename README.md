@@ -142,7 +142,7 @@ Everything ships with Omarchy 4.5+:
 
 ## Honest limits
 
-Monban is a commitment device, not a prison. It closes the easy doors: no settings at night, no editing files to loosen rules, no deleting or disabling the plugin, no "reinstall to reset", one surrender per night. Anyone with a terminal, `sudo`, a TTY (Ctrl+Alt+F3) or another computer can still get around it. That's by design: your daytime self decides, and your 1 a.m. self has to work hard to cheat.
+Monban is a commitment device, not a prison. It closes the easy doors: no settings at night, no editing files to loosen rules, no deleting or disabling the plugin, no "reinstall to reset", one surrender per night. Anyone with a terminal, administrator rights, a TTY (Ctrl+Alt+F3) or another computer can still get around it. That's by design: your daytime self decides, and your 1 a.m. self has to work hard to cheat.
 
 ## Uninstall
 
