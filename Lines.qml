@@ -22,6 +22,10 @@ Item {
     return "en"
   }
   readonly property string path: root.dir + root.code + "/lines.json"
+  // dates and day names in the interface language, not the system's
+  readonly property var locale: Qt.locale(root.code.replace("-", "_"))
+  function date(d, fmt) { return d.toLocaleDateString(root.locale, fmt) }
+  function dateTime(d, fmt) { return d.toLocaleString(root.locale, fmt) }
 
   FileView { id: langFile; path: root.configHome + "/omarchy/language"; blockLoading: true; printErrors: false; watchChanges: true; onFileChanged: reload() }
   FileView { id: indexFile; path: root.dir + "index.json"; blockLoading: true; printErrors: false

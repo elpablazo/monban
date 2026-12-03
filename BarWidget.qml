@@ -118,7 +118,7 @@ Panel {
     var f = ""
     if (ln && ln.complied === false) f = lines.pick("tooltip.flavor.after_red", { streak: d.streak })
     else if (d.debtMin) f = lines.pick("tooltip.flavor.debt_today", { debt: d.debtMin })
-    else if (d.weekend) f = lines.pick("tooltip.flavor.weekend", { weekday: Qt.formatDate(new Date(), "dddd") })
+    else if (d.weekend) f = lines.pick("tooltip.flavor.weekend", { weekday: lines.date(new Date(), "dddd") })
     else if (ln && ln.complied) f = lines.pick("tooltip.flavor.after_compliant", { streak: d.streak })
     else if (ln) f = lines.pick("tooltip.flavor.after_unknown", {})
     flavorText = f
@@ -572,7 +572,7 @@ Panel {
                   anchors.verticalCenter: parent.verticalCenter
                   wrapMode: Text.WordWrap
                   text: lines.t("bar.pendingItem", { label: root.labels[modelData.name] || modelData.name, value: root.fmtVal(modelData.name, modelData.value),
-                                                     date: Qt.formatDate(new Date(modelData.applyOn + "T12:00:00"), "d MMM") })
+                                                     date: lines.date(new Date(modelData.applyOn + "T12:00:00"), Locale.ShortFormat) })
                   font.pixelSize: root.noteSize
                 }
                 PButton {

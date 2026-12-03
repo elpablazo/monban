@@ -869,7 +869,7 @@ Item {
         Text {
           anchors.right: parent.right; anchors.rightMargin: Style.space(32); y: Style.space(24)
           textFormat: Text.PlainText
-          text: { st.nowSec; return Qt.formatDateTime(new Date(), "ddd dd · HH:mm") }
+          text: { st.nowSec; return lines.dateTime(new Date(), "ddd dd · HH:mm") }
           font.family: root.mono; font.pixelSize: Style.font.body * 1.2; color: root.muted
         }
 
@@ -1186,7 +1186,7 @@ Item {
                 width: parent.width; elide: Text.ElideRight
                 textFormat: Text.PlainText
                 readonly property var n: modelData
-                readonly property string day: Qt.formatDate(new Date(n.night + "T12:00:00"), "ddd dd")
+                readonly property string day: lines.date(new Date(n.night + "T12:00:00"), "ddd dd")
                 text: lines.t("panic.nights.row", { day: day, cutoff: n.cutoff || "—", seen: n.lastSeen || "—",
                       status: n.complied === null ? lines.t("panic.nights.none") : n.panic ? "✕ " + lines.t("panic.nights.broken") : n.complied ? "✓" : "✕ " + lines.t("panic.nights.late", { min: n.lateMin }) })
                 font.family: root.mono; font.pixelSize: Style.font.body
