@@ -156,7 +156,6 @@ Panel {
     // reserve real room for the countdown so it never overlaps the neighbour
     slotSize: Style.bar.statusSlot
     active: root.look[2] !== null
-    activeColor: root.look[2] !== null ? root.look[2] : Color.foreground
     dimmed: st.alive && root.phase === "dia" && !root.panicking
     tooltipText: root.opened ? "" : root.tooltip()
     // every way in goes through clickMain: not running yet → the first-run questions
