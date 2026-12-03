@@ -135,6 +135,26 @@ def hm(s: str) -> tuple[int, int]:
     return h, m
 
 
+def plugin_rev(d: Path) -> str:
+    """The commit a plugin folder holds (omarchy installs plugins as git clones); the runtime copy keeps it in .rev."""
+    try:
+        if (d / ".rev").is_file():
+            return (d / ".rev").read_text().strip()
+        head = (d / ".git/HEAD").read_text().strip()
+        if not head.startswith("ref: "):
+            return head
+        ref = head[5:]
+        f = d / ".git" / ref
+        if f.is_file():
+            return f.read_text().strip()
+        for line in (d / ".git/packed-refs").read_text().splitlines():
+            if line.endswith(" " + ref):
+                return line.split()[0]
+    except OSError:
+        pass
+    return ""
+
+
 def iso(t: dt.datetime | None) -> str | None:
     return t.isoformat(timespec="seconds") if t else None
 
@@ -1598,13 +1618,15 @@ class Daemon:
             if getattr(self, "update_failed", None) == (PLUGIN_DIR / "daemon/monban.py").read_bytes():
                 return False      # this exact broken version was already refused
             newer = (PLUGIN_DIR / "daemon/monban.py").read_bytes() != (SHARE / "daemon/monban.py").read_bytes() \
-                or (PLUGIN_DIR / "manifest.json").read_bytes() != (SHARE / "manifest.json").read_bytes()
+                or (PLUGIN_DIR / "manifest.json").read_bytes() != (SHARE / "manifest.json").read_bytes() \
+                or plugin_rev(PLUGIN_DIR) != plugin_rev(SHARE)      # panel or translations only
         except OSError:
             return False
         if newer and (PLUGIN_DIR / "daemon/monban.py").exists():
             tmp = SHARE.with_name(SHARE.name + ".new")
             shutil.rmtree(tmp, ignore_errors=True)
             shutil.copytree(PLUGIN_DIR, tmp, ignore=shutil.ignore_patterns(".git", "dev", "__pycache__"))
+            (tmp / ".rev").write_text(plugin_rev(PLUGIN_DIR))
             # never swap in a copy that can't even start: compile it and read its manifest first
             check = subprocess.run([sys.executable, "-I", "-c", "import json,sys,py_compile;py_compile.compile(sys.argv[1],doraise=True);"
                                     "json.load(open(sys.argv[2]))", str(tmp / "daemon/monban.py"), str(tmp / "manifest.json")],
@@ -1621,6 +1643,9 @@ class Daemon:
             os.replace(SHARE, old)
             os.replace(tmp, SHARE)
             shutil.rmtree(old, ignore_errors=True)
+            # the shell keeps the old panel in memory: reload it so old code never meets new texts
+            run(["omarchy-shell", "shell", "setPluginEnabled", PLUGIN_ID, "false"])
+            run(["omarchy-shell", "shell", "setPluginEnabled", PLUGIN_ID, "true"])
             self.stopping = True
             return True
         return False

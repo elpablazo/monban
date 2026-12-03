@@ -151,6 +151,22 @@ class Commands(unittest.TestCase):
             del os.environ["MONBAN_NOW"]
 
 
+class PluginRev(unittest.TestCase):
+    def test_reads_loose_and_packed_refs_and_runtime_copy(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            d = M.Path(tmp)
+            (d / ".git/refs/heads").mkdir(parents=True)
+            (d / ".git/HEAD").write_text("ref: refs/heads/main\n")
+            self.assertEqual(M.plugin_rev(d), "")
+            (d / ".git/packed-refs").write_text("# pack\nabc123 refs/heads/main\n")
+            self.assertEqual(M.plugin_rev(d), "abc123")
+            (d / ".git/refs/heads/main").write_text("def456\n")
+            self.assertEqual(M.plugin_rev(d), "def456")
+            (d / ".rev").write_text("fff\n")
+            self.assertEqual(M.plugin_rev(d), "fff")
+
+
 class Shader(unittest.TestCase):
     def test_reads_only_a_real_user_shader(self):
         self.assertEqual(M.user_shader_from("str: \nset: true"), "")

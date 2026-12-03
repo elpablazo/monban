@@ -95,6 +95,7 @@ mkdir -p "$(dirname "$RUNTIME")"
 rm -rf "$RUNTIME.new"
 cp -a "$HERE/." "$RUNTIME.new"
 rm -rf "$RUNTIME.new/.git" "$RUNTIME.new/dev"
+git -C "$HERE" rev-parse HEAD > "$RUNTIME.new/.rev" 2>/dev/null || rm -f "$RUNTIME.new/.rev"
 rm -rf "$RUNTIME.old"; [[ -d $RUNTIME ]] && mv "$RUNTIME" "$RUNTIME.old"
 mv "$RUNTIME.new" "$RUNTIME"; rm -rf "$RUNTIME.old"
 
