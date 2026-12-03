@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · se aplica el {date}",
  "bar.cancel": "Cancelar",
  "bar.demo.end": "Terminar la demo",
- "bar.demo.start": "Probar la demo (solo de día, sin consecuencias)",
  "demo.badge": "DEMO  ·  nada de esto cuenta  ·  Ctrl+Q para salir",
  "nego.anger.calm": "en calma",
  "nego.anger.annoyed": "molesto",
@@ -188,5 +187,7 @@
  "ob.keys.first": "Enter  siguiente     Tab / flechas  moverse     Espacio  elegir     Esc  ahora no",
  "panic.tabEnglish": "Tab: escribir la frase en inglés",
  "panic.tabNative": "Tab: volver a la frase en tu idioma",
- "panic.demoWait": "DEMO: aquí la espera dura {minutes} minuto para no hacerte perder tiempo. De verdad son {real} minutos."
+ "panic.demoWait": "DEMO: aquí la espera dura {minutes} minuto para no hacerte perder tiempo. De verdad son {real} minutos.",
+ "bar.demo.try": "Probar la demo (sin consecuencias)",
+ "bar.demo.closed": "La demo se cierra una hora antes de tu hora de dormir. Vuelve mañana."
 }

@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · se aplică pe {date}",
  "bar.cancel": "Anulează",
  "bar.demo.end": "Încheie demo-ul",
- "bar.demo.start": "Încearcă demo-ul (doar ziua, fără consecințe)",
  "demo.badge": "DEMO  ·  nimic din asta nu contează  ·  Ctrl+Q pentru ieșire",
  "nego.anger.calm": "calm",
  "nego.anger.annoyed": "iritat",

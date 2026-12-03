@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · {date} tarihinde uygulanır",
  "bar.cancel": "Vazgeç",
  "bar.demo.end": "Demoyu bitir",
- "bar.demo.start": "Demoyu dene (yalnızca gündüz, sonuçsuz)",
  "demo.badge": "DEMO  ·  bunların hiçbiri sayılmaz  ·  çıkmak için Ctrl+Q",
  "nego.anger.calm": "sakin",
  "nego.anger.annoyed": "sinirli",

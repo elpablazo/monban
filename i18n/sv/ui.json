@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · gäller {date}",
  "bar.cancel": "Avbryt",
  "bar.demo.end": "Avsluta demon",
- "bar.demo.start": "Prova demon (endast på dagen, utan konsekvenser)",
  "demo.badge": "DEMO  ·  inget av detta räknas  ·  Ctrl+Q för att avsluta",
  "nego.anger.calm": "lugn",
  "nego.anger.annoyed": "irriterad",

@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · มีผลวันที่ {date}",
  "bar.cancel": "ยกเลิก",
  "bar.demo.end": "จบเดโม",
- "bar.demo.start": "ลองเดโม (เฉพาะกลางวัน ไม่มีผลใด ๆ)",
  "demo.badge": "เดโม  ·  ไม่มีอะไรในนี้นับ  ·  Ctrl+Q เพื่อออก",
  "nego.anger.calm": "สงบ",
  "nego.anger.annoyed": "รำคาญ",

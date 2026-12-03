@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · در {date} اعمال می‌شود",
  "bar.cancel": "لغو",
  "bar.demo.end": "پایان نسخه‌ی آزمایشی",
- "bar.demo.start": "نسخه‌ی آزمایشی را امتحان کن (فقط در روز، بدون پیامد)",
  "demo.badge": "نسخه‌ی آزمایشی  ·  هیچ‌کدام از این‌ها حساب نمی‌شود  ·  Ctrl+Q برای خروج",
  "nego.anger.calm": "آرام",
  "nego.anger.annoyed": "کلافه",

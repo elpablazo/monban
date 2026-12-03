@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · ισχύει από {date}",
  "bar.cancel": "Ακύρωση",
  "bar.demo.end": "Τέλος στο demo",
- "bar.demo.start": "Δοκίμασε το demo (μόνο την ημέρα, χωρίς συνέπειες)",
  "demo.badge": "DEMO  ·  τίποτα από αυτά δεν μετράει  ·  Ctrl+Q για έξοδο",
  "nego.anger.calm": "ήρεμος",
  "nego.anger.annoyed": "ενοχλημένος",

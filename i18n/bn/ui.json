@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · {date} থেকে কার্যকর",
  "bar.cancel": "বাতিল",
  "bar.demo.end": "ডেমো শেষ করো",
- "bar.demo.start": "ডেমো চালাও (শুধু দিনে, কোনো পরিণতি নেই)",
  "demo.badge": "ডেমো  ·  এর কিছুই গণ্য হবে না  ·  বের হতে Ctrl+Q",
  "nego.anger.calm": "শান্ত",
  "nego.anger.annoyed": "বিরক্ত",

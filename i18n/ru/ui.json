@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · вступит в силу {date}",
  "bar.cancel": "Отмена",
  "bar.demo.end": "Закончить демо",
- "bar.demo.start": "Попробовать демо (только днём, без последствий)",
  "demo.badge": "ДЕМО  ·  ничего из этого не засчитывается  ·  Ctrl+Q для выхода",
  "nego.anger.calm": "спокоен",
  "nego.anger.annoyed": "раздражён",

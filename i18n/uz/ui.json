@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · {date} kuni kuchga kiradi",
  "bar.cancel": "Bekor qilish",
  "bar.demo.end": "Demoni tugatish",
- "bar.demo.start": "Demoni sinash (faqat kunduzi, oqibatsiz)",
  "demo.badge": "DEMO  ·  bularning hech biri hisobga olinmaydi  ·  chiqish Ctrl+Q",
  "nego.anger.calm": "xotirjam",
  "nego.anger.annoyed": "jahlim chiqdi",

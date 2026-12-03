@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · obowiązuje od {date}",
  "bar.cancel": "Anuluj",
  "bar.demo.end": "Zakończ demo",
- "bar.demo.start": "Wypróbuj demo (tylko za dnia, bez konsekwencji)",
  "demo.badge": "DEMO  ·  nic z tego się nie liczy  ·  Ctrl+Q, aby wyjść",
  "nego.anger.calm": "spokojny",
  "nego.anger.annoyed": "zirytowany",

@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · stāsies spēkā {date}",
  "bar.cancel": "Atcelt",
  "bar.demo.end": "Beigt demo",
- "bar.demo.start": "Izmēģināt demo (tikai dienā, bez sekām)",
  "demo.badge": "DEMO  ·  nekas no tā neskaitās  ·  Ctrl+Q lai izietu",
  "nego.anger.calm": "mierīgs",
  "nego.anger.annoyed": "kairināts",

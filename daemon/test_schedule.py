@@ -328,10 +328,23 @@ class AntiCheat(Commands):
         c = M.cutoff(d.cfg, d.h, "2026-12-02")
         self.assertGreaterEqual(c, M.dt.datetime(2026, 12, 3, 2, 30))
 
-    def test_demo_refused_at_night(self):
-        d = self.daemon_at("2026-12-02T22:00")
+    def test_demo_refused_close_to_the_cut(self):
+        d = self.daemon_at("2026-12-03T00:45")       # cut 01:30: the real T-60 has passed
         d.handle("demo")
         self.assertIsNone(d.demo)
+
+    def test_demo_in_the_evening_ends_before_the_real_night(self):
+        d = self.daemon_at("2026-12-02T20:15")
+        c = M.cutoff(d.cfg, d.h, "2026-12-02")
+        d.handle("demo")
+        if c - M.real_now() <= M.DEMO_MARGIN:
+            self.assertIsNone(d.demo)
+            return
+        self.assertTrue(d.demo)
+        M._T0 -= (c - M.real_now() - M.DEMO_MARGIN).total_seconds() + 1   # real clock reaches T-60
+        d.tick()
+        self.assertIsNone(d.demo)
+        self.assertEqual(M.DEMO_SHIFT[0], M.dt.timedelta(0))
 
     def test_goal_change_keeps_tonight(self):
         d = self.daemon_at("2026-12-02T18:00")

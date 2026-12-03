@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · ekkor lép érvénybe: {date}",
  "bar.cancel": "Mégse",
  "bar.demo.end": "Demó vége",
- "bar.demo.start": "Próbáld ki a demót (csak nappal, következmények nélkül)",
  "demo.badge": "DEMÓ  ·  ez nem számít  ·  Ctrl+Q a kilépéshez",
  "nego.anger.calm": "nyugodt",
  "nego.anger.annoyed": "bosszús",

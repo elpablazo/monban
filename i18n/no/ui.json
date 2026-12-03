@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · gjelder fra {date}",
  "bar.cancel": "Avbryt",
  "bar.demo.end": "Avslutt demoen",
- "bar.demo.start": "Prøv demoen (kun på dagtid, uten konsekvenser)",
  "demo.badge": "DEMO  ·  ingenting av dette teller  ·  Ctrl+Q for å avslutte",
  "nego.anger.calm": "rolig",
  "nego.anger.annoyed": "irritert",

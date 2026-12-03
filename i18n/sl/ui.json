@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · velja {date}",
  "bar.cancel": "Prekliči",
  "bar.demo.end": "Končaj demo",
- "bar.demo.start": "Preizkusi demo (samo podnevi, brez posledic)",
  "demo.badge": "DEMO  ·  nič od tega ne šteje  ·  Ctrl+Q za izhod",
  "nego.anger.calm": "miren",
  "nego.anger.annoyed": "nejevoljen",

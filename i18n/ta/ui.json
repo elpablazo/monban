@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · {date} அன்று அமலுக்கு வரும்",
  "bar.cancel": "ரத்துசெய்",
  "bar.demo.end": "டெமோவை முடி",
- "bar.demo.start": "டெமோவை முயல் (பகலில் மட்டும், விளைவுகள் இல்லை)",
  "demo.badge": "டெமோ  ·  இதில் எதுவும் கணக்கில் வராது  ·  வெளியேற Ctrl+Q",
  "nego.anger.calm": "அமைதி",
  "nego.anger.annoyed": "எரிச்சல்",

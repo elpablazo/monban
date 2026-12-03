@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · {date} දින ක්‍රියාත්මක වේ",
  "bar.cancel": "අවලංගු කරන්න",
  "bar.demo.end": "ආදර්ශනය අවසන් කරන්න",
- "bar.demo.start": "ආදර්ශනය උත්සාහ කරන්න (දිවා කාලයේ පමණි, ප්‍රතිවිපාක නැත)",
  "demo.badge": "ආදර්ශනය  ·  මේ කිසිවක් ගණනට නොගනී  ·  Ctrl+Q ඉවත් වීමට",
  "nego.anger.calm": "සන්සුන්",
  "nego.anger.annoyed": "කෝපව",

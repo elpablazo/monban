@@ -677,9 +677,15 @@ Panel {
           PanelSeparator { width: parent.width; foreground: root.pfg }
           PButton {
             id: demoBtn
-            text: st.d.demo ? lines.t("bar.demo.end") : lines.t("bar.demo.start")
-            enabled: st.alive && (st.d.demo || root.phase === "dia")
+            text: st.d.demo ? lines.t("bar.demo.end") : lines.t("bar.demo.try")
+            enabled: st.alive && (st.d.demo === true || (st.d.demoLeft || 0) > 0)
             onClicked: { root.close(); st.cmd([st.d.demo ? "demo-end" : "demo"]) }
+          }
+          PlainText {
+            visible: st.alive && st.d.demo !== true && (st.d.demoLeft || 0) <= 0
+            width: parent.width; wrapMode: Text.WordWrap
+            text: lines.t("bar.demo.closed")
+            color: root.pmuted; font.pixelSize: root.noteSize
           }
 
           // ---- leaving (by day only; two clicks)

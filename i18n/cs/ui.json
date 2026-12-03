@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · platí od {date}",
  "bar.cancel": "Zrušit",
  "bar.demo.end": "Ukončit demo",
- "bar.demo.start": "Vyzkoušet demo (jen za dne, bez následků)",
  "demo.badge": "DEMO  ·  nic z toho se nepočítá  ·  Ctrl+Q pro ukončení",
  "nego.anger.calm": "klid",
  "nego.anger.annoyed": "podrážděný",

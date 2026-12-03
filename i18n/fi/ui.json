@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · voimassa {date}",
  "bar.cancel": "Peru",
  "bar.demo.end": "Lopeta demo",
- "bar.demo.start": "Kokeile demoa (vain päivisin, ilman seurauksia)",
  "demo.badge": "DEMO  ·  mikään tästä ei lue  ·  Ctrl+Q lopettaa",
  "nego.anger.calm": "rauhallinen",
  "nego.anger.annoyed": "ärsyyntynyt",

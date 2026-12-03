@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · galios {date}",
  "bar.cancel": "Atšaukti",
  "bar.demo.end": "Baigti demo",
- "bar.demo.start": "Išbandyti demo (tik dieną, be pasekmių)",
  "demo.badge": "DEMO  ·  nieko iš to neskaičiuojama  ·  Ctrl+Q išeiti",
  "nego.anger.calm": "ramus",
  "nego.anger.annoyed": "susierzinęs",

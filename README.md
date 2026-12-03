@@ -21,7 +21,7 @@ omarchy plugin add https://github.com/elpablazo/monban --enable
 
 Then Monban introduces himself and asks a few questions: when you really shut down lately, your goal, how long you wind down, weekends, how fast to move, and who judges your pleas. Hold Enter to seal the contract. That's it — no terminal after this.
 
-Try it safely by day: click 門 in the bar → **Try the demo**. Every rule runs on a throwaway copy; `Ctrl+Q` ends it.
+Try it safely: click 門 in the bar → **Try the demo**. Every rule runs on a throwaway copy; `Ctrl+Q` ends it. The demo is available until an hour before your bedtime, and ends by itself if that hour arrives.
 
 ## The rules (the point of it)
 

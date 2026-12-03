@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · gildir {date}",
  "bar.cancel": "Hætta við",
  "bar.demo.end": "Ljúka kynningunni",
- "bar.demo.start": "Prófa kynninguna (aðeins á daginn, án afleiðinga)",
  "demo.badge": "KYNNING  ·  ekkert af þessu telst  ·  Ctrl+Q til að hætta",
  "nego.anger.calm": "rólegur",
  "nego.anger.annoyed": "pirraður",

@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · rakendub {date}",
  "bar.cancel": "Tühista",
  "bar.demo.end": "Lõpeta demo",
- "bar.demo.start": "Proovi demo (ainult päeval, ilma tagajärgedeta)",
  "demo.badge": "DEMO  ·  see ei loe  ·  Ctrl+Q väljumiseks",
  "nego.anger.calm": "rahulik",
  "nego.anger.annoyed": "ärritunud",

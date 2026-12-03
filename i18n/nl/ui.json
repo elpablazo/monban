@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · geldt op {date}",
  "bar.cancel": "Annuleren",
  "bar.demo.end": "Beëindig de demo",
- "bar.demo.start": "Probeer de demo (alleen overdag, zonder gevolgen)",
  "demo.badge": "DEMO  ·  niets hiervan telt  ·  Ctrl+Q om te sluiten",
  "nego.anger.calm": "kalm",
  "nego.anger.annoyed": "geërgerd",

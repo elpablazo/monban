@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}:{value} · {date} から適用",
  "bar.cancel": "取り消す",
  "bar.demo.end": "デモを終える",
- "bar.demo.start": "デモを試す(昼のみ、咎めなし)",
  "demo.badge": "デモ  ·  すべて無効  ·  Ctrl+Q で終了",
  "nego.anger.calm": "平静",
  "nego.anger.annoyed": "苛立ち",

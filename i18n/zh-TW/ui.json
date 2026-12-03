@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}：{value} · {date} 生效",
  "bar.cancel": "取消",
  "bar.demo.end": "結束示範",
- "bar.demo.start": "試用示範（僅白天，不會有後果）",
  "demo.badge": "示範  ·  以下皆不計入  ·  Ctrl+Q 離開",
  "nego.anger.calm": "平靜",
  "nego.anger.annoyed": "不耐",

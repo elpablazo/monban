@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · áp dụng vào {date}",
  "bar.cancel": "Hủy",
  "bar.demo.end": "Kết thúc bản demo",
- "bar.demo.start": "Thử bản demo (chỉ ban ngày, không có hậu quả)",
  "demo.badge": "DEMO  ·  không có gì được tính  ·  Ctrl+Q để thoát",
  "nego.anger.calm": "bình tĩnh",
  "nego.anger.annoyed": "khó chịu",

@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · יחול ב-{date}",
  "bar.cancel": "ביטול",
  "bar.demo.end": "סיים את ההדגמה",
- "bar.demo.start": "נסה את ההדגמה (ביום בלבד, בלי השלכות)",
  "demo.badge": "הדגמה  ·  שום דבר מזה לא נספר  ·  Ctrl+Q ליציאה",
  "nego.anger.calm": "רגוע",
  "nego.anger.annoyed": "מעוצבן",

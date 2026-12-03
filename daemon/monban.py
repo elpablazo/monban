@@ -120,6 +120,7 @@ def now() -> dt.datetime:
 # Interactive demo: the clock is shifted so tonight's cut happens in front of
 # you; every rule runs for real on a throwaway copy of the history.
 DEMO_SHIFT = [dt.timedelta(0)]
+DEMO_MARGIN = dt.timedelta(minutes=60)   # the demo is over before the real T-60 warning
 DEMO_STEPS = [(0, 60 * 60), (7, 30 * 60), (14, 10 * 60), (20, 20)]   # (real s since start, s before the cut)
 
 
@@ -1422,9 +1423,9 @@ class Daemon:
         if self.demo:
             return
         real = real_now()
-        # only by day: the demo can never become a way around the real night
-        if not (8 <= real.hour < 20) or phase_at(self.cfg, self.h, real)[0] != "dia":
-            log("demo rechazada: solo de día")
+        # never close to the real night: the demo can't become a way around it
+        if self.demo_left(self.h, real) <= 0:
+            log("demo rechazada: falta menos de una hora para el cierre")
             return
         key = self.upcoming_key(real)
         saved = json.loads(json.dumps(self.h))
@@ -1436,6 +1437,14 @@ class Daemon:
         self.demo_epoch += 1
         self.nego = {"id": self.nego["id"], "status": "idle"}
         log("demo: empieza")
+
+    def demo_left(self, h, real) -> int:
+        """Seconds the demo may still run: it must end an hour before the real cut (the first warning)."""
+        ph, key, _, _ = phase_at(self.cfg, h, real)
+        if ph != "dia":
+            return 0
+        c = cutoff(self.cfg, h, self.upcoming_key(real))
+        return max(0, int((c - DEMO_MARGIN - real).total_seconds()))
 
     def demo_step(self):
         el = time.monotonic() - self.demo["t0"]
@@ -1618,7 +1627,8 @@ class Daemon:
 
     def tick(self):
         self.reload_config()
-        if self.demo and not (8 <= real_now().hour < 20):
+        if self.demo and self.demo_left(self.demo["saved"], real_now()) <= 0:
+            log("demo: se acaba, se acerca la noche de verdad")
             self.demo_end()
         if self.demo:
             self.demo_step()
@@ -1740,6 +1750,7 @@ class Daemon:
             "treguaLeft": int((tu - t).total_seconds()) if tu and tu > t else 0,
             "cutAt": iso(parse(rec.get("cut_at")) - DEMO_SHIFT[0]) if rec.get("cut_at") else None,
             "demo": bool(self.demo),
+            "demoLeft": self.demo_left(self.demo["saved"] if self.demo else self.h, real_now()),
             "judge": ai_backend(cfg),
             "judgeSetting": str(cfg.get("ia", {}).get("motor", "auto")),
             "judgeStatus": self.judge_status,

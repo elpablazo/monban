@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · {date}부터 적용",
  "bar.cancel": "취소",
  "bar.demo.end": "데모 종료",
- "bar.demo.start": "데모 해보기(낮에만, 결과 없음)",
  "demo.badge": "데모  ·  아무것도 반영되지 않는다  ·  Ctrl+Q로 종료",
  "nego.anger.calm": "평온",
  "nego.anger.annoyed": "짜증",

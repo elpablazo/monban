@@ -86,7 +86,6 @@
  "bar.pendingItem": "{label}: {value} · تسري في {date}",
  "bar.cancel": "إلغاء",
  "bar.demo.end": "إنهاء العرض التجريبي",
- "bar.demo.start": "جرّب العرض التجريبي (نهارًا فقط، بلا عواقب)",
  "demo.badge": "تجريبي  ·  لا شيء من هذا يُحتسب  ·  Ctrl+Q للخروج",
  "nego.anger.calm": "هادئ",
  "nego.anger.annoyed": "منزعج",
