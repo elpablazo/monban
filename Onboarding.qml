@@ -16,10 +16,14 @@ Item {
 
   Lines { id: lines }
 
-  readonly property color vermilion: "#D0331F"
+  readonly property color vermilion: "#D0331F"      // big titles only
+  readonly property color vermilionText: "#E0533F"  // small red text: ≥4.5:1 on the dark page
   readonly property color bg: Qt.darker(Commons.Color.background, 1.35)
   readonly property color fg: Commons.Color.foreground
-  readonly property color muted: Commons.Color.muted
+  // readable secondary text: 70% of the way from the background to fg
+  readonly property color muted: Qt.rgba(bg.r * 0.3 + fg.r * 0.7, bg.g * 0.3 + fg.g * 0.7, bg.b * 0.3 + fg.b * 0.7, 1)
+  // the theme's own muted, for drawings and hairlines (not text)
+  readonly property color artMuted: Commons.Color.muted
   readonly property color accent: Commons.Color.accent
   readonly property string mono: Style.font.family
   readonly property string serif: "Noto Serif CJK JP"
@@ -58,6 +62,22 @@ Item {
   property string error: ""
 
   function vo(c) { if (ob.service) ob.service.vo(c) }
+
+  // a line this language already has (newer lines fall back with care, not to English)
+  function hasLine(key) { var x = lines.ui[key]; return typeof x === "string" && x !== "" }
+  // the page's explanation; with no name, the goodbye must not read "…tonight, ."
+  function bodyText() {
+    var key = (ob.resume && ob.pageId === "seal" ? "ob.resume.seal" : "ob." + ob.pageId) + ".body"
+    var v = { name: ob.name.trim(), agent: ob.agentName, sleep: ob.sleep, relax: ob.relax,
+              off: ob.goalOff, start: ob.start, next: ob.add(ob.start, -ob.step) }
+    if (ob.pageId === "done" && v.name === "") {
+      if (ob.hasLine("ob.done.bodyAnon")) return lines.t("ob.done.bodyAnon")
+      // a language without that line yet: drop the empty name and the comma before it
+      v.name = "\u0001"
+      return lines.t(key, v).replace(/[,،，、]?[ \u00A0]*\u0001/g, "")
+    }
+    return lines.t(key, v)
+  }
   function play(n) { if (ob.service) ob.service.play(n) }
 
   // ---------------------------------------------------------------- time maths (night axis: noon = 0)
@@ -114,6 +134,8 @@ Item {
     vo(pageId === "seal" ? "think" : "hmm")
   }
   function back() { if (busy) return; error = ""; if (page === 0) ob.dismissed(); else if (pageId !== "done") page-- }
+  // "Not now", from any page: nothing is saved, he waits in the bar
+  function notNow() { if (busy || pageId === "done") return; holdStop(); ob.dismissed() }
 
   // each page starts with the keyboard somewhere useful
   onPageChanged: Qt.callLater(ob.focusPage)
@@ -155,7 +177,7 @@ Item {
     busy = true
     // the key travels in the environment of the setup script, which writes it 0600
     setup.environment = ob.ai === "openrouter" ? ({ "MONBAN_OPENROUTER_KEY": ob.orKey.trim() }) : ({})
-    setup.command = [plugin + "/bin/monban-setup", "name=" + name, "start=" + start, "sleep=" + sleep, "wake=" + wake,
+    setup.command = [plugin + "/bin/monban-setup", "name=" + name.trim(), "start=" + start, "sleep=" + sleep, "wake=" + wake,
                      "relax=" + relax, "weekend=" + weekend, "weekend_wake=" + weekendWake, "step=" + step, "ai=" + ai,
                      "titles=" + (sendTitles ? "on" : "off")]
     setup.running = true
@@ -179,7 +201,8 @@ Item {
     }
     ev.accepted = true
     if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) { if (ob.pageId === "seal") { if (!ev.isAutoRepeat) ob.holdStart() } else ob.next() }
-    else if (ev.key === Qt.Key_Escape || ev.key === Qt.Key_Backspace) ob.back()
+    else if (ev.key === Qt.Key_Escape) ob.back()
+    else if (ev.key === Qt.Key_Backspace) { if (ob.page > 0) ob.back() }
     else if (ev.key === Qt.Key_Tab || ev.key === Qt.Key_Right || ev.key === Qt.Key_Down) ob.moveFocus(true)
     else if (ev.key === Qt.Key_Backtab || ev.key === Qt.Key_Left || ev.key === Qt.Key_Up) ob.moveFocus(false)
   }
@@ -197,7 +220,7 @@ Item {
     visible: ob.page > 0 && ob.pageId !== "done"
     Repeater {
       model: ob.pages.length - 2
-      Rectangle { width: Style.space(26); height: 3; color: index < ob.page ? ob.vermilion : ob.muted; opacity: index < ob.page ? 1 : 0.35 }
+      Rectangle { width: Style.space(26); height: 3; color: index < ob.page ? ob.vermilion : ob.artMuted; opacity: index < ob.page ? 1 : 0.35 }
     }
   }
 
@@ -210,7 +233,7 @@ Item {
       anchors.verticalCenter: parent.verticalCenter
       art: ob.pageId === "done" ? "mask/mask_respect_40" : ob.pageId === "seal" ? (ob.hold > 0.5 ? "mask/mask_close_40" : "mask/mask_angry_40") : "mask/mask_watching_40"
       cell: 18
-      fg: ob.fg; muted: ob.muted; accent: ob.accent
+      fg: ob.fg; muted: ob.artMuted; accent: ob.accent
     }
 
     Column {
@@ -236,8 +259,7 @@ Item {
       }
       Text {
         width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
-        text: lines.t((ob.resume && ob.pageId === "seal" ? "ob.resume.seal" : "ob." + ob.pageId) + ".body", { name: ob.name, agent: ob.agentName, sleep: ob.sleep, relax: ob.relax,
-                                                     off: ob.goalOff, start: ob.start, next: ob.add(ob.start, -ob.step) })
+        text: ob.bodyText()
         font.family: ob.mono; font.pixelSize: Style.font.body * 1.1
         color: Qt.rgba(ob.fg.r, ob.fg.g, ob.fg.b, 0.82)
         lineHeight: 1.3
@@ -247,13 +269,15 @@ Item {
       Rectangle {
         visible: ob.pageId === "name"
         width: parent.width; height: Style.space(52)
-        color: "transparent"; border.width: 1; border.color: ob.muted
+        color: "transparent"; border.width: 1; border.color: nameInput.activeFocus ? ob.accent : ob.muted
         TextInput {
           id: nameInput
           anchors.fill: parent; anchors.margins: Style.space(14)
           verticalAlignment: TextInput.AlignVCenter
           font.family: ob.mono; font.pixelSize: Style.font.body * 1.3; color: ob.fg
           maximumLength: 40
+          Accessible.role: Accessible.EditableText
+          Accessible.name: lines.t("ob.name.title")
           text: ob.name
           onTextChanged: ob.name = text
           Keys.onTabPressed: function(ev) { ev.accepted = true; ob.moveFocus(true) }
@@ -263,21 +287,24 @@ Item {
       // ---- times
       Column {
         visible: ob.pageId === "start" || ob.pageId === "goal"
+        width: parent.width
         spacing: Style.space(14)
         TimeRow { id: startRow; visible: ob.pageId === "start"; label: lines.t("ob.start.label"); value: ob.start; onMinus: ob.stepStart(-15); onPlus: ob.stepStart(15) }
         Text {
           visible: ob.pageId === "start"
+          width: parent.width; wrapMode: Text.WordWrap
           textFormat: Text.PlainText
           text: lines.t("ob.start.limits")
-          font.family: ob.mono; font.pixelSize: Style.font.caption; color: ob.muted
+          font.family: ob.mono; font.pixelSize: Style.font.body * 0.95; color: ob.muted
         }
         TimeRow { id: sleepRow; visible: ob.pageId === "goal"; label: lines.t("ob.goal.sleep"); value: ob.sleep; onMinus: ob.sleep = ob.add(ob.sleep, -15); onPlus: ob.sleep = ob.add(ob.sleep, 15) }
         TimeRow { visible: ob.pageId === "goal"; label: lines.t("ob.goal.wake"); value: ob.wake; onMinus: ob.stepWake(-15); onPlus: ob.stepWake(15) }
         Text {
           visible: ob.pageId === "goal"
+          width: parent.width; wrapMode: Text.WordWrap
           textFormat: Text.PlainText
           text: lines.t("ob.goal.hours", { hours: ob.sleepHours })
-          font.family: ob.mono; font.pixelSize: Style.font.body; color: ob.sleepOk ? ob.muted : ob.vermilion
+          font.family: ob.mono; font.pixelSize: Style.font.body; color: ob.sleepOk ? ob.muted : ob.vermilionText
         }
       }
 
@@ -297,9 +324,11 @@ Item {
       }
       Column {
         visible: ob.pageId === "weekend"
+        width: parent.width
         spacing: Style.space(8)
-        Text { textFormat: Text.PlainText; text: lines.t("ob.weekend.wake"); font.family: ob.mono; font.pixelSize: Style.font.body; color: ob.muted }
+        Text { width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: lines.t("ob.weekend.wake"); font.family: ob.mono; font.pixelSize: Style.font.body; color: ob.muted }
         Flow {
+          width: parent.width
           spacing: Style.space(10)
           Repeater {
             model: [0, 30, 60]
@@ -314,16 +343,19 @@ Item {
         width: parent.width
         spacing: Style.space(10)
         Choice { width: parent.width; visible: ob.agentOk; label: lines.t("ob.ai.agent", { agent: ob.agentName }); selected: ob.ai === "agente"; onPick: ob.ai = "agente" }
-        Choice { width: parent.width; label: lines.t("ob.ai.openrouter"); selected: ob.ai === "openrouter"; advance: false; onPick: { ob.ai = "openrouter"; keyInput.forceActiveFocus() } }
+        Choice { width: parent.width; label: lines.t("ob.ai.openrouter"); selected: ob.ai === "openrouter"; advance: false; checkable: true; onPick: { ob.ai = "openrouter"; keyInput.forceActiveFocus() } }
         Rectangle {
           visible: ob.ai === "openrouter"
           width: parent.width; height: Style.space(48)
-          color: "transparent"; border.width: 1; border.color: ob.muted
+          color: "transparent"; border.width: 1; border.color: keyInput.activeFocus ? ob.accent : ob.muted
           TextInput {
             id: keyInput
             anchors.fill: parent; anchors.margins: Style.space(12)
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.role: Accessible.EditableText
+            Accessible.name: lines.t("ob.ai.openrouter")
+            Keys.onTabPressed: function(ev) { ev.accepted = true; ob.moveFocus(true) }
             font.family: ob.mono; font.pixelSize: Style.font.body; color: ob.fg
             onTextChanged: ob.orKey = text
             Text { anchors.verticalCenter: parent.verticalCenter; visible: keyInput.text === ""; textFormat: Text.PlainText; text: "sk-or-v1-…"; font: keyInput.font; color: ob.muted }
@@ -334,7 +366,7 @@ Item {
         Choice {
           width: parent.width
           visible: ob.ai !== "ninguno"
-          advance: false
+          advance: false; checkable: true
           label: (ob.sendTitles ? "■  " : "□  ") + lines.t("ob.ai.titles")
           selected: ob.sendTitles
           onPick: ob.sendTitles = !ob.sendTitles
@@ -364,12 +396,18 @@ Item {
           visible: ob.lateTonight && !ob.resume
           width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
           text: lines.t("ob.seal.late", { time: ob.lateStart })
-          font.family: ob.mono; font.pixelSize: Style.font.body * 1.15; font.bold: true; color: ob.vermilion
+          font.family: ob.mono; font.pixelSize: Style.font.body * 1.15; font.bold: true; color: ob.vermilionText
         }
         Text {
           visible: !ob.resume
           width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
-          text: lines.t("ob.seal.road", { goal: ob.goalOff, sleep: ob.sleep, wake: ob.wake, step: ob.step, nights: ob.nights })
+          // already at (or past) the goal: no "about 0 nights" (a language
+          // without that line keeps only the first sentence, the goal)
+          text: {
+            var v = { goal: ob.goalOff, sleep: ob.sleep, wake: ob.wake, step: ob.step, nights: ob.nights }
+            if (ob.nights > 0) return lines.t("ob.seal.road", v)
+            return ob.hasLine("ob.seal.roadReached") ? lines.t("ob.seal.roadReached", v) : lines.t("ob.seal.road", v).split("\n")[0]
+          }
           font.family: ob.mono; font.pixelSize: Style.font.body * 1.1; color: ob.fg
         }
         Text {
@@ -379,15 +417,19 @@ Item {
         }
         // hold to seal
         Rectangle {
-          width: parent.width; height: Style.space(56)
-          color: "transparent"; border.width: 1; border.color: ob.vermilion
+          width: parent.width; height: Math.max(Style.space(56), holdText.height + Style.space(20))
+          color: "transparent"; border.width: 1; border.color: ob.vermilionText
+          Accessible.role: Accessible.Button
+          Accessible.name: holdText.text
           Rectangle { width: parent.width * ob.hold; height: parent.height; color: ob.vermilion; opacity: 0.85 }
           Text {
+            id: holdText
             anchors.centerIn: parent; textFormat: Text.PlainText
+            width: parent.width - Style.space(24); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
             text: ob.busy ? lines.t("ob.seal.busy") : lines.t(ob.resume ? "ob.resume.hold" : "ob.seal.hold")
             font.family: ob.mono; font.pixelSize: Style.font.body * 1.2; font.letterSpacing: 2; color: ob.fg
           }
-          MouseArea { anchors.fill: parent; onPressed: ob.holdStart(); onReleased: ob.holdStop(); onCanceled: ob.holdStop() }
+          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onPressed: ob.holdStart(); onReleased: ob.holdStop(); onCanceled: ob.holdStop() }
         }
       }
 
@@ -395,14 +437,15 @@ Item {
         visible: ob.error !== ""
         width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
         text: ob.error
-        font.family: ob.mono; font.pixelSize: Style.font.body; color: ob.vermilion
+        font.family: ob.mono; font.pixelSize: Style.font.body; color: ob.vermilionText
       }
 
       // ---- nav
       Row {
         spacing: Style.space(14)
         visible: ob.pageId !== "seal"
-        Choice { label: ob.pageId === "intro" ? lines.t("ob.notNow") : lines.t("ob.back"); visible: ob.pageId !== "done"; advance: false; onPick: ob.back() }
+        // on the first page the way out is the ✕ in the corner
+        Choice { label: lines.t("ob.back"); visible: ob.pageId !== "done" && ob.page > 0; advance: false; onPick: ob.back() }
         Choice { label: ob.pageId === "done" ? lines.t("ob.close") : lines.t("ob.next"); selected: true; advance: false; onPick: ob.next() }
       }
       Row {
@@ -411,11 +454,22 @@ Item {
         Choice { label: lines.t("ob.back"); advance: false; onPick: ob.back() }
       }
       Text {
+        width: parent.width; wrapMode: Text.WordWrap
         textFormat: Text.PlainText
-        text: lines.t(ob.pageId === "seal" ? "ob.keys.seal" : "ob.keys")
-        font.family: ob.mono; font.pixelSize: Style.font.caption; color: ob.muted
+        text: lines.t(ob.pageId === "seal" ? "ob.keys.seal" : ob.page === 0 && ob.hasLine("ob.keys.first") ? "ob.keys.first" : "ob.keys")
+        font.family: ob.mono; font.pixelSize: Style.font.body * 0.95; color: ob.muted
       }
     }
+  }
+
+  // ✕ Not now: a way out on every page but the last, never in the middle of sealing
+  Choice {
+    anchors.top: parent.top; anchors.right: parent.right
+    anchors.topMargin: Style.space(18); anchors.rightMargin: Style.space(32)
+    visible: ob.pageId !== "done" && !ob.busy
+    advance: false
+    label: "✕  " + lines.t("ob.notNow")
+    onPick: ob.notNow()
   }
 
   // ---------------------------------------------------------------- pieces
@@ -427,14 +481,25 @@ Item {
     property bool selected: false
     property bool advance: true
     property bool focusable: true
+    property bool checkable: advance    // a choice among several (or a switch)
     signal pick()
     activeFocusOnTab: focusable
     implicitWidth: chText.implicitWidth + Style.space(36)
-    height: Style.space(46)
+    // never wider than the column: a long translated label wraps inside
+    width: Math.min(implicitWidth, Math.min(ob.width * 0.5, Style.space(900)))
+    height: Math.max(Style.space(46), chText.height + Style.space(20))
     color: selected ? Qt.rgba(ob.vermilion.r, ob.vermilion.g, ob.vermilion.b, 0.18) : "transparent"
     border.width: ch.activeFocus ? 2 : 1
-    border.color: ch.activeFocus ? ob.accent : selected ? ob.vermilion : Qt.rgba(ob.fg.r, ob.fg.g, ob.fg.b, 0.35)
-    Text { id: chText; anchors.verticalCenter: parent.verticalCenter; x: Style.space(18); textFormat: Text.PlainText; text: ch.label
+    border.color: ch.activeFocus ? ob.accent : selected ? ob.vermilionText : Qt.rgba(ob.fg.r, ob.fg.g, ob.fg.b, 0.35)
+    Accessible.role: Accessible.Button
+    Accessible.name: ch.label
+    Accessible.checkable: ch.checkable
+    Accessible.checked: ch.selected
+    Accessible.focusable: ch.focusable
+    Accessible.onPressAction: ch.pick()
+    Text { id: chText; anchors.verticalCenter: parent.verticalCenter; x: Style.space(18)
+      width: Math.min(implicitWidth, ch.width - Style.space(36)); wrapMode: Text.WordWrap
+      textFormat: Text.PlainText; text: ch.label
       font.family: ob.mono; font.pixelSize: Style.font.body * 1.05; color: ch.selected || ch.activeFocus ? ob.fg : ob.muted }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ch.pick() }
     Keys.onPressed: function(ev) {
@@ -458,6 +523,12 @@ Item {
     signal plus()
     spacing: Style.space(14)
     activeFocusOnTab: true
+    Accessible.role: Accessible.SpinBox
+    Accessible.name: tr.label
+    Accessible.description: tr.value
+    Accessible.focusable: true
+    Accessible.onIncreaseAction: { tr.plus(); ob.vo("hmm") }
+    Accessible.onDecreaseAction: { tr.minus(); ob.vo("hmm") }
     Keys.onPressed: function(ev) {
       var k = ev.key
       if (k === Qt.Key_Left || k === Qt.Key_Minus || k === Qt.Key_Underscore) { ev.accepted = true; tr.minus(); ob.vo("hmm") }
@@ -465,9 +536,9 @@ Item {
       else if (k === Qt.Key_Down) { ev.accepted = true; tr.nextItemInFocusChain(true).forceActiveFocus() }
       else if (k === Qt.Key_Up) { ev.accepted = true; tr.nextItemInFocusChain(false).forceActiveFocus() }
     }
-    Text { anchors.verticalCenter: parent.verticalCenter; width: Style.space(300); textFormat: Text.PlainText; text: (tr.activeFocus ? "›  " : "") + tr.label; font.family: ob.mono; font.pixelSize: Style.font.body * 1.1; color: tr.activeFocus ? ob.fg : ob.muted }
-    Choice { label: "−15"; focusable: false; onPick: { tr.minus(); ob.vo("hmm") } }
+    Text { anchors.verticalCenter: parent.verticalCenter; width: Style.space(300); wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: (tr.activeFocus ? "›  " : "") + tr.label; font.family: ob.mono; font.pixelSize: Style.font.body * 1.1; color: tr.activeFocus ? ob.fg : ob.muted }
+    Choice { label: "−15"; focusable: false; advance: false; Accessible.name: tr.label + " −15"; onPick: { tr.minus(); ob.vo("hmm") } }
     Text { anchors.verticalCenter: parent.verticalCenter; textFormat: Text.PlainText; text: tr.value; font.family: ob.mono; font.pixelSize: Style.font.body * 2.2; color: tr.activeFocus ? ob.vermilion : ob.fg }
-    Choice { label: "+15"; focusable: false; onPick: { tr.plus(); ob.vo("hmm") } }
+    Choice { label: "+15"; focusable: false; advance: false; Accessible.name: tr.label + " +15"; onPick: { tr.plus(); ob.vo("hmm") } }
   }
 }

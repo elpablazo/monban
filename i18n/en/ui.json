@@ -64,7 +64,7 @@
  "bar.tip.ln.none": "no data",
  "bar.tip.ln.ok": "kept",
  "bar.tip.ln.late": "late · {min} min",
- "bar.tip.notSetup": "not set up: monban setup",
+ "bar.tip.notSetup": "Click 門 to begin.",
  "bar.tonight": "TONIGHT I CLOSE THE COMPUTER AT",
  "bar.asleepBy": "So you fall asleep at {sleep} · you wake at {wake}",
  "bar.road.start": "started: {time}",
@@ -179,5 +179,13 @@
  "ob.resume.seal.title": "We pick it up",
  "ob.resume.seal.body": "Your contract stays the same. Only your judge choice changes. Once you confirm, I'm back at work tonight.",
  "ob.resume.hold": "HOLD ENTER TO RESUME",
- "bar.rules.restored": "Your history was lost and I restored your contract from a copy. So that isn't a shortcut, nothing changes today. Tomorrow it can."
+ "bar.rules.restored": "Your history was lost and I restored your contract from a copy. So that isn't a shortcut, nothing changes today. Tomorrow it can.",
+ "gate.stale": "The guard isn't answering. The door stays shut until {wake}.",
+ "bar.motion": "Reduce motion and flashes",
+ "bar.motion.desc": "No shaking, no red flashes, no throbbing on screen. Sounds and rules stay the same.",
+ "ob.done.bodyAnon": "I'm in the bar now: 門.\n· Click 門 to see your schedule, change your rules or negotiate.\n· Try the demo (by day) to see what awaits you at night, with no consequences.\n\nI'll warn you an hour before. See you tonight.",
+ "ob.seal.roadReached": "Your goal: close at {goal}, asleep by {sleep}, awake at {wake}.\nYou already start at your goal. From tonight I only hold it there.",
+ "ob.keys.first": "Enter  next     Tab / arrows  move     Space  pick     Esc  not now",
+ "panic.tabEnglish": "Tab: type the sentence in English",
+ "panic.tabNative": "Tab: back to the sentence in your language"
 }

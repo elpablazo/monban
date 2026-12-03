@@ -24,21 +24,10 @@ case "${1:-status}" in
     send setup "$hora"; sleep 1.5; "$0" status ;;
   demo) alive && send demo ;;
   demo-end) alive && send demo-end ;;
-  panic|panico)
-    alive || { echo "Monban no está corriendo."; exit 1; }
-    frase="Me rindo esta noche y acepto las consecuencias"
-    echo "Escribe exactamente:"; echo "  $frase"
-    read -rp "> " escrito
-    [[ "$escrito" == "$frase" ]] || { echo "Incorrecto."; exit 1; }
-    send panic-start
-    echo "Ahora espera 5 minutos sin hacer nada. (Ctrl+C para arrepentirte)"
-    trap 'send panic-cancel; echo; echo "Sabia decisión."; exit 0' INT
-    for ((i=300; i>0; i--)); do printf "\r  %d:%02d " $((i/60)) $((i%60)); sleep 1; done
-    send panic-confirm; echo; echo "Tregua concedida. Tu racha murió." ;;
   start|stop|restart) systemctl --user "$1" monban.service ;;
   enable)  systemctl --user enable --now monban.service ;;
   disable) systemctl --user disable --now monban.service ;;
   logs)    journalctl --user -u monban.service -n "${2:-50}" --no-pager ;;
   config)  "${EDITOR:-nvim}" "$HOME/.config/monban/config.toml" ;;
-  *) echo "uso: monban {status|setup [HH:MM]|demo|panic|config|start|stop|restart|enable|disable|logs [n]}"; exit 1 ;;
+  *) echo "uso: monban {status|setup [HH:MM]|demo|config|start|stop|restart|enable|disable|logs [n]}"; exit 1 ;;
 esac

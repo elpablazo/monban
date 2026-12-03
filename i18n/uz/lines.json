@@ -472,7 +472,12 @@
    "{minutes}. Yig‘ishtir, o‘chir, ket. Shu tartibda."
   ],
   "limit": [
-   "Uch urinish. Eshik peshtaxta emas."
+   "Uchta urinish. Eshik peshtaxta emas."
+  ],
+  "no_ai": [
+   "Hakamsiz savdo yo'q. Muzokara qilmoqchi bo'lsang, 門 orqali kunduzgi sun'iy intellekt hakamini sozla.",
+   "Muhokama qiladigan kishim yo'q. Kunduzi 門 da hakam tanla. Bu kecha, yo'q.",
+   "Sen yolg'iz gapiryapsan. Daqiqa berish uchun seni hech kim eshitmaydi. Kunduzgi hakamni sozla."
   ]
  },
  "defeat": {
@@ -1399,5 +1404,30 @@
    "self_erase": true,
    "text": "…hali ham shu yerdamisan? Yoʻq. Hech narsa. Uxlashga bor."
   }
+ ],
+ "watch_words": [
+  "ish",
+  "ish",
+  "faqat ",
+  "boshqa yo'q",
+  "iltimos",
+  "iltimos",
+  "o'yin",
+  "o'ynash",
+  "serial",
+  "video",
+  "deyarli tayyor",
+  "bir oz",
+  "bir ozgina",
+  "qasam ichaman",
+  "va'da beraman",
+  "shoshilinch",
+  "muhim",
+  "kutilayotgan",
+  "oxirgi",
+  "oxirgi",
+  "topshirish",
+  "imtihon",
+  "uy vazifasi"
  ]
 }

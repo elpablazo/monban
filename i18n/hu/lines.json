@@ -472,7 +472,12 @@
    "{minutes}. Pakolj, kapcsold ki, menj. Ebben a sorrendben."
   ],
   "limit": [
-   "Három próbálkozás. Az ajtó nem pult."
+   "Három próbálkozás. A kapu nem pult."
+  ],
+  "no_ai": [
+   "Bíró nélkül nincs alku. Ha alkudni akarsz, állíts be nappali bírót a 門-ban.",
+   "Nincs kivel tanácskoznom. Nappal, a 門-ban válassz bírót. Ma este nem.",
+   "Magadban beszélsz. Senki nem hallgat meg, hogy perceket adjon. Állíts be nappali bírót."
   ]
  },
  "defeat": {
@@ -1389,5 +1394,30 @@
    "self_erase": true,
    "text": "…még itt vagy? Nem. Semmi. Menj aludni."
   }
+ ],
+ "watch_words": [
+  "munka",
+  "meló",
+  "csak ",
+  "semmi más",
+  "légyszi",
+  "kérlek",
+  "játék",
+  "játszok",
+  "sorozat",
+  "videó",
+  "majdnem kész",
+  "egy kicsit",
+  "csak egy kicsit",
+  "esküszöm",
+  "ígérem",
+  "sürgős",
+  "fontos",
+  "függőben",
+  "utolsó",
+  "utolsó",
+  "beadandó",
+  "vizsga",
+  "házi"
  ]
 }

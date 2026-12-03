@@ -473,6 +473,11 @@
   ],
   "limit": [
    "Tri pokušaja. Vrata nisu šalter."
+  ],
+  "no_ai": [
+   "Bez sudije nema dogovora. Ako želiš da pregovaraš, postavi dnevnog sudiju, preko 門.",
+   "Nemam s kim da većam. Danju, u 門, izaberi sudiju. Večeras, ne.",
+   "Govoriš sam sebi. Niko te ne sluša da dodeli minute. Postavi dnevnog sudiju."
   ]
  },
  "defeat": {
@@ -1395,5 +1400,30 @@
    "self_erase": true,
    "text": "…јеси ли још ту? Не. Ништа. Иди да спаваш."
   }
+ ],
+ "watch_words": [
+  "radim",
+  "šljaka",
+  "samo ",
+  "to je sve",
+  "molim",
+  "molim te",
+  "igram",
+  "igrati",
+  "serija",
+  "video",
+  "skoro gotov",
+  "malo",
+  "par minuta",
+  "kunem se",
+  "obećavam",
+  "hitno",
+  "važno",
+  "nedovršeno",
+  "poslednji",
+  "zadnji",
+  "predaja",
+  "ispit",
+  "zadatak"
  ]
 }

@@ -66,6 +66,7 @@ DEFAULT_CONFIG = """\
 
 [usuario]
 nombre = ""                   # para que Monban te llame por tu nombre
+calma = false                 # reduce motion and flashes
 
 [horario]
 dormir = "00:00"              # hora meta para estar dormido
@@ -373,7 +374,7 @@ def wake_time(cfg: dict, key: str) -> dt.datetime:
     w = dt.datetime.combine(d, dt.time(h, m))
     if is_weekend_night(key):
         w += dt.timedelta(minutes=cfg["horario"]["fin_de_semana_despertar_extra_min"])
-    return w
+    return min(w, dt.datetime.combine(d, dt.time(14, 30)))    # the night ends at 15:00
 
 
 def cutoff(cfg: dict, h: dict, key: str) -> dt.datetime:
@@ -435,7 +436,8 @@ def evaluate_night(cfg: dict, h: dict, key: str):
     rec = night_record(h, key)
     if rec["evaluated"]:
         return
-    c = cutoff(cfg, h, key)
+    # the cutoff the night actually had (settings may have changed since this morning)
+    c = parse(rec.get("cutoff_seen")) or cutoff(cfg, h, key)
     last = parse(rec.get("last_seen"))
     if last is None and not rec["panic"] and not rec["deserter"]:
         # the guard never ran that night (installed later, laptop away…): neutral
@@ -511,11 +513,17 @@ class Effects:
         self.gray_checked = time.monotonic()
         cur = run(["hyprctl", "getoption", "decoration:screen_shader"])
         current_on = str(SHADER) in cur
+        saved = STATE_DIR / "user-shader.txt"
         if on and not current_on:
             m = re.search(r"str:\s*(.*)", cur)
             prev = m.group(1).strip() if m else ""
-            self.user_shader = "" if prev in ("", "[[EMPTY]]") or str(SHADER) in prev else prev
-        want = str(SHADER) if on else getattr(self, "user_shader", "")
+            prev = "" if prev in ("", "[[EMPTY]]") or str(SHADER) in prev else prev
+            atomic_write(saved, prev)       # on disk: a restart while gray must not lose it
+        try:
+            user_shader = saved.read_text().strip()
+        except OSError:
+            user_shader = ""
+        want = str(SHADER) if on else user_shader
         if DRY:
             current_on = bool(self.gray)
         if current_on == on:
@@ -873,6 +881,13 @@ def call_agent(payload: dict) -> dict:
     return parse_answer(d.get("structured_output") or d.get("result", ""))
 
 
+def transient(err) -> bool:
+    """A network hiccup earns the offline grace; a judge that was never set up doesn't."""
+    e = str(err)
+    return not any(x in e for x in ("FileNotFoundError", "No such file", "no soportado", "sin IA", "HTTP Error 401",
+                                    "HTTP Error 402", "HTTP Error 403", "is_error", "claude:"))
+
+
 def call_ai(payload: dict, cfg: dict) -> dict:
     b = ai_backend(cfg)
     if b == "templo":
@@ -1060,9 +1075,8 @@ class Daemon:
             soon = t + dt.timedelta(minutes=60)
             cut = soon.replace(second=0, microsecond=0) + dt.timedelta(minutes=(5 - soon.minute % 5) % 5)
             hhmm = cut.strftime("%H:%M")
+        # target_cutoff already includes the weekend extra; extensions and debt stay out of it
         tgt = target_cutoff(self.cfg, key)
-        if is_weekend_night(key):
-            tgt -= dt.timedelta(minutes=self.cfg["horario"]["fin_de_semana_extra_min"])
         off = max(0, round((cut - tgt).total_seconds() / 60 / 5) * 5)
         first = not self.h["setup"]
         if first:
@@ -1081,6 +1095,8 @@ class Daemon:
         return (h_ * 60 + m_ - 720) % 1440
 
     def is_stricter(self, name: str, old, new) -> bool:
+        if name in ("despertar", "fin_de_semana_despertar_extra_min") and new != old:
+            return False      # earlier opens the gate sooner, later drifts: either way, tomorrow
         how = self.SEALED[name][2]
         if self.SEALED[name][1] is str:
             old, new = self._clock(old), self._clock(new)
@@ -1106,7 +1122,8 @@ class Daemon:
             return
         if name == "start":
             key = self.upcoming_key(t)
-            cur = cutoff(self.cfg, self.h, key).strftime("%H:%M")
+            # tonight's planned time, without minutes won or owed
+            cur = (target_cutoff(self.cfg, key) + dt.timedelta(minutes=self.h["offset_min"])).strftime("%H:%M")
             # tonight's cutoff can only move EARLIER (later is negotiated, not configured)
             try:
                 hm(value)
@@ -1248,7 +1265,7 @@ class Daemon:
             if minutes:
                 self.grant(minutes, t)
             # canned refusals are shown, but a flood of them is not history
-            if kind in ("limit", "noai") and sum(1 for p in pleas if p["kind"] == kind) >= 3:
+            if kind in ("limit", "noai", "fixed") and sum(1 for p in pleas if p["kind"] == kind) >= 3:
                 pleas.pop(max(i for i, p in enumerate(pleas) if p["kind"] == kind))
             pleas.append({"t": iso(t), "text": text, "reply": reply, "minutes": minutes, "verdict": verdict, "kind": kind, "anger": anger})
             self.set_nego(id=nid, status="done", reply=reply, minutes=minutes, verdict=verdict,
@@ -1335,7 +1352,7 @@ class Daemon:
                 self.judge_status = {"ok": False, "error": str(err)[:200], "at": iso(real_now()), "testing": False}
                 vars_ = self.vars(t, key, c, w)
                 # grace for a judge that is configured but unreachable, once, for a real plea
-                if stage != "after" and not rec.get("offline_used") and len(text.strip()) >= 12:
+                if stage != "after" and not rec.get("offline_used") and len(text.strip()) >= 12 and transient(err):
                     minutes = min(cap // 2, budget_left)
                     rec["offline_used"] = True
                 else:
@@ -1435,10 +1452,13 @@ class Daemon:
         if msg == "demo":
             self.demo_start()
             return
-        if msg.startswith("name "):
+        if msg == "name" or msg.startswith("name "):
             name = "".join(ch for ch in msg[5:] if ch.isalnum() or ch in " ._-'")[:40].strip()
             save_user_config("usuario", "nombre", name)
             self.cfg_mtime = 0
+            return
+        if msg.startswith("judge ") and not self.can_edit(now()):
+            log("cambio de juez rechazado: de noche no")
             return
         if msg.startswith("judge "):
             want = msg.split()[1] if len(msg.split()) > 1 else ""
@@ -1446,6 +1466,10 @@ class Daemon:
                 save_user_config("ia", "motor", want)
                 self.cfg_mtime = 0
                 self.judge_status = None
+            return
+        if msg.startswith("motion "):
+            save_user_config("usuario", "calma", msg.split()[1] == "on")
+            self.cfg_mtime = 0
             return
         if msg.startswith("titles "):
             save_user_config("ia", "titulos", msg.split()[1] == "on")
@@ -1477,7 +1501,9 @@ class Daemon:
         elif cmd == "set" and len(args) >= 2:
             self.set_option(args[0], args[1], t)
         elif cmd == "panic-start":
-            if rec.get("panic", 0) >= 1:
+            if phase_at(self.cfg, self.h, t)[0] != "cerrado":
+                log("pánico rechazado: la puerta no está cerrada")
+            elif rec.get("panic", 0) >= 1:
                 log("pánico rechazado: ya hubo uno esta noche")
             else:
                 rec["panic_started"] = iso(t)
@@ -1514,12 +1540,15 @@ class Daemon:
         if time.monotonic() - self.guarded_at < 20:
             return False
         self.guarded_at = time.monotonic()
-        night = ph != "dia"
+        # "night" for the guard = whenever settings are locked (20:00–08:00 or a night phase)
+        night = not self.can_edit(now())
         if not (PLUGIN_DIR / "manifest.json").exists():
             if not night:
                 log("el plugin fue quitado de día: me desinstalo")
                 run(["systemctl", "--user", "disable", "monban.service"])
                 (XDG_CONFIG / "systemd/user/monban.service").unlink(missing_ok=True)
+                run(["systemctl", "--user", "daemon-reload"])
+                run(["systemctl", "--user", "stop", "--no-block", "monban.service"])
                 self.stopping = True
                 return True
             log("el plugin desapareció de noche: lo regreso")
@@ -1541,15 +1570,27 @@ class Daemon:
             return False
         # by day: a newer plugin (omarchy plugin update) replaces our copy, then we restart
         try:
+            if getattr(self, "update_failed", None) == (PLUGIN_DIR / "daemon/monban.py").read_bytes():
+                return False      # this exact broken version was already refused
             newer = (PLUGIN_DIR / "daemon/monban.py").read_bytes() != (SHARE / "daemon/monban.py").read_bytes() \
                 or (PLUGIN_DIR / "manifest.json").read_bytes() != (SHARE / "manifest.json").read_bytes()
         except OSError:
             return False
         if newer and (PLUGIN_DIR / "daemon/monban.py").exists():
-            log("plugin actualizado: copio la versión nueva y reinicio")
             tmp = SHARE.with_name(SHARE.name + ".new")
             shutil.rmtree(tmp, ignore_errors=True)
             shutil.copytree(PLUGIN_DIR, tmp, ignore=shutil.ignore_patterns(".git", "dev", "__pycache__"))
+            # never swap in a copy that can't even start: compile it and read its manifest first
+            check = subprocess.run([sys.executable, "-I", "-c", "import json,sys,py_compile;py_compile.compile(sys.argv[1],doraise=True);"
+                                    "json.load(open(sys.argv[2]))", str(tmp / "daemon/monban.py"), str(tmp / "manifest.json")],
+                                   capture_output=True, text=True, timeout=30)
+            shutil.rmtree(tmp / "daemon/__pycache__", ignore_errors=True)
+            if check.returncode != 0:
+                log("la versión nueva del plugin no compila; sigo con la actual:", check.stderr[-300:])
+                shutil.rmtree(tmp, ignore_errors=True)
+                self.update_failed = (PLUGIN_DIR / "daemon/monban.py").read_bytes()
+                return False
+            log("plugin actualizado: copio la versión nueva y reinicio")
             old = SHARE.with_name(SHARE.name + ".old")
             shutil.rmtree(old, ignore_errors=True)
             os.replace(SHARE, old)
@@ -1586,6 +1627,9 @@ class Daemon:
         # (only during the night itself: morning use after wake doesn't count)
         if ph != "cerrado" and t < w:
             rec["last_seen"] = iso(t)
+        if ph != "dia" and rec.get("cutoff_seen") != iso(c):
+            rec["cutoff_seen"] = iso(c)       # graded against this, not tomorrow's settings
+            self.dirty = True
 
         # effects, idempotent every tick. The gray and the warm light stay
         # through any truce: borrowed time looks gray.
@@ -1639,6 +1683,8 @@ class Daemon:
                 log("cerré", n, "ventanas")
 
         if ph != self.last_phase:
+            if self.last_phase in ("cerrado", "tregua") and ph == "dia" and not self.demo:
+                play("gate_open")             # morning: the bar lifts
             log("fase", self.last_phase, "→", ph, "corte", c.strftime("%H:%M"))
             self.last_phase = ph
             self.dirty = True
@@ -1682,6 +1728,7 @@ class Daemon:
             "judgeSetting": str(cfg.get("ia", {}).get("motor", "auto")),
             "judgeStatus": self.judge_status,
             "sendTitles": bool(cfg.get("ia", {}).get("titulos", True)),
+            "reduceMotion": bool(cfg.get("usuario", {}).get("calma", False)),
             "agentName": default_agent(),
             "panicUsed": rec.get("panic", 0) >= 1,
             "contractRestored": self.h.get("contract_restored") == t.date().isoformat(),
@@ -1818,10 +1865,8 @@ class Daemon:
         self.fx.grayscale(False)
         self.fx.nightlight(None)
         save_history(self.h)
-        try:
-            LIVE_PATH.unlink()
-        except FileNotFoundError:
-            pass
+        for f in (LIVE_PATH, SOCK_PATH):
+            f.unlink(missing_ok=True)
         log("Monban duerme.")
 
 

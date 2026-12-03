@@ -124,7 +124,12 @@ systemctl --user daemon-reload
 systemctl --user enable monban.service >/dev/null 2>&1
 systemctl --user restart monban.service
 
-for _ in $(seq 50); do [[ -S $RUN/ctl.sock ]] && break; sleep 0.1; done
+# wait for the NEW daemon (a fresh state file), not a socket left by the old one
+since=$(date +%s)
+for _ in $(seq 100); do
+  [[ -S $RUN/ctl.sock && -f $RUN/state.json && $(stat -c %Y "$RUN/state.json") -ge $since ]] && break
+  sleep 0.1
+done
 if (( ! sealed )) && [[ -n ${v[start]} ]]; then
   "$HERE/bin/monban-send" setup "${v[start]}"
 fi

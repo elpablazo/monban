@@ -472,7 +472,12 @@
    "{minutes}. Guarda, apaga, vete. En ese orden."
   ],
   "limit": [
-   "Tres intentos. La puerta no es mostrador."
+   "Trei încercări. Poarta nu este ghișeu."
+  ],
+  "no_ai": [
+   "Fără judecător nu există negociere. Dacă vrei să negociezi, configurează o IA de zi, din 門.",
+   "Nu am cu cine să deliberez. Ziua, în 門, alege un judecător. Diseară, nu.",
+   "Vorbești singur. Nimeni nu te ascultă ca să-ți dea minute. Configurează un judecător de zi."
   ]
  },
  "defeat": {
@@ -1390,5 +1395,30 @@
    "self_erase": true,
    "text": "…¿sigues ahí? No. Nada. Ve a dormir."
   }
+ ],
+ "watch_words": [
+  "munca",
+  "treaba",
+  "doar ",
+  "atat",
+  "te rog",
+  "vreau sa ma joc",
+  "joc",
+  "joc",
+  "serial",
+  "video",
+  "aproape gata",
+  "putin",
+  "un pic",
+  "jur",
+  "promit",
+  "urgent",
+  "important",
+  "restant",
+  "ultimul",
+  "ultimul",
+  "predare",
+  "examen",
+  "tema"
  ]
 }

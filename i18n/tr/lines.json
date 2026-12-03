@@ -472,7 +472,12 @@
    "{minutes}. Kaydet, kapat, git. Bu sırayla."
   ],
   "limit": [
-   "Üç deneme. Kapı danışma masası değildir."
+   "Üç deneme. Kapı tezgâh değildir."
+  ],
+  "no_ai": [
+   "Judge yoksa pazarlık yok. Pazarlık etmek istiyorsan, 門'dan bir gündüz yapay zekâsı yapılandır.",
+   "Kiminle müzakere edeceğim yok. Gündüz, 門'da bir juez seç. Bu gece olmaz.",
+   "Kendi kendine konuşuyorsun. Dakika vermek için seni dinleyen yok. Bir gündüz juezi yapılandır."
   ]
  },
  "defeat": {
@@ -1407,5 +1412,30 @@
    "self_erase": true,
    "text": "…hâlâ orada mısın? Yok. Bir şey yok. Uyu."
   }
+ ],
+ "watch_words": [
+  "çalış",
+  "iş",
+  "sadece ",
+  "başka yok",
+  "lütfen",
+  "lütfen",
+  "oyun",
+  "oynamak",
+  "dizi",
+  "video",
+  "az kaldı",
+  "biraz",
+  "bi dakika",
+  "yemin ederim",
+  "söz veriyorum",
+  "acil",
+  "önemli",
+  "bekleyen",
+  "son",
+  "son",
+  "teslim",
+  "sınav",
+  "ödev"
  ]
 }

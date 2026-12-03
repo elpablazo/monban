@@ -472,7 +472,12 @@
    "{minutes}. Ganga frá, slökkva, fara. Í þeirri röð."
   ],
   "limit": [
-   "Þrjár tilraunir. Hurðin er ekki búðarborð."
+   "Þrjár tilraunir. Hurðin er ekki afgreiðsluborð."
+  ],
+  "no_ai": [
+   "Án dómara enginn samningur. Ef þú vilt semja, stilltu dagsdómara í gegnum 門.",
+   "Ég hef engan til að ráðgast við. Veldu dómara að degi í 門. Ekki í kvöld.",
+   "Þú talar einn. Enginn hlustar til að veita þér mínútur. Stilltu dagsdómara."
   ]
  },
  "defeat": {
@@ -1388,5 +1393,30 @@
    "self_erase": true,
    "text": "…ertu ennþá þarna? Nei. Ekkert. Farðu að sofa."
   }
+ ],
+ "watch_words": [
+  "vinna",
+  "djobb",
+  "bara",
+  "ekkert meira",
+  "plís",
+  "vinsamlegast",
+  "leikur",
+  "spila",
+  "þáttaröð",
+  "myndband",
+  "næstum búinn",
+  "smá stund",
+  "smástund",
+  "ég lofa",
+  "lofa",
+  "brýnt",
+  "mikilvægt",
+  "ólokið",
+  "síðasta",
+  "síðasti",
+  "skil",
+  "próf",
+  "heimavinna"
  ]
 }

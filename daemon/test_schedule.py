@@ -180,15 +180,41 @@ class AntiCheat(Commands):
         self.assertEqual(d.cfg["horario"]["fin_de_semana_extra_min"], 60)
         self.assertEqual(d.h["pending"], [])
 
-    def test_wake_later_waits_earlier_is_instant(self):
+    def test_wake_changes_always_wait_a_day(self):
         d = self.daemon_at("2026-12-02T18:00")
-        d.handle("set despertar 09:00")                 # sleeping in: looser, waits
+        d.handle("set despertar 09:00")                 # sleeping in: waits
         self.assertEqual(d.cfg["horario"]["despertar"], "08:00")
-        self.assertEqual(d.h["pending"][0]["name"], "despertar")
-        d.handle("set despertar 07:30")                 # earlier: stricter, immediate
-        self.assertEqual(d.cfg["horario"]["despertar"], "07:30")
+        d.handle("set despertar 07:30")                 # earlier would lift the gate sooner: waits too
+        self.assertEqual(d.cfg["horario"]["despertar"], "08:00")
+        self.assertEqual(d.h["pending"][0]["value"], "07:30")
         d.handle("set despertar 06:30")                 # would leave < 7 h: refused
-        self.assertEqual(d.cfg["horario"]["despertar"], "07:30")
+        self.assertEqual(d.h["pending"][0]["value"], "07:30")
+
+    def test_weekend_start_counts_extra_once(self):
+        d = self.daemon_at("2026-12-04T18:00")         # Friday: setup 01:30, target Fri = 01:20
+        self.assertEqual(d.h["offset_min"], 10)         # not 130 (the extra counted twice)
+        self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-07").strftime("%H:%M"), "23:30")   # Monday
+
+    def test_won_minutes_dont_become_offset(self):
+        d = self.daemon_at("2026-12-02T18:00")         # tonight 01:30
+        d.grant(60, M.now())
+        d.handle("set start 01:15")
+        self.assertEqual(d.h["offset_min"], 115)        # 23:20 + 115 = 01:15, the 60 won stay apart
+
+    def test_night_graded_with_its_own_cutoff(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        rec = M.night_record(d.h, "2026-12-02")
+        c = M.cutoff(d.cfg, d.h, "2026-12-02")
+        rec["cutoff_seen"] = M.iso(c)
+        rec["last_seen"] = M.iso(c)
+        d.h["offset_min"] -= 60                         # moved earlier the next morning
+        M.evaluate_night(d.cfg, d.h, "2026-12-02")
+        self.assertTrue(rec["complied"])
+
+    def test_no_surrender_outside_the_gate(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        d.handle("panic-start")
+        self.assertNotIn("panic_started", M.night_record(d.h, d.night_at(M.now())[1]))
 
     def test_demo_is_throwaway(self):
         d = self.daemon_at("2026-12-02T16:00")

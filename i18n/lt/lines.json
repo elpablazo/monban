@@ -473,6 +473,11 @@
   ],
   "limit": [
    "Trys bandymai. Durys – ne prekystalis."
+  ],
+  "no_ai": [
+   "Be juezo nėra sandorio. Jei nori derėtis, nustatyk dienos DI, nuo 門.",
+   "Neturiu su kuo svarstyti. Dienos metu, 門 skiltyje, pasirink teisėją. Šiąnakt — ne.",
+   "Kalbi pats su savimi. Niekas neklauso, kad skirtų minutes. Nustatyk dienos teisėją."
   ]
  },
  "defeat": {
@@ -1395,5 +1400,30 @@
    "self_erase": true,
    "text": "…ar dar čia? Ne. Nieko. Eik miegoti."
   }
+ ],
+ "watch_words": [
+  "darbas",
+  "darbelis",
+  "tik ",
+  "nieko daugiau",
+  "prašau",
+  "prašau",
+  "žaidimas",
+  "žaisti",
+  "serialas",
+  "video",
+  "jau beveik",
+  "akimirkai",
+  "truputėlį",
+  "prisiekiu",
+  "pažadu",
+  "skubu",
+  "svarbu",
+  "liko",
+  "paskutinis",
+  "paskutinis",
+  "terminas",
+  "egzaminas",
+  "užduotis"
  ]
 }

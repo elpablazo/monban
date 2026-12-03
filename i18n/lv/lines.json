@@ -473,6 +473,11 @@
   ],
   "limit": [
    "Trīs mēģinājumi. Vārti nav lete."
+  ],
+  "no_ai": [
+   "Sin juez no hay trato. Si quieres negociar, configura una IA de día, desde 門.",
+   "No tengo con quién deliberar. De día, en 門, elige un juez. Esta noche, no.",
+   "Hablas solo. Nadie te escucha para dar minutos. Configura un juez de día."
   ]
  },
  "defeat": {
@@ -1388,5 +1393,30 @@
    "self_erase": true,
    "text": "…vai vēl esi tur? Nē. Nekas. Ej gulēt."
   }
+ ],
+ "watch_words": [
+  "strād",
+  "darbs",
+  "tikai ",
+  "nekas cits",
+  "lūdzu",
+  "lūdzu tevi",
+  "spēle",
+  "spēlēt",
+  "seriāls",
+  "video",
+  "jau gandrīz",
+  "brīdi",
+  "mazlietiņ",
+  "zvēru",
+  "apsolu",
+  "steidzami",
+  "svarīgi",
+  "nepabeigts",
+  "pēdējais",
+  "pēdējo",
+  "iesniegšana",
+  "eksāmens",
+  "mājas darbs"
  ]
 }

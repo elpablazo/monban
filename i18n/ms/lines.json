@@ -473,6 +473,11 @@
   ],
   "limit": [
    "Tiga percubaan. Pintu ini bukan kaunter."
+  ],
+  "no_ai": [
+   "Tiada hakim, tiada rundingan. Jika mahu berunding, tetapkan AI siang hari dari 門.",
+   "Tiada siapa untuk aku berunding. Siang hari, di 門, pilih seorang hakim. Malam ini, tidak.",
+   "Kau bercakap seorang diri. Tiada yang mendengar untuk memberi minit tambahan. Tetapkan hakim siang hari."
   ]
  },
  "defeat": {
@@ -1411,5 +1416,30 @@
    "self_erase": true,
    "text": "…masih di situ? Tidak. Tiada apa-apa. Pergi tidur."
   }
+ ],
+ "watch_words": [
+  "trabaj",
+  "chamba",
+  "solo ",
+  "nada más",
+  "porfa",
+  "por favor",
+  "juego",
+  "jugar",
+  "serie",
+  "video",
+  "ya casi",
+  "un rato",
+  "ratito",
+  "te lo juro",
+  "prometo",
+  "urgente",
+  "importante",
+  "pendiente",
+  "último",
+  "ultimo",
+  "entrega",
+  "examen",
+  "tarea"
  ]
 }

@@ -472,7 +472,12 @@
    "{minutes}. Salva, spegni, vattene. In quest'ordine."
   ],
   "limit": [
-   "Tre tentativi. La porta non è uno sportello."
+   "Tre tentativi. Questa porta non è un banco."
+  ],
+  "no_ai": [
+   "Senza giudice non si tratta. Se vuoi negoziare, configura un'IA di giorno, da 門.",
+   "Non ho nessuno con cui deliberare. Di giorno, in 門, scegli un giudice. Stanotte no.",
+   "Parli da solo. Nessuno ti ascolta per concedere minuti. Configura un giudice di giorno."
   ]
  },
  "defeat": {
@@ -1390,5 +1395,41 @@
    "self_erase": true,
    "text": "…ci sei ancora? No. Niente. Va' a dormire."
   }
+ ],
+ "watch_words": [
+  "lavor",
+  "lavoretto",
+  "solo ",
+  "nient altro",
+  "nientaltro",
+  "per favore",
+  "per piacere",
+  "ti prego",
+  "gioco",
+  "giocare",
+  "giochi",
+  "serie",
+  "video",
+  "quasi finito",
+  "quasi fatto",
+  "quasi",
+  "ancora un po",
+  "un attimo",
+  "un momentino",
+  "un minuto",
+  "te lo giuro",
+  "lo giuro",
+  "giuro",
+  "prometto",
+  "urgente",
+  "importante",
+  "in sospeso",
+  "da finire",
+  "ultimo",
+  "ultima",
+  "consegna",
+  "scadenza",
+  "esame",
+  "compiti"
  ]
 }

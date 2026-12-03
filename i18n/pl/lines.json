@@ -472,7 +472,12 @@
    "{minutes}. Zapisz, wyłącz, wyjdź. W tej kolejności."
   ],
   "limit": [
-   "Trzy próby. Brama to nie lada."
+   "Trzy próby. Wrota to nie lada."
+  ],
+  "no_ai": [
+   "Bez sędziego nie ma targu. Jeśli chcesz negocjować, skonfiguruj dzienną SI w 門.",
+   "Nie mam z kim się naradzać. Za dnia, w 門, wybierz sędziego. Nie tej nocy.",
+   "Mówisz do siebie. Nikt nie słucha, by przydzielić minuty. Skonfiguruj sędziego za dnia."
   ]
  },
  "defeat": {
@@ -1413,5 +1418,30 @@
    "self_erase": true,
    "text": "…Jesteś tam jeszcze? Nie. Nic. Idź spać."
   }
+ ],
+ "watch_words": [
+  "pracuj",
+  "robota",
+  "tylko ",
+  "nic więcej",
+  "proszę",
+  "proszę cię",
+  "gram",
+  "grać",
+  "serial",
+  "filmik",
+  "już prawie",
+  "chwilkę",
+  "chwileczkę",
+  "słowo honoru",
+  "obiecuję",
+  "pilne",
+  "ważne",
+  "zaległe",
+  "ostatni",
+  "ostatni",
+  "termin",
+  "egzamin",
+  "zadanie"
  ]
 }

@@ -64,7 +64,7 @@
  "bar.tip.ln.none": "sin datos",
  "bar.tip.ln.ok": "cumplida",
  "bar.tip.ln.late": "tarde · {min} min",
- "bar.tip.notSetup": "sin configurar: monban setup",
+ "bar.tip.notSetup": "Haz clic en 門 para empezar.",
  "bar.tonight": "HOY CIERRO LA COMPUTADORA A LAS",
  "bar.asleepBy": "Para que te duermas a las {sleep} · despiertas a las {wake}",
  "bar.road.start": "empezaste: {time}",
@@ -179,5 +179,13 @@
  "ob.resume.seal.title": "Retomamos",
  "ob.resume.seal.body": "Tu contrato sigue igual. Solo cambia lo que elegiste del juez. Al confirmar, vuelvo a trabajar hoy mismo.",
  "ob.resume.hold": "MANTÉN ENTER PARA RETOMAR",
- "bar.rules.restored": "Tu historial se perdió y recuperé tu contrato de una copia. Para que eso no sea un atajo, hoy no se cambia nada. Mañana sí."
+ "bar.rules.restored": "Tu historial se perdió y recuperé tu contrato de una copia. Para que eso no sea un atajo, hoy no se cambia nada. Mañana sí.",
+ "gate.stale": "El guardián no responde. La puerta sigue cerrada hasta las {wake}.",
+ "bar.motion": "Reducir movimiento y destellos",
+ "bar.motion.desc": "Sin sacudidas, sin destellos rojos, sin latidos en pantalla. Los sonidos y las reglas no cambian.",
+ "ob.done.bodyAnon": "Ya estoy en la barra: 門.\n· Haz clic en 門 para ver tu horario, cambiar tus reglas o negociar.\n· Prueba la demo (de día) para ver lo que te espera en la noche, sin consecuencias.\n\nTe aviso una hora antes. Nos vemos esta noche.",
+ "ob.seal.roadReached": "Tu meta: cerrar a las {goal}, dormido a las {sleep}, despierto a las {wake}.\nYa empiezas en tu meta. Desde hoy solo la sostengo.",
+ "ob.keys.first": "Enter  siguiente     Tab / flechas  moverse     Espacio  elegir     Esc  ahora no",
+ "panic.tabEnglish": "Tab: escribir la frase en inglés",
+ "panic.tabNative": "Tab: volver a la frase en tu idioma"
 }

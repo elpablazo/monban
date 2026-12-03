@@ -472,7 +472,12 @@
    "{minutes}. Sábháil, múch, imigh. San ord sin."
   ],
   "limit": [
-   "Trí iarracht. Ní cuntar an doras."
+   "Trí iarracht. Ní cuntar siopa é an geata."
+  ],
+  "no_ai": [
+   "Gan breitheamh, níl aon chomhaontú. Más mian leat idirbheartú, socraigh breitheamh AI an lae, ó 門.",
+   "Níl duine ar bith agam le plé leis. Sa lá, i 門, roghnaigh breitheamh. Anocht, ní hea.",
+   "Ag labhairt leat féin atá tú. Níl aon duine ag éisteacht leat chun nóiméid a thabhairt. Cuir breitheamh an lae ar bun."
   ]
  },
  "defeat": {
@@ -1388,5 +1393,30 @@
    "self_erase": true,
    "text": "…An bhfuil tú fós ann? Ní hea. Níl tada. Téigh a chodladh."
   }
+ ],
+ "watch_words": [
+  "obair",
+  "post",
+  "amháin ",
+  "sin é",
+  "le do thoil",
+  "más é do thoil",
+  "cluiche",
+  "imirt",
+  "sraith",
+  "físeán",
+  "tá sé beagnach déanta",
+  "ar feadh tamaill",
+  "tamaillín",
+  "geallaim duit",
+  "geallaim",
+  "práinneach",
+  "tábhachtach",
+  "fós le déanamh",
+  "deireanach",
+  "deireanach",
+  "seachadadh",
+  "scrúdú",
+  "obair bhaile"
  ]
 }

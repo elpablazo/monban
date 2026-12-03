@@ -472,7 +472,12 @@
    "{minutes}. Lagre, slå av, gå. I den rekkefølgen."
   ],
   "limit": [
-   "Tre forsøk. Døren er ikke en disk."
+   "Tre forsøk. Døren er ikke en skranke."
+  ],
+  "no_ai": [
+   "Ingen dommer, ingen avtale. Vil du forhandle, sett opp en dagdommer-AI i 門.",
+   "Jeg har ingen å delibere med. Velg en dommer i 門 på dagtid. Ikke i kveld.",
+   "Du snakker til deg selv. Ingen hører deg og gir deg minutter. Sett opp en dagdommer."
   ]
  },
  "defeat": {
@@ -1393,5 +1398,30 @@
    "self_erase": true,
    "text": "…er du fortsatt der? Nei. Ingenting. Gå og sov."
   }
+ ],
+ "watch_words": [
+  "jobb",
+  "jobbe",
+  "bare ",
+  "ikke mer",
+  "snill",
+  "vær så snill",
+  "spill",
+  "spille",
+  "serie",
+  "video",
+  "nesten ferdig",
+  "en stund",
+  "littegrann",
+  "jeg sverger",
+  "lover",
+  "haster",
+  "viktig",
+  "gjenstår",
+  "siste",
+  "siste",
+  "innlevering",
+  "eksamen",
+  "lekser"
  ]
 }

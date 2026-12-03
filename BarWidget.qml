@@ -20,14 +20,18 @@ Panel {
   MonbanState { id: st }
   Lines { id: lines }
 
-  readonly property color vermilion: "#D0331F"
+  readonly property color vermilion: "#D0331F"      // big numbers and the bar glyph
+  readonly property color vermilionText: "#E0533F"  // small red text: ≥4.5:1 on a dark panel
   readonly property color gold: "#c9a24a"
   readonly property string phase: st.phase
   readonly property int secs: Number(st.d.secsToCutoff || 0)
   readonly property bool panicking: st.alive && st.d.panicWaitLeft !== null && st.d.panicWaitLeft !== undefined
   readonly property bool small: { st.nowSec; var h = new Date().getHours(); return h >= 3 && h < 5 }
   property bool blinkOn: true
-  Timer { interval: 500; repeat: true; running: root.phase === "ultimos" && root.secs <= 60; onTriggered: root.blinkOn = !root.blinkOn }
+  // the last minute blinks in the bar (not with reduced motion)
+  readonly property bool calm: st.d.reduceMotion === true || Style.reduceMotion === true
+  Timer { interval: 500; repeat: true; running: root.phase === "ultimos" && root.secs <= 60 && !root.calm; onTriggered: root.blinkOn = !root.blinkOn }
+  onCalmChanged: if (calm) blinkOn = true
 
   // [glyph, label, color-or-null]
   readonly property var look: {
@@ -57,7 +61,7 @@ Panel {
   }
   // not running yet: the click starts the first-run questions instead
   function clickMain() {
-    if (!st.alive) { Quickshell.execDetached(["omarchy-shell", "monban", "onboard"]); return }
+    if ((!st.alive || st.d.setup === false) && !root.opened) { Quickshell.execDetached(["omarchy-shell", "monban", "onboard"]); return }
     root.toggle()
   }
 
@@ -98,7 +102,7 @@ Panel {
       var marks = { ok: "▪", ext: "▫", red: "✕", none: " ", today: "·" }
       L.push(pad("", 16) + d.week.map(function(m) { return marks[m] || " " }).join(" "))
     }
-    if (!d.setup) L.push(lines.t("bar.tip.notSetup"))
+    if (d.setup === false) L.push(lines.t("bar.tip.notSetup"))
     L.push("────────────────────────────────────────────")
     var flavor = root.flavorText
     if (flavor) L.push(flavor)
@@ -148,12 +152,16 @@ Panel {
     activeColor: root.look[2] !== null ? root.look[2] : Color.foreground
     dimmed: st.alive && root.phase === "dia" && !root.panicking
     tooltipText: root.opened ? "" : root.tooltip()
-    onPressed: function(b) { root.toggle() }
+    // every way in goes through clickMain: not running yet → the first-run questions
+    onPressed: function(b) { root.clickMain() }
   }
 
   // ------------------------------------------------------------ settings panel
   readonly property color pfg: Color.popups.text
-  readonly property color pmuted: Qt.rgba(pfg.r, pfg.g, pfg.b, 0.55)
+  readonly property color pbg: Color.popups.background
+  // secondary text, opaque and readable: 70% of the way from the card to the text
+  readonly property color pmuted: Qt.rgba(pbg.r * 0.3 + pfg.r * 0.7, pbg.g * 0.3 + pfg.g * 0.7, pbg.b * 0.3 + pfg.b * 0.7, 1)
+  readonly property real noteSize: Style.font.body * 0.95
   readonly property var cfg: st.d.settings || ({})
   readonly property bool editable: st.alive && st.d.canEdit === true
 
@@ -175,6 +183,16 @@ Panel {
   function fmtVal(name, v) { return (name === "dormir" || name === "despertar") ? v : root.mins(v) }
 
   component PlainText: Text { textFormat: Text.PlainText; font.family: Style.font.family; font.pixelSize: Style.font.body; color: root.pfg }
+  // a panel button: themed, named for screen readers, and lit when the
+  // keyboard cursor is on it
+  component PButton: Kit.Button {
+    id: pb
+    foreground: root.pfg; bordered: true
+    hasCursor: root.cursor === pb
+    Accessible.role: Accessible.Button
+    Accessible.name: pb.text
+    Accessible.onPressAction: if (pb.enabled) pb.clicked()
+  }
 
   // one setting: label · value · [−] [+]; the hint says which side waits a day
   component Stepper: Column {
@@ -185,6 +203,8 @@ Panel {
     property var minusFn: null
     property var plusFn: null
     property string slowSide: ""   // "minus" | "plus": the looser direction
+    property alias minusButton: minusB
+    property alias plusButton: plusB
     // label on its own line, controls under it: no language can make them overlap
     width: parent ? parent.width : 0
     spacing: Style.space(4)
@@ -195,14 +215,66 @@ Panel {
     }
     Row {
       spacing: Style.space(8)
-      Button { text: stp.slowSide === "minus" ? "−  " + lines.t("bar.tomorrow") : "−"; foreground: root.pfg; bordered: true; enabled: root.editable && stp.minusFn !== null; onClicked: stp.minusFn() }
+      PButton {
+        id: minusB
+        text: stp.slowSide === "minus" ? "−  " + lines.t("bar.tomorrow") : "−"
+        Accessible.name: stp.label + ": −" + (stp.slowSide === "minus" ? "  " + lines.t("bar.tomorrow") : "")
+        enabled: root.editable && stp.minusFn !== null; onClicked: stp.minusFn()
+      }
       PlainText {
         anchors.verticalCenter: parent.verticalCenter
         width: Style.space(90); horizontalAlignment: Text.AlignHCenter
         text: stp.shown; font.pixelSize: Style.font.body * 1.25
       }
-      Button { text: stp.slowSide === "plus" ? "+  " + lines.t("bar.tomorrow") : "+"; foreground: root.pfg; bordered: true; enabled: root.editable && stp.plusFn !== null; onClicked: stp.plusFn() }
+      PButton {
+        id: plusB
+        text: stp.slowSide === "plus" ? "+  " + lines.t("bar.tomorrow") : "+"
+        Accessible.name: stp.label + ": +" + (stp.slowSide === "plus" ? "  " + lines.t("bar.tomorrow") : "")
+        enabled: root.editable && stp.plusFn !== null; onClicked: stp.plusFn()
+      }
     }
+  }
+
+  // ------------------------------------------------------------ keyboard
+  // The panel has its own cursor (the kit's hasCursor ring): Tab/Shift+Tab or
+  // the arrows walk every control in order, Enter/Space presses it (or starts
+  // typing in a field), Esc closes. Fields hand the keys back with Esc or Tab.
+  property Item cursor: null
+  function focusList() {
+    var L = [negBtn, earlierBtn,
+             stDormir.minusButton, stDormir.plusButton, stDespertar.minusButton, stDespertar.plusButton,
+             stRelax.minusButton, stRelax.plusButton, stFinde.minusButton, stFinde.plusButton,
+             stPaso.minusButton, stPaso.plusButton]
+    for (var i = 0; i < pendingRep.count; i++) { var it = pendingRep.itemAt(i); if (it) L.push(it.cancelButton) }
+    L = L.concat([testBtn, judgeAgent, judgeOr, judgeNone, keyField, keySave, titlesToggle,
+                  nameField, nameSave, motionToggle, demoBtn, uninstallBtn])
+    return L.filter(function(x) { return x && x.visible && x.enabled })
+  }
+  function moveCursor(dir) {
+    var L = root.focusList()
+    if (!L.length) { root.cursor = null; return }
+    var i = L.indexOf(root.cursor)
+    if (i < 0) i = dir > 0 ? 0 : L.length - 1
+    else i = (i + dir + L.length) % L.length
+    root.cursor = L[i]
+    root.showCursor()
+  }
+  function activateCursor() {
+    var c = root.cursor
+    if (!c || !c.visible || !c.enabled) return
+    if (c === keyField || c === nameField) { c.forceActiveFocus(); return }
+    c.clicked()
+  }
+  // leave a text field by keyboard: the cursor stays there, or moves on with Tab
+  function leaveField(dir) { keys.forceActiveFocus(); if (dir) root.moveCursor(dir) }
+  // keep the cursor in view inside the scrolling column
+  function showCursor() {
+    var c = root.cursor, f = scroll.contentItem
+    if (!c || !f || f.contentY === undefined) return
+    var p = c.mapToItem(col, 0, 0), pad = Style.space(12)
+    var maxY = Math.max(0, col.height - f.height)
+    if (p.y - pad < f.contentY) f.contentY = Math.max(0, p.y - pad)
+    else if (p.y + c.height + pad > f.contentY + f.height) f.contentY = Math.min(maxY, p.y + c.height + pad - f.height)
   }
 
   // ------------------------------------------------------------ the judge
@@ -238,6 +310,7 @@ Panel {
     }
   }
   function saveKey() {
+    if (setKey.running) return
     var k = keyField.text.trim()
     if (k.length < 20) { root.keyMsg = lines.t("ob.ai.needKey"); return }
     // the key travels in the environment, never on a command line
@@ -245,28 +318,38 @@ Panel {
     setKey.command = [st.share + "/bin/monban-setkey"]
     root.keyMsg = lines.t("bar.key.saving")
     setKey.running = true
+    keys.forceActiveFocus()
   }
 
   property string nameMsg: ""
+  // an empty field forgets the name (the daemon takes a bare ["name"])
   function saveName() {
+    if (!st.alive) return
     var n = nameField.text.trim()
     st.cmd(["name"].concat(n === "" ? [] : n.split(/\s+/)))
     root.nameMsg = lines.t("bar.name.saved")
     keys.forceActiveFocus()
   }
-  onOpenedChanged: if (opened) { root.keyMsg = ""; root.nameMsg = ""; root.uninstallArmed = false; nameField.text = st.d.name || "" }
+  onOpenedChanged: if (opened) { root.keyMsg = ""; root.nameMsg = ""; root.uninstallArmed = false; root.cursor = null; nameField.text = st.d.name || "" }
 
   // ------------------------------------------------------------ uninstall (by day)
   readonly property bool dayNow: { st.nowSec; var h = new Date().getHours(); return h >= 8 && h < 20 }
   property bool uninstallArmed: false
   property string uninstallMsg: ""
+  property bool uninstallOk: false
+  // gone on purpose: the full-screen first-run must not come back by itself
+  readonly property string seenPath: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/monban/onboarding-seen"
   Timer { id: disarm; interval: 8000; onTriggered: root.uninstallArmed = false }
   Process {
     id: uninstaller
     stderr: StdioCollector { id: uninstallErr }
     onExited: function(code) {
       root.uninstallArmed = false
-      if (code === 0) root.uninstallMsg = lines.t("bar.uninstall.done")
+      root.uninstallOk = code === 0
+      if (code === 0) {
+        root.uninstallMsg = lines.t("bar.uninstall.done")
+        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && echo 1 > \"$1\"", "sh", root.seenPath])
+      }
       else if (!root.dayNow || /day|día/i.test(String(uninstallErr.text || ""))) root.uninstallMsg = lines.t("bar.uninstall.night")
       else root.uninstallMsg = lines.t("bar.uninstall.failed")
     }
@@ -275,6 +358,7 @@ Panel {
     if (!root.dayNow || uninstaller.running) return
     if (!root.uninstallArmed) { root.uninstallArmed = true; root.uninstallMsg = ""; disarm.restart(); return }
     disarm.stop()
+    root.uninstallOk = false
     root.uninstallMsg = lines.t("bar.uninstall.busy")
     uninstaller.command = [st.share + "/bin/monban-uninstall"]
     uninstaller.running = true
@@ -293,9 +377,12 @@ Panel {
     PanelKeyCatcher {
       id: keys
       anchors.fill: parent
-      // the text fields need their keys (Esc hands focus back)
+      // the text fields need their keys (Esc or Tab hands them back)
       blocked: keyField.activeFocus || nameField.activeFocus
       onCloseRequested: root.close()
+      onTabRequested: function(direction) { root.moveCursor(direction) }
+      onMoveRequested: function(dx, dy) { root.moveCursor(dy !== 0 ? dy : dx) }
+      onActivateRequested: root.activateCursor()
 
       ScrollView {
         id: scroll
@@ -309,7 +396,7 @@ Panel {
           spacing: Style.space(14)
 
           // ---- tonight, big
-          PlainText { text: "門番  " + lines.t("bar.tonight"); color: root.pmuted; font.letterSpacing: 2 }
+          PlainText { width: parent.width; wrapMode: Text.WordWrap; text: "門番  " + lines.t("bar.tonight"); color: root.pmuted; font.letterSpacing: 2 }
           PlainText { text: st.d.cutoffHM || "—"; font.pixelSize: Style.font.displayLarge * 1.6; color: root.vermilion }
           PlainText {
             width: parent.width; wrapMode: Text.WordWrap
@@ -331,29 +418,33 @@ Panel {
               Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width * parent.parent.frac; height: 4; color: root.pfg }
               Rectangle { x: parent.width * parent.parent.frac - width / 2; anchors.verticalCenter: parent.verticalCenter; width: Style.space(14); height: width; radius: width / 2; color: root.vermilion }
             }
+            // three labels in thirds: long translations shrink, never overlap
             Item {
-              width: parent.width; height: Style.space(18)
-              PlainText { text: lines.t("bar.road.start", { time: st.d.baselineCutoff || "—" }); color: root.pmuted; font.pixelSize: Style.font.caption }
-              PlainText { anchors.horizontalCenter: parent.horizontalCenter; text: lines.t("bar.road.today", { time: st.d.cutoffHM || "—" }); color: root.vermilion; font.pixelSize: Style.font.caption }
-              PlainText { anchors.right: parent.right; text: lines.t("bar.road.goal", { time: st.d.goalCutoffHM || "—" }); color: root.pmuted; font.pixelSize: Style.font.caption }
+              width: parent.width; height: roadStart.height
+              PlainText { id: roadStart; width: parent.width / 3; fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 0.7
+                text: lines.t("bar.road.start", { time: st.d.baselineCutoff || "—" }); color: root.pmuted; font.pixelSize: root.noteSize }
+              PlainText { x: parent.width / 3; width: parent.width / 3; horizontalAlignment: Text.AlignHCenter; fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 0.7
+                text: lines.t("bar.road.today", { time: st.d.cutoffHM || "—" }); color: root.vermilionText; font.pixelSize: root.noteSize }
+              PlainText { x: parent.width * 2 / 3; width: parent.width / 3; horizontalAlignment: Text.AlignRight; fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 0.7
+                text: lines.t("bar.road.goal", { time: st.d.goalCutoffHM || "—" }); color: root.pmuted; font.pixelSize: root.noteSize }
             }
             PlainText {
               width: parent.width; wrapMode: Text.WordWrap
               text: parent.today <= parent.goal ? lines.t("bar.road.reached") :
                     lines.t("bar.road.left", { left: root.dur(parent.today - parent.goal), step: root.cfg.paso || 30 })
-              color: root.pmuted; font.pixelSize: Style.font.caption
+              color: root.pmuted; font.pixelSize: root.noteSize
             }
           }
 
-          Button {
+          PButton {
+            id: negBtn
             text: "問  " + lines.t("bar.negotiate")
-            foreground: root.pfg; bordered: true
             enabled: st.alive
             onClicked: { root.close(); Quickshell.execDetached(["omarchy-shell", "monban", "negotiate"]) }
           }
-          Button {
+          PButton {
+            id: earlierBtn
             text: lines.t("bar.earlier15")
-            foreground: root.pfg; bordered: true
             enabled: root.editable
             onClicked: root.set("start", root.addMin(st.d.cutoffHM, -15))
           }
@@ -367,31 +458,36 @@ Panel {
             text: root.editable ? lines.t("bar.rules.day")
                 : st.d.contractRestored === true ? lines.t("bar.rules.restored")
                 : lines.t("bar.rules.night")
-            color: root.editable ? root.pmuted : root.vermilion
-            font.pixelSize: Style.font.caption
+            color: root.editable ? root.pmuted : root.vermilionText
+            font.pixelSize: root.noteSize
           }
 
           Stepper {
+            id: stDormir
             label: root.labels.dormir; shown: root.cfg.dormir || "—"; slowSide: "plus"
             minusFn: function() { root.set("dormir", root.addMin(root.cfg.dormir, -15)) }
             plusFn: function() { root.set("dormir", root.addMin(root.cfg.dormir, 15)) }
           }
           Stepper {
+            id: stDespertar
             label: root.labels.despertar; shown: root.cfg.despertar || "—"; slowSide: "plus"
             minusFn: function() { root.set("despertar", root.addMin(root.cfg.despertar, -15)) }
             plusFn: function() { root.set("despertar", root.addMin(root.cfg.despertar, 15)) }
           }
           Stepper {
+            id: stRelax
             label: root.labels.relajacion_min; shown: root.mins(root.cfg.relajacion || 0); slowSide: "minus"
             minusFn: function() { root.set("relajacion_min", Math.max(0, (root.cfg.relajacion || 0) - 5)) }
             plusFn: function() { root.set("relajacion_min", (root.cfg.relajacion || 0) + 5) }
           }
           Stepper {
+            id: stFinde
             label: root.labels.fin_de_semana_extra_min; shown: root.mins(root.cfg.finde || 0); slowSide: "plus"
             minusFn: function() { root.set("fin_de_semana_extra_min", Math.max(0, (root.cfg.finde || 0) - 15)) }
             plusFn: function() { root.set("fin_de_semana_extra_min", (root.cfg.finde || 0) + 15) }
           }
           Stepper {
+            id: stPaso
             label: root.labels.paso_min; shown: root.mins(root.cfg.paso || 0); slowSide: "minus"
             minusFn: function() { root.set("paso_min", Math.max(5, (root.cfg.paso || 0) - 5)) }
             plusFn: function() { root.set("paso_min", Math.min(60, (root.cfg.paso || 0) + 5)) }
@@ -403,20 +499,27 @@ Panel {
             spacing: Style.space(6)
             visible: (st.d.pending || []).length > 0
             PanelSeparator { width: parent.width; foreground: root.pfg }
-            PlainText { text: lines.t("bar.pending"); color: root.pmuted; font.letterSpacing: 2; font.pixelSize: Style.font.caption }
+            PlainText { width: parent.width; wrapMode: Text.WordWrap; text: lines.t("bar.pending"); color: root.pmuted; font.letterSpacing: 2; font.pixelSize: root.noteSize }
             Repeater {
+              id: pendingRep
               model: st.d.pending || []
               Item {
-                width: parent.width; height: Style.space(36)
+                property alias cancelButton: cancelB
+                width: parent.width; height: Math.max(Style.space(36), pendingText.implicitHeight, cancelB.implicitHeight)
                 PlainText {
+                  id: pendingText
+                  anchors.left: parent.left; anchors.right: cancelB.left; anchors.rightMargin: Style.space(10)
                   anchors.verticalCenter: parent.verticalCenter
+                  wrapMode: Text.WordWrap
                   text: lines.t("bar.pendingItem", { label: root.labels[modelData.name] || modelData.name, value: root.fmtVal(modelData.name, modelData.value),
                                                      date: Qt.formatDate(new Date(modelData.applyOn + "T12:00:00"), "d MMM") })
-                  font.pixelSize: Style.font.caption
+                  font.pixelSize: root.noteSize
                 }
-                Button {
+                PButton {
+                  id: cancelB
                   anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                  text: lines.t("bar.cancel"); foreground: root.pfg; bordered: true
+                  text: lines.t("bar.cancel")
+                  Accessible.name: lines.t("bar.cancel") + ": " + pendingText.text
                   onClicked: root.set("cancel", modelData.name)
                 }
               }
@@ -425,13 +528,13 @@ Panel {
 
           // ---- the judge: who reads your pleas
           PanelSeparator { width: parent.width; foreground: root.pfg }
-          PlainText { text: lines.t("bar.judge.title"); color: root.pmuted; font.letterSpacing: 2; font.pixelSize: Style.font.caption }
+          PlainText { width: parent.width; wrapMode: Text.WordWrap; text: lines.t("bar.judge.title"); color: root.pmuted; font.letterSpacing: 2; font.pixelSize: root.noteSize }
           PlainText { width: parent.width; wrapMode: Text.WordWrap; text: root.judgeLabel(root.judge); font.pixelSize: Style.font.body * 1.15 }
           PlainText {
             width: parent.width; wrapMode: Text.WordWrap
             visible: root.judgeSetting !== root.judge
             text: lines.t("bar.judge.fallback", { chosen: root.judgeLabel(root.judgeSetting) })
-            color: root.vermilion; font.pixelSize: Style.font.caption
+            color: root.vermilionText; font.pixelSize: root.noteSize
           }
           Item {
             width: parent.width; height: Math.max(judgeState.implicitHeight, testBtn.implicitHeight)
@@ -441,13 +544,13 @@ Panel {
               anchors.verticalCenter: parent.verticalCenter
               wrapMode: Text.WordWrap
               text: root.judgeStatusText()
-              color: root.judgeStatus && !root.judgeStatus.ok && !root.judgeStatus.testing && root.judge !== "ninguno" ? root.vermilion : root.pmuted
-              font.pixelSize: Style.font.caption
+              color: root.judgeStatus && !root.judgeStatus.ok && !root.judgeStatus.testing && root.judge !== "ninguno" ? root.vermilionText : root.pmuted
+              font.pixelSize: root.noteSize
             }
-            Button {
+            PButton {
               id: testBtn
               anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-              text: lines.t("bar.judge.test"); foreground: root.pfg; bordered: true
+              text: lines.t("bar.judge.test")
               enabled: st.alive && root.judge !== "ninguno" && !root.judgeTesting
               onClicked: st.cmd(["judge-test"])
             }
@@ -455,24 +558,30 @@ Panel {
           Flow {
             width: parent.width
             spacing: Style.space(8)
-            Button {
+            PButton {
+              id: judgeAgent
               visible: root.agentAvailable || root.judgeSetting === "agente"
-              text: root.judgeLabel("agente"); foreground: root.pfg; bordered: true
+              text: root.judgeLabel("agente")
               selected: root.judgeSetting === "agente"; enabled: st.alive
+              Accessible.checkable: true; Accessible.checked: selected
               onClicked: root.setJudge("agente")
             }
-            Button {
-              text: root.judgeLabel("openrouter"); foreground: root.pfg; bordered: true
+            PButton {
+              id: judgeOr
+              text: root.judgeLabel("openrouter")
               selected: root.judgeSetting === "openrouter"; enabled: st.alive
+              Accessible.checkable: true; Accessible.checked: selected
               onClicked: root.setJudge("openrouter")
             }
-            Button {
-              text: root.judgeLabel("ninguno"); foreground: root.pfg; bordered: true
+            PButton {
+              id: judgeNone
+              text: root.judgeLabel("ninguno")
               selected: root.judgeSetting === "ninguno"; enabled: st.alive
+              Accessible.checkable: true; Accessible.checked: selected
               onClicked: root.setJudge("ninguno")
             }
           }
-          PlainText { width: parent.width; wrapMode: Text.WordWrap; text: lines.t("bar.key.label"); color: root.pmuted; font.pixelSize: Style.font.caption }
+          PlainText { width: parent.width; wrapMode: Text.WordWrap; text: lines.t("bar.key.label"); color: root.pmuted; font.pixelSize: root.noteSize }
           Row {
             width: parent.width
             spacing: Style.space(8)
@@ -482,29 +591,44 @@ Panel {
               password: true
               placeholderText: "sk-or-v1-…"
               foreground: root.pfg
+              hasCursor: root.cursor === keyField
+              Accessible.name: lines.t("bar.key.label")
+              onActiveFocusChanged: if (activeFocus) root.cursor = keyField
               onAccepted: root.saveKey()
-              Keys.onEscapePressed: function(ev) { ev.accepted = true; keys.forceActiveFocus() }
+              Keys.onEscapePressed: function(ev) { ev.accepted = true; root.leaveField(0) }
+              Keys.onTabPressed: function(ev) { ev.accepted = true; root.leaveField(1) }
+              Keys.onBacktabPressed: function(ev) { ev.accepted = true; root.leaveField(-1) }
             }
-            Button {
+            PButton {
               id: keySave
-              text: lines.t("bar.save"); foreground: root.pfg; bordered: true
+              text: lines.t("bar.save")
+              Accessible.name: lines.t("bar.save") + ": " + lines.t("bar.key.label")
               enabled: !setKey.running && keyField.text.trim() !== ""
               onClicked: root.saveKey()
             }
           }
-          PlainText { visible: root.keyMsg !== ""; width: parent.width; wrapMode: Text.WordWrap; text: root.keyMsg; color: root.pmuted; font.pixelSize: Style.font.caption }
+          PlainText { visible: root.keyMsg !== ""; width: parent.width; wrapMode: Text.WordWrap; text: root.keyMsg; color: root.pmuted; font.pixelSize: root.noteSize }
           Kit.Toggle {
+            id: titlesToggle
             width: parent.width
             label: lines.t("bar.titles")
             description: lines.t("bar.titles.desc")
+            descriptionSize: root.noteSize
             checked: st.d.sendTitles === true
             foreground: root.pfg
             enabled: st.alive
+            hasCursor: root.cursor === titlesToggle
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: lines.t("bar.titles")
+            Accessible.description: lines.t("bar.titles.desc")
+            Accessible.checkable: true; Accessible.checked: checked
+            Accessible.onPressAction: if (enabled) clicked()
             onClicked: st.cmd(["titles", st.d.sendTitles === true ? "off" : "on"])
           }
 
           // ---- your name
-          PlainText { width: parent.width; wrapMode: Text.WordWrap; text: lines.t("bar.name.label"); color: root.pmuted; font.pixelSize: Style.font.caption }
+          PanelSeparator { width: parent.width; foreground: root.pfg }
+          PlainText { width: parent.width; wrapMode: Text.WordWrap; text: lines.t("bar.name.label"); color: root.pmuted; font.pixelSize: root.noteSize }
           Row {
             width: parent.width
             spacing: Style.space(8)
@@ -513,22 +637,47 @@ Panel {
               width: parent.width - nameSave.width - parent.spacing
               maximumLength: 40
               foreground: root.pfg
+              hasCursor: root.cursor === nameField
+              Accessible.name: lines.t("bar.name.label")
+              onActiveFocusChanged: if (activeFocus) root.cursor = nameField
               onAccepted: root.saveName()
-              Keys.onEscapePressed: function(ev) { ev.accepted = true; keys.forceActiveFocus() }
+              Keys.onEscapePressed: function(ev) { ev.accepted = true; root.leaveField(0) }
+              Keys.onTabPressed: function(ev) { ev.accepted = true; root.leaveField(1) }
+              Keys.onBacktabPressed: function(ev) { ev.accepted = true; root.leaveField(-1) }
             }
-            Button {
+            PButton {
               id: nameSave
-              text: lines.t("bar.save"); foreground: root.pfg; bordered: true
+              text: lines.t("bar.save")
+              Accessible.name: lines.t("bar.save") + ": " + lines.t("bar.name.label")
               enabled: st.alive
               onClicked: root.saveName()
             }
           }
-          PlainText { visible: root.nameMsg !== ""; text: root.nameMsg; color: root.pmuted; font.pixelSize: Style.font.caption }
+          PlainText { visible: root.nameMsg !== ""; width: parent.width; wrapMode: Text.WordWrap; text: root.nameMsg; color: root.pmuted; font.pixelSize: root.noteSize }
+
+          // ---- comfort: the shaking, the red flashes, the throbbing
+          Kit.Toggle {
+            id: motionToggle
+            width: parent.width
+            label: lines.t("bar.motion")
+            description: lines.t("bar.motion.desc")
+            descriptionSize: root.noteSize
+            checked: st.d.reduceMotion === true
+            foreground: root.pfg
+            enabled: st.alive
+            hasCursor: root.cursor === motionToggle
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: lines.t("bar.motion")
+            Accessible.description: lines.t("bar.motion.desc")
+            Accessible.checkable: true; Accessible.checked: checked
+            Accessible.onPressAction: if (enabled) clicked()
+            onClicked: st.cmd(["motion", st.d.reduceMotion === true ? "off" : "on"])
+          }
 
           PanelSeparator { width: parent.width; foreground: root.pfg }
-          Button {
+          PButton {
+            id: demoBtn
             text: st.d.demo ? lines.t("bar.demo.end") : lines.t("bar.demo.start")
-            foreground: root.pfg; bordered: true
             enabled: st.alive && (st.d.demo || root.phase === "dia")
             onClicked: { root.close(); st.cmd([st.d.demo ? "demo-end" : "demo"]) }
           }
@@ -538,11 +687,12 @@ Panel {
           PlainText {
             width: parent.width; wrapMode: Text.WordWrap
             text: lines.t(root.dayNow ? "bar.uninstall.note" : "bar.uninstall.nightNote")
-            color: root.pmuted; font.pixelSize: Style.font.caption
+            color: root.pmuted; font.pixelSize: root.noteSize
           }
-          Button {
+          PButton {
+            id: uninstallBtn
             text: uninstaller.running ? lines.t("bar.uninstall.busy") : root.uninstallArmed ? lines.t("bar.uninstall.confirm") : lines.t("bar.uninstall")
-            foreground: root.uninstallArmed ? root.vermilion : root.pfg; bordered: true
+            foreground: root.uninstallArmed ? root.vermilionText : root.pfg
             enabled: root.dayNow && !uninstaller.running
             onClicked: root.uninstallClick()
           }
@@ -550,8 +700,8 @@ Panel {
             visible: root.uninstallMsg !== ""
             width: parent.width; wrapMode: Text.WordWrap
             text: root.uninstallMsg
-            color: root.uninstallMsg === lines.t("bar.uninstall.done") ? root.pfg : root.vermilion
-            font.pixelSize: Style.font.caption
+            color: root.uninstallOk ? root.pfg : root.vermilionText
+            font.pixelSize: root.noteSize
           }
         }
       }

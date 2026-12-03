@@ -472,7 +472,12 @@
    "{minutes}. Cất, tắt, đi. Đúng thứ tự đó."
   ],
   "limit": [
-   "Ba lần thử. Cửa không phải quầy hàng."
+   "Ba lần thử. Cổng không phải quầy hàng."
+  ],
+  "no_ai": [
+   "Không có thẩm phán thì không có giao kèo. Muốn thương lượng, hãy thiết lập một AI ban ngày, từ 門.",
+   "Ta không có ai để bàn bạc. Ban ngày, tại 門, hãy chọn một thẩm phán. Đêm nay thì không.",
+   "Ngươi đang nói một mình. Chẳng ai nghe để cho thêm phút. Hãy thiết lập một thẩm phán ban ngày."
   ]
  },
  "defeat": {
@@ -1430,5 +1435,30 @@
    "self_erase": true,
    "text": "…ngươi còn đó không? Không. Không có gì. Đi ngủ đi."
   }
+ ],
+ "watch_words": [
+  "công việc",
+  "đi làm",
+  "chỉ ",
+  "thế thôi",
+  "làm ơn",
+  "xin mà",
+  "chơi",
+  "game",
+  "phim bộ",
+  "video",
+  "sắp xong rồi",
+  "một lát",
+  "một chút xíu",
+  "thề đấy",
+  "hứa đấy",
+  "gấp",
+  "quan trọng",
+  "còn dang dở",
+  "lần cuối",
+  "lần cuối",
+  "nộp bài",
+  "bài kiểm tra",
+  "bài tập"
  ]
 }

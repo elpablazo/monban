@@ -472,7 +472,12 @@
    "{minutes}. Guarda, desliga, vai-te embora. Por esta ordem."
   ],
   "limit": [
-   "Três tentativas. O portão não é um balcão."
+   "Três tentativas. A porta não é um balcão."
+  ],
+  "no_ai": [
+   "Sem juiz, não há negócio. Se queres negociar, configura uma IA de dia, a partir de 門.",
+   "Não tenho com quem deliberar. De dia, em 門, escolhe um juiz. Esta noite, não.",
+   "Falas sozinho. Ninguém te ouve para dar minutos. Configura um juiz de dia."
   ]
  },
  "defeat": {
@@ -1397,5 +1402,42 @@
    "self_erase": true,
    "text": "…ainda aí estás? Não. Nada. Vai dormir."
   }
+ ],
+ "watch_words": [
+  "trabalh",
+  "biscate",
+  "só ",
+  "so ",
+  "mais nada",
+  "só mais",
+  "se faz favor",
+  "por favor",
+  "porfavor",
+  "pf",
+  "jogo",
+  "jogar",
+  "série",
+  "serie",
+  "vídeo",
+  "video",
+  "já quase",
+  "ja quase",
+  "quase",
+  "um bocado",
+  "um bocadinho",
+  "bocadinho",
+  "juro-te",
+  "juro te",
+  "juro",
+  "prometo",
+  "urgente",
+  "importante",
+  "pendente",
+  "último",
+  "ultimo",
+  "entrega",
+  "exame",
+  "tpc",
+  "trabalho de casa"
  ]
 }

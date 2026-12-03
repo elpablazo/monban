@@ -472,7 +472,12 @@
    "{minutes}. Salve, desligue, saia. Nessa ordem."
   ],
   "limit": [
-   "Três tentativas. A porta não é balcão."
+   "Três tentativas. O portão não é balcão."
+  ],
+  "no_ai": [
+   "Sem juiz, não há acordo. Se quer negociar, configure uma IA durante o dia, em 門.",
+   "Não tenho com quem deliberar. De dia, em 門, escolha um juiz. Esta noite, não.",
+   "Fala sozinho. Ninguém o ouve para conceder minutos. Configure um juiz de dia."
   ]
  },
  "defeat": {
@@ -1414,5 +1419,29 @@
    "self_erase": true,
    "text": "…ainda está aí? Não. Nada. Vá dormir."
   }
+ ],
+ "watch_words": [
+  "trabalh",
+  "trampo",
+  "so ",
+  "nada mais",
+  "pfv",
+  "por favor",
+  "jogo",
+  "jogar",
+  "serie",
+  "video",
+  "quase",
+  "um pouco",
+  "rapidinho",
+  "juro",
+  "prometo",
+  "urgente",
+  "importante",
+  "pendente",
+  "ultimo",
+  "entrega",
+  "prova",
+  "tarefa"
  ]
 }

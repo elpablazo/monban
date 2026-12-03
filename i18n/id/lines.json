@@ -472,7 +472,12 @@
    "{minutes}. Simpan, matikan, pergi. Dengan urutan itu."
   ],
   "limit": [
-   "Tiga kali percobaan. Pintu ini bukan loket."
+   "Tiga kali gagal. Pintu ini bukan konter."
+  ],
+  "no_ai": [
+   "Tanpa hakim, tidak ada kesepakatan. Jika ingin bernegosiasi, atur IA siang hari, dari 門.",
+   "Tidak ada yang bisa kuajak berunding. Siang hari, di 門, pilih seorang hakim. Malam ini, tidak.",
+   "Kau bicara sendirian. Tak seorang pun mendengarkan untuk memberi menit. Atur hakim siang hari."
   ]
  },
  "defeat": {
@@ -1393,5 +1398,31 @@
    "self_erase": true,
    "text": "…masih di situ? Tidak. Tidak apa-apa. Pergi tidur."
   }
+ ],
+ "watch_words": [
+  "kerja",
+  "kerjaan",
+  "cuma ",
+  "cuma itu",
+  "tolong",
+  "mohon",
+  "game",
+  "main",
+  "serial",
+  "video",
+  "dikit lagi",
+  "sebentar",
+  "bentar",
+  "sumpah",
+  "beneran",
+  "janji",
+  "mendesak",
+  "penting",
+  "belum beres",
+  "terakhir",
+  "terakhir",
+  "pengumpulan",
+  "ujian",
+  "tugas"
  ]
 }

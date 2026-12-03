@@ -472,7 +472,12 @@
    "{minutes}. Hifadhi, zima, nenda. Kwa mpangilio huo."
   ],
   "limit": [
-   "Majaribio matatu. Mlango si kaunta."
+   "Majaribio matatu. Lango si kaunta."
+  ],
+  "no_ai": [
+   "Hakuna mazungumzo bila hakimu. Ukitaka kujadiliana, weka hakimu wa mchana kupitia 門.",
+   "Sina wa kujadiliana naye. Mchana, ndani ya 門, chagua hakimu. Usiku wa leo, hapana.",
+   "Unaongea peke yako. Hakuna anayekusikiliza ili kukupa dakika. Weka hakimu wa mchana."
   ]
  },
  "defeat": {
@@ -1390,5 +1395,30 @@
    "self_erase": true,
    "text": "…Bado upo? Hapana. Hakuna. Nenda ukalale."
   }
+ ],
+ "watch_words": [
+  "trabaj",
+  "chamba",
+  "solo ",
+  "nada más",
+  "porfa",
+  "por favor",
+  "juego",
+  "jugar",
+  "serie",
+  "video",
+  "ya casi",
+  "un rato",
+  "ratito",
+  "te lo juro",
+  "prometo",
+  "urgente",
+  "importante",
+  "pendiente",
+  "último",
+  "ultimo",
+  "entrega",
+  "examen",
+  "tarea"
  ]
 }

@@ -18,17 +18,30 @@ Item {
   MonbanState { id: st; fastMs: (st.phase === "ultimos" || st.phase === "cerrado" || root.negotiating) ? 500 : 1000 }
   Lines { id: lines }
 
-  readonly property color vermilion: "#D0331F"
+  readonly property color vermilion: "#D0331F"      // big titles only
+  readonly property color vermilionText: "#E0533F"  // small red text: ≥4.5:1 on the dark gate
   readonly property color driedBlood: "#7A1E12"
+  readonly property color edgeBlood: "#B52B1C"      // the T-10 border: ≥3:1 on a dark desktop
   readonly property color bg: Qt.darker(Commons.Color.background, 1.35)
   readonly property color fg: Commons.Color.foreground
-  readonly property color muted: Commons.Color.muted
+  // readable secondary text: 70% of the way from the background to fg
+  readonly property color muted: Qt.rgba(bg.r * 0.3 + fg.r * 0.7, bg.g * 0.3 + fg.g * 0.7, bg.b * 0.3 + fg.b * 0.7, 1)
+  // the theme's own muted, for drawings and hairlines (not text)
+  readonly property color artMuted: Commons.Color.muted
   readonly property color accent: Commons.Color.accent
   readonly property string mono: Style.font.family
   readonly property string serif: "Noto Serif CJK JP"
   readonly property string sounds: st.share + "/assets/sounds/"
 
   function play(name) { Quickshell.execDetached(["pw-play", root.sounds + name + ".ogg"]) }
+  // per-keystroke sounds: at most one every `gap` ms per kind (no pile-up)
+  property var lastSoundAt: ({})
+  function playLimited(kind, name, gap) {
+    var now = Date.now()
+    if (now - Number(root.lastSoundAt[kind] || 0) < gap) return
+    root.lastSoundAt[kind] = now
+    root.play(name)
+  }
 
   // ---------------------------------------------------------------- voice
   // No words you understand: grunts, kiai, mutter and old Japanese, through
@@ -38,9 +51,17 @@ Item {
   FileView { id: voiceIndexFile; path: root.voiceDir + "index.json"; blockLoading: false; printErrors: false
     onLoaded: { try { root.voiceIdx = JSON.parse(voiceIndexFile.text()) } catch (e) {} } }
   property var lastPick: ({})
+  property var lastVoAt: ({})
   function vo(cat) {
     var n = Number(root.voiceIdx[cat] || 0)
     if (!n) return
+    // one clip per category at a time: the same kind again within 700 ms is
+    // skipped (babble grains are short and meant to overlap)
+    var now = Date.now()
+    if (cat !== "babble") {
+      if (now - Number(root.lastVoAt[cat] || 0) < 700) return
+      root.lastVoAt[cat] = now
+    }
     var k = 1 + Math.floor(Math.random() * n)
     if (n > 1 && k === root.lastPick[cat]) k = k % n + 1
     root.lastPick[cat] = k
@@ -56,8 +77,9 @@ Item {
   property real shakeX: 0
   property real shakeAmp: 0
   property real flash: 0
-  // reduced motion: no shaking, no red flashes (the daemon may not say yet)
-  readonly property bool calm: st.d.reduceMotion === true
+  // reduced motion (門 → panel, or the shell's own setting): no shaking, no
+  // red flashes, no pulsing
+  readonly property bool calm: root.sd.reduceMotion === true || Style.reduceMotion === true
   function shake(a) { if (root.calm) return; root.shakeAmp = a; shakeAnim.restart() }
   SequentialAnimation {
     id: shakeAnim
@@ -81,16 +103,21 @@ Item {
     anchors.top: parent.top; anchors.horizontalCenter: parent.horizontalCenter; anchors.topMargin: Style.space(20)
     textFormat: Text.PlainText
     text: lines.t("demo.badge")
+    width: Math.min(implicitWidth, parent.width * 0.9); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
     font.family: root.mono; font.pixelSize: Style.font.body; font.letterSpacing: 2; color: root.accent
     z: 100
   }
+  // What the gate shows. If the daemon died behind a closed gate (lockedStale)
+  // st.d is empty: read its last word instead, so the gate still says until when.
+  readonly property var sd: st.alive ? st.d : (st.lockedStale && st.s ? st.s : ({}))
+  readonly property bool stale: !st.alive && st.lockedStale
   function vars() {
-    var d = new Date()
+    var d = new Date(), x = root.sd
     return {
-      name: st.d.name || "", streak: st.d.streak, best_streak: st.d.bestStreak,
-      wake: st.d.wakeHM, cutoff: st.d.cutoffHM,
+      name: x.name || "", streak: x.streak, best_streak: x.bestStreak,
+      wake: x.wakeHM, cutoff: x.cutoffHM,
       time: Qt.formatTime(d, "HH:mm"),
-      budget_left: (st.d.budget || 0) - (st.d.budgetUsed || 0), budget_total: st.d.budget
+      budget_left: (x.budget || 0) - (x.budgetUsed || 0), budget_total: x.budget
     }
   }
   function addMin(hhmm, delta) {
@@ -100,6 +127,31 @@ Item {
     return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm
   }
   function bare(c) { return String(c).normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
+  // typed vs wanted, forgiving what a keyboard can't tell apart: accents a dead
+  // key dropped, typographic quotes, odd spaces, full-width punctuation
+  function plainChar(c) {
+    return root.bare(String(c).normalize("NFKC"))
+      .replace(/[\u2018\u2019\u201A\u201B\u2032\u02BC\u0060\u00B4]/g, "'")
+      .replace(/[\u201C\u201D\u201E\u201F\u2033\u00AB\u00BB]/g, "\"")
+      .replace(/[\u00A0\u2007\u2009\u202F]/g, " ")
+      .replace(/\u3002/g, ".").replace(/\u3001/g, ",")
+  }
+  function sameChar(c, want) { return c === want || root.plainChar(c) === root.plainChar(want) }
+  // zero-width joiners and Arabic vowel marks: rarely typed, never required
+  function optionalMark(c) { return /^[\u200C\u200D\u064B-\u0652\u0670]$/.test(c) }
+  // letters outside the Latin alphabet (Greek, Cyrillic, Arabic, Indic, CJK…)
+  function nonLatin(s) { return /[\u0370-\u1DFF\u1F00-\u1FFF\u2C00-\u2DFF\u2E80-\uD7FF\uF900-\uFDFF\uFE70-\uFEFF\uFF66-\uFFDC]/.test(String(s)) }
+  // the English lines, for the surrender sentence in Latin letters
+  property var enLines: ({})
+  FileView { id: enLinesFile; path: st.share + "/i18n/en/lines.json"; blockLoading: false; printErrors: false
+    onLoaded: { try { root.enLines = JSON.parse(enLinesFile.text()) } catch (e) {} } }
+  function enSentence(idx) {
+    var arr = (root.enLines.panic && root.enLines.panic.sentences) || []
+    var v = root.vars()
+    if (idx !== undefined && idx >= 0 && idx < arr.length) { var f = lines.fill(arr[idx], v); if (f) return f }
+    for (var i = 0; i < arr.length; i++) { var g = lines.fill(arr[i], v); if (g) return g }
+    return String(lines.uiEn["fallback.sentence"] || "")
+  }
   // Wide titles: letters spaced out, but only in scripts where a letter is
   // one code point that stands alone (Latin, Greek, Cyrillic, CJK, kana,
   // hangul). Arabic, Indic, Thai… would lose their shaping: left as they are,
@@ -126,7 +178,7 @@ Item {
   // ================================================================ T-10
   readonly property int secsLeft: Number(st.d.secsToCutoff || 0)
   property bool pulse: true
-  Timer { interval: 500; repeat: true; running: edge.shown && root.secsLeft <= 60; onTriggered: root.pulse = !root.pulse }
+  Timer { interval: 500; repeat: true; running: edge.shown && root.secsLeft <= 60 && !root.calm; onTriggered: root.pulse = !root.pulse }
 
   OverlayWindow {
     id: edge
@@ -139,8 +191,8 @@ Item {
       anchors.fill: parent
       color: "transparent"
       border.width: 2
-      border.color: root.secsLeft <= 60 ? root.vermilion : root.driedBlood
-      opacity: root.secsLeft <= 60 ? (root.pulse ? 1 : 0.55) : 1
+      border.color: root.secsLeft <= 60 ? root.vermilionText : root.edgeBlood
+      opacity: root.secsLeft <= 60 && !root.calm ? (root.pulse ? 1 : 0.55) : 1
     }
     // last ten seconds: the number, big, appearing dry and fading
     Text {
@@ -153,7 +205,7 @@ Item {
       font.pixelSize: parent.height * 0.12
       color: root.vermilion
       opacity: 0.7
-      onTextChanged: { opacity = 0.7; fade.restart() }
+      onTextChanged: { opacity = 0.7; if (!root.calm) fade.restart() }
       NumberAnimation { id: fade; target: bigDigit; property: "opacity"; to: 0; duration: 900; easing.type: Easing.OutCubic }
     }
   }
@@ -171,14 +223,16 @@ Item {
   IpcHandler {
     target: "monban"
     function negotiate(): void { root.openNego() }
-    function onboard(): void { if (!st.alive) root.onboarding = true }
+    function onboard(): void { if (!st.alive || st.d.setup === false) root.onboarding = true }
   }
 
   // ================================================================ first run
   // No service yet: Monban introduces himself and asks his questions. Shown
   // once by itself; after "Not now", only from the bar.
   readonly property string unitPath: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/systemd/user/monban.service"
-  readonly property string seenPath: Quickshell.env("HOME") + "/.local/state/monban/onboarding-seen"
+  readonly property string seenPath: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/monban/onboarding-seen"
+  // once seen (dismissed, finished or uninstalled), never pops up by itself again
+  function markSeen() { Quickshell.execDetached(["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && echo 1 > \"$1\"", "sh", root.seenPath]) }
   property bool onboarding: false
   FileView { id: unitFile; path: root.unitPath; blockLoading: true; printErrors: false }
   FileView { id: seenFile; path: root.seenPath; blockLoading: true; printErrors: false }
@@ -196,11 +250,8 @@ Item {
       active: root.onboarding
       sourceComponent: Onboarding {
         service: root
-        onFinished: root.onboarding = false
-        onDismissed: {
-          Quickshell.execDetached(["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && echo 1 > \"$1\"", "sh", root.seenPath])
-          root.onboarding = false
-        }
+        onFinished: { root.markSeen(); root.onboarding = false }
+        onDismissed: { root.markSeen(); root.onboarding = false }
       }
       onLoaded: Qt.callLater(function() { item.forceActiveFocus() })
     }
@@ -214,12 +265,28 @@ Item {
     root.revealed = 100000
     root.reaction = ""
     root.lastLen = 0
+    root.pickGreeting()
     root.vo(root.anger >= 6 ? "growl" : "hmm")
     greetT.restart()
+  }
+  // his opening line, picked fresh each time for the current stage of the night
+  property string negoGreeting: ""
+  function pickGreeting() {
+    root.negoGreeting = lines.pick("negotiation.open." + (st.d.negoStage || "evening"), root.vars()) || lines.t("fallback.nego")
+  }
+  // the words arrived late (or the language changed): say it again, properly
+  Connections { target: lines
+    function onDataChanged() { root.linesArrived() }
+    function onUiChanged() { root.linesArrived() } }
+  function linesArrived() {
+    if (root.negotiating) root.pickGreeting()
+    if (root.gateShown && root.panicStage === "" && !root.cutting) monLine.full = lines.pick("lock.lines", root.vars()) || lines.t("fallback.lock")
   }
   Timer { id: greetT; interval: 700; onTriggered: root.babble(8) }
   function closeNego() {
     root.negotiating = false
+    // the gate already went (a grant): close everything now
+    if (root.holdGate) { root.releaseGate(); return }
     if (root.panicStage === "nego") { root.panicStage = ""; lockScreen.enter() }
   }
   // He reads as you type, mutters while he thinks, talks while he writes,
@@ -259,6 +326,8 @@ Item {
     else if (hitv >= 6 || ang >= 5) { root.voAny(["liar", "no", "tch"]); root.play("taiko"); root.shake(10); root.hit(0.18); root.reaction = "否" }
     else { root.voAny(["no", "tch", "laugh"]); root.reaction = "否" }
     if (Number(st.d.negoAttempts || 0) >= Number(st.d.negoMax || 3)) laughT.restart()
+    // the gate opened under him: now that the seal is shown, let it go
+    if (root.holdGate) gateRelease.restart()
   }
   // the sword is out; then the shout
   Timer { id: furyT; interval: 700
@@ -320,11 +389,9 @@ Item {
   component NegoView: FocusScope {
     id: nv
     anchors.fill: parent
-    property string greeting: ""
     readonly property bool canType: inputBox.visible && input.enabled
     function focusInput() { if (nv.canType) input.forceActiveFocus(); else nv.forceActiveFocus() }
     onCanTypeChanged: if (nv.visible) Qt.callLater(nv.focusInput)
-    Component.onCompleted: greeting = lines.pick("negotiation.open." + (st.d.negoStage || "evening"), root.vars()) || lines.t("fallback.nego")
 
     readonly property int cap: Number(st.d.negoCap || 0)
     readonly property int attempts: Number(st.d.negoAttempts || 0)
@@ -334,7 +401,7 @@ Item {
       : root.nego.verdict === "grant" ? "許" : root.nego.verdict === "partial" ? "半" : "否"
     readonly property string angerWord: lines.t(root.anger >= 8 ? "nego.anger.furious" : root.anger >= 6 ? "nego.anger.angry" : root.anger >= 3 ? "nego.anger.annoyed" : "nego.anger.calm")
 
-    Rectangle { anchors.fill: parent; color: root.bg; opacity: root.gateUp ? 1 : 0.98 }
+    Rectangle { anchors.fill: parent; color: root.bg; opacity: root.gateShown ? 1 : 0.98 }
     // his temper tints the room
     Rectangle { anchors.fill: parent; color: root.vermilion; opacity: Math.min(0.6, root.flash + root.anger * 0.008) }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: nv.focusInput() }
@@ -348,6 +415,9 @@ Item {
       color: closeMouse.containsMouse ? Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.12) : "transparent"
       border.width: 1; border.color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.45)
       z: 50
+      Accessible.role: Accessible.Button
+      Accessible.name: lines.t("nego.closeButton")
+      Accessible.onPressAction: root.closeNego()
       Text {
         id: closeText
         anchors.centerIn: parent
@@ -374,7 +444,7 @@ Item {
              : root.anger >= 4 ? "mask/mask_angry_40" : "mask/mask_watching_40"
           cell: 18
           eyesOff: root.eyes
-          fg: root.fg; muted: root.muted; accent: root.accent
+          fg: root.fg; muted: root.artMuted; accent: root.accent
         }
         Text {
           anchors.horizontalCenter: parent.horizontalCenter
@@ -383,6 +453,7 @@ Item {
           font.family: root.serif; font.weight: Font.Black; font.pixelSize: Style.font.displayLarge
           color: root.reaction === "許" || root.reaction === "半" ? root.fg : root.vermilion
           opacity: root.reaction === "" ? 0 : 1
+          Accessible.ignored: root.reaction === ""
         }
         // how fed up he is
         Column {
@@ -391,21 +462,21 @@ Item {
           Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: Style.space(4)
-            Text { textFormat: Text.PlainText; text: "怒"; font.family: root.serif; font.pixelSize: Style.font.body * 1.4; color: root.anger >= 6 ? root.vermilion : root.muted }
+            Text { textFormat: Text.PlainText; text: "怒"; font.family: root.serif; font.pixelSize: Style.font.body * 1.4; color: root.anger >= 6 ? root.vermilionText : root.muted }
             Repeater {
               model: 10
               Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Style.space(12); height: Style.space(18)
                 color: index < root.anger ? (index >= 7 ? root.vermilion : index >= 4 ? root.driedBlood : root.fg) : "transparent"
-                border.width: 1; border.color: root.muted
+                border.width: 1; border.color: root.artMuted
               }
             }
           }
           Text {
             anchors.horizontalCenter: parent.horizontalCenter
             textFormat: Text.PlainText; text: nv.angerWord
-            font.family: root.mono; font.pixelSize: Style.font.caption; color: root.anger >= 6 ? root.vermilion : root.muted
+            font.family: root.mono; font.pixelSize: Style.font.body * 0.95; color: root.anger >= 6 ? root.vermilionText : root.muted
           }
         }
       }
@@ -415,6 +486,7 @@ Item {
         spacing: Style.space(16)
 
         Text {
+          width: parent.width; wrapMode: Text.WordWrap
           textFormat: Text.PlainText
           text: "問   " + root.spaced(lines.t("nego.title"))
           font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.accent
@@ -430,10 +502,10 @@ Item {
         Text {
           width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
           text: lines.t("nego.rules")
-          font.family: root.mono; font.pixelSize: Style.font.caption; color: root.muted
+          font.family: root.mono; font.pixelSize: Style.font.body * 0.95; color: root.muted
         }
 
-        Rectangle { width: parent.width; height: 1; color: root.muted; opacity: 0.3 }
+        Rectangle { width: parent.width; height: 1; color: root.artMuted; opacity: 0.3 }
 
         Column {
           width: parent.width
@@ -441,7 +513,7 @@ Item {
           Text {
             width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
             visible: nv.log.length === 0
-            text: "門  " + nv.greeting
+            text: "門  " + root.negoGreeting
             font.family: root.mono; font.pixelSize: Style.font.body * 1.2; color: root.fg
           }
           Repeater {
@@ -461,7 +533,7 @@ Item {
                 width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
                 text: "門  " + parent.reply + (parent.typing ? "▌" : (modelData.minutes ? "   " + lines.t("unit.plusMinParen", { n: modelData.minutes }) : ""))
                 font.family: root.mono; font.pixelSize: Style.font.body * 1.2
-                color: modelData.verdict === "deny" ? root.vermilion : root.fg
+                color: modelData.verdict === "deny" ? root.vermilionText : root.fg
               }
             }
           }
@@ -470,7 +542,7 @@ Item {
             textFormat: Text.PlainText
             property int dots: 1
             text: "門  " + (root.anger >= 6 ? "‥ " : "") + ".".repeat(dots)
-            font.family: root.mono; font.pixelSize: Style.font.body * 1.2; color: root.anger >= 6 ? root.vermilion : root.muted
+            font.family: root.mono; font.pixelSize: Style.font.body * 1.2; color: root.anger >= 6 ? root.vermilionText : root.muted
             Timer { running: root.negoPending; interval: 350; repeat: true; onTriggered: parent.dots = parent.dots % 3 + 1 }
           }
         }
@@ -496,10 +568,13 @@ Item {
             font.family: root.mono; font.pixelSize: Style.font.body * 1.15
             color: root.fg
             maximumLength: 600
+            Accessible.role: Accessible.EditableText
+            Accessible.name: lines.t("nego.placeholder")
             enabled: !root.negoPending && root.revealed >= String(root.nego.reply || "").length
             focus: true
             Text {
               anchors.verticalCenter: parent.verticalCenter
+              width: input.width; elide: Text.ElideRight
               visible: input.text === ""
               textFormat: Text.PlainText
               text: lines.t("nego.placeholder")
@@ -514,9 +589,10 @@ Item {
           }
         }
         Text {
+          width: parent.width; wrapMode: Text.WordWrap
           textFormat: Text.PlainText
           text: lines.t("nego.close")
-          font.family: root.mono; font.pixelSize: Style.font.caption; color: root.muted
+          font.family: root.mono; font.pixelSize: Style.font.body * 0.95; color: root.muted
         }
       }
     }
@@ -535,7 +611,7 @@ Item {
 
   OverlayWindow {
     id: negoWin
-    shown: root.negotiating && !root.gateUp && st.alive
+    shown: root.negotiating && !root.gateShown && st.alive
     shownKeyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "monban-nego"
     NegoView { id: negoFree; onVisibleChanged: if (visible) focusInput() }
@@ -544,19 +620,58 @@ Item {
 
   // ================================================================ gate
   readonly property bool gateUp: (st.alive && st.phase === "cerrado") || st.lockedStale
-  // "" lock | "confess" | "wait" | "done"
+  // A grant inside the gate opens it at once (phase → tregua), before his
+  // reply and the seal are on screen: hold the gate until they have been seen.
+  property bool holdGate: false
+  readonly property bool gateShown: root.gateUp || root.holdGate
+  // "" lock | "confess" | "wait" | "done" | "nego"
   property string panicStage: ""
   property bool cutting: false
   property real cutMs: 0
 
   onGateUpChanged: {
-    if (!gateUp) { panicStage = ""; cutting = false; negotiating = false; return }
+    if (!gateUp) {
+      if (panicStage === "nego" && negotiating) {
+        holdGate = true
+        // the reply already fully shown (or none coming): let go soon; if it is
+        // still coming, verdictReaction() starts the countdown once it is sealed
+        gateRelease.restart()
+        gateSafety.restart()
+        return
+      }
+      releaseGate(); return
+    }
+    holdGate = false; gateRelease.stop(); gateSafety.stop()
     // the cut happens once a night, only when the gate has just come down
     var cutAt = st.d.cutAt ? new Date(st.d.cutAt).getTime() : 0
     panicStage = (st.d.panicWaitLeft !== null && st.d.panicWaitLeft !== undefined) ? "wait" : ""
     if (panicStage === "wait") waitScreen.enter()
     else if (cutAt && Date.now() - cutAt < 20000) startCut()
     else lockScreen.enter()
+  }
+  function releaseGate() {
+    gateRelease.stop(); gateSafety.stop()
+    holdGate = false
+    if (gateUp) return
+    panicStage = ""; cutting = false; negotiating = false
+  }
+  // after the reply has been written out and sealed: 3.5 s, then the gate goes
+  Timer { id: gateRelease; interval: 3500
+    onTriggered: {
+      // still thinking, or still writing his answer: wait for the seal
+      if (root.negoPending || revealT.running || (root.nego.status === "done" && Number(root.nego.id) > root.lastSeenNego)) return
+      root.releaseGate()
+    } }
+  // never hold it longer than this, whatever happens
+  Timer { id: gateSafety; interval: 45000; onTriggered: root.releaseGate() }
+
+  // The daemon stopped answering behind the closed gate: nothing it would
+  // have to answer (surrender, negotiation) can go on. Back to the lock.
+  onStaleChanged: {
+    if (!stale || !gateUp) return
+    negotiating = false
+    toWait.stop(); finalLaugh.stop()
+    if (panicStage !== "") { panicStage = ""; lockScreen.enter() }
   }
 
   function startCut() {
@@ -580,7 +695,7 @@ Item {
     PanelWindow {
       required property var modelData
       screen: modelData
-      visible: root.gateUp && !!gate.targetScreen && modelData.name !== gate.targetScreen.name
+      visible: root.gateShown && !!gate.targetScreen && modelData.name !== gate.targetScreen.name
       anchors { top: true; bottom: true; left: true; right: true }
       exclusionMode: ExclusionMode.Ignore
       WlrLayershell.layer: WlrLayer.Overlay
@@ -598,7 +713,7 @@ Item {
 
   OverlayWindow {
     id: gate
-    shown: root.gateUp
+    shown: root.gateShown
     shownKeyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "monban-gate"
 
@@ -607,7 +722,12 @@ Item {
       anchors.fill: parent
       color: root.bg
 
-      property string sentence: ""
+      // the surrender sentence in the interface language, and the same one in
+      // English for a keyboard that can't write that script (Tab switches)
+      property string sentenceNative: ""
+      property string sentenceEn: ""
+      property bool useEn: false
+      readonly property string sentence: useEn && sentenceEn !== "" ? sentenceEn : sentenceNative
       property string typed: ""
       property bool typo: false
 
@@ -632,8 +752,9 @@ Item {
             var p = Math.min(1, t / 180)
             var x0 = cx + dx * L / 2, y0 = cy + dy * L / 2
             var x1 = x0 - dx * L * p, y1 = y0 - dy * L * p
-            ctx.strokeStyle = t < 180 ? root.fg : root.vermilion
-            ctx.lineWidth = t < 180 ? 3 : 10
+            // calm: no red flash, the slash just completes
+            ctx.strokeStyle = t < 180 || root.calm ? root.fg : root.vermilion
+            ctx.lineWidth = t < 180 || root.calm ? 3 : 10
             ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke()
             return
           }
@@ -672,13 +793,16 @@ Item {
       // the souls moment: HAS PERDIDO rises out of the black, holds, sinks
       Column {
         anchors.centerIn: parent
+        width: parent.width * 0.92
         spacing: Style.space(28)
         visible: root.cutting && root.cutMs >= 2020
         opacity: root.cutMs < 3400 ? Math.max(0, (root.cutMs - 2020) / 1380)
                : root.cutMs < 5400 ? 1 : Math.max(0, 1 - (root.cutMs - 5400) / 1000)
         scale: 0.97 + 0.03 * Math.min(1, Math.max(0, (root.cutMs - 2020) / 4000))
-Text {
-          anchors.horizontalCenter: parent.horizontalCenter
+        Text {
+          // a long translation shrinks to the screen instead of running off it
+          width: parent.width; horizontalAlignment: Text.AlignHCenter
+          fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 2
           textFormat: Text.PlainText
           text: lines.t("gate.lost")
           font.family: root.serif; font.weight: Font.Black
@@ -686,7 +810,7 @@ Text {
           color: root.vermilion
         }
         Text {
-          anchors.horizontalCenter: parent.horizontalCenter
+          width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
           textFormat: Text.PlainText
           text: root.spaced(lines.t("gate.nightWon"))
           font.family: root.mono; font.pixelSize: Style.font.body * 1.3
@@ -698,6 +822,7 @@ Text {
         id: caption
         visible: root.cutting && root.cutMs >= 250 && root.cutMs < 1620
         anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width * 0.8; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
         y: parent.height * 0.84
         textFormat: Text.PlainText
         onVisibleChanged: if (visible) text = lines.pick("escalation.t0_caption", root.vars()) || lines.t("fallback.cut")
@@ -711,6 +836,8 @@ Text {
         anchors.fill: parent
         visible: !root.cutting && root.panicStage === ""
         focus: visible
+        // only while it is really on screen (the gate up, this page showing)
+        readonly property bool live: root.gateShown && lockScreen.visible
 
         function enter() {
           monLine.full = lines.pick("lock.lines", root.vars()) || lines.t("fallback.lock")
@@ -719,7 +846,9 @@ Text {
         Keys.onPressed: function(ev) {
           ev.accepted = true
           if (root.demoKey(ev)) return
-          if (ev.key === Qt.Key_P) { if (st.d.panicUsed) root.refusePanic(); else root.beginConfession() }
+          // with the guard silent, nobody would answer a plea or a surrender
+          if (root.stale) return
+          if (ev.key === Qt.Key_P) { if (root.sd.panicUsed) root.refusePanic(); else root.beginConfession() }
           else if (ev.key === Qt.Key_N) root.openNego()
         }
 
@@ -738,56 +867,59 @@ Text {
         Column {
           anchors.centerIn: parent
           anchors.verticalCenterOffset: -parent.height * 0.04
+          width: parent.width * 0.8
           spacing: Style.space(26)
 
-Text {
-          anchors.horizontalCenter: parent.horizontalCenter
-          textFormat: Text.PlainText
-          text: lines.t("gate.lost")
-          font.family: root.serif; font.weight: Font.Black
-          font.pixelSize: lockScreen.height * 0.06; font.letterSpacing: lockScreen.height * 0.06 * 0.12
-          color: root.vermilion
-        }
+          Text {
+            width: parent.width; horizontalAlignment: Text.AlignHCenter
+            fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 1.5
+            textFormat: Text.PlainText
+            text: lines.t("gate.lost")
+            font.family: root.serif; font.weight: Font.Black
+            font.pixelSize: lockScreen.height * 0.06; font.letterSpacing: lockScreen.height * 0.06 * 0.12
+            color: root.vermilion
+          }
           AsciiArt {
             id: mask
             anchors.horizontalCenter: parent.horizontalCenter
             art: lockScreen.height > 1000 ? "mask/mask_watching" : "mask/mask_watching_40"
             cell: lockScreen.height > 1000 ? 22 : 18
             family: root.mono
-            fg: root.fg; muted: root.muted; accent: root.accent
+            fg: root.fg; muted: root.artMuted; accent: root.accent
           }
           // blink: every 7–19 s the eyes go out for 120 ms
           Timer {
-            id: blink; running: lockScreen.visible; repeat: false
+            id: blink; running: lockScreen.live; repeat: true
             interval: 7000 + Math.random() * 12000
-            onTriggered: { mask.eyesOff = 1; unblink.start() }
+            onTriggered: { mask.eyesOff = 1; unblink.restart(); interval = 7000 + Math.random() * 12000 }
           }
-          Timer { id: unblink; interval: 120; onTriggered: { mask.eyesOff = 0; blink.interval = 7000 + Math.random() * 12000; blink.restart() } }
+          Timer { id: unblink; interval: 120; onTriggered: mask.eyesOff = 0 }
 
           Text {
-            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
             textFormat: Text.PlainText
-            text: "閂   " + root.spaced(lines.t("gate.closedUntil", { wake: st.d.wakeHM || "—" }))
+            text: "閂   " + root.spaced(lines.t("gate.closedUntil", { wake: root.sd.wakeHM || "—" }))
             font.family: root.mono; font.pixelSize: Style.font.body * 1.5
             font.letterSpacing: root.wideLS(lines.t("gate.closedUntil"))
             color: root.fg
           }
           TypeText {
             id: monLine
-            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
             font.pixelSize: Style.font.body * 1.35
             color: root.fg
           }
           // a new line every 45 s; now and then he says it out loud
-          Timer { running: lockScreen.visible; interval: 45000; repeat: true
+          Timer { running: lockScreen.live; interval: 45000; repeat: true
             onTriggered: {
               monLine.full = lines.pick("lock.lines", root.vars()) || monLine.full
               if (Math.random() < 0.33) root.vo("sleep")
             } }
           Text {
-            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
             textFormat: Text.PlainText
-            text: lines.t(st.d.panicUsed ? "gate.keysNoPanic" : "gate.keys")
+            text: root.stale ? lines.t("gate.stale", { wake: root.sd.wakeHM || "—" })
+                : lines.t(root.sd.panicUsed ? "gate.keysNoPanic" : "gate.keys")
             font.family: root.mono; font.pixelSize: Style.font.body
             color: root.muted
           }
@@ -795,8 +927,9 @@ Text {
 
         Text {
           x: Style.space(32); anchors.bottom: parent.bottom; anchors.bottomMargin: Style.space(24)
+          width: parent.width * 0.6; wrapMode: Text.WordWrap
           textFormat: Text.PlainText
-          text: lines.t("gate.footer", { streak: st.d.streak || 0, used: st.d.budgetUsed || 0, total: st.d.budget || 0 })
+          text: lines.t("gate.footer", { streak: root.sd.streak || 0, used: root.sd.budgetUsed || 0, total: root.sd.budget || 0 })
           font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted
         }
       }
@@ -819,8 +952,9 @@ Text {
         // One letter right: it costs. Called once per committed character.
         function rightChar(want) {
           surface.typed += want
-          // every letter costs: the glass splits under a deep blow
-          root.play("crack_" + (1 + Math.floor(Math.random() * 4)))
+          // every letter costs: the glass splits under a deep blow (at most
+          // one crack every 90 ms, so fast typing doesn't pile them up)
+          root.playLimited("crack", "crack_" + (1 + Math.floor(Math.random() * 4)), 90)
           var pr = surface.typed.length / surface.sentence.length
           root.shake(2 + 7 * pr)
           if (pr >= 0.25 && confess.said < 1) { confess.said = 1; root.vo("hmm") }
@@ -831,8 +965,8 @@ Text {
             root.hit(0.5)
             root.shake(30)
             sealed.visible = true
-            finalLaugh.start()
-            toWait.start()
+            finalLaugh.restart()
+            toWait.restart()
           }
         }
         function wrongChar(c) {
@@ -850,7 +984,18 @@ Text {
           confessInput.cursorPosition = confessInput.text.length
           confess.syncing = false
         }
-        readonly property bool cjk: ["ja", "zh-CN", "zh-TW", "ko"].indexOf(lines.code) >= 0
+        // an input method commits whole words: only when typing the sentence in
+        // its own (CJK) script, not the English one
+        readonly property bool canSwitch: surface.sentenceEn !== "" && surface.sentenceEn !== surface.sentenceNative && root.nonLatin(surface.sentenceNative)
+        function switchLanguage() {
+          typoTimer.stop()
+          surface.useEn = !surface.useEn
+          surface.typed = ""; surface.typo = false
+          badChar.text = ""; typoLine.text = ""
+          confess.sync()
+          root.vo("hmm")
+        }
+        readonly property bool cjk: ["ja", "zh-CN", "zh-TW", "ko"].indexOf(lines.code) >= 0 && !surface.useEn
         // committed text from the keyboard or an input method (Japanese,
         // Chinese, Korean…), compared against the sentence letter by letter
         function commit(t) {
@@ -865,9 +1010,16 @@ Text {
           for (var i = 0; i < added.length; i++) {
             var c = added.charAt(i)
             var want = surface.sentence.charAt(surface.typed.length)
+            // marks no keyboard types by habit (zero-width joiners, Arabic
+            // vowel signs) are written for you, unless you typed them
+            while (want !== "" && root.optionalMark(want) && c !== want && !(want === "\u200C" && c === " ")) {
+              surface.typed += want
+              want = surface.sentence.charAt(surface.typed.length)
+            }
             if (want === "") break
-            // dead keys may arrive bare: accept the bare letter for an accented one
-            if (c === want || root.bare(c) === root.bare(want)) {
+            // dead keys may arrive bare: accept the bare letter for an accented
+            // one; typographic quotes and odd spaces match the plain ones
+            if (root.sameChar(c, want)) {
               confess.rightChar(want)
               if (surface.typed === surface.sentence) break
             } else { confess.wrongChar(c); break }
@@ -878,22 +1030,26 @@ Text {
         property int said: 0
         onVisibleChanged: if (visible) said = 0
         Timer { id: finalLaugh; interval: 900; onTriggered: { root.vo("laugh"); root.play("seal") } }
-        // the heart speeds up as the sentence fills
+        // the heart speeds up as the sentence fills (never past ~2 beats a second)
         Timer {
           running: confess.visible && surface.typed.length > 0
           repeat: true
-          interval: Math.max(380, 1300 - 900 * loss.progress)
-          onTriggered: { root.play("heart"); beat.restart() }
+          interval: Math.max(520, 1300 - 900 * loss.progress)
+          onTriggered: { root.play("heart"); if (!root.calm) beat.restart() }
         }
         property real pulse: 0
         NumberAnimation { id: beat; target: confess; property: "pulse"; from: 1; to: 0; duration: 500; easing.type: Easing.OutQuad }
-        Rectangle { anchors.fill: parent; color: root.vermilion; opacity: Math.min(0.5, root.flash + loss.progress * (0.06 + 0.1 * confess.pulse)); z: -1 }
+        // the room reddens as you go; calm: a steady tint, no throb
+        Rectangle { anchors.fill: parent; color: root.vermilion; opacity: Math.min(0.5, root.flash + loss.progress * (root.calm ? 0.08 : 0.06 + 0.1 * confess.pulse)); z: -1 }
         transform: Translate { x: root.shakeX }
-        Timer { id: toWait; interval: 1800; onTriggered: { sealed.visible = false; st.cmd(["panic-start"]); root.panicStage = "wait"; waitScreen.enter() } }
+        Timer { id: toWait; interval: 1800
+          onTriggered: { sealed.visible = false; if (root.panicStage !== "confess") return; st.cmd(["panic-start"]); root.panicStage = "wait"; waitScreen.enter() } }
 
         Text {
           id: rajaste
           x: parent.width * 0.06; y: parent.height * 0.06
+          width: parent.width * 0.88
+          fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 2
           textFormat: Text.PlainText
           text: lines.t("panic.title")
           font.family: root.serif; font.weight: Font.Black
@@ -905,7 +1061,7 @@ Text {
           x: parent.width * 0.06; y: parent.height * 0.3
           art: "mask/mask_cracked_40"
           cell: 18
-          fg: root.fg; muted: root.muted; accent: root.accent
+          fg: root.fg; muted: root.artMuted; accent: root.accent
         }
         // ---- what you are about to throw away
         Column {
@@ -920,7 +1076,10 @@ Text {
           readonly property int brokenCount: Math.ceil(boxes * progress)
           property int heardBroken: 0
           onBrokenCountChanged: {
-            if (brokenCount > heardBroken) root.play(brokenCount === boxes ? "glass_big" : "glass_" + (1 + Math.floor(Math.random() * 3)))
+            if (brokenCount > heardBroken) {
+              if (brokenCount === boxes) root.play("glass_big")
+              else root.playLimited("glass", "glass_" + (1 + Math.floor(Math.random() * 3)), 90)
+            }
             heardBroken = brokenCount
           }
 
@@ -939,24 +1098,26 @@ Text {
             readonly property int total: Math.max(1, start - goal)
             readonly property real frac: Math.max(0, Math.min(1, walked / total))
             Text {
+              width: parent.width; wrapMode: Text.WordWrap
               textFormat: Text.PlainText
               text: lines.t("panic.road.title")
               font.family: root.mono; font.pixelSize: Style.font.body; font.letterSpacing: 3; color: root.muted
             }
             Item {
               width: parent.width; height: Style.space(30)
-              Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 2; color: root.muted; opacity: 0.5 }
+              Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 2; color: root.artMuted; opacity: 0.5 }
               Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width * roadCol.frac; height: 4; color: root.fg }
               Rectangle {
                 x: parent.width * roadCol.frac - width / 2; anchors.verticalCenter: parent.verticalCenter
                 width: Style.space(16); height: width; radius: width / 2; color: root.vermilion
               }
             }
+            // three labels in thirds: long translations shrink, never overlap
             Item {
               width: parent.width; height: roadL.height
-              Text { id: roadL; textFormat: Text.PlainText; text: lines.t("panic.road.start", { time: st.d.baselineCutoff || "—" }); font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted }
-              Text { anchors.horizontalCenter: parent.horizontalCenter; textFormat: Text.PlainText; text: lines.t("panic.road.today", { time: st.d.cutoffHM || "—" }); font.family: root.mono; font.pixelSize: Style.font.body; color: root.vermilion }
-              Text { anchors.right: parent.right; textFormat: Text.PlainText; text: lines.t("panic.road.goal", { time: st.d.goalCutoffHM || "—" }); font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted }
+              Text { id: roadL; width: parent.width / 3; fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 0.7; textFormat: Text.PlainText; text: lines.t("panic.road.start", { time: st.d.baselineCutoff || "—" }); font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted }
+              Text { x: parent.width / 3; width: parent.width / 3; horizontalAlignment: Text.AlignHCenter; fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 0.7; textFormat: Text.PlainText; text: lines.t("panic.road.today", { time: st.d.cutoffHM || "—" }); font.family: root.mono; font.pixelSize: Style.font.body; color: root.vermilionText }
+              Text { x: parent.width * 2 / 3; width: parent.width / 3; horizontalAlignment: Text.AlignRight; fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 0.7; textFormat: Text.PlainText; text: lines.t("panic.road.goal", { time: st.d.goalCutoffHM || "—" }); font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted }
             }
             Text {
               width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
@@ -970,11 +1131,13 @@ Text {
             width: parent.width
             spacing: Style.space(6)
             Text {
+              width: parent.width; wrapMode: Text.WordWrap
               textFormat: Text.PlainText
               text: lines.t("panic.streak.title")
               font.family: root.mono; font.pixelSize: Style.font.body; font.letterSpacing: 3; color: root.muted
             }
-            Row {
+            Flow {
+              width: parent.width
               spacing: Style.space(6)
               visible: loss.streak > 0
               Repeater {
@@ -984,11 +1147,12 @@ Text {
                   readonly property bool broken: index >= Math.min(loss.streak, 30) - Math.ceil(Math.min(loss.streak, 30) * loss.progress)
                   text: broken ? "✕" : "■"
                   font.family: root.mono; font.pixelSize: Style.font.body * 2
-                  color: broken ? root.vermilion : root.fg
+                  color: broken ? root.vermilionText : root.fg
                 }
               }
             }
             Text {
+              width: parent.width; wrapMode: Text.WordWrap
               textFormat: Text.PlainText
               text: loss.streak > 0 ? lines.t(loss.streak === 1 ? "panic.streak.one" : "panic.streak.other", { n: loss.streak })
                                     : lines.t("panic.streak.none")
@@ -1001,6 +1165,7 @@ Text {
             width: parent.width
             spacing: Style.space(3)
             Text {
+              width: parent.width; wrapMode: Text.WordWrap
               textFormat: Text.PlainText
               text: lines.t("panic.nights.title")
               font.family: root.mono; font.pixelSize: Style.font.body; font.letterSpacing: 3; color: root.muted
@@ -1008,20 +1173,22 @@ Text {
             Repeater {
               model: (st.d.history || []).slice(-7)
               Text {
+                width: parent.width; elide: Text.ElideRight
                 textFormat: Text.PlainText
                 readonly property var n: modelData
                 readonly property string day: Qt.formatDate(new Date(n.night + "T12:00:00"), "ddd dd")
                 text: lines.t("panic.nights.row", { day: day, cutoff: n.cutoff || "—", seen: n.lastSeen || "—",
                       status: n.complied === null ? lines.t("panic.nights.none") : n.panic ? "✕ " + lines.t("panic.nights.broken") : n.complied ? "✓" : "✕ " + lines.t("panic.nights.late", { min: n.lateMin }) })
                 font.family: root.mono; font.pixelSize: Style.font.body
-                color: n.complied === false ? root.vermilion : root.fg
+                color: n.complied === false ? root.vermilionText : root.fg
               }
             }
             Text {
+              width: parent.width; wrapMode: Text.WordWrap
               textFormat: Text.PlainText
               text: lines.t("panic.nights.today", { cutoff: st.d.cutoffHM || "—" })
               font.family: root.mono; font.pixelSize: Style.font.body; font.bold: true
-              color: root.vermilion
+              color: root.vermilionText
               opacity: 0.75 + 0.25 * loss.progress
             }
           }
@@ -1032,66 +1199,93 @@ Text {
           anchors.bottom: parent.bottom; anchors.bottomMargin: parent.height * 0.08
           width: parent.width * 0.88
           spacing: Style.space(14)
-          Rectangle { width: parent.width; height: 1; color: root.muted; opacity: 0.4 }
-          Row {
-            spacing: Style.space(16)
+          Rectangle { width: parent.width; height: 1; color: root.artMuted; opacity: 0.4 }
+          // the sentence, wrapped to the column (some run past 150 letters)
+          Item {
+            width: parent.width; height: Math.max(sentenceText.height, sealed.height)
             Text {
+              id: sentenceText
+              width: parent.width - sealed.width - Style.space(16)
+              wrapMode: Text.WordWrap
               textFormat: Text.PlainText; text: surface.sentence
               font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.fg
             }
-            Text { id: sealed; visible: false; textFormat: Text.PlainText; text: "破"; font.family: root.serif; font.pixelSize: Style.font.body * 1.8; color: root.vermilion }
+            Text { id: sealed; anchors.right: parent.right; visible: false; textFormat: Text.PlainText; text: "破"; font.family: root.serif; font.pixelSize: Style.font.body * 1.8; color: root.vermilion }
           }
-          Row {
-            // the real input (so input methods work); styled as the typed line
-            TextInput {
-              id: confessInput
-              width: Math.max(contentWidth, Style.space(2))
-              font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.accent
-              cursorVisible: false
-              selectByMouse: false
-              persistentSelection: false
-              readOnly: surface.typed === surface.sentence && surface.sentence !== ""
-              inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
-              onTextChanged: confess.commit(text)
-              Keys.onPressed: function(ev) {
-                if (root.demoKey(ev)) return
-                if (ev.key === Qt.Key_Escape) { ev.accepted = true; root.cancelPanic(); return }
-                // no paste, no shortcuts, no moving the cursor back into the text
-                var ctrl = ev.modifiers & (Qt.ControlModifier | Qt.MetaModifier)
-                if (ctrl || (ev.key === Qt.Key_Insert && (ev.modifiers & Qt.ShiftModifier)) || ev.key === Qt.Key_Paste
-                    || [Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down, Qt.Key_Home, Qt.Key_End, Qt.Key_Delete, Qt.Key_Tab, Qt.Key_Backtab].indexOf(ev.key) >= 0) {
-                  ev.accepted = true; return
-                }
-                if (surface.typo) ev.accepted = true
+          // the real input (so input methods work), styled as the typed line and
+          // wrapped like the sentence; the wrong letter and the cursor ride at its end
+          TextInput {
+            id: confessInput
+            width: sentenceText.width
+            wrapMode: TextInput.Wrap
+            font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.accent
+            cursorVisible: false
+            selectByMouse: false
+            persistentSelection: false
+            readOnly: surface.typed === surface.sentence && surface.sentence !== ""
+            inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+            Accessible.role: Accessible.EditableText
+            Accessible.name: surface.sentence
+            onTextChanged: confess.commit(text)
+            Keys.onPressed: function(ev) {
+              if (root.demoKey(ev)) return
+              if (ev.key === Qt.Key_Escape) { ev.accepted = true; root.cancelPanic(); return }
+              // Tab: the same sentence in English, for a keyboard without this script
+              if ((ev.key === Qt.Key_Tab || ev.key === Qt.Key_Backtab) && confess.canSwitch && !confessInput.readOnly) {
+                ev.accepted = true; confess.switchLanguage(); return
               }
-              // middle-click (primary selection) paste and mouse selection never reach it
-              MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: confessInput.forceActiveFocus() }
+              // no paste, no shortcuts, no moving the cursor back into the text
+              var ctrl = ev.modifiers & (Qt.ControlModifier | Qt.MetaModifier)
+              if (ctrl || (ev.key === Qt.Key_Insert && (ev.modifiers & Qt.ShiftModifier)) || ev.key === Qt.Key_Paste
+                  || [Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down, Qt.Key_Home, Qt.Key_End, Qt.Key_Delete, Qt.Key_Tab, Qt.Key_Backtab].indexOf(ev.key) >= 0) {
+                ev.accepted = true; return
+              }
+              if (surface.typo) ev.accepted = true
             }
-            Text {
-              id: badChar
-              textFormat: Text.PlainText; text: ""
-              font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.vermilion
+            // where the typed text ends, for the wrong letter and the cursor
+            readonly property rect endRect: { confessInput.text; confessInput.width; return confessInput.positionToRectangle(confessInput.length) }
+            Row {
+              x: confessInput.endRect.x; y: confessInput.endRect.y
+              Text {
+                id: badChar
+                textFormat: Text.PlainText; text: ""
+                font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.vermilionText
+              }
+              Text {
+                textFormat: Text.PlainText; text: surface.typo ? "" : "_"
+                font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.accent
+              }
             }
-            Text {
-              textFormat: Text.PlainText; text: surface.typo ? "" : "_"
-              font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.accent
-            }
+            // middle-click (primary selection) paste and mouse selection never reach it
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: confessInput.forceActiveFocus() }
           }
           Text {
             id: typoLine
+            width: parent.width; wrapMode: Text.WordWrap
             textFormat: Text.PlainText; text: ""
-            font.family: root.mono; font.pixelSize: Style.font.body; color: root.vermilion
+            font.family: root.mono; font.pixelSize: Style.font.body; color: root.vermilionText
+          }
+          // a script your keyboard may not have: the English sentence counts too
+          Text {
+            visible: confess.canSwitch
+            width: parent.width; wrapMode: Text.WordWrap
+            textFormat: Text.PlainText
+            text: lines.t(surface.useEn ? "panic.tabNative" : "panic.tabEnglish")
+            font.family: root.mono; font.pixelSize: Style.font.body; color: root.accent
           }
           Item {
-            width: parent.width; height: hintL.height
+            width: parent.width; height: Math.max(hintL.height, regretL.height)
             Text {
               id: hintL
+              width: parent.width - regretL.width - Style.space(24); wrapMode: Text.WordWrap
               textFormat: Text.PlainText
               text: lines.t("panic.hint", { typed: surface.typed.length, total: surface.sentence.length })
               font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted
             }
             Text {
+              id: regretL
               anchors.right: parent.right
+              width: Math.min(implicitWidth, parent.width * 0.4); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignRight
               textFormat: Text.PlainText; text: lines.t("panic.regret")
               font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted
             }
@@ -1105,10 +1299,13 @@ Text {
         anchors.fill: parent
         visible: root.panicStage === "wait" || root.panicStage === "done"
         focus: visible
-        property var waitLines: []
+        // a binding: the words may arrive after the shell (re)started
+        readonly property var waitLines: lines.list("panic.wait")
         property int lastAt: -1
 
-        function enter() { lastAt = -1; waitLines = lines.list("panic.wait"); waitLine.full = ""; waitScreen.forceActiveFocus() }
+        // also on a shell restart in the middle of the wait (or right after it
+        // ran out): look at where it stands now, don't wait for it to move
+        function enter() { lastAt = -1; waitLine.full = ""; waitScreen.forceActiveFocus(); waitScreen.check() }
         Keys.onPressed: function(ev) {
           ev.accepted = true
           if (root.demoKey(ev)) return
@@ -1118,8 +1315,10 @@ Text {
         readonly property int total: Number(st.d.panicWaitTotal || 300)
         readonly property int waitLeft: st.d.panicWaitLeft === null || st.d.panicWaitLeft === undefined ? total : Number(st.d.panicWaitLeft)
         readonly property int elapsed: total - waitLeft
-        onElapsedChanged: {
-          if (!visible) return
+        onElapsedChanged: check()
+        onWaitLinesChanged: if (waitLine.full === "") { lastAt = -1; check() }
+        function check() {
+          if (root.panicStage !== "wait" && root.panicStage !== "done") return
           // the line whose `at` was most recently passed (random among equals)
           var best = -1, cands = []
           for (var i = 0; i < waitLines.length; i++) {
@@ -1138,10 +1337,27 @@ Text {
             root.play("shing")
             root.vo("laugh")
             waitLine.full = lines.pick("panic.done", root.vars()) || lines.t("fallback.done")
-            confirmTimer.start()
+            confirmTimer.restart()
           }
         }
         Timer { id: confirmTimer; interval: 1500; onTriggered: st.cmd(["panic-confirm"]) }
+        // the confirmation can get lost (a restart, a dropped datagram): ask
+        // again every 3 s until the daemon opens the door (phase → tregua)
+        Timer {
+          interval: 3000; repeat: true
+          running: root.panicStage === "done" && st.alive && st.d.panicWaitLeft !== null && st.d.panicWaitLeft !== undefined
+          onTriggered: st.cmd(["panic-confirm"])
+        }
+        // the start can get lost too, or be refused: ask again; if he says it
+        // was already used tonight, back to the lock
+        Timer {
+          interval: 4000; repeat: true
+          running: root.panicStage === "wait" && st.alive && (st.d.panicWaitLeft === null || st.d.panicWaitLeft === undefined)
+          onTriggered: {
+            if (st.d.panicUsed) { root.panicStage = ""; lockScreen.enter(); root.refusePanic(); return }
+            st.cmd(["panic-start"])
+          }
+        }
 
         Column {
           anchors.centerIn: parent
@@ -1174,10 +1390,12 @@ Text {
           TypeText {
             id: waitLine
             anchors.horizontalCenter: parent.horizontalCenter
+            width: waitScreen.width * 0.7; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
             font.pixelSize: Style.font.body * 1.3
           }
           Text {
             anchors.horizontalCenter: parent.horizontalCenter
+            width: waitScreen.width * 0.7; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
             textFormat: Text.PlainText
             text: root.panicStage === "wait" ? lines.t("panic.waitHint", { streak: st.d.streak || 0 }) : ""
             font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted
@@ -1204,7 +1422,7 @@ Text {
         width: Math.min(implicitWidth, parent.width * 0.9); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
         textFormat: Text.PlainText
         text: lines.t("panic.refused")
-        font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.vermilion
+        font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.vermilionText
         Timer { id: refuseHide; interval: 3000; onTriggered: refuseLine.visible = false }
       }
 
@@ -1214,6 +1432,7 @@ Text {
         visible: false
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height * 0.88
+        width: Math.min(implicitWidth, parent.width * 0.9); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
         textFormat: Text.PlainText
         font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.fg
         Timer { id: cancelHide; interval: 2000; onTriggered: cancelLine.visible = false }
@@ -1229,10 +1448,15 @@ Text {
     root.shake(6)
   }
   function beginConfession() {
+    if (root.stale || !st.alive) return
     if (st.d.panicUsed) { root.refusePanic(); return }
     var s = lines.pick("panic.sentences", root.vars())
-    surface.sentence = s || lines.t("fallback.sentence")
+    surface.useEn = false
+    surface.sentenceNative = s || lines.t("fallback.sentence")
+    surface.sentenceEn = root.enSentence(s ? lines.lastPick["panic.sentences"] : -1)
     surface.typed = ""; surface.typo = false
+    typoTimer.stop(); badChar.text = ""
+    sealed.visible = false
     typoLine.text = ""
     intro.full = lines.pick("panic.intro", root.vars()) || lines.t("fallback.intro")
     root.panicStage = "confess"
@@ -1240,6 +1464,8 @@ Text {
     confessInput.forceActiveFocus()
   }
   function cancelPanic() {
+    // regret after the last letter, before the wait: nothing must follow
+    toWait.stop(); finalLaugh.stop(); sealed.visible = false
     if (root.panicStage === "wait") st.cmd(["panic-cancel"])
     root.panicStage = ""
     cancelLine.text = lines.pick("panic.cancel", root.vars()) || lines.t("fallback.cancel")
