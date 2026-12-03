@@ -26,11 +26,24 @@ You set the rules by day. By night, he enforces them. You can try to talk him ou
 - **T−10** · a red border, a low hum, a countdown in the bar.
 - **T−0** · your windows close and a full-screen gate stays down until your wake-up time.
 
+<table>
+  <tr>
+    <td width="50%"><img src="assets/readme/last-ten.png" alt="The last ten minutes: the screen is grey, a red border, a notification and a countdown in the bar"></td>
+    <td width="50%"><img src="assets/readme/gate.png" alt="The gate: YOU LOST, closed until 08:00"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>T−10 · grey screen, red border, countdown in the bar</sub></td>
+    <td align="center"><sub>T−0 · the gate, until your wake-up time</sub></td>
+  </tr>
+</table>
+
 Every night you keep, tomorrow's cutoff moves earlier by your step (20 minutes by default). Miss it and he doesn't move. Reach your goal and he keeps you there.
 
 ## Negotiate
 
 Press **N** at the gate (or 門 → *Ask me for more time*) and tell him why you need more minutes. He reads your excuse, the time, your streak, your recent broken promises and, if you allow it, the **names of your open windows**. Say "it's for work" with a game open and he'll know.
+
+<p align="center"><img src="assets/readme/negotiate.png" alt="Negotiating: he sees the game behind the terminal and grants 5 minutes" width="100%"></p>
 
 - **The code sets the ceiling.** The AI only picks a number inside it, so no prompt trick gets you more than the rules allow.
 - Minutes come out of a **weekly budget** (90 min while you're moving your bedtime, 120 once you've reached it), and **half of what he gives you comes off tomorrow's cutoff**.
@@ -44,6 +57,13 @@ Press **P** at the gate. It's not a request, it's a confession:
 1. Type a long sentence **letter by letter**. No pasting, no shortcuts. One mistake and you start over, while your streak shatters on screen.
 2. Wait **five minutes**, with a heartbeat.
 3. The gate opens for 30 minutes, and you lose your streak and tonight's progress.
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/readme/give-up.png" alt="YOU GAVE UP: type the sentence letter by letter"></td>
+    <td width="50%"><img src="assets/readme/wait.png" alt="It is written. Now wait. Five minutes."></td>
+  </tr>
+</table>
 
 Once per night. It's there for real emergencies and for the nights you need to learn what it costs.
 
@@ -70,6 +90,17 @@ Monban introduces himself and asks a few questions (about two minutes):
 7. who judges your pleas.
 
 Hold **Enter** to seal the contract. That's it: no terminal after this. Everything else lives in **門** in the bar.
+
+<table>
+  <tr>
+    <td width="62%"><img src="assets/readme/welcome.png" alt="The first run: Monban introduces himself"></td>
+    <td width="38%"><img src="assets/readme/panel.png" alt="門 in the bar: tonight's lock time, your road to the goal, the rules and the judge"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The first run</sub></td>
+    <td align="center"><sub>門 in the bar, by day</sub></td>
+  </tr>
+</table>
 
 **Try it first.** 門 → *Try the demo*. The clock is shifted so tonight's cut happens in front of you, and every rule runs on a throwaway copy. `Ctrl+Q` ends it. The demo is available until an hour before your bedtime.
 
