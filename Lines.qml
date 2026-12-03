@@ -17,9 +17,9 @@ Item {
   property var available: []
   readonly property string code: {
     var c = String(langFile.text() || "").trim() || "en"
-    var tries = [c, c.split("-")[0], "en", "es"]
+    var tries = [c, c.split("-")[0], "en"]
     for (var i = 0; i < tries.length; i++) if (root.available.indexOf(tries[i]) >= 0) return tries[i]
-    return "es"
+    return "en"
   }
   readonly property string path: root.dir + root.code + "/lines.json"
 

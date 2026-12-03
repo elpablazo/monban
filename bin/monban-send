@@ -4,6 +4,8 @@ import os, socket, sys
 rd = os.environ.get("XDG_RUNTIME_DIR")
 if not rd:
     sys.exit("monban-send: XDG_RUNTIME_DIR is not set")
-p = os.path.join(rd, "monban", "ctl.sock")
 s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
-s.sendto(" ".join(sys.argv[1:]).encode(), p)
+try:
+    s.sendto(" ".join(sys.argv[1:]).encode(), os.path.join(rd, "monban", "ctl.sock"))
+except OSError:
+    sys.exit("monban-send: Monban is not running")

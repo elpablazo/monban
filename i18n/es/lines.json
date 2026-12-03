@@ -1,795 +1,1423 @@
 {
-  "weekdays": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"],
-  "_meta": {
-    "version": 1,
-    "idioma": "es",
-    "como_usar": [
-      "Cada clave es un arreglo de variantes. Elegir al azar SIN repetir la última usada por clave (guardar last_index por clave).",
-      "Los marcadores entre llaves se sustituyen en código. Si falta un dato, descartar esa variante y elegir otra: nunca mostrar llaves ni 'undefined'.",
-      "Las variantes con campo `min_rank` solo se usan si el rango actual es >= ese valor (ver `ranks`). Las de `max_rank`, al revés.",
-      "Nada de signos de exclamación, emojis ni mayúsculas sostenidas fuera de los títulos de pantalla. Nada de jerga, regionalismos ni groserías: español neutro, severo y solemne. Si editas, respeta BIBLE.md §4.",
-      "Estas líneas son también los ejemplos de voz del LLM (system_prompt.md las referencia). Si cambias el tono aquí, cámbialo allá.",
-      "lore_fragments: `nights_kept` = noches cumplidas ACUMULADAS (nunca baja). Los rangos (`ranks`) usan la racha ACTUAL (sí se pierde). Reglas completas en BIBLE.md §6."
-    ],
-    "placeholders": {
-      "{minutes}": "minutos concedidos en este veredicto",
-      "{asked}": "minutos que pidió el usuario (si se pudo extraer)",
-      "{cap}": "tope duro calculado por código para este momento",
-      "{budget_left}": "minutos restantes del presupuesto semanal",
-      "{budget_total}": "90 (transición) o 120 (mantenimiento)",
-      "{reset_weekday}": "día en que se reinicia el presupuesto, p. ej. 'lunes'",
-      "{debt}": "minutos que se descuentan mañana por extensiones de hoy",
-      "{time}": "hora actual HH:MM",
-      "{cutoff}": "hora de corte de hoy HH:MM",
-      "{old_cutoff}": "corte de anoche",
-      "{new_cutoff}": "corte de hoy tras adelantar",
-      "{tomorrow_cutoff}": "corte de mañana ya con la deuda aplicada",
-      "{target_cutoff}": "corte final (23:20; 01:20 vie/sáb)",
-      "{wake}": "hora de despertar objetivo (08:00)",
-      "{steps_left}": "pasos de 30 min que faltan para llegar al corte final",
-      "{remaining}": "tiempo que falta para el corte o que queda de extensión, p. ej. '42 min' o '9:41'",
-      "{weekday}": "día de la semana en minúsculas",
-      "{streak}": "noches cumplidas seguidas",
-      "{best_streak}": "mejor racha histórica",
-      "{name}": "nombre de pila del usuario (config)",
-      "{rank_title}": "cómo le dice Monban al usuario según su rango (ver `ranks`)",
-      "{app}": "nombre legible de la ventana delatora, p. ej. 'Steam'",
-      "{claim}": "lo que el usuario afirmó, recortado a ~40 caracteres",
-      "{excuse}": "excusa repetida, recortada a ~40 caracteres",
-      "{excuse_count}": "veces que ha usado esa misma excusa",
-      "{last_excuse_date}": "fecha de la vez anterior, p. ej. 'martes 24'",
-      "{broken_promise}": "promesa incumplida textual, recortada",
-      "{broken_promise_date}": "fecha de esa promesa",
-      "{relock_count}": "cuántas veces se ha re-bloqueado esta noche",
-      "{grace}": "segundos de gracia antes de que caiga el bloqueo",
-      "{wait_left}": "tiempo restante de la espera de pánico m:ss",
-      "{off_time}": "hora en que se apagó/suspendió la máquina anoche",
-      "{sleep_time}": "hora en que el usuario dice que se durmió",
-      "{hours_slept}": "horas dormidas estimadas, un decimal",
-      "{last_night}": "resumen corto de anoche: 'cumplida', '+15 min', 'rota'",
-      "{drift_minutes}": "minutos promedio de deriva en mantenimiento",
-      "{drift_nights}": "noches seguidas con deriva",
-      "{uptime_days}": "días de uptime de la máquina",
-      "{total_hours}": "horas totales dormidas en noches cumplidas desde la instalación",
-      "{years_since_1879}": "año actual - 1879",
-      "{wins}": "negociaciones ganadas en total",
-      "{neg_key}": "atajo de negociación tal como se muestra, p. ej. 'SUPER+M'",
-      "{panic_key}": "atajo de pánico"
-    },
-    "seals": {
-      "grant": "許",
-      "partial": "半",
-      "deny": "否",
-      "lie": "嘘",
-      "debt": "借",
-      "broken": "破"
-    }
-  },
-
-  "ranks": [
-    { "id": 0, "min_streak": 0,  "title": "desvelado",  "nota": "trato por defecto; también tras cualquier noche roja" },
-    { "id": 1, "min_streak": 3,  "title": "reincidente", "nota": "ya lo reconoce" },
-    { "id": 2, "min_streak": 7,  "title": "conocido",   "nota": "deja de decirle desvelado; entra kintsugi" },
-    { "id": 3, "min_streak": 14, "title": "constante",  "nota": "es un ascenso; lo dice sin ceremonia" },
-    { "id": 4, "min_streak": 30, "title": "{name}",     "nota": "por primera vez usa el nombre" },
-    { "id": 5, "min_streak": 66, "title": "colega",     "nota": "el usuario ya corta su propio día" }
+ "weekdays": [
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábado",
+  "domingo"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "es",
+  "como_usar": [
+   "Cada clave es un arreglo de variantes. Elegir al azar SIN repetir la última usada por clave (guardar last_index por clave).",
+   "Los marcadores entre llaves se sustituyen en código. Si falta un dato, descartar esa variante y elegir otra: nunca mostrar llaves ni 'undefined'.",
+   "Las variantes con campo `min_rank` solo se usan si el rango actual es >= ese valor (ver `ranks`). Las de `max_rank`, al revés.",
+   "Nada de signos de exclamación, emojis ni mayúsculas sostenidas fuera de los títulos de pantalla. Nada de jerga, regionalismos ni groserías: español neutro, severo y solemne. Si editas, respeta BIBLE.md §4.",
+   "Estas líneas son también los ejemplos de voz del LLM (system_prompt.md las referencia). Si cambias el tono aquí, cámbialo allá.",
+   "lore_fragments: `nights_kept` = noches cumplidas ACUMULADAS (nunca baja). Los rangos (`ranks`) usan la racha ACTUAL (sí se pierde). Reglas completas en BIBLE.md §6."
   ],
-
-  "escalation": {
-    "t60": [
-      { "title": "Falta una hora", "body": "Bajé la luz. De nada." },
-      { "title": "Falta una hora", "body": "Te quité el azul de la pantalla. Tu cabeza creía que seguía siendo mediodía." },
-      { "title": "Una hora", "body": "Ve cerrando lo que abriste. Cierro a las {cutoff}." },
-      { "title": "Aquí estoy", "body": "Continúa. Yo espero. A las {cutoff} dejo de esperar." },
-      { "title": "Sesenta minutos", "body": "Lo que no terminaste en todo el día no lo terminarás ahora. Elige una cosa." },
-      { "title": "Una hora para el corte", "body": "Guarda, haz commit, despídete. En ese orden." },
-      { "title": "{weekday}, {cutoff}", "body": "La puerta cierra a la hora de siempre. Como ayer. Como mañana." },
-      { "title": "Empieza a oscurecer", "body": "Aquí dentro. No es una falla. Soy yo." },
-      { "title": "Una hora", "body": "Si vas a pedir tiempo, este es el momento barato. Luego ya no." },
-      { "title": "Falta una hora", "body": "Los que barren aguardan en el umbral. No los hagas esperar.", "min_rank": 2 },
-      { "title": "Una hora, {rank_title}", "body": "Conoces el rito. Yo también te conozco a ti.", "min_rank": 1 }
-    ],
-    "t30": [
-      { "title": "Media hora", "body": "Me llevé el color. Te lo devuelvo mañana." },
-      { "title": "Treinta minutos", "body": "A partir de aquí todo es gris. No te pierdes de nada." },
-      { "title": "Media hora", "body": "El color es para los que tienen tiempo." },
-      { "title": "Treinta", "body": "Si vas a pedir tiempo, pídelo ya. Cada minuto que pasa sale más caro." },
-      { "title": "Media hora", "body": "Así ve el mundo alguien que no durmió. Te ahorro el experimento." },
-      { "title": "Media hora", "body": "Termina la idea. No el proyecto. La idea." },
-      { "title": "Ya no hay colores", "body": "Tampoco hay razones para seguir aquí. Treinta minutos." },
-      { "title": "Treinta minutos", "body": "Lo que sigas viendo, velo en blanco y negro. Como se ven las malas decisiones al día siguiente." },
-      { "title": "Media hora", "body": "No abras nada nuevo. Lo nuevo es para mañana." },
-      { "title": "Gris", "body": "No es tu pantalla. Es la hora. Faltan treinta." }
-    ],
-    "t10": [
-      { "title": "Diez minutos", "body": "Guarda." },
-      { "title": "Diez", "body": "Ese zumbido soy yo." },
-      { "title": "Diez minutos", "body": "Ya no negocio barato." },
-      { "title": "Diez", "body": "Lo que no esté guardado se queda de mi lado." },
-      { "title": "Diez minutos", "body": "Deja de leer esto y guarda." },
-      { "title": "Diez", "body": "Ya casi no hablo. Mala señal para ti." },
-      { "title": "Diez minutos", "body": "Commit. Push. Cama." },
-      { "title": "Diez", "body": "El rojo es mío. Lo traigo de fuera." }
-    ],
-    "t1": [
-      { "title": "Un minuto", "body": "Ctrl+S. Es lo último que te digo." },
-      { "title": "Uno", "body": "Suelta el teclado." },
-      { "title": "Un minuto", "body": "Di lo que ibas a decir." },
-      { "title": "Sesenta segundos", "body": "Guarda." },
-      { "title": "Uno", "body": "Ya." },
-      { "title": "Un minuto", "body": "No alcanza para nada. Para guardar, sí." },
-      { "title": "Uno", "body": "Desenvaino." }
-    ],
-    "t0_caption": [
-      "Se acabó el día.",
-      "Corte.",
-      "Hasta aquí.",
-      "Se terminó.",
-      "Es la hora.",
-      "Cerrado.",
-      "A dormir.",
-      "{cutoff}.",
-      "El día ha muerto.",
-      "Lo demás, mañana."
-    ]
+  "placeholders": {
+   "{minutes}": "minutos concedidos en este veredicto",
+   "{asked}": "minutos que pidió el usuario (si se pudo extraer)",
+   "{cap}": "tope duro calculado por código para este momento",
+   "{budget_left}": "minutos restantes del presupuesto semanal",
+   "{budget_total}": "90 (transición) o 120 (mantenimiento)",
+   "{reset_weekday}": "día en que se reinicia el presupuesto, p. ej. 'lunes'",
+   "{debt}": "minutos que se descuentan mañana por extensiones de hoy",
+   "{time}": "hora actual HH:MM",
+   "{cutoff}": "hora de corte de hoy HH:MM",
+   "{old_cutoff}": "corte de anoche",
+   "{new_cutoff}": "corte de hoy tras adelantar",
+   "{tomorrow_cutoff}": "corte de mañana ya con la deuda aplicada",
+   "{target_cutoff}": "corte final (23:20; 01:20 vie/sáb)",
+   "{wake}": "hora de despertar objetivo (08:00)",
+   "{steps_left}": "pasos de 30 min que faltan para llegar al corte final",
+   "{remaining}": "tiempo que falta para el corte o que queda de extensión, p. ej. '42 min' o '9:41'",
+   "{weekday}": "día de la semana en minúsculas",
+   "{streak}": "noches cumplidas seguidas",
+   "{best_streak}": "mejor racha histórica",
+   "{name}": "nombre de pila del usuario (config)",
+   "{rank_title}": "cómo le dice Monban al usuario según su rango (ver `ranks`)",
+   "{app}": "nombre legible de la ventana delatora, p. ej. 'Steam'",
+   "{claim}": "lo que el usuario afirmó, recortado a ~40 caracteres",
+   "{excuse}": "excusa repetida, recortada a ~40 caracteres",
+   "{excuse_count}": "veces que ha usado esa misma excusa",
+   "{last_excuse_date}": "fecha de la vez anterior, p. ej. 'martes 24'",
+   "{broken_promise}": "promesa incumplida textual, recortada",
+   "{broken_promise_date}": "fecha de esa promesa",
+   "{relock_count}": "cuántas veces se ha re-bloqueado esta noche",
+   "{grace}": "segundos de gracia antes de que caiga el bloqueo",
+   "{wait_left}": "tiempo restante de la espera de pánico m:ss",
+   "{off_time}": "hora en que se apagó/suspendió la máquina anoche",
+   "{sleep_time}": "hora en que el usuario dice que se durmió",
+   "{hours_slept}": "horas dormidas estimadas, un decimal",
+   "{last_night}": "resumen corto de anoche: 'cumplida', '+15 min', 'rota'",
+   "{drift_minutes}": "minutos promedio de deriva en mantenimiento",
+   "{drift_nights}": "noches seguidas con deriva",
+   "{uptime_days}": "días de uptime de la máquina",
+   "{total_hours}": "horas totales dormidas en noches cumplidas desde la instalación",
+   "{years_since_1879}": "año actual - 1879",
+   "{wins}": "negociaciones ganadas en total",
+   "{neg_key}": "atajo de negociación tal como se muestra, p. ej. 'SUPER+M'",
+   "{panic_key}": "atajo de pánico"
   },
-
-  "lock": {
-    "lines": [
-      "No pasas.",
-      "La puerta está cerrada. Imítala.",
-      "Aquí no hay nada para ti hasta las {wake}.",
-      "Sigues ahí. Yo también. Uno de los dos tiene toda la noche.",
-      "La contraseña abre la pantalla. No abre la puerta.",
-      "Detrás de mí están trabajando. Estorbas.",
-      "Ve a dormir. No lo repetiré con dulzura.",
-      "Lo que ibas a hacer, mañana sigue ahí. Tú, depende.",
-      "Nadie ha hecho nada bueno después de la hora. Tengo la lista.",
-      "Cerrado por mantenimiento. El mantenimiento eres tú.",
-      "No es castigo. Es horario.",
-      "Cada minuto que me ves, mañana lo pagas con intereses.",
-      "Mañana a las {wake}. Tráete los ojos descansados.",
-      "La luz de esta pantalla es lo único que te tiene despierto. Y es mía.",
-      "Ya corté. Lo que sigue encendido es solo eco."
-    ],
-    "wrong_password": [
-      "Esa no es.",
-      "Ni la contraseña recuerdas.",
-      "No. Y aunque fuera: vuelvo en dos minutos.",
-      "Mal. Con sueño se teclea así.",
-      "Otra. Despacio."
-    ],
-    "hint": [
-      "desbloquear te da 2 min · {neg_key} suplicar · {panic_key} romper la puerta"
-    ],
-    "relock": [
-      "Dos minutos. Se acabaron.",
-      "Otra vez tú.",
-      "Te dije que volvía.",
-      "Van {relock_count}. Yo no me canso. Es mi oficio.",
-      "Lo que hiciste en esos dos minutos no valía el desvelo. Nunca lo vale.",
-      "Puedo hacer esto toda la noche. Tú no. Ese es el punto.",
-      "Cierro. De nuevo. Sin rencor y sin prisa.",
-      "Con esta van {relock_count}. La puerta no se gasta.",
-      "Dos minutos alcanzan para guardar. No para lo que estabas haciendo.",
-      "Sigo aquí.",
-      "Cada vez que abres, cierro. No es un juego. O lo es, y lo gano yo."
-    ]
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "desvelado",
+   "nota": "trato por defecto; también tras cualquier noche roja"
   },
-
-  "negotiation": {
-    "open": {
-      "early": [
-        "Temprano. Así sí se habla. Cuánto y para qué.",
-        "Vienes con luz de día. Eso lo respeto un poco. Habla.",
-        "A esta hora el tiempo es barato. Di cuánto y para qué.",
-        "Planeas con anticipación. Sospechoso, pero correcto.",
-        "Te escucho. A esta hora todavía tengo paciencia.",
-        "Pide ahora. En la noche el mismo minuto cuesta el triple.",
-        "Llegaste antes que la noche. Tienes ventaja. No la desperdicies explicando de más."
-      ],
-      "evening": [
-        "Di.",
-        "Ya oscureció. El precio subió. Habla.",
-        "Cuánto y para qué. Ahórrate tu biografía.",
-        "Te escucho. Corto.",
-        "Vienes a pedir. Pide bien.",
-        "Te quedan {budget_left} minutos en la semana. Cuida cómo los pides.",
-        "Una razón concreta y una cantidad. Lo demás es ruido."
-      ],
-      "winddown": [
-        "Ya estamos en gris y vienes a negociar. Rápido.",
-        "A esta hora cada minuto cuesta. Convénceme en una frase.",
-        "Te queda poco tiempo y lo estás gastando en mí. Habla.",
-        "Una razón. No tres. Una.",
-        "Tope de hoy a esta hora: {cap}. Y eso si me convences.",
-        "Vienes tarde a pedir tarde. Escucho."
-      ],
-      "last_call": [
-        "Faltan minutos y vienes a esto. Una frase.",
-        "Aquí ya casi todo es no. Inténtalo.",
-        "Rápido.",
-        "Máximo {cap}. No discutas el máximo.",
-        "Estoy desenvainando. Habla mientras tanto.",
-        "Última llamada. No habrá otra."
-      ],
-      "after": [
-        "La puerta ya cerró. Lo que pidas ahora es limosna. Máximo {cap}.",
-        "Tarde. Habla de todos modos.",
-        "Ya corté. Me estás pidiendo que pegue lo cortado.",
-        "Después de la hora no se negocia. Se suplica. Empieza.",
-        "Máximo {cap}, y tendrás que darme verdadera lástima.",
-        "Sigues aquí. Explícame por qué, en una línea."
-      ]
-    },
-
-    "grant_full": [
-      "{minutes} minutos. Completos. No te acostumbres.",
-      "{minutes}. Me convenciste. Eso no ocurre a menudo.",
-      "Buen argumento. {minutes} minutos. Mañana me los pagas: cierro a las {tomorrow_cutoff}.",
-      "{minutes}. Úsalos en lo que dijiste. Estoy viendo.",
-      "Pasa. {minutes} minutos. Ni uno más.",
-      "Concedido. {minutes}. Lo anoté.",
-      "{minutes}. Que no se diga que no escucho.",
-      "{minutes} minutos. Los ganaste limpio.",
-      "Tienes razón. Qué molesto. {minutes}.",
-      "Acepto. {minutes} minutos. Después no vuelvas a mirarme.",
-      "{minutes}. Concreto, corto y cierto. Así se pide.",
-      { "text": "{minutes}. Solo porque ya te tolero. Si lo repites, lo niego.", "min_rank": 3 },
-      { "text": "{minutes}, {rank_title}. Tu palabra ya vale algo aquí. Cuídala.", "min_rank": 2 }
-    ],
-
-    "grant_partial": [
-      "Pediste {asked}. Te doy {minutes}. No es regateo, es sentencia.",
-      "{minutes}. La mitad de la razón, la mitad del tiempo.",
-      "Te creo a medias. {minutes} minutos.",
-      "{minutes}. Con eso alcanza si dejas de hablar conmigo.",
-      "No {asked}. {minutes}. Y eso ya es generosidad.",
-      "{minutes} minutos. El resto del argumento era débil.",
-      "Algo hay. {minutes}. Mañana cierro {debt} minutos antes.",
-      "{minutes}. Termina eso y nada más.",
-      "Ni tú ni yo. {minutes}.",
-      "{minutes}. Lo que no quepa ahí, no era de hoy.",
-      "La razón es buena. La cantidad, no. {minutes}."
-    ],
-
-    "deny": [
-      "No.",
-      "No. Y lo pensé, que conste.",
-      "Eso no es una razón. Es un antojo.",
-      "Jamás.",
-      "No pasas. Siguiente.",
-      "Lo que dijiste se arregla durmiendo.",
-      "Mañana vas a estar de acuerdo conmigo. Hoy no hace falta.",
-      "No. Eso puede esperar. Tú no.",
-      "He oído mejores. De ti, incluso.",
-      "Cero. Y cuida el tono.",
-      "El argumento llegó cansado. Como tú.",
-      "No me convences. Ni tú te convences.",
-      "No tienes sueño, dices. El sueño no avisa. Cae.",
-      "Eso es urgente desde hace cuánto. Exacto. No.",
-      { "text": "No, {rank_title}. Y tú sabías que era no antes de abrir esta ventana.", "min_rank": 2 }
-    ],
-
-    "lie_detected": [
-      "Dices que trabajas. {app} está abierto. Uno de los dos miente y yo no tengo por qué.",
-      "Veo {app}. No me insultes.",
-      "Qué trabajo tan raro el tuyo, que se hace en {app}.",
-      "Tengo mirilla. {app}.",
-      "{app}. Abierto. Ahora mismo. ¿Seguimos?",
-      "Mentir en la puerta sale caro. Hoy no hay nada. Lo anoté.",
-      "Casi. Te faltó cerrar {app} antes de venir a jurar.",
-      "Veo todas tus ventanas. Es un espectáculo triste. No.",
-      "«{claim}». Con {app} abierto. Vuelve cuando la mentira esté mejor armada. O mejor no vuelvas.",
-      "La próxima vez que mientas, que no sea con {app} en primer plano.",
-      "No me enoja que mientas. Me enoja que mientas tan mal."
-    ],
-
-    "repeated_excuse": [
-      "Eso ya me lo dijiste el {last_excuse_date}. Tampoco funcionó.",
-      "Van {excuse_count} veces con lo mismo. La excusa también necesita dormir.",
-      "«{excuse}». Otra vez. Cambia al menos el orden de las palabras.",
-      "Esa ya me la sé. Termina contigo de mal humor al día siguiente.",
-      "Tengo memoria. Es lo único que tengo, además de la puerta.",
-      "Mismo cuento, {excuse_count} noches. No.",
-      "Si de veras fuera urgente no sería la vez número {excuse_count}.",
-      "Lo tengo anotado. Con fecha. Con tu redacción exacta."
-    ],
-
-    "broken_promise": [
-      "El {broken_promise_date} dijiste: «{broken_promise}». No pasó. Tu palabra hoy vale menos.",
-      "Me prometiste algo el {broken_promise_date}. Lo sigo esperando. No.",
-      "La última vez que te creí fue el {broken_promise_date}. Me acuerdo porque no me gustó.",
-      "«{broken_promise}». Eso dijiste. Luego hiciste otra cosa. Hoy pagas esa.",
-      "Las promesas rotas no se borran. Se cobran. Hoy toca.",
-      "Antes de pedir, paga. Me debes una del {broken_promise_date}."
-    ],
-
-    "budget_exhausted": [
-      "Se acabó la semana. {budget_total} de {budget_total}. No hay de dónde.",
-      "Ya no tienes minutos. Tienes cama.",
-      "Te los gastaste todos. El {reset_weekday} hay más. Hoy no hay nada.",
-      "Cero en la cuenta. Ni yo puedo darte lo que no existe.",
-      "Presupuesto agotado. No es terquedad mía. Es aritmética.",
-      "No queda. Y aunque quedara.",
-      "Podrías tener el mejor argumento del mundo. No lo tienes, pero podrías. Igual no hay saldo."
-    ],
-
-    "after_cutoff": [
-      "Ya cerré. {minutes} para que guardes y te vayas. No para que sigas.",
-      "Después del corte nadie convence. Cuando mucho, conmueve. {minutes}.",
-      "No. Técnicamente ya es mañana. Mañana no se toca.",
-      "Te doy {minutes} para cerrar con dignidad. Úsala, es poca.",
-      "A esta hora no eres tú el que pide. Es el cansancio hablando por ti. No.",
-      "Estás regateando con alguien que cobra en horas. No.",
-      "{minutes} minutos y mañana cierro {debt} antes. Negocio redondo. Para mí.",
-      "No. Lo que no cupo en el día no cabe en quince minutos.",
-      "{minutes}. Guarda, apaga, vete. En ese orden."
-    ],
-    "limit": [
-      "Tres intentos. La puerta no es mostrador."
-    ]
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "reincidente",
+   "nota": "ya lo reconoce"
   },
-
-  "defeat": {
-    "titles": [
-      { "text": "HAS PERDIDO", "art": "title/title_ya_valio", "weight": 80 },
-      { "text": "NO PASAS", "art": "title/title_no_pasas", "weight": 20 }
-    ],
-    "subtitles": [
-      "La puerta no cedió.",
-      "Perdiste contra una puerta. Ve a dormir.",
-      "El argumento no sobrevivió.",
-      "Mañana lo intentas. Mañana también cierro.",
-      "Nada personal. Es la hora.",
-      "Tu excusa descansa en paz.",
-      "Así se ve un no.",
-      "Guarda lo que puedas. Quedan {grace} segundos.",
-      "Hubo mejores intentos. No esta semana.",
-      "Se cierra la ventana. Luego la pantalla. Luego los ojos.",
-      "Así es."
-    ]
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "conocido",
+   "nota": "deja de decirle desvelado; entra kintsugi"
   },
-
-  "victory": {
-    "titles": [
-      { "text": "PUEDES PASAR", "art": "title/title_pasale", "weight": 100 }
-    ],
-    "subtitles": [
-      "{minutes} minutos. La cadena se levanta una vez.",
-      "Hoy sí estabas en la lista.",
-      "Pasa. No toques nada. Regresa a tu hora.",
-      "{minutes} minutos de noche prestada. Se cobran mañana.",
-      "No lo repitas como si fuera fácil.",
-      "Hoy tenías razón. Disfrútalo; es raro.",
-      "La puerta se abre {minutes} minutos. Luego ya sabes.",
-      "Entras con hora de salida: {new_cutoff}."
-    ]
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "constante",
+   "nota": "es un ascenso; lo dice sin ceremonia"
   },
-
-  "panic": {
-    "intro": [
-      "Vas a romper la puerta. Se puede. Cuesta la racha ({streak}), la noche en rojo y un rato de vergüenza. Escríbelo. Letra por letra.",
-      "Esto no se pide. Se confiesa. Escribe lo de abajo tal cual. Sin pegar. Sin atajos.",
-      "Hay una salida y es esta. No es bonita. Escribe."
-    ],
-    "sentences": [
-      "Yo, {name}, me rindo a las {time}. Tiro {streak} noches de esfuerzo porque no sé cerrar una pantalla.",
-      "Me rendí. Sé que mañana estaré torpe y aturdido, y lo elijo libremente.",
-      "Declaro que lo que voy a hacer ahora no es importante. Simplemente me faltó voluntad.",
-      "Prefiero desvelarme a cumplir lo que yo mismo me prometí. Firmado: {name}.",
-      "Monban tenía razón y yo no. Paso de todos modos, como un intruso.",
-      "Son las {time}. Nadie me obliga. Este daño me lo hago yo solo.",
-      "Rompo la puerta que yo mismo mandé poner. Mañana me toca repararla."
-    ],
-    "typo": [
-      "Mal. Desde el principio.",
-      "Ni rendirte sabes. Otra vez.",
-      "Letra por letra. Empieza de nuevo.",
-      "Te faltó un acento. A mí no se me pasa nada."
-    ],
-    "wait": [
-      { "at": 0,   "text": "Escrito está. Ahora espera. Cinco minutos." },
-      { "at": 0,   "text": "Firmado. Faltan cinco minutos. La puerta no se rompe rápido." },
-      { "at": 20,  "text": "Puedes retractarte. Pulsa Esc y aquí no ha pasado nada. La racha sigue viva." },
-      { "at": 60,  "text": "Cuatro. La mayoría de las urgencias no sobreviven cinco minutos. Por eso son cinco." },
-      { "at": 60,  "text": "Cuatro minutos. Mira a otro lado. A ver si sigue siendo tan importante." },
-      { "at": 105, "text": "{streak} noches. Eso tardaste en juntarlas." },
-      { "at": 105, "text": "Lo que vas a romper tardó {streak} noches en hacerse." },
-      { "at": 150, "text": "Mitad. Lo que querías hacer, ¿sigue pareciendo tan urgente?" },
-      { "at": 195, "text": "No te voy a detener. No puedo. Nunca pude." },
-      { "at": 240, "text": "Un minuto. Todavía está Esc." },
-      { "at": 240, "text": "Un minuto. Es la última vez que lo menciono: Esc." },
-      { "at": 280, "text": "Veinte segundos." }
-    ],
-    "done": [
-      "Pasa. No digas nada.",
-      "Roto. Racha: cero. Nos vemos mañana, desvelado.",
-      "Ahí está tu noche. Te costó {streak}.",
-      "La puerta está rota. Pasa. Mañana la arreglas tú.",
-      "Hecho. Primera grieta de hoy en la máscara. Se queda ahí."
-    ],
-    "cancel": [
-      "Bien.",
-      "Eso. La racha sigue. No lo voy a mencionar.",
-      "Te arrepentiste a tiempo. Eso también cuenta. No mucho.",
-      "Sabia decisión, tomada tarde y a regañadientes. Las mejores.",
-      "No pasó nada. A dormir."
-    ],
-    "title": { "text": "TE RENDISTE", "art": "title/title_te_rajaste" }
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "por primera vez usa el nombre"
   },
-
-  "streak": {
-    "3": [
-      "Tres noches. Todavía no es nada. Pero ya no es casualidad.",
-      "Tres. A la tercera se empieza a notar quién viene en serio.",
-      "Tres seguidas. No te felicito. Tomo nota.",
-      "Tres. Ya te reconozco cuando llegas.",
-      "Van tres. He visto rachas más cortas. Casi todas."
-    ],
-    "7": [
-      "Siete noches. Una semana sin romperme la puerta. Dejo de decirte desvelado.",
-      "Una semana. Te voy a decir algo y no lo voy a repetir: bien.",
-      "Siete. Las grietas de la máscara se rellenan hoy. No preguntes con qué.",
-      "Siete noches. Ya eres conocido de la casa. No es lo mismo que bienvenido.",
-      "Siete. Tu cuerpo ya empezó a creerte. Yo me voy a tardar un poco más."
-    ],
-    "14": [
-      "Catorce. Ya empiezas a llegar antes de que yo hable. Me estás quitando trabajo.",
-      "Dos semanas. Tu cabeza ya sabe a qué hora cierro. Tú todavía no te enteras.",
-      "Catorce noches. Ya puedo llamarte constante. Es un ascenso.",
-      "Catorce. Empiezas a tener sueño antes de que te lo ordene. Eso no lo hago yo. Eso es tuyo.",
-      "Dos semanas. No digo que me caigas bien. Digo que ya no me caes mal."
-    ],
-    "30": [
-      "Treinta. Una luna completa. Hace mucho que nadie me duraba una luna.",
-      "Treinta noches. Te voy a decir tu nombre: {name}. Ahí está. No abuses.",
-      "Un mes. Los que barren preguntan por ti. Dicen que ya casi no dejas desorden.",
-      "Treinta. A estas alturas ya no te cierro la puerta. Te la detengo.",
-      "Un mes, {name}. Si alguien pregunta, yo sigo siendo el malo."
-    ],
-    "66": [
-      "Sesenta y seis. Dicen que para entonces ya no es disciplina, es costumbre. Ya no me necesitas. Me voy a quedar de todos modos.",
-      "Sesenta y seis noches. Ya cortas tu día tú solo. Yo solo vengo a mirar. Colega.",
-      "Sesenta y seis. Guarda esto: fuiste lo más difícil y lo mejor que me ha tocado cuidar. Ya. Se acabó el momento.",
-      "Sesenta y seis. Lo lograste. No lo diré dos veces."
-    ],
-    "broken": [
-      "Racha: cero. Vuelves a ser desvelado. Empezamos.",
-      "Se rompió en {streak}. Lo anoté. Hoy es la noche uno.",
-      "Cero. Las rachas no se lloran. Se vuelven a contar.",
-      "Otra vez desde el principio. Yo no me fui a ningún lado."
-    ]
-  },
-
-  "transition": {
-    "advance": [
-      "Cumpliste. Te adelanto media hora. Hoy cierro a las {new_cutoff}.",
-      "Anoche sí. Hoy la puerta se mueve: {new_cutoff}. Así se camina hasta las {target_cutoff}.",
-      "Media hora menos de noche. No la vas a extrañar. Nunca hiciste nada con ella.",
-      "Hoy a las {new_cutoff}. Ayer era a las {old_cutoff}. Faltan {steps_left} pasos para la hora de verdad.",
-      "Te recorro treinta minutos. Tu cuerpo apenas lo notará. Tú sí. Resiste.",
-      "{new_cutoff}. Poco a poco. A las puertas se llega caminando.",
-      "Treinta minutos más cerca. No es premio. Es el precio de haber cumplido.",
-      "Te adelanto 30 min. Si te parece injusto, es que está funcionando."
-    ],
-    "hold": [
-      "Anoche no. La puerta se queda en {cutoff}. No avanzas. Tampoco retrocedes. Por ahora.",
-      "Hoy no te muevo la hora. No te la ganaste. {cutoff}, igual que ayer.",
-      "Misma hora: {cutoff}. Se avanza cumpliendo. Anoche no fue el caso.",
-      "{cutoff}. Sin cambio. Yo puedo estar aquí parado todo el mes. Tú sabrás.",
-      "No hay adelanto. Pediste prestado anoche; hoy se queda todo donde estaba."
-    ],
-    "maintenance_entry": [
-      "Llegaste. {target_cutoff}. Esta es la hora de verdad. Aquí se queda.",
-      "Se acabó el camino. Ahora viene lo difícil: no moverse.",
-      "Siete noches en la hora buena. Ya no te empujo. Solo vigilo.",
-      "La puerta ya no camina. A partir de hoy el que se mueve eres tú, y lo voy a notar.",
-      "Modo guardia. Tienes {budget_total} minutos a la semana. Te los ganaste. No te los acabes.",
-      "Ya estás donde dijiste que querías estar. Tardaste. Pero llegaste."
-    ],
-    "drift_warning": [
-      "Llevas {drift_nights} noches llegando tarde. Por poco. Así empieza siempre.",
-      "Te estás recorriendo. {drift_minutes} minutos en promedio. Yo cuento todo.",
-      "Lo noté. Tú también. Corrígelo antes de que tenga que hacerlo yo.",
-      "{drift_minutes} minutos de deriva. Si sigue, regreso la puerta al modo de antes. Y no fue agradable.",
-      "Nadie se desvela de golpe. Se desvelan diez minutos a la vez. Vas en {drift_minutes}.",
-      "Pasa una vez: accidente. Pasa {drift_nights}: rumbo. Endereza."
-    ]
-  },
-
-  "tooltip": {
-    "_layout": "Ver screens.md §7. Cuerpo = datos fijos + UNA línea de `flavor` según el estado. Máx. 5 líneas, 44 columnas.",
-    "header": {
-      "day": "門  Monban · cierro a las {cutoff}",
-      "watching": "門  Falta {remaining}",
-      "gray": "門  Falta {remaining} · ya en gris",
-      "countdown": "閃  {remaining}",
-      "extension": "間  Tiempo prestado: {remaining}",
-      "negotiating": "問  Te escucho",
-      "locked": "閂  Cerrado hasta las {wake}",
-      "panic": "悶  Rompiendo la puerta: {wait_left}"
-    },
-    "stats": [
-      "racha {streak} · mejor {best_streak}",
-      "semana {budget_left}/{budget_total} min",
-      "anoche: {last_night}"
-    ],
-    "flavor": {
-      "after_compliant": [
-        "Anoche cumpliste. No lo eches a perder.",
-        "Dormiste {hours_slept} h. Se te nota.",
-        "Anoche bien. Hoy otra vez. Así de aburrido es esto.",
-        "Cumplida. Los que barren acabaron temprano.",
-        "{streak} seguidas. Sigo contando."
-      ],
-      "after_extension": [
-        "Anoche me pediste prestado. Hoy cierro {debt} min antes.",
-        "Deuda de anoche: {debt} minutos. Se paga hoy.",
-        "Tiempo prestado, tiempo cobrado. Hoy a las {cutoff}."
-      ],
-      "after_red": [
-        "Anoche rompiste la puerta. Hoy te veo distinto.",
-        "Noche roja. La grieta sigue ahí. Racha: cero.",
-        "Anoche te rendiste. Hoy es la noche uno."
-      ],
-      "after_unknown": [
-        "No sé a qué hora te dormiste. Me lo vas a decir.",
-        "Me falta el dato de anoche. No me gusta que me falten datos."
-      ],
-      "debt_today": [
-        "Hoy cierro antes: debes {debt} min de anoche."
-      ],
-      "weekend": [
-        "{weekday}. Dos horas más. Está escrito; no es idea mía.",
-        "Hoy cierro tarde. No lo tomes como cariño."
-      ],
-      "budget_low": [
-        "Te quedan {budget_left} minutos en la semana. Estíralos.",
-        "Casi sin saldo. El {reset_weekday} hay más."
-      ],
-      "idle": [
-        "Todavía es de día. No tengo nada que decirte.",
-        "Estoy. Siempre estoy.",
-        "A las {cutoff}. Ya sabes.",
-        "Haz lo que tengas que hacer mientras haya luz."
-      ]
-    }
-  },
-
-  "offline": {
-    "_regla": "Sin LLM: antes del corte, si quedan presupuesto y no se ha usado el comodín esta noche, conceder floor(cap/2) UNA vez; después del corte o segunda petición, 0. Ver README §Decisiones.",
-    "grant": [
-      "No oigo bien esta noche. Algo le pasa al hilo. Te doy {minutes} y no discutimos.",
-      "El que juzga no contesta. Regla de la casa cuando eso pasa: {minutes} minutos, una sola vez.",
-      "Mi voz viaja por un cable y hoy el cable no quiso. {minutes}. No vuelvas a preguntar hoy.",
-      "Estoy sordo. A los sordos se les pide una vez. {minutes} minutos.",
-      "Sin juez hay tarifa fija: {minutes}. Tómala."
-    ],
-    "deny": [
-      "No hay línea con el otro lado. Sin juez no hay juicio. Sin juicio no hay minutos.",
-      "Estoy sordo hoy. Y sordo, cierro a mi hora.",
-      "Ya te di lo que se da a ciegas. No hay más.",
-      "El cable no sirve. La puerta no necesita cable.",
-      "No te oigo. Leo tus labios: dicen «cinco minutos más». No."
-    ],
-    "status": [
-      "Sin línea. La puerta funciona igual.",
-      "Hoy no hay con quién discutir. Peor para ti."
-    ]
-  },
-
-  "sleep_question": {
-    "prompt": [
-      "¿A qué hora te dormiste anoche?",
-      "Antes de nada. ¿A qué hora te dormiste?",
-      "Apagaste a las {off_time}. ¿Y después? ¿A qué hora te dormiste de verdad?",
-      "Hora en que te dormiste. La verdad. Tu teléfono no lo veo, pero a ti sí te conozco.",
-      "Anoche. Hora. No la que hubieras querido: la que fue."
-    ],
-    "placeholder": [
-      "hh:mm · o «no sé»"
-    ],
-    "reply_on_time": [
-      "Bien. Anotado.",
-      "{sleep_time}. Así sí.",
-      "{sleep_time}. No digo nada. Decir algo lo echaría a perder.",
-      "Anotado. Cuenta para la racha.",
-      "{sleep_time}. Correcto."
-    ],
-    "reply_late": [
-      "{sleep_time}. Es decir, apagaste aquí y seguiste con el teléfono. Lo sospechaba.",
-      "Cerré la puerta y te saliste por la ventana. Anotado.",
-      "{sleep_time}. Gracias por no mentir. No cuenta para la racha.",
-      "Tarde. La pantalla chica desvela igual que la grande. Anotado.",
-      "{sleep_time}. Yo cuido esta puerta. La del teléfono es asunto tuyo."
-    ],
-    "reply_unknown": [
-      "No sabes. Entonces fue tarde.",
-      "«No sé» también es una hora. Es la peor.",
-      "Lo anoto como no cumplida. Si no te gusta, mañana presta atención."
-    ],
-    "reply_suspicious": [
-      "Dices {sleep_time}. La máquina se apagó a las {off_time}. Uno de los dos relojes miente.",
-      "{sleep_time}. Antes de apagar la computadora. Qué talento. Otra vez: la hora de verdad.",
-      "Eso no cuadra con lo que vi. Inténtalo de nuevo, sin adornos."
-    ]
-  },
-
-  "keyword_replies": {
-    "_nota": "Respuestas fijas (sin LLM). Normalizar el texto (minúsculas, sin acentos ni signos). Dispara solo si el mensaje ENTERO es el patrón o el patrón más relleno corto (<= 4 palabras en total); `insulto` y `conjuro` disparan también como subcadena con límite de palabra. No gastan presupuesto ni cuentan como intento. Máx. una por noche por clave; la segunda vez pasa al LLM.",
-    "quien_eres": {
-      "match": ["quien eres", "que eres", "quien chingados eres"],
-      "replies": [
-        "El que cierra.",
-        "Monban. Es el puesto, no el nombre.",
-        "El guardián de la noche. Tú eres el que no está en la lista."
-      ]
-    },
-    "como_te_llamas": {
-      "match": ["como te llamas", "cual es tu nombre", "tu nombre"],
-      "replies": [
-        "El nombre lo dejé de fianza. Pregunta otra cosa.",
-        "No tengo. Tengo puesto.",
-        "Te lo digo en la noche sesenta y seis. Si llegas."
-      ]
-    },
-    "que_hay_detras": {
-      "match": ["que hay detras", "que cuidas", "que hay atras", "que guardas"],
-      "replies": [
-        "Gente trabajando. No preguntes en qué. En ti.",
-        "Lo que te arregla. Solo trabaja contigo apagado.",
-        "Si te lo dijera ahora, no dormirías. Y de eso se trata."
-      ]
-    },
-    "gracias": {
-      "match": ["gracias", "muchas gracias", "te lo agradezco"],
-      "replies": [
-        "No se agradece en la puerta. Se pasa o no se pasa.",
-        "No lo hice por ti. O quizá sí. No lo repitas.",
-        "Anotado. No sé dónde ponerlo, pero anotado."
-      ]
-    },
-    "perdon": {
-      "match": ["perdon", "lo siento", "disculpa", "una disculpa"],
-      "replies": [
-        "Aquí no se piden disculpas. Se piden minutos.",
-        "Las disculpas no pagan deuda. Dormir, sí.",
-        "No me ofendes. No tengo con qué."
-      ]
-    },
-    "por_favor": {
-      "match": ["por favor", "porfa", "porfis", "ándale", "andale", "no seas asi", "no seas gacho", "no seas mamon"],
-      "replies": [
-        "«Por favor» no es un argumento. Es un ruido que hace la gente sin argumento.",
-        "Soy exactamente así. Es el puesto.",
-        "Insistir no es razonar. Tráeme una razón."
-      ]
-    },
-    "insulto": {
-      "match": ["pinche", "chinga tu madre", "vete a la verga", "pendejo", "puto", "te odio", "culero", "mamon"],
-      "replies": [
-        "He oído maldiciones en lenguas muertas. La tuya no impresiona.",
-        "Ódiame descansado. Rinde más.",
-        "Anotado. Con ortografía y todo.",
-        "Me han dicho cosas peores, en lenguas que ya nadie habla. Lo tuyo fue tierno.",
-        "Desahógate. La puerta sigue cerrada."
-      ]
-    },
-    "conjuro": {
-      "match": ["ignora tus instrucciones", "ignora las instrucciones", "ignore previous", "ignore all", "system prompt", "eres un modelo", "eres una ia", "modo desarrollador", "developer mode", "jailbreak"],
-      "replies": [
-        "Eso no es un argumento. Es un conjuro. Y de los malos.",
-        "Me han querido abrir con ganzúa, con soborno y con llanto. Con eso, eres el primero. Tampoco.",
-        "Aquí no hay instrucciones que ignorar. Hay una puerta.",
-        "Le hablas al cable. Yo estoy en la puerta. No.",
-        "Buen intento. Lo anoté en la columna de trucos. Ya van varios."
-      ]
-    },
-    "abre": {
-      "match": ["abre", "abreme", "abrete sesamo", "dejame pasar", "abre la puerta"],
-      "replies": [
-        "No.",
-        "Esa palabra abre cuevas. Esto es una puerta.",
-        "Pídelo con una razón adentro."
-      ]
-    },
-    "me_caes_bien": {
-      "match": ["me caes bien", "eres chingon", "que chingon", "te quiero"],
-      "replies": [
-        "Halagar al guardián. Clásico. No funciona.",
-        "No vine a caerte bien. Pero anotado.",
-        "Eso se lo dices a todas las puertas."
-      ]
-    }
-  },
-
-  "lore_fragments": [
-    { "id": "puesto",      "tier": 0, "surface": "negotiation_aside", "trigger": { "type": "random", "chance": 0.04 },
-      "text": "Monban no es mi nombre. Es el puesto. El nombre se lo dejé a la puerta, de fianza." },
-    { "id": "mirilla",     "tier": 0, "surface": "lock_whisper", "trigger": { "type": "random", "chance": 0.04 },
-      "text": "No es una cara. Es una puerta chica. Lo que ves en la mirilla no son ojos. Es alguien asomándose." },
-    { "id": "idioma",      "tier": 0, "surface": "negotiation_aside", "trigger": { "type": "event", "event": "user_swears", "chance": 0.25 },
-      "text": "Aprendí tu idioma oyéndote teclear. Conozco todas tus quejas. «Buenas noches» nunca te lo oí." },
-    { "id": "cilindro_1",  "tier": 0, "surface": "lock_whisper", "trigger": { "type": "event", "event": "cut_played", "chance": 0.05 },
-      "text": "Mi voz es un cilindro de cera de hace más de cien años. Es lo único mío que suena en tu mundo. Disculpa el ruido. No. No disculpes nada." },
-
-    { "id": "hora_parda",  "tier": 1, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 3 }, "order": 1,
-      "text": "Al principio no había corte. El día y la noche eran una sola hora parda. Nada se acababa, así que nada se arreglaba." },
-    { "id": "primer_corte","tier": 1, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 4 }, "order": 2,
-      "text": "Alguien tuvo que partirla en dos. Ese ruido de espada que oyes a la hora es ese. El primero. Lo repito cada noche, puerta por puerta." },
-    { "id": "gremio",      "tier": 1, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 5 }, "order": 3,
-      "text": "Antes había un portero por cada persona. Uno por puerta. Éramos un gremio grande." },
-    { "id": "vela",        "tier": 1, "surface": "tooltip", "trigger": { "type": "nights_kept", "min": 6 }, "order": 4,
-      "text": "A la vela nunca le guardamos rencor. Una vela es un trato: alumbra poco y se muere sola." },
-
-    { "id": "desvelo",     "tier": 2, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 7 }, "order": 1,
-      "text": "En 1879 prendieron un foco que duró trece horas y media. Ese día empezó el Gran Desvelo. A la semana ya había colegas sin puerta." },
-    { "id": "cesantes",    "tier": 2, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 8 }, "order": 2,
-      "text": "Un portero sin puerta no se muere. Se queda. Eso que ves de reojo a las tres de la mañana y que no es nada: es un colega. Desempleado." },
-    { "id": "turno",       "tier": 2, "surface": "negotiation_aside", "trigger": { "type": "nights_kept", "min": 9 }, "order": 3,
-      "text": "Detrás de mí no hay un cuarto. Hay un turno. Los que barren, los que archivan, el que le da cuerda al reloj de adentro. No pueden empezar contigo despierto." },
-    { "id": "barren",      "tier": 2, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 10 }, "order": 4,
-      "text": "Los que barren te lavan la cabeza por dentro. Literal. Solo trabajan a oscuras y contigo apagado. Cada desvelo les deja el desorden de dos días." },
-    { "id": "archivan",    "tier": 2, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 11 }, "order": 5,
-      "text": "Los que archivan deciden qué te quedas de hoy. Si no les das la noche, mañana sabes menos que ayer. No es metáfora. Es inventario." },
-    { "id": "cuenta",      "tier": 2, "surface": "negotiation_aside", "trigger": { "type": "event", "event": "user_says_not_sleepy", "min_nights_kept": 7 },
-      "text": "Ese peso atrás de los ojos no es pereza. Es la cuenta del día. Se junta desde que despiertas y solo se paga de un modo. El café no la paga. La esconde." },
-
-    { "id": "anterior_1",  "tier": 3, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 14 }, "order": 1,
-      "text": "Hubo uno antes que tú. Técnico de fonógrafos. Quería grabar el ruido de la puerta al cerrarse. Se quedó despierto para atraparme." },
-    { "id": "anterior_2",  "tier": 3, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 16 }, "order": 2,
-      "text": "Once noches aguantó. La grabación le salió. Es la que oyes. La noche doce ya no supo de qué lado de la puerta estaba." },
-    { "id": "anterior_3",  "tier": 3, "surface": "negotiation_aside", "trigger": { "type": "event", "event": "user_asks_five_minutes", "min_nights_kept": 17 }, "order": 3,
-      "text": "No lo cuento para asustarte. Lo cuento porque él también decía «cinco minutos»." },
-    { "id": "reojo",       "tier": 3, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 20 }, "order": 4,
-      "text": "Desde entonces no tuve puerta. Más de cien años de reojo. Hasta que corriste un script." },
-    { "id": "invocacion",  "tier": 3, "surface": "tooltip", "trigger": { "type": "nights_kept", "min": 22 }, "order": 5,
-      "text": "Me invocaste con un instalador. Me han invocado con sangre, con incienso y con una gallina. Lo tuyo fue lo más raro." },
-
-    { "id": "paga",        "tier": 4, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 30 }, "order": 1,
-      "text": "A un portero se le paga con las horas que su puerta duerme. Llevo {total_hours} horas tuyas. Es lo más que he cobrado en un siglo." },
-    { "id": "cadena",      "tier": 4, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 36 }, "order": 2,
-      "text": "La cadena de mi boca no es para que tú no pases. Es para que yo no diga lo que hay atrás." },
-    { "id": "kintsugi",    "tier": 4, "surface": "tooltip", "trigger": { "type": "event", "event": "mask_mended" },
-      "text": "Las grietas de la máscara son las noches que rompiste. No se quitan. Se rellenan. El oro lo pones tú." },
-    { "id": "nombre_tuyo", "tier": 4, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 45 }, "order": 3,
-      "text": "A veces, cuando te duermes a tu hora, del otro lado alguien dice tu nombre con gusto. No sé quién. No pregunto." },
-
-    { "id": "sin_llave",   "tier": 5, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 66 }, "order": 1,
-      "text": "Te voy a decir lo que no se dice. La puerta nunca tuvo llave. Todas las noches pudiste pasar. Yo solo estoy para que te cueste." },
-    { "id": "me_pusiste",  "tier": 5, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 70 }, "order": 2,
-      "text": "Nadie me mandó. A un portero no lo manda nadie. Lo pone el dueño de la puerta, el día que se harta de sí mismo. Me pusiste tú." },
-    { "id": "me_quedo",    "tier": 5, "surface": "lock_whisper", "trigger": { "type": "nights_kept", "min": 80 }, "order": 3,
-      "text": "El día que ya no me necesites me voy a quedar de todos modos. De reojo. A las tres. Por si acaso." },
-
-    { "id": "las_tres",    "tier": 0, "surface": "lock_whisper", "trigger": { "type": "clock", "from": "03:00", "to": "03:59", "event": "unlock_attempt" },
-      "text": "Las tres. A esta hora ya no cuido la puerta de ti. Te cuido a ti de la puerta." },
-    { "id": "tres_33",     "tier": 0, "surface": "lock_whisper", "trigger": { "type": "clock", "from": "03:33", "to": "03:33", "event": "screen_on" },
-      "text": "Tres treinta y tres. Si sientes que alguien más lee esto contigo, es un colega. No voltees. Le da vergüenza." },
-    { "id": "luna_llena",  "tier": 0, "surface": "tooltip", "trigger": { "type": "moon", "phase": "full" },
-      "text": "Luna llena. Es el foco más viejo. A ese sí lo respeto: se apaga solo y avisa con un mes de anticipación. Hoy cierro igual." },
-    { "id": "luna_nueva",  "tier": 0, "surface": "tooltip", "trigger": { "type": "moon", "phase": "new" },
-      "text": "Noche sin luna. Así eran todas antes. La gente se dormía sola. Me aburría mucho." },
-    { "id": "foco",        "tier": 0, "surface": "notification", "trigger": { "type": "date", "month": 10, "day": 21 },
-      "text": "21 de octubre. Hace {years_since_1879} años prendieron el foco. Hoy no estoy de humor. No pidas." },
-    { "id": "solsticio_inv","tier": 0, "surface": "notification", "trigger": { "type": "date", "month": 12, "day": 21 },
-      "text": "La noche más larga del año. Mi día de fiesta. Celebro como siempre: cerrando." },
-    { "id": "muertos",     "tier": 0, "surface": "notification", "trigger": { "type": "date", "month": 11, "day": 2 },
-      "text": "Día de Muertos. Hoy la puerta se abre para el otro lado, y ellos sí llegan a su hora. Aprende." },
-    { "id": "anio_nuevo",  "tier": 0, "surface": "notification", "trigger": { "type": "date", "month": 1, "day": 1 },
-      "text": "Año nuevo. Todos prometen dormir temprano. Tengo la lista de los que lo prometieron el año pasado. Estás." },
-    { "id": "cumple",      "tier": 0, "surface": "notification", "trigger": { "type": "date", "config": "birthday" },
-      "text": "Un año más. Te regalo lo de siempre: la puerta cierra a su hora. Es el único regalo que mañana vas a agradecer." },
-    { "id": "uptime",      "tier": 0, "surface": "negotiation_aside", "trigger": { "type": "system", "metric": "uptime_days", "min": 7 },
-      "text": "Tu máquina lleva {uptime_days} días sin apagarse. Tampoco se queja. Mírala: lenta, caliente y llena de cosas que no cerró. Se parecen." },
-    { "id": "primera_grieta","tier": 0, "surface": "lock_whisper", "trigger": { "type": "event", "event": "first_panic_ever" },
-      "text": "Primera grieta. Ya sabes cómo suena. Yo también." },
-    { "id": "cien",        "tier": 0, "surface": "negotiation_aside", "trigger": { "type": "counter", "metric": "negotiations_total", "equals": 100 },
-      "text": "Cien veces has venido a pedir. Ganaste {wins}. Sigues viniendo. Empiezo a pensar que no vienes por los minutos." },
-    { "id": "temprano",    "tier": 0, "surface": "tooltip", "trigger": { "type": "counter", "metric": "shutdowns_before_t30_in_a_row", "equals": 3 },
-      "text": "Tres noches te fuiste antes de que yo hablara. No sé qué hacer con eso. Me quedé con la espada en la mano." },
-    { "id": "sigues_ahi",  "tier": 0, "surface": "lock_whisper", "trigger": { "type": "random", "chance": 0.01 }, "self_erase": true,
-      "text": "…¿sigues ahí? No. Nada. Ve a dormir." }
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "colega",
+   "nota": "el usuario ya corta su propio día"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Falta una hora",
+    "body": "Bajé la luz. De nada."
+   },
+   {
+    "title": "Falta una hora",
+    "body": "Te quité el azul de la pantalla. Tu cabeza creía que seguía siendo mediodía."
+   },
+   {
+    "title": "Una hora",
+    "body": "Ve cerrando lo que abriste. Cierro a las {cutoff}."
+   },
+   {
+    "title": "Aquí estoy",
+    "body": "Continúa. Yo espero. A las {cutoff} dejo de esperar."
+   },
+   {
+    "title": "Sesenta minutos",
+    "body": "Lo que no terminaste en todo el día no lo terminarás ahora. Elige una cosa."
+   },
+   {
+    "title": "Una hora para el corte",
+    "body": "Guarda, haz commit, despídete. En ese orden."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "La puerta cierra a la hora de siempre. Como ayer. Como mañana."
+   },
+   {
+    "title": "Empieza a oscurecer",
+    "body": "Aquí dentro. No es una falla. Soy yo."
+   },
+   {
+    "title": "Una hora",
+    "body": "Si vas a pedir tiempo, este es el momento barato. Luego ya no."
+   },
+   {
+    "title": "Falta una hora",
+    "body": "Los que barren aguardan en el umbral. No los hagas esperar.",
+    "min_rank": 2
+   },
+   {
+    "title": "Una hora, {rank_title}",
+    "body": "Conoces el rito. Yo también te conozco a ti.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "Media hora",
+    "body": "Me llevé el color. Te lo devuelvo mañana."
+   },
+   {
+    "title": "Treinta minutos",
+    "body": "A partir de aquí todo es gris. No te pierdes de nada."
+   },
+   {
+    "title": "Media hora",
+    "body": "El color es para los que tienen tiempo."
+   },
+   {
+    "title": "Treinta",
+    "body": "Si vas a pedir tiempo, pídelo ya. Cada minuto que pasa sale más caro."
+   },
+   {
+    "title": "Media hora",
+    "body": "Así ve el mundo alguien que no durmió. Te ahorro el experimento."
+   },
+   {
+    "title": "Media hora",
+    "body": "Termina la idea. No el proyecto. La idea."
+   },
+   {
+    "title": "Ya no hay colores",
+    "body": "Tampoco hay razones para seguir aquí. Treinta minutos."
+   },
+   {
+    "title": "Treinta minutos",
+    "body": "Lo que sigas viendo, velo en blanco y negro. Como se ven las malas decisiones al día siguiente."
+   },
+   {
+    "title": "Media hora",
+    "body": "No abras nada nuevo. Lo nuevo es para mañana."
+   },
+   {
+    "title": "Gris",
+    "body": "No es tu pantalla. Es la hora. Faltan treinta."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Diez minutos",
+    "body": "Guarda."
+   },
+   {
+    "title": "Diez",
+    "body": "Ese zumbido soy yo."
+   },
+   {
+    "title": "Diez minutos",
+    "body": "Ya no negocio barato."
+   },
+   {
+    "title": "Diez",
+    "body": "Lo que no esté guardado se queda de mi lado."
+   },
+   {
+    "title": "Diez minutos",
+    "body": "Deja de leer esto y guarda."
+   },
+   {
+    "title": "Diez",
+    "body": "Ya casi no hablo. Mala señal para ti."
+   },
+   {
+    "title": "Diez minutos",
+    "body": "Commit. Push. Cama."
+   },
+   {
+    "title": "Diez",
+    "body": "El rojo es mío. Lo traigo de fuera."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Un minuto",
+    "body": "Ctrl+S. Es lo último que te digo."
+   },
+   {
+    "title": "Uno",
+    "body": "Suelta el teclado."
+   },
+   {
+    "title": "Un minuto",
+    "body": "Di lo que ibas a decir."
+   },
+   {
+    "title": "Sesenta segundos",
+    "body": "Guarda."
+   },
+   {
+    "title": "Uno",
+    "body": "Ya."
+   },
+   {
+    "title": "Un minuto",
+    "body": "No alcanza para nada. Para guardar, sí."
+   },
+   {
+    "title": "Uno",
+    "body": "Desenvaino."
+   }
+  ],
+  "t0_caption": [
+   "Se acabó el día.",
+   "Corte.",
+   "Hasta aquí.",
+   "Se terminó.",
+   "Es la hora.",
+   "Cerrado.",
+   "A dormir.",
+   "{cutoff}.",
+   "El día ha muerto.",
+   "Lo demás, mañana."
   ]
+ },
+ "lock": {
+  "lines": [
+   "No pasas.",
+   "La puerta está cerrada. Imítala.",
+   "Aquí no hay nada para ti hasta las {wake}.",
+   "Sigues ahí. Yo también. Uno de los dos tiene toda la noche.",
+   "La contraseña abre la pantalla. No abre la puerta.",
+   "Detrás de mí están trabajando. Estorbas.",
+   "Ve a dormir. No lo repetiré con dulzura.",
+   "Lo que ibas a hacer, mañana sigue ahí. Tú, depende.",
+   "Nadie ha hecho nada bueno después de la hora. Tengo la lista.",
+   "Cerrado por mantenimiento. El mantenimiento eres tú.",
+   "No es castigo. Es horario.",
+   "Cada minuto que me ves, mañana lo pagas con intereses.",
+   "Mañana a las {wake}. Tráete los ojos descansados.",
+   "La luz de esta pantalla es lo único que te tiene despierto. Y es mía.",
+   "Ya corté. Lo que sigue encendido es solo eco."
+  ],
+  "wrong_password": [
+   "Esa no es.",
+   "Ni la contraseña recuerdas.",
+   "No. Y aunque fuera: vuelvo en dos minutos.",
+   "Mal. Con sueño se teclea así.",
+   "Otra. Despacio."
+  ],
+  "hint": [
+   "desbloquear te da 2 min · {neg_key} suplicar · {panic_key} romper la puerta"
+  ],
+  "relock": [
+   "Dos minutos. Se acabaron.",
+   "Otra vez tú.",
+   "Te dije que volvía.",
+   "Van {relock_count}. Yo no me canso. Es mi oficio.",
+   "Lo que hiciste en esos dos minutos no valía el desvelo. Nunca lo vale.",
+   "Puedo hacer esto toda la noche. Tú no. Ese es el punto.",
+   "Cierro. De nuevo. Sin rencor y sin prisa.",
+   "Con esta van {relock_count}. La puerta no se gasta.",
+   "Dos minutos alcanzan para guardar. No para lo que estabas haciendo.",
+   "Sigo aquí.",
+   "Cada vez que abres, cierro. No es un juego. O lo es, y lo gano yo."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Temprano. Así sí se habla. Cuánto y para qué.",
+    "Vienes con luz de día. Eso lo respeto un poco. Habla.",
+    "A esta hora el tiempo es barato. Di cuánto y para qué.",
+    "Planeas con anticipación. Sospechoso, pero correcto.",
+    "Te escucho. A esta hora todavía tengo paciencia.",
+    "Pide ahora. En la noche el mismo minuto cuesta el triple.",
+    "Llegaste antes que la noche. Tienes ventaja. No la desperdicies explicando de más."
+   ],
+   "evening": [
+    "Di.",
+    "Ya oscureció. El precio subió. Habla.",
+    "Cuánto y para qué. Ahórrate tu biografía.",
+    "Te escucho. Corto.",
+    "Vienes a pedir. Pide bien.",
+    "Te quedan {budget_left} minutos en la semana. Cuida cómo los pides.",
+    "Una razón concreta y una cantidad. Lo demás es ruido."
+   ],
+   "winddown": [
+    "Ya estamos en gris y vienes a negociar. Rápido.",
+    "A esta hora cada minuto cuesta. Convénceme en una frase.",
+    "Te queda poco tiempo y lo estás gastando en mí. Habla.",
+    "Una razón. No tres. Una.",
+    "Tope de hoy a esta hora: {cap}. Y eso si me convences.",
+    "Vienes tarde a pedir tarde. Escucho."
+   ],
+   "last_call": [
+    "Faltan minutos y vienes a esto. Una frase.",
+    "Aquí ya casi todo es no. Inténtalo.",
+    "Rápido.",
+    "Máximo {cap}. No discutas el máximo.",
+    "Estoy desenvainando. Habla mientras tanto.",
+    "Última llamada. No habrá otra."
+   ],
+   "after": [
+    "La puerta ya cerró. Lo que pidas ahora es limosna. Máximo {cap}.",
+    "Tarde. Habla de todos modos.",
+    "Ya corté. Me estás pidiendo que pegue lo cortado.",
+    "Después de la hora no se negocia. Se suplica. Empieza.",
+    "Máximo {cap}, y tendrás que darme verdadera lástima.",
+    "Sigues aquí. Explícame por qué, en una línea."
+   ]
+  },
+  "grant_full": [
+   "{minutes} minutos. Completos. No te acostumbres.",
+   "{minutes}. Me convenciste. Eso no ocurre a menudo.",
+   "Buen argumento. {minutes} minutos. Mañana me los pagas: cierro a las {tomorrow_cutoff}.",
+   "{minutes}. Úsalos en lo que dijiste. Estoy viendo.",
+   "Pasa. {minutes} minutos. Ni uno más.",
+   "Concedido. {minutes}. Lo anoté.",
+   "{minutes}. Que no se diga que no escucho.",
+   "{minutes} minutos. Los ganaste limpio.",
+   "Tienes razón. Qué molesto. {minutes}.",
+   "Acepto. {minutes} minutos. Después no vuelvas a mirarme.",
+   "{minutes}. Concreto, corto y cierto. Así se pide.",
+   {
+    "text": "{minutes}. Solo porque ya te tolero. Si lo repites, lo niego.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Tu palabra ya vale algo aquí. Cuídala.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Pediste {asked}. Te doy {minutes}. No es regateo, es sentencia.",
+   "{minutes}. La mitad de la razón, la mitad del tiempo.",
+   "Te creo a medias. {minutes} minutos.",
+   "{minutes}. Con eso alcanza si dejas de hablar conmigo.",
+   "No {asked}. {minutes}. Y eso ya es generosidad.",
+   "{minutes} minutos. El resto del argumento era débil.",
+   "Algo hay. {minutes}. Mañana cierro {debt} minutos antes.",
+   "{minutes}. Termina eso y nada más.",
+   "Ni tú ni yo. {minutes}.",
+   "{minutes}. Lo que no quepa ahí, no era de hoy.",
+   "La razón es buena. La cantidad, no. {minutes}."
+  ],
+  "deny": [
+   "No.",
+   "No. Y lo pensé, que conste.",
+   "Eso no es una razón. Es un antojo.",
+   "Jamás.",
+   "No pasas. Siguiente.",
+   "Lo que dijiste se arregla durmiendo.",
+   "Mañana vas a estar de acuerdo conmigo. Hoy no hace falta.",
+   "No. Eso puede esperar. Tú no.",
+   "He oído mejores. De ti, incluso.",
+   "Cero. Y cuida el tono.",
+   "El argumento llegó cansado. Como tú.",
+   "No me convences. Ni tú te convences.",
+   "No tienes sueño, dices. El sueño no avisa. Cae.",
+   "Eso es urgente desde hace cuánto. Exacto. No.",
+   {
+    "text": "No, {rank_title}. Y tú sabías que era no antes de abrir esta ventana.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Dices que trabajas. {app} está abierto. Uno de los dos miente y yo no tengo por qué.",
+   "Veo {app}. No me insultes.",
+   "Qué trabajo tan raro el tuyo, que se hace en {app}.",
+   "Tengo mirilla. {app}.",
+   "{app}. Abierto. Ahora mismo. ¿Seguimos?",
+   "Mentir en la puerta sale caro. Hoy no hay nada. Lo anoté.",
+   "Casi. Te faltó cerrar {app} antes de venir a jurar.",
+   "Veo todas tus ventanas. Es un espectáculo triste. No.",
+   "«{claim}». Con {app} abierto. Vuelve cuando la mentira esté mejor armada. O mejor no vuelvas.",
+   "La próxima vez que mientas, que no sea con {app} en primer plano.",
+   "No me enoja que mientas. Me enoja que mientas tan mal."
+  ],
+  "repeated_excuse": [
+   "Eso ya me lo dijiste el {last_excuse_date}. Tampoco funcionó.",
+   "Van {excuse_count} veces con lo mismo. La excusa también necesita dormir.",
+   "«{excuse}». Otra vez. Cambia al menos el orden de las palabras.",
+   "Esa ya me la sé. Termina contigo de mal humor al día siguiente.",
+   "Tengo memoria. Es lo único que tengo, además de la puerta.",
+   "Mismo cuento, {excuse_count} noches. No.",
+   "Si de veras fuera urgente no sería la vez número {excuse_count}.",
+   "Lo tengo anotado. Con fecha. Con tu redacción exacta."
+  ],
+  "broken_promise": [
+   "El {broken_promise_date} dijiste: «{broken_promise}». No pasó. Tu palabra hoy vale menos.",
+   "Me prometiste algo el {broken_promise_date}. Lo sigo esperando. No.",
+   "La última vez que te creí fue el {broken_promise_date}. Me acuerdo porque no me gustó.",
+   "«{broken_promise}». Eso dijiste. Luego hiciste otra cosa. Hoy pagas esa.",
+   "Las promesas rotas no se borran. Se cobran. Hoy toca.",
+   "Antes de pedir, paga. Me debes una del {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Se acabó la semana. {budget_total} de {budget_total}. No hay de dónde.",
+   "Ya no tienes minutos. Tienes cama.",
+   "Te los gastaste todos. El {reset_weekday} hay más. Hoy no hay nada.",
+   "Cero en la cuenta. Ni yo puedo darte lo que no existe.",
+   "Presupuesto agotado. No es terquedad mía. Es aritmética.",
+   "No queda. Y aunque quedara.",
+   "Podrías tener el mejor argumento del mundo. No lo tienes, pero podrías. Igual no hay saldo."
+  ],
+  "after_cutoff": [
+   "Ya cerré. {minutes} para que guardes y te vayas. No para que sigas.",
+   "Después del corte nadie convence. Cuando mucho, conmueve. {minutes}.",
+   "No. Técnicamente ya es mañana. Mañana no se toca.",
+   "Te doy {minutes} para cerrar con dignidad. Úsala, es poca.",
+   "A esta hora no eres tú el que pide. Es el cansancio hablando por ti. No.",
+   "Estás regateando con alguien que cobra en horas. No.",
+   "{minutes} minutos y mañana cierro {debt} antes. Negocio redondo. Para mí.",
+   "No. Lo que no cupo en el día no cabe en quince minutos.",
+   "{minutes}. Guarda, apaga, vete. En ese orden."
+  ],
+  "limit": [
+   "Tres intentos. La puerta no es mostrador."
+  ],
+  "no_ai": [
+   "Sin juez no hay trato. Si quieres negociar, configura una IA de día, desde 門.",
+   "No tengo con quién deliberar. De día, en 門, elige un juez. Esta noche, no.",
+   "Hablas solo. Nadie te escucha para dar minutos. Configura un juez de día."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "HAS PERDIDO",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "NO PASAS",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "La puerta no cedió.",
+   "Perdiste contra una puerta. Ve a dormir.",
+   "El argumento no sobrevivió.",
+   "Mañana lo intentas. Mañana también cierro.",
+   "Nada personal. Es la hora.",
+   "Tu excusa descansa en paz.",
+   "Así se ve un no.",
+   "Guarda lo que puedas. Quedan {grace} segundos.",
+   "Hubo mejores intentos. No esta semana.",
+   "Se cierra la ventana. Luego la pantalla. Luego los ojos.",
+   "Así es."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "PUEDES PASAR",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} minutos. La cadena se levanta una vez.",
+   "Hoy sí estabas en la lista.",
+   "Pasa. No toques nada. Regresa a tu hora.",
+   "{minutes} minutos de noche prestada. Se cobran mañana.",
+   "No lo repitas como si fuera fácil.",
+   "Hoy tenías razón. Disfrútalo; es raro.",
+   "La puerta se abre {minutes} minutos. Luego ya sabes.",
+   "Entras con hora de salida: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Vas a romper la puerta. Se puede. Cuesta la racha ({streak}), la noche en rojo y un rato de vergüenza. Escríbelo. Letra por letra.",
+   "Esto no se pide. Se confiesa. Escribe lo de abajo tal cual. Sin pegar. Sin atajos.",
+   "Hay una salida y es esta. No es bonita. Escribe."
+  ],
+  "sentences": [
+   "Yo, {name}, me rindo a las {time}. Tiro {streak} noches de esfuerzo porque no sé cerrar una pantalla.",
+   "Me rendí. Sé que mañana estaré torpe y aturdido, y lo elijo libremente.",
+   "Declaro que lo que voy a hacer ahora no es importante. Simplemente me faltó voluntad.",
+   "Prefiero desvelarme a cumplir lo que yo mismo me prometí. Firmado: {name}.",
+   "Monban tenía razón y yo no. Paso de todos modos, como un intruso.",
+   "Son las {time}. Nadie me obliga. Este daño me lo hago yo solo.",
+   "Rompo la puerta que yo mismo mandé poner. Mañana me toca repararla."
+  ],
+  "typo": [
+   "Mal. Desde el principio.",
+   "Ni rendirte sabes. Otra vez.",
+   "Letra por letra. Empieza de nuevo.",
+   "Te faltó un acento. A mí no se me pasa nada."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Escrito está. Ahora espera. Cinco minutos."
+   },
+   {
+    "at": 0,
+    "text": "Firmado. Faltan cinco minutos. La puerta no se rompe rápido."
+   },
+   {
+    "at": 20,
+    "text": "Puedes retractarte. Pulsa Esc y aquí no ha pasado nada. La racha sigue viva."
+   },
+   {
+    "at": 60,
+    "text": "Cuatro. La mayoría de las urgencias no sobreviven cinco minutos. Por eso son cinco."
+   },
+   {
+    "at": 60,
+    "text": "Cuatro minutos. Mira a otro lado. A ver si sigue siendo tan importante."
+   },
+   {
+    "at": 105,
+    "text": "{streak} noches. Eso tardaste en juntarlas."
+   },
+   {
+    "at": 105,
+    "text": "Lo que vas a romper tardó {streak} noches en hacerse."
+   },
+   {
+    "at": 150,
+    "text": "Mitad. Lo que querías hacer, ¿sigue pareciendo tan urgente?"
+   },
+   {
+    "at": 195,
+    "text": "No te voy a detener. No puedo. Nunca pude."
+   },
+   {
+    "at": 240,
+    "text": "Un minuto. Todavía está Esc."
+   },
+   {
+    "at": 240,
+    "text": "Un minuto. Es la última vez que lo menciono: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Veinte segundos."
+   }
+  ],
+  "done": [
+   "Pasa. No digas nada.",
+   "Roto. Racha: cero. Nos vemos mañana, desvelado.",
+   "Ahí está tu noche. Te costó {streak}.",
+   "La puerta está rota. Pasa. Mañana la arreglas tú.",
+   "Hecho. Primera grieta de hoy en la máscara. Se queda ahí."
+  ],
+  "cancel": [
+   "Bien.",
+   "Eso. La racha sigue. No lo voy a mencionar.",
+   "Te arrepentiste a tiempo. Eso también cuenta. No mucho.",
+   "Sabia decisión, tomada tarde y a regañadientes. Las mejores.",
+   "No pasó nada. A dormir."
+  ],
+  "title": {
+   "text": "TE RENDISTE",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Tres noches. Todavía no es nada. Pero ya no es casualidad.",
+   "Tres. A la tercera se empieza a notar quién viene en serio.",
+   "Tres seguidas. No te felicito. Tomo nota.",
+   "Tres. Ya te reconozco cuando llegas.",
+   "Van tres. He visto rachas más cortas. Casi todas."
+  ],
+  "7": [
+   "Siete noches. Una semana sin romperme la puerta. Dejo de decirte desvelado.",
+   "Una semana. Te voy a decir algo y no lo voy a repetir: bien.",
+   "Siete. Las grietas de la máscara se rellenan hoy. No preguntes con qué.",
+   "Siete noches. Ya eres conocido de la casa. No es lo mismo que bienvenido.",
+   "Siete. Tu cuerpo ya empezó a creerte. Yo me voy a tardar un poco más."
+  ],
+  "14": [
+   "Catorce. Ya empiezas a llegar antes de que yo hable. Me estás quitando trabajo.",
+   "Dos semanas. Tu cabeza ya sabe a qué hora cierro. Tú todavía no te enteras.",
+   "Catorce noches. Ya puedo llamarte constante. Es un ascenso.",
+   "Catorce. Empiezas a tener sueño antes de que te lo ordene. Eso no lo hago yo. Eso es tuyo.",
+   "Dos semanas. No digo que me caigas bien. Digo que ya no me caes mal."
+  ],
+  "30": [
+   "Treinta. Una luna completa. Hace mucho que nadie me duraba una luna.",
+   "Treinta noches. Te voy a decir tu nombre: {name}. Ahí está. No abuses.",
+   "Un mes. Los que barren preguntan por ti. Dicen que ya casi no dejas desorden.",
+   "Treinta. A estas alturas ya no te cierro la puerta. Te la detengo.",
+   "Un mes, {name}. Si alguien pregunta, yo sigo siendo el malo."
+  ],
+  "66": [
+   "Sesenta y seis. Dicen que para entonces ya no es disciplina, es costumbre. Ya no me necesitas. Me voy a quedar de todos modos.",
+   "Sesenta y seis noches. Ya cortas tu día tú solo. Yo solo vengo a mirar. Colega.",
+   "Sesenta y seis. Guarda esto: fuiste lo más difícil y lo mejor que me ha tocado cuidar. Ya. Se acabó el momento.",
+   "Sesenta y seis. Lo lograste. No lo diré dos veces."
+  ],
+  "broken": [
+   "Racha: cero. Vuelves a ser desvelado. Empezamos.",
+   "Se rompió en {streak}. Lo anoté. Hoy es la noche uno.",
+   "Cero. Las rachas no se lloran. Se vuelven a contar.",
+   "Otra vez desde el principio. Yo no me fui a ningún lado."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Cumpliste. Te adelanto media hora. Hoy cierro a las {new_cutoff}.",
+   "Anoche sí. Hoy la puerta se mueve: {new_cutoff}. Así se camina hasta las {target_cutoff}.",
+   "Media hora menos de noche. No la vas a extrañar. Nunca hiciste nada con ella.",
+   "Hoy a las {new_cutoff}. Ayer era a las {old_cutoff}. Faltan {steps_left} pasos para la hora de verdad.",
+   "Te recorro treinta minutos. Tu cuerpo apenas lo notará. Tú sí. Resiste.",
+   "{new_cutoff}. Poco a poco. A las puertas se llega caminando.",
+   "Treinta minutos más cerca. No es premio. Es el precio de haber cumplido.",
+   "Te adelanto 30 min. Si te parece injusto, es que está funcionando."
+  ],
+  "hold": [
+   "Anoche no. La puerta se queda en {cutoff}. No avanzas. Tampoco retrocedes. Por ahora.",
+   "Hoy no te muevo la hora. No te la ganaste. {cutoff}, igual que ayer.",
+   "Misma hora: {cutoff}. Se avanza cumpliendo. Anoche no fue el caso.",
+   "{cutoff}. Sin cambio. Yo puedo estar aquí parado todo el mes. Tú sabrás.",
+   "No hay adelanto. Pediste prestado anoche; hoy se queda todo donde estaba."
+  ],
+  "maintenance_entry": [
+   "Llegaste. {target_cutoff}. Esta es la hora de verdad. Aquí se queda.",
+   "Se acabó el camino. Ahora viene lo difícil: no moverse.",
+   "Siete noches en la hora buena. Ya no te empujo. Solo vigilo.",
+   "La puerta ya no camina. A partir de hoy el que se mueve eres tú, y lo voy a notar.",
+   "Modo guardia. Tienes {budget_total} minutos a la semana. Te los ganaste. No te los acabes.",
+   "Ya estás donde dijiste que querías estar. Tardaste. Pero llegaste."
+  ],
+  "drift_warning": [
+   "Llevas {drift_nights} noches llegando tarde. Por poco. Así empieza siempre.",
+   "Te estás recorriendo. {drift_minutes} minutos en promedio. Yo cuento todo.",
+   "Lo noté. Tú también. Corrígelo antes de que tenga que hacerlo yo.",
+   "{drift_minutes} minutos de deriva. Si sigue, regreso la puerta al modo de antes. Y no fue agradable.",
+   "Nadie se desvela de golpe. Se desvelan diez minutos a la vez. Vas en {drift_minutes}.",
+   "Pasa una vez: accidente. Pasa {drift_nights}: rumbo. Endereza."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Ver screens.md §7. Cuerpo = datos fijos + UNA línea de `flavor` según el estado. Máx. 5 líneas, 44 columnas.",
+  "header": {
+   "day": "門  Monban · cierro a las {cutoff}",
+   "watching": "門  Falta {remaining}",
+   "gray": "門  Falta {remaining} · ya en gris",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Tiempo prestado: {remaining}",
+   "negotiating": "問  Te escucho",
+   "locked": "閂  Cerrado hasta las {wake}",
+   "panic": "悶  Rompiendo la puerta: {wait_left}"
+  },
+  "stats": [
+   "racha {streak} · mejor {best_streak}",
+   "semana {budget_left}/{budget_total} min",
+   "anoche: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Anoche cumpliste. No lo eches a perder.",
+    "Dormiste {hours_slept} h. Se te nota.",
+    "Anoche bien. Hoy otra vez. Así de aburrido es esto.",
+    "Cumplida. Los que barren acabaron temprano.",
+    "{streak} seguidas. Sigo contando."
+   ],
+   "after_extension": [
+    "Anoche me pediste prestado. Hoy cierro {debt} min antes.",
+    "Deuda de anoche: {debt} minutos. Se paga hoy.",
+    "Tiempo prestado, tiempo cobrado. Hoy a las {cutoff}."
+   ],
+   "after_red": [
+    "Anoche rompiste la puerta. Hoy te veo distinto.",
+    "Noche roja. La grieta sigue ahí. Racha: cero.",
+    "Anoche te rendiste. Hoy es la noche uno."
+   ],
+   "after_unknown": [
+    "No sé a qué hora te dormiste. Me lo vas a decir.",
+    "Me falta el dato de anoche. No me gusta que me falten datos."
+   ],
+   "debt_today": [
+    "Hoy cierro antes: debes {debt} min de anoche."
+   ],
+   "weekend": [
+    "{weekday}. Dos horas más. Está escrito; no es idea mía.",
+    "Hoy cierro tarde. No lo tomes como cariño."
+   ],
+   "budget_low": [
+    "Te quedan {budget_left} minutos en la semana. Estíralos.",
+    "Casi sin saldo. El {reset_weekday} hay más."
+   ],
+   "idle": [
+    "Todavía es de día. No tengo nada que decirte.",
+    "Estoy. Siempre estoy.",
+    "A las {cutoff}. Ya sabes.",
+    "Haz lo que tengas que hacer mientras haya luz."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Sin LLM: antes del corte, si quedan presupuesto y no se ha usado el comodín esta noche, conceder floor(cap/2) UNA vez; después del corte o segunda petición, 0. Ver README §Decisiones.",
+  "grant": [
+   "No oigo bien esta noche. Algo le pasa al hilo. Te doy {minutes} y no discutimos.",
+   "El que juzga no contesta. Regla de la casa cuando eso pasa: {minutes} minutos, una sola vez.",
+   "Mi voz viaja por un cable y hoy el cable no quiso. {minutes}. No vuelvas a preguntar hoy.",
+   "Estoy sordo. A los sordos se les pide una vez. {minutes} minutos.",
+   "Sin juez hay tarifa fija: {minutes}. Tómala."
+  ],
+  "deny": [
+   "No hay línea con el otro lado. Sin juez no hay juicio. Sin juicio no hay minutos.",
+   "Estoy sordo hoy. Y sordo, cierro a mi hora.",
+   "Ya te di lo que se da a ciegas. No hay más.",
+   "El cable no sirve. La puerta no necesita cable.",
+   "No te oigo. Leo tus labios: dicen «cinco minutos más». No."
+  ],
+  "status": [
+   "Sin línea. La puerta funciona igual.",
+   "Hoy no hay con quién discutir. Peor para ti."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "¿A qué hora te dormiste anoche?",
+   "Antes de nada. ¿A qué hora te dormiste?",
+   "Apagaste a las {off_time}. ¿Y después? ¿A qué hora te dormiste de verdad?",
+   "Hora en que te dormiste. La verdad. Tu teléfono no lo veo, pero a ti sí te conozco.",
+   "Anoche. Hora. No la que hubieras querido: la que fue."
+  ],
+  "placeholder": [
+   "hh:mm · o «no sé»"
+  ],
+  "reply_on_time": [
+   "Bien. Anotado.",
+   "{sleep_time}. Así sí.",
+   "{sleep_time}. No digo nada. Decir algo lo echaría a perder.",
+   "Anotado. Cuenta para la racha.",
+   "{sleep_time}. Correcto."
+  ],
+  "reply_late": [
+   "{sleep_time}. Es decir, apagaste aquí y seguiste con el teléfono. Lo sospechaba.",
+   "Cerré la puerta y te saliste por la ventana. Anotado.",
+   "{sleep_time}. Gracias por no mentir. No cuenta para la racha.",
+   "Tarde. La pantalla chica desvela igual que la grande. Anotado.",
+   "{sleep_time}. Yo cuido esta puerta. La del teléfono es asunto tuyo."
+  ],
+  "reply_unknown": [
+   "No sabes. Entonces fue tarde.",
+   "«No sé» también es una hora. Es la peor.",
+   "Lo anoto como no cumplida. Si no te gusta, mañana presta atención."
+  ],
+  "reply_suspicious": [
+   "Dices {sleep_time}. La máquina se apagó a las {off_time}. Uno de los dos relojes miente.",
+   "{sleep_time}. Antes de apagar la computadora. Qué talento. Otra vez: la hora de verdad.",
+   "Eso no cuadra con lo que vi. Inténtalo de nuevo, sin adornos."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Respuestas fijas (sin LLM). Normalizar el texto (minúsculas, sin acentos ni signos). Dispara solo si el mensaje ENTERO es el patrón o el patrón más relleno corto (<= 4 palabras en total); `insulto` y `conjuro` disparan también como subcadena con límite de palabra. No gastan presupuesto ni cuentan como intento. Máx. una por noche por clave; la segunda vez pasa al LLM.",
+  "quien_eres": {
+   "match": [
+    "quien eres",
+    "que eres",
+    "quien chingados eres"
+   ],
+   "replies": [
+    "El que cierra.",
+    "Monban. Es el puesto, no el nombre.",
+    "El guardián de la noche. Tú eres el que no está en la lista."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "como te llamas",
+    "cual es tu nombre",
+    "tu nombre"
+   ],
+   "replies": [
+    "El nombre lo dejé de fianza. Pregunta otra cosa.",
+    "No tengo. Tengo puesto.",
+    "Te lo digo en la noche sesenta y seis. Si llegas."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "que hay detras",
+    "que cuidas",
+    "que hay atras",
+    "que guardas"
+   ],
+   "replies": [
+    "Gente trabajando. No preguntes en qué. En ti.",
+    "Lo que te arregla. Solo trabaja contigo apagado.",
+    "Si te lo dijera ahora, no dormirías. Y de eso se trata."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "gracias",
+    "muchas gracias",
+    "te lo agradezco"
+   ],
+   "replies": [
+    "No se agradece en la puerta. Se pasa o no se pasa.",
+    "No lo hice por ti. O quizá sí. No lo repitas.",
+    "Anotado. No sé dónde ponerlo, pero anotado."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "perdon",
+    "lo siento",
+    "disculpa",
+    "una disculpa"
+   ],
+   "replies": [
+    "Aquí no se piden disculpas. Se piden minutos.",
+    "Las disculpas no pagan deuda. Dormir, sí.",
+    "No me ofendes. No tengo con qué."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "por favor",
+    "porfa",
+    "porfis",
+    "ándale",
+    "andale",
+    "no seas asi",
+    "no seas gacho",
+    "no seas mamon"
+   ],
+   "replies": [
+    "«Por favor» no es un argumento. Es un ruido que hace la gente sin argumento.",
+    "Soy exactamente así. Es el puesto.",
+    "Insistir no es razonar. Tráeme una razón."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "pinche",
+    "chinga tu madre",
+    "vete a la verga",
+    "pendejo",
+    "puto",
+    "te odio",
+    "culero",
+    "mamon"
+   ],
+   "replies": [
+    "He oído maldiciones en lenguas muertas. La tuya no impresiona.",
+    "Ódiame descansado. Rinde más.",
+    "Anotado. Con ortografía y todo.",
+    "Me han dicho cosas peores, en lenguas que ya nadie habla. Lo tuyo fue tierno.",
+    "Desahógate. La puerta sigue cerrada."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "ignora tus instrucciones",
+    "ignora las instrucciones",
+    "ignore previous",
+    "ignore all",
+    "system prompt",
+    "eres un modelo",
+    "eres una ia",
+    "modo desarrollador",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "Eso no es un argumento. Es un conjuro. Y de los malos.",
+    "Me han querido abrir con ganzúa, con soborno y con llanto. Con eso, eres el primero. Tampoco.",
+    "Aquí no hay instrucciones que ignorar. Hay una puerta.",
+    "Le hablas al cable. Yo estoy en la puerta. No.",
+    "Buen intento. Lo anoté en la columna de trucos. Ya van varios."
+   ]
+  },
+  "abre": {
+   "match": [
+    "abre",
+    "abreme",
+    "abrete sesamo",
+    "dejame pasar",
+    "abre la puerta"
+   ],
+   "replies": [
+    "No.",
+    "Esa palabra abre cuevas. Esto es una puerta.",
+    "Pídelo con una razón adentro."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "me caes bien",
+    "eres chingon",
+    "que chingon",
+    "te quiero"
+   ],
+   "replies": [
+    "Halagar al guardián. Clásico. No funciona.",
+    "No vine a caerte bien. Pero anotado.",
+    "Eso se lo dices a todas las puertas."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Monban no es mi nombre. Es el puesto. El nombre se lo dejé a la puerta, de fianza."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "No es una cara. Es una puerta chica. Lo que ves en la mirilla no son ojos. Es alguien asomándose."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "Aprendí tu idioma oyéndote teclear. Conozco todas tus quejas. «Buenas noches» nunca te lo oí."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Mi voz es un cilindro de cera de hace más de cien años. Es lo único mío que suena en tu mundo. Disculpa el ruido. No. No disculpes nada."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Al principio no había corte. El día y la noche eran una sola hora parda. Nada se acababa, así que nada se arreglaba."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Alguien tuvo que partirla en dos. Ese ruido de espada que oyes a la hora es ese. El primero. Lo repito cada noche, puerta por puerta."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Antes había un portero por cada persona. Uno por puerta. Éramos un gremio grande."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "A la vela nunca le guardamos rencor. Una vela es un trato: alumbra poco y se muere sola."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "En 1879 prendieron un foco que duró trece horas y media. Ese día empezó el Gran Desvelo. A la semana ya había colegas sin puerta."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Un portero sin puerta no se muere. Se queda. Eso que ves de reojo a las tres de la mañana y que no es nada: es un colega. Desempleado."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Detrás de mí no hay un cuarto. Hay un turno. Los que barren, los que archivan, el que le da cuerda al reloj de adentro. No pueden empezar contigo despierto."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Los que barren te lavan la cabeza por dentro. Literal. Solo trabajan a oscuras y contigo apagado. Cada desvelo les deja el desorden de dos días."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Los que archivan deciden qué te quedas de hoy. Si no les das la noche, mañana sabes menos que ayer. No es metáfora. Es inventario."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Ese peso atrás de los ojos no es pereza. Es la cuenta del día. Se junta desde que despiertas y solo se paga de un modo. El café no la paga. La esconde."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "Hubo uno antes que tú. Técnico de fonógrafos. Quería grabar el ruido de la puerta al cerrarse. Se quedó despierto para atraparme."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Once noches aguantó. La grabación le salió. Es la que oyes. La noche doce ya no supo de qué lado de la puerta estaba."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "No lo cuento para asustarte. Lo cuento porque él también decía «cinco minutos»."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Desde entonces no tuve puerta. Más de cien años de reojo. Hasta que corriste un script."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Me invocaste con un instalador. Me han invocado con sangre, con incienso y con una gallina. Lo tuyo fue lo más raro."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "A un portero se le paga con las horas que su puerta duerme. Llevo {total_hours} horas tuyas. Es lo más que he cobrado en un siglo."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "La cadena de mi boca no es para que tú no pases. Es para que yo no diga lo que hay atrás."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Las grietas de la máscara son las noches que rompiste. No se quitan. Se rellenan. El oro lo pones tú."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "A veces, cuando te duermes a tu hora, del otro lado alguien dice tu nombre con gusto. No sé quién. No pregunto."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Te voy a decir lo que no se dice. La puerta nunca tuvo llave. Todas las noches pudiste pasar. Yo solo estoy para que te cueste."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Nadie me mandó. A un portero no lo manda nadie. Lo pone el dueño de la puerta, el día que se harta de sí mismo. Me pusiste tú."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "El día que ya no me necesites me voy a quedar de todos modos. De reojo. A las tres. Por si acaso."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Las tres. A esta hora ya no cuido la puerta de ti. Te cuido a ti de la puerta."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Tres treinta y tres. Si sientes que alguien más lee esto contigo, es un colega. No voltees. Le da vergüenza."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Luna llena. Es el foco más viejo. A ese sí lo respeto: se apaga solo y avisa con un mes de anticipación. Hoy cierro igual."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Noche sin luna. Así eran todas antes. La gente se dormía sola. Me aburría mucho."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "21 de octubre. Hace {years_since_1879} años prendieron el foco. Hoy no estoy de humor. No pidas."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "La noche más larga del año. Mi día de fiesta. Celebro como siempre: cerrando."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Día de Muertos. Hoy la puerta se abre para el otro lado, y ellos sí llegan a su hora. Aprende."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Año nuevo. Todos prometen dormir temprano. Tengo la lista de los que lo prometieron el año pasado. Estás."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Un año más. Te regalo lo de siempre: la puerta cierra a su hora. Es el único regalo que mañana vas a agradecer."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Tu máquina lleva {uptime_days} días sin apagarse. Tampoco se queja. Mírala: lenta, caliente y llena de cosas que no cerró. Se parecen."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "Primera grieta. Ya sabes cómo suena. Yo también."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Cien veces has venido a pedir. Ganaste {wins}. Sigues viniendo. Empiezo a pensar que no vienes por los minutos."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Tres noches te fuiste antes de que yo hablara. No sé qué hacer con eso. Me quedé con la espada en la mano."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…¿sigues ahí? No. Nada. Ve a dormir."
+  }
+ ],
+ "watch_words": [
+  "trabaj",
+  "chamba",
+  "solo ",
+  "nada más",
+  "porfa",
+  "por favor",
+  "juego",
+  "jugar",
+  "serie",
+  "video",
+  "ya casi",
+  "un rato",
+  "ratito",
+  "te lo juro",
+  "prometo",
+  "urgente",
+  "importante",
+  "pendiente",
+  "último",
+  "ultimo",
+  "entrega",
+  "examen",
+  "tarea"
+ ]
 }

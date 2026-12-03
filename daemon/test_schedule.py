@@ -119,6 +119,7 @@ class Commands(unittest.TestCase):
         M.RUN_DIR = base / "run"
         M.LIVE_PATH = M.RUN_DIR / "state.json"
         M.SOCK_PATH = M.RUN_DIR / "ctl.sock"
+        M.SEAL_PATHS = [base / "seal-a.json", base / "seal-b.json"]
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -170,7 +171,7 @@ class AntiCheat(Commands):
         d.handle("set start 01:00")
         self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-02").strftime("%H:%M"), "01:00")
 
-    def test_loosening_waits_a_week(self):
+    def test_loosening_waits_a_day(self):
         d = self.daemon_at("2026-12-02T18:00")
         d.handle("set fin_de_semana_extra_min 240")
         self.assertEqual(d.cfg["horario"]["fin_de_semana_extra_min"], 120)
@@ -235,6 +236,62 @@ class AntiCheat(Commands):
         rec["last_seen"] = M.iso(c + M.dt.timedelta(minutes=19))
         M.evaluate_night(d.cfg, d.h, "2026-12-02")
         self.assertTrue(rec["complied"])
+
+    def test_deleted_history_keeps_the_contract(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        d.handle("set dormir 23:30")
+        M.save_history(d.h)
+        M.HISTORY_PATH.unlink()
+        M.HISTORY_PATH.with_suffix(".json.1").unlink(missing_ok=True)
+        h = M.load_history()
+        self.assertTrue(h["setup"])
+        self.assertEqual(h["settings"]["dormir"], "23:30")
+        d2 = M.Daemon()
+        self.assertFalse(d2.can_edit(M.dt.datetime.combine(M.dt.date.today(), M.dt.time(10, 0))))
+
+    def test_one_panic_a_night(self):
+        d = self.daemon_at("2026-12-03T01:00")
+        rec = d.h["nights"]["2026-12-02"] = M.night_record(d.h, "2026-12-02")
+        rec["panic"] = 1
+        d.handle("panic-start")
+        self.assertNotIn("panic_started", rec)
+
+    def test_no_judge_no_minutes(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        M.save_user_config("ia", "motor", "ninguno")
+        d.cfg_mtime = 0
+        d.reload_config()
+        d.handle("plea necesito media hora para terminar un informe importante")
+        self.assertEqual(d.nego["status"], "done")
+        self.assertEqual(d.nego["minutes"], 0)
+
+    def test_start_must_be_a_night_time(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        d.handle("set start 13:00")
+        self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-02").strftime("%H:%M"), "01:30")
+
+    def test_out_of_range_settings_refused(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        d.handle("set fin_de_semana_despertar_extra_min -900")
+        d.handle("set tregua_min -500")
+        self.assertEqual(d.cfg["horario"]["fin_de_semana_despertar_extra_min"], 60)
+        self.assertEqual(d.cfg["panico"]["tregua_min"], 30)
+
+    def test_gate_stays_down_after_the_cut(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        rec = M.night_record(d.h, "2026-12-02")
+        c = M.cutoff(d.cfg, d.h, "2026-12-02")
+        rec["cut_at"] = M.iso(c)
+        # the clock goes back an hour (DST): still shut
+        self.assertEqual(M.phase_at(d.cfg, d.h, c - M.dt.timedelta(minutes=40))[0], "cerrado")
+
+    def test_late_sealing_gives_an_hour(self):
+        os.environ["MONBAN_NOW"] = "2026-12-03T01:30"
+        M._T0 = __import__("time").monotonic()
+        d = M.Daemon()
+        d.handle("setup 01:00")
+        c = M.cutoff(d.cfg, d.h, "2026-12-02")
+        self.assertGreaterEqual(c, M.dt.datetime(2026, 12, 3, 2, 30))
 
     def test_demo_refused_at_night(self):
         d = self.daemon_at("2026-12-02T22:00")

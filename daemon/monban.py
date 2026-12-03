@@ -5,14 +5,15 @@ Owns the schedule and the rules. Draws nothing itself: it writes a small state
 file the Omarchy shell plugin (elpablazo.monban) renders, and it applies the
 screen effects (night light, grayscale) and closes windows at the cutoff.
 
-Everything works offline. Phone sleep data and the LLM negotiator are optional
-extras that plug in later; nothing here depends on them.
+Everything works offline; the AI judge for negotiations is optional.
 
 Files:
-  ~/.config/monban/config.toml            user settings (created on first run)
-  ~/.local/state/monban/history.json      persistent history (nights, offset, streak)
+  ~/.config/monban/config.toml            name and judge (rules are sealed in the history)
+  ~/.local/state/monban/history.json      nights, offset, streak, sealed rules (+ .json.1)
+  ~/.config/monban/.seal.json, ~/.local/share/monban/seal.json   copies of the contract
+  ~/.local/share/monban/runtime/          the copy of the plugin this daemon runs from
   $XDG_RUNTIME_DIR/monban/state.json      live state for the bar/overlay (1 Hz)
-  $XDG_RUNTIME_DIR/monban/ctl.sock        control socket (datagram)
+  $XDG_RUNTIME_DIR/monban/ctl.sock        control socket (datagram, user-only dir)
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ import unicodedata
 import urllib.request
 import random
 import re
+import shutil
 import signal
 import socket
 import subprocess
@@ -36,21 +38,31 @@ import tomllib
 from pathlib import Path
 
 HOME = Path.home()
-CONFIG_PATH = Path(os.environ.get("MONBAN_CONFIG", HOME / ".config/monban/config.toml"))
-STATE_DIR = Path(os.environ.get("MONBAN_STATE_DIR", HOME / ".local/state/monban"))
+XDG_CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+XDG_STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state")
+XDG_DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+CONFIG_PATH = Path(os.environ.get("MONBAN_CONFIG", XDG_CONFIG / "monban/config.toml"))
+STATE_DIR = Path(os.environ.get("MONBAN_STATE_DIR", XDG_STATE / "monban"))
 _XRD = os.environ.get("XDG_RUNTIME_DIR")
 RUN_DIR = Path(os.environ.get("MONBAN_RUN_DIR") or (Path(_XRD) / "monban" if _XRD else Path("/nonexistent/monban")))
 HISTORY_PATH = STATE_DIR / "history.json"
 LIVE_PATH = RUN_DIR / "state.json"
 SOCK_PATH = RUN_DIR / "ctl.sock"
+# The daemon runs from its own copy of the plugin (SHARE, under XDG_DATA), so
+# disabling or deleting the plugin folder at night can't take the guard away:
+# the copy puts the plugin back. PLUGIN_DIR is the folder Omarchy loads.
 SHARE = Path(os.environ.get("MONBAN_SHARE", Path(__file__).resolve().parent.parent))
+PLUGIN_DIR = Path(os.environ.get("MONBAN_PLUGIN_DIR", SHARE))
+PLUGIN_ID = os.environ.get("MONBAN_PLUGIN_ID", "")
+# redundant copies of the sealed contract: deleting the history doesn't unseal it
+SEAL_PATHS = [CONFIG_PATH.parent / ".seal.json", XDG_DATA / "monban/seal.json"]
 SHADER = SHARE / "assets/shaders/grayscale.frag"
 DRY = os.environ.get("MONBAN_DRY") == "1"          # log actions instead of doing them
 
 NIGHT_BOUNDARY_HOUR = 15   # a "night" runs from 15:00 to 15:00 next day
 
 DEFAULT_CONFIG = """\
-# Monban — configuración. Los cambios se aplican solos en ~1 minuto.
+# Monban defaults. Before sealing, this file sets everything; after, only [usuario] and [ia].
 
 [usuario]
 nombre = ""                   # para que Monban te llame por tu nombre
@@ -74,7 +86,7 @@ deuda_porcentaje = 50               # % de cada extensión que se cobra mañana
 [corte]
 # Clases de ventana (hyprctl clients) que NUNCA se cierran. Lo que corre en
 # tmux o como servicio no se toca nunca: solo se cierran ventanas.
-no_cerrar = ["org.omarchy.agent"]
+no_cerrar = []                # window classes kept open (only ones already open at the cut)
 temperatura_luz = 3200        # night light a partir de T-60 (Kelvin)
 
 [panico]
@@ -84,6 +96,7 @@ tregua_min = 30
 [ia]
 motor = "auto"                # agente | openrouter | ninguno | auto
 modelo = ""                   # OpenRouter model id (empty: the default)
+titulos = true                # send open window names to the judge
 """
 
 # ---------------------------------------------------------------- utilities
@@ -142,8 +155,14 @@ def run(cmd: list[str], timeout=5) -> str:
     try:
         return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).stdout
     except Exception as e:  # noqa: BLE001 — effects are best-effort
-        log("cmd failed", cmd[0], e)
+        last = _RUN_ERR.get(cmd[0], 0)
+        if time.monotonic() - last > 600:          # say it once every 10 minutes, not every second
+            _RUN_ERR[cmd[0]] = time.monotonic()
+            log("cmd failed", cmd[0], e)
         return ""
+
+
+_RUN_ERR: dict[str, float] = {}
 
 
 # ------------------------------------------------------------------- config
@@ -157,6 +176,25 @@ LIMITS = {  # sane ranges; anything outside falls back to the default
 }
 
 
+# allowed clock windows (on a night axis): no 15:00 wake, no noon bedtime
+TIME_RANGES = {"dormir": ("20:00", "04:00"), "despertar": ("03:00", "14:00")}
+
+
+def night_min(v: str) -> int:
+    """HH:MM on a night axis (noon = 0), so 23:00 < 01:00."""
+    h_, m_ = hm(v)
+    return (h_ * 60 + m_ - 720) % 1440
+
+
+def in_range(v, lo: str, hi: str) -> bool:
+    try:
+        x = night_min(v)
+    except (ValueError, TypeError):
+        return False
+    a, b = night_min(lo), night_min(hi)
+    return a <= x <= b if a <= b else (x >= a or x <= b)
+
+
 def coerce(cfg: dict) -> dict:
     """Every key the right type and in range: a bad value never reaches a tick."""
     base = tomllib.loads(DEFAULT_CONFIG)
@@ -168,11 +206,8 @@ def coerce(cfg: dict) -> dict:
             if ok and isinstance(d, int):
                 lo, hi = LIMITS.get(k, (0, 1440))
                 ok = lo <= v <= hi
-            if ok and isinstance(d, str) and k in ("dormir", "despertar"):
-                try:
-                    hm(v)
-                except ValueError:
-                    ok = False
+            if ok and isinstance(d, str) and k in TIME_RANGES:
+                ok = in_range(v, *TIME_RANGES[k])
             if ok and isinstance(d, list):
                 ok = all(isinstance(x, str) for x in v)
             vals[k] = v if ok else d
@@ -195,6 +230,35 @@ def load_config() -> dict:
     return coerce(base)
 
 
+def _toml(v) -> str:
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, list):
+        return "[" + ", ".join(_toml(x) for x in v) + "]"
+    return json.dumps(str(v), ensure_ascii=False)   # a TOML basic string is a JSON string
+
+
+def save_user_config(section: str, key: str, value):
+    """Rewrite one key of the config file (used for [usuario] and [ia])."""
+    try:
+        raw = tomllib.loads(CONFIG_PATH.read_text())
+    except Exception:  # noqa: BLE001
+        raw = tomllib.loads(DEFAULT_CONFIG)
+    raw.setdefault(section, {})[key] = value
+    out = ["# Monban. Change things from the bar (門). Once sealed, this file only holds",
+           "# your name and the judge; the rules live in the sealed history.", ""]
+    for sec, vals in raw.items():
+        if not isinstance(vals, dict):
+            continue
+        out.append("[%s]" % sec)
+        out += ["%s = %s" % (k, _toml(v)) for k, v in vals.items()]
+        out.append("")
+    atomic_write(CONFIG_PATH, "\n".join(out))
+    os.chmod(CONFIG_PATH, 0o600)
+
+
 # ------------------------------------------------------------------ history
 
 def empty_history() -> dict:
@@ -211,18 +275,39 @@ def empty_history() -> dict:
     }
 
 
-def load_history() -> dict:
+SEAL_KEYS = ("setup", "rules", "settings", "offset_min", "mode", "at_target", "baseline_cutoff",
+             "baseline_sleep", "streak", "best_streak", "nights_kept", "pending")
+
+
+def _read_json(p: Path):
     try:
-        h = json.loads(HISTORY_PATH.read_text())
-        base = empty_history()
-        base.update(h)
-        return base
-    except FileNotFoundError:
-        return empty_history()
-    except Exception as e:  # noqa: BLE001
-        log("historial dañado, lo respaldo y empiezo de nuevo:", e)
-        HISTORY_PATH.rename(HISTORY_PATH.with_suffix(".corrupt.%d" % time.time()))
-        return empty_history()
+        return json.loads(p.read_text())
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def load_history() -> dict:
+    """The history, or its previous copy, or — if both are gone — the sealed
+    contract rebuilt from the seal copies, locked against edits until tomorrow."""
+    for p in (HISTORY_PATH, HISTORY_PATH.with_suffix(".json.1")):
+        h = _read_json(p)
+        if isinstance(h, dict):
+            if p != HISTORY_PATH:
+                log("historial perdido: uso la copia anterior")
+            base = empty_history()
+            base.update(h)
+            return base
+        if p.exists():
+            log("historial dañado:", p)
+            p.rename(p.with_suffix(".corrupt.%d" % time.time()))
+    seals = [s for s in (_read_json(p) for p in SEAL_PATHS) if isinstance(s, dict) and s.get("setup")]
+    base = empty_history()
+    if seals:
+        seal = max(seals, key=lambda s: s.get("saved_at", ""))
+        base.update({k: seal[k] for k in SEAL_KEYS if k in seal})
+        base["contract_restored"] = dt.date.today().isoformat()
+        log("historial borrado: restauro el contrato sellado; sin cambios hasta mañana")
+    return base
 
 
 def save_history(h: dict):
@@ -230,7 +315,17 @@ def save_history(h: dict):
     nights = dict(sorted(h["nights"].items())[-120:])
     h["nights"] = nights
     h["events"] = h["events"][-200:]
+    if HISTORY_PATH.exists():
+        os.replace(HISTORY_PATH, HISTORY_PATH.with_suffix(".json.1"))
     atomic_write(HISTORY_PATH, json.dumps(h, indent=1, ensure_ascii=False))
+    if h.get("setup"):
+        seal = {k: h[k] for k in SEAL_KEYS if k in h}
+        seal["saved_at"] = dt.datetime.now().isoformat(timespec="seconds")
+        for p in SEAL_PATHS:
+            try:
+                atomic_write(p, json.dumps(seal, ensure_ascii=False))
+            except OSError:
+                pass
 
 
 def add_event(h: dict, kind: str, **kw):
@@ -308,6 +403,13 @@ def phase_at(cfg: dict, h: dict, t: dt.datetime) -> tuple[str, str, dt.datetime,
     elif t < c:
         ph = "ultimos"
     else:
+        ph = "cerrado"
+    # Once the gate has fallen, it stays down until wake, whatever the wall
+    # clock does (DST going back an hour, minutes granted after the cut).
+    cut_at = parse(rec.get("cut_at"))
+    if cut_at and cut_at - dt.timedelta(hours=3) <= t < w:
+        ph = "cerrado"
+    if ph == "cerrado":
         tu = parse(rec.get("tregua_until"))
         ph = "tregua" if tu and t < tu else "cerrado"
     return ph, key, c, w
@@ -407,15 +509,19 @@ class Effects:
         if self.gray == on and time.monotonic() - self.gray_checked < 60:
             return
         self.gray_checked = time.monotonic()
-        want = str(SHADER) if on else ""
         cur = run(["hyprctl", "getoption", "decoration:screen_shader"])
         current_on = str(SHADER) in cur
+        if on and not current_on:
+            m = re.search(r"str:\s*(.*)", cur)
+            prev = m.group(1).strip() if m else ""
+            self.user_shader = "" if prev in ("", "[[EMPTY]]") or str(SHADER) in prev else prev
+        want = str(SHADER) if on else getattr(self, "user_shader", "")
         if DRY:
             current_on = bool(self.gray)
         if current_on == on:
             self.gray = on
             return
-        lua = 'hl.config({ decoration = { screen_shader = "%s" } })' % want
+        lua = "hl.config({ decoration = { screen_shader = %s } })" % json.dumps(want)
         run(["hyprctl", "eval", lua])
         self.gray = on
         log("gris", "on" if on else "off")
@@ -430,15 +536,21 @@ class Effects:
             run(["hyprctl", "hyprsunset", "temperature", str(kelvin)])
         self.temp = kelvin
 
-    def close_windows(self, keep: list[str]) -> int:
+    def clients(self) -> list:
         out = run(["hyprctl", "clients", "-j"])
         try:
-            clients = json.loads(out) if out else []
+            return json.loads(out) if out else []
         except json.JSONDecodeError:
-            return 0
+            return []
+
+    def windows_of(self, classes: list[str]) -> list[str]:
+        return [c["address"] for c in self.clients() if c.get("class") in classes and c.get("address")]
+
+    def close_windows(self, keep: list[str]) -> int:
+        """Close every window except the addresses in keep."""
         n = 0
-        for c in clients:
-            if c.get("class") in keep or not c.get("mapped", True):
+        for c in self.clients():
+            if c.get("address") in keep or not c.get("mapped", True):
                 continue
             addr = c.get("address")
             if addr:
@@ -514,6 +626,8 @@ FALLBACK = {
     "escalation.t10": [{"title": "Diez minutos", "body": "Guarda."}],
     "escalation.t1": [{"title": "Uno", "body": "Suelta el teclado."}],
     "transition.advance": ["Cumpliste. Hoy cierro a las {new_cutoff}."],
+    "negotiation.no_ai": ["No judge, no deal. Choose an AI by day, from 門."],
+    "negotiation.limit": ["Three attempts. The gate is not a market stall."],
 }
 
 
@@ -525,10 +639,14 @@ def language() -> str:
     except OSError:
         code = ""
     code = code or "en"
+    try:
+        have = json.loads((SHARE / "i18n/index.json").read_text())
+    except Exception:  # noqa: BLE001
+        have = ["en", "es"]
     for c in (code, code.split("-")[0], "en", "es"):
-        if (SHARE / "i18n" / c / "lines.json").exists():
+        if c in have:
             return c
-    return "es"
+    return "en"
 
 
 def weekdays() -> list[str]:
@@ -651,12 +769,22 @@ OPENROUTER_MODEL = "deepseek/deepseek-v4.1-flash-1017"
 AGENT_TIMEOUT = 45
 
 
+_AGENT = {"name": "", "at": -1e9}
+
+
+def default_agent() -> str:
+    """omarchy-default-agent, asked at most every 10 minutes."""
+    if time.monotonic() - _AGENT["at"] > 600:
+        _AGENT.update(name=run(["omarchy-default-agent"]).strip(), at=time.monotonic())
+    return _AGENT["name"]
+
+
 def ai_backend(cfg: dict) -> str:
     want = str(cfg.get("ia", {}).get("motor", "auto"))
     if want == "auto":
         if (CONFIG_PATH.parent / "openrouter.key").exists():
             return "openrouter"
-        if run(["omarchy-default-agent"]).strip() in AGENTS:
+        if default_agent() in AGENTS:
             return "agente"
         return "ninguno"
     return want
@@ -705,7 +833,8 @@ def call_openrouter(payload: dict, cfg: dict) -> dict:
         msgs.append({"role": "assistant" if t.get("role") == "assistant" else "user", "content": str(t.get("content", ""))[:1200]})
     msgs.append({"role": "user", "content": user_turn(payload)})
     body = {"model": cfg.get("ia", {}).get("modelo") or OPENROUTER_MODEL, "messages": msgs, "max_tokens": 600,
-            "temperature": 0.85, "response_format": {"type": "json_schema", "json_schema": {"name": "verdict", "strict": True, "schema": ANSWER_SCHEMA}}}
+            "temperature": 0.85, "provider": {"data_collection": "deny"},
+            "response_format": {"type": "json_schema", "json_schema": {"name": "verdict", "strict": True, "schema": ANSWER_SCHEMA}}}
     req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=json.dumps(body).encode(),
                                  headers={"content-type": "application/json", "authorization": "Bearer " + key,
                                           "user-agent": "monban/1.0", "x-title": "Monban"}, method="POST")
@@ -727,7 +856,7 @@ def agent_command(agent: str, system: str, prompt: str) -> list[str] | None:
 
 
 def call_agent(payload: dict) -> dict:
-    agent = run(["omarchy-default-agent"]).strip()
+    agent = default_agent()
     ctx = payload.get("context", {})
     history = "".join("\n[%s] %s" % ("Monban" if t.get("role") == "assistant" else "usuario", str(t.get("content", ""))[:600])
                       for t in payload.get("turns", [])[-8:])
@@ -771,6 +900,9 @@ class Daemon:
         self.demo: dict | None = None
         self.demo_epoch = 0
         self.saved_at = 0.0
+        self.judge_status: dict | None = None
+        self.closed_at = 0.0
+        self.guarded_at = 0.0
         self.last_phase = None
         self.dirty = False
         self.stopping = False
@@ -882,7 +1014,7 @@ class Daemon:
             for name, val in sealed.items():
                 if name in self.SEALED:
                     cfg.setdefault(self.SEALED[name][0], {})[name] = val
-        return cfg
+        return coerce(cfg)
 
     def seal_rules(self):
         raw = load_config()
@@ -900,6 +1032,8 @@ class Daemon:
     def can_edit(self, t) -> bool:
         """Settings only change by day: never while the night is running."""
         ph, *_ = phase_at(self.cfg, self.h, t)
+        if self.h.get("contract_restored") == t.date().isoformat():
+            return False
         return ph == "dia" and not (20 <= t.hour or t.hour < 8)
 
     def night_at(self, t):
@@ -912,14 +1046,20 @@ class Daemon:
 
     def upcoming_key(self, t) -> str:
         k = night_key(t)
-        if t.hour < NIGHT_BOUNDARY_HOUR:
+        # after midnight the night is still running until wake; after wake, tonight is the next one
+        if t.hour < NIGHT_BOUNDARY_HOUR and t >= wake_time(self.cfg, k):
             k = (dt.date.fromisoformat(k) + dt.timedelta(days=1)).isoformat()
         return k
 
-    def set_start_cutoff(self, hhmm: str, key: str):
+    def set_start_cutoff(self, hhmm: str, key: str, t: dt.datetime | None = None):
         h_, m_ = hm(hhmm)
         d = dt.date.fromisoformat(key)
         cut = dt.datetime.combine(d + dt.timedelta(days=1) if h_ < 15 else d, dt.time(h_, m_))
+        # sealing late at night must not drop the gate on unsaved work: at least an hour
+        if t is not None and not self.h["setup"] and cut < t + dt.timedelta(minutes=60):
+            soon = t + dt.timedelta(minutes=60)
+            cut = soon.replace(second=0, microsecond=0) + dt.timedelta(minutes=(5 - soon.minute % 5) % 5)
+            hhmm = cut.strftime("%H:%M")
         tgt = target_cutoff(self.cfg, key)
         if is_weekend_night(key):
             tgt -= dt.timedelta(minutes=self.cfg["horario"]["fin_de_semana_extra_min"])
@@ -968,8 +1108,16 @@ class Daemon:
             key = self.upcoming_key(t)
             cur = cutoff(self.cfg, self.h, key).strftime("%H:%M")
             # tonight's cutoff can only move EARLIER (later is negotiated, not configured)
+            try:
+                hm(value)
+            except ValueError:
+                return
+            wake = self.cfg["horario"]["despertar"]
+            if not in_range(value, "18:00", "06:00") or night_min(value) > night_min(wake) - 60:
+                log("hora de inicio fuera de rango:", value)
+                return
             if not self.h["setup"] or self._clock(value) <= self._clock(cur):
-                self.set_start_cutoff(value, key)
+                self.set_start_cutoff(value, key, t)
             return
         if name == "cancel":
             self.h["pending"] = [p for p in self.h.get("pending", []) if p["name"] != value]
@@ -982,6 +1130,14 @@ class Daemon:
             if typ is str:
                 hm(v)
         except (ValueError, TypeError):
+            return
+        if typ is int:
+            lo, hi = LIMITS.get(name, (0, 1440))
+            if not lo <= v <= hi:
+                log("ajuste fuera de rango:", name, v)
+                return
+        elif name in TIME_RANGES and not in_range(v, *TIME_RANGES[name]):
+            log("hora fuera de rango:", name, v)
             return
         old = self.h["settings"].get(name, self.cfg[self.SEALED[name][0]][name])
         if name in ("dormir", "despertar") and not self.sleep_window_ok(name, v):
@@ -1031,6 +1187,8 @@ class Daemon:
         return best
 
     def open_windows(self) -> list[dict]:
+        if not self.cfg.get("ia", {}).get("titulos", True):
+            return []
         out = run(["hyprctl", "clients", "-j"])
         act = run(["hyprctl", "activewindow", "-j"])
         try:
@@ -1089,6 +1247,9 @@ class Daemon:
         def done(reply, minutes=0, verdict="deny", kind="fixed", anger=5):
             if minutes:
                 self.grant(minutes, t)
+            # canned refusals are shown, but a flood of them is not history
+            if kind in ("limit", "noai") and sum(1 for p in pleas if p["kind"] == kind) >= 3:
+                pleas.pop(max(i for i, p in enumerate(pleas) if p["kind"] == kind))
             pleas.append({"t": iso(t), "text": text, "reply": reply, "minutes": minutes, "verdict": verdict, "kind": kind, "anger": anger})
             self.set_nego(id=nid, status="done", reply=reply, minutes=minutes, verdict=verdict,
                           anger=self.bump_anger(rec, anger), hit=anger,
@@ -1101,11 +1262,14 @@ class Daemon:
             done(_fill(kw[1], vars_) or kw[1], kind="keyword", anger=6)
             pleas[-1]["keyword"] = kw[0]
             return
-        # 2) attempts per night
+        # 2) no judge, no deal: fixed lines, never free minutes
+        if ai_backend(self.cfg) == "ninguno":
+            done(str(pick("negotiation.no_ai", **vars_)), kind="noai", anger=2)
+            return
+        # 3) attempts per night
         attempts = sum(1 for p in pleas if p["kind"] in ("llm", "offline"))
         if attempts >= MAX_PLEAS:
-            v = pick("negotiation.limit", **vars_)
-            done(v if isinstance(v, str) and v and v != "negotiation.limit" else "Tres intentos. La puerta no es mostrador.", kind="limit", anger=7)
+            done(str(pick("negotiation.limit", **vars_)), kind="limit", anger=7)
             return
         stage, cap, _ = self.stage(t)
         budget_left = max(0, weekly_budget(self.cfg, self.h) - week_used(self.h, key))
@@ -1165,10 +1329,13 @@ class Daemon:
                 reply = str(r.get("reply", ""))[:320]
                 a = max(0, min(10, int(r.get("anger", 0) or 0)))
                 kind = "llm"
+                self.judge_status = {"ok": True, "error": "", "at": iso(real_now()), "testing": False}
             else:
-                log("templo no respondió:", err)
+                log("el juez no respondió:", err)
+                self.judge_status = {"ok": False, "error": str(err)[:200], "at": iso(real_now()), "testing": False}
                 vars_ = self.vars(t, key, c, w)
-                if stage != "after" and not rec.get("offline_used"):
+                # grace for a judge that is configured but unreachable, once, for a real plea
+                if stage != "after" and not rec.get("offline_used") and len(text.strip()) >= 12:
                     minutes = min(cap // 2, budget_left)
                     rec["offline_used"] = True
                 else:
@@ -1199,6 +1366,29 @@ class Daemon:
         self.dirty = True
 
     # ---------------------------------------------------------- commands
+    def judge_test(self):
+        """A harmless plea to see whether the judge answers at all."""
+        if self.judge_status and self.judge_status.get("testing"):
+            return
+        self.judge_status = {"ok": False, "error": "", "at": iso(real_now()), "testing": True}
+        payload = {"context": {"now": "12:00", "cap": 5, "budget_left": 5, "stage": "early", "name": "",
+                               "anger_tonight": 0, "open_windows": [], "history": {}},
+                   "plea": "Prueba de conexión: responde con 0 minutos.", "turns": []}
+        cfg = self.reload_safe_cfg()
+
+        def work():
+            try:
+                call_ai(payload, cfg)
+                st = {"ok": True, "error": ""}
+            except Exception as e:  # noqa: BLE001
+                st = {"ok": False, "error": str(e)[:200] or e.__class__.__name__}
+            self.judge_status = {**st, "at": iso(real_now()), "testing": False}
+        threading.Thread(target=work, daemon=True).start()
+
+    def reload_safe_cfg(self) -> dict:
+        self.reload_config()
+        return self.cfg
+
     # ------------------------------------------------------------- demo
     def demo_start(self):
         if self.demo:
@@ -1245,6 +1435,25 @@ class Daemon:
         if msg == "demo":
             self.demo_start()
             return
+        if msg.startswith("name "):
+            name = "".join(ch for ch in msg[5:] if ch.isalnum() or ch in " ._-'")[:40].strip()
+            save_user_config("usuario", "nombre", name)
+            self.cfg_mtime = 0
+            return
+        if msg.startswith("judge "):
+            want = msg.split()[1] if len(msg.split()) > 1 else ""
+            if want in ("agente", "openrouter", "ninguno"):
+                save_user_config("ia", "motor", want)
+                self.cfg_mtime = 0
+                self.judge_status = None
+            return
+        if msg.startswith("titles "):
+            save_user_config("ia", "titulos", msg.split()[1] == "on")
+            self.cfg_mtime = 0
+            return
+        if msg == "judge-test":
+            self.judge_test()
+            return
         if msg == "demo-end":
             self.demo_end()
             return
@@ -1268,14 +1477,17 @@ class Daemon:
         elif cmd == "set" and len(args) >= 2:
             self.set_option(args[0], args[1], t)
         elif cmd == "panic-start":
-            rec["panic_started"] = iso(t)
-            add_event(self.h, "panico_inicio", night=key)
+            if rec.get("panic", 0) >= 1:
+                log("pánico rechazado: ya hubo uno esta noche")
+            else:
+                rec["panic_started"] = iso(t)
+                add_event(self.h, "panico_inicio", night=key)
         elif cmd == "panic-cancel":
             rec.pop("panic_started", None)
         elif cmd == "panic-confirm":
             ps = parse(rec.get("panic_started"))
             wait = self.panic_wait_s()
-            if ps and (t - ps).total_seconds() >= wait - 2:
+            if ps and (t - ps).total_seconds() >= wait - 2 and rec.get("panic", 0) == 0:
                 rec["panic"] += 1
                 rec["tregua_until"] = iso(t + dt.timedelta(minutes=self.cfg["panico"]["tregua_min"]))
                 rec.pop("panic_started", None)
@@ -1292,17 +1504,60 @@ class Daemon:
     def panic_wait_s(self) -> int:
         return 60 if self.demo else int(self.cfg["panico"]["espera_min"] * 60)
 
-    def orphaned(self, ph) -> bool:
-        """The plugin was removed. Keep guarding until morning (removing a
-        folder at night is not a way out), then uninstall the service."""
-        if (SHARE / "manifest.json").exists() or ph not in ("dia",) or self.demo:
+    def guard_plugin(self, ph) -> bool:
+        """The gate lives in the shell plugin. At night, a disabled plugin is
+        enabled again and a deleted one is put back from our copy. By day,
+        a removed plugin means the user uninstalled it: the service goes too.
+        By day we also pick up plugin updates. Returns True when stopping."""
+        if self.demo or not PLUGIN_ID or PLUGIN_DIR.resolve() == SHARE.resolve():
             return False
-        log("la carpeta del plugin ya no existe: me desinstalo")
-        unit = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "systemd/user/monban.service"
-        run(["systemctl", "--user", "disable", "monban.service"])
-        unit.unlink(missing_ok=True)
-        self.stopping = True
-        return True
+        if time.monotonic() - self.guarded_at < 20:
+            return False
+        self.guarded_at = time.monotonic()
+        night = ph != "dia"
+        if not (PLUGIN_DIR / "manifest.json").exists():
+            if not night:
+                log("el plugin fue quitado de día: me desinstalo")
+                run(["systemctl", "--user", "disable", "monban.service"])
+                (XDG_CONFIG / "systemd/user/monban.service").unlink(missing_ok=True)
+                self.stopping = True
+                return True
+            log("el plugin desapareció de noche: lo regreso")
+            add_event(self.h, "plugin_restaurado", night=night_key(now()))
+            shutil.copytree(SHARE, PLUGIN_DIR, dirs_exist_ok=True)
+            run(["omarchy-shell", "shell", "rescanPlugins"])
+            self.dirty = True
+        if night:
+            listing = run(["omarchy-plugin-list", "--json"], timeout=10)
+            try:
+                mine = [p for p in json.loads(listing) if p.get("id") == PLUGIN_ID]
+            except (json.JSONDecodeError, TypeError):
+                mine = []
+            if mine and not mine[0].get("enabled"):
+                log("el plugin fue desactivado de noche: lo vuelvo a activar")
+                add_event(self.h, "plugin_reactivado", night=night_key(now()))
+                run(["omarchy-shell", "shell", "setPluginEnabled", PLUGIN_ID, "true"])
+                self.dirty = True
+            return False
+        # by day: a newer plugin (omarchy plugin update) replaces our copy, then we restart
+        try:
+            newer = (PLUGIN_DIR / "daemon/monban.py").read_bytes() != (SHARE / "daemon/monban.py").read_bytes() \
+                or (PLUGIN_DIR / "manifest.json").read_bytes() != (SHARE / "manifest.json").read_bytes()
+        except OSError:
+            return False
+        if newer and (PLUGIN_DIR / "daemon/monban.py").exists():
+            log("plugin actualizado: copio la versión nueva y reinicio")
+            tmp = SHARE.with_name(SHARE.name + ".new")
+            shutil.rmtree(tmp, ignore_errors=True)
+            shutil.copytree(PLUGIN_DIR, tmp, ignore=shutil.ignore_patterns(".git", "dev", "__pycache__"))
+            old = SHARE.with_name(SHARE.name + ".old")
+            shutil.rmtree(old, ignore_errors=True)
+            os.replace(SHARE, old)
+            os.replace(tmp, SHARE)
+            shutil.rmtree(old, ignore_errors=True)
+            self.stopping = True
+            return True
+        return False
 
     def tick(self):
         self.reload_config()
@@ -1314,8 +1569,11 @@ class Daemon:
         self.apply_due(t)
         cfg, h = self.cfg, self.h
         ph, key, c, w = phase_at(cfg, h, t)
-        if int(time.monotonic()) % 60 == 0 and self.orphaned(ph):
-            return
+        try:
+            if self.guard_plugin(ph):
+                return
+        except Exception as e:  # noqa: BLE001
+            log("guardia del plugin falló:", repr(e))
         rec = night_record(h, key)
 
         # close books on any past night that ended
@@ -1369,9 +1627,14 @@ class Daemon:
         if ph == "cerrado":
             if once("corte"):
                 rec["cut_at"] = iso(t)      # the shell plays the cut (with its sounds)
+                # only windows of the keep list that are ALREADY open survive the night
+                rec["kept"] = self.fx.windows_of(cfg["corte"]["no_cerrar"])
                 add_event(h, "corte", night=key)
             # keep closing windows while the gate is up (except the keep list)
-            n = 0 if self.demo else self.fx.close_windows(cfg["corte"]["no_cerrar"])
+            n = 0
+            if not self.demo and time.monotonic() - self.closed_at >= 2:
+                self.closed_at = time.monotonic()
+                n = self.fx.close_windows(rec.get("kept", []))
             if n:
                 log("cerré", n, "ventanas")
 
@@ -1415,6 +1678,13 @@ class Daemon:
             "treguaLeft": int((tu - t).total_seconds()) if tu and tu > t else 0,
             "cutAt": iso(parse(rec.get("cut_at")) - DEMO_SHIFT[0]) if rec.get("cut_at") else None,
             "demo": bool(self.demo),
+            "judge": ai_backend(cfg),
+            "judgeSetting": str(cfg.get("ia", {}).get("motor", "auto")),
+            "judgeStatus": self.judge_status,
+            "sendTitles": bool(cfg.get("ia", {}).get("titulos", True)),
+            "agentName": default_agent(),
+            "panicUsed": rec.get("panic", 0) >= 1,
+            "contractRestored": self.h.get("contract_restored") == t.date().isoformat(),
             # real epoch of wake: if the daemon dies at night the shell keeps the gate until then
             "wakeEpoch": (w - DEMO_SHIFT[0]).timestamp(),
             "panicWaitTotal": self.panic_wait_s(),

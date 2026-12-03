@@ -4,6 +4,7 @@ import qs.Ui
 import qs.Commons
 import QtQuick.Controls
 import Quickshell.Io
+import qs.Ui as Kit
 
 // The door in the bar. Its state is read by what is INSIDE 門
 // (dev/ascii). By day there is no glyph: Monban doesn't
@@ -63,8 +64,15 @@ Panel {
   function hm(isoStr) { return isoStr ? String(isoStr).substr(11, 5) : "—" }
   function pad(s, n) { s = String(s); while (s.length < n) s += " "; return s }
 
+  // installed but silent (crashed, stopped) is not the same as never installed
+  readonly property string unitPath: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/systemd/user/monban.service"
+  property bool unitExists: false
+  FileView { id: unitFile; path: root.unitPath; blockLoading: true; printErrors: false
+    onLoaded: root.unitExists = unitFile.text() !== ""; onLoadFailed: root.unitExists = false }
+  Timer { interval: 30000; repeat: true; running: !st.alive; triggeredOnStart: true; onTriggered: unitFile.reload() }
+
   function tooltip() {
-    if (!st.alive) return "門·  " + lines.t("bar.notInstalled")
+    if (!st.alive) return "門·  " + lines.t(root.unitExists ? "bar.notResponding" : "bar.notInstalled")
     var d = st.d, L = []
     var rem = st.fmt(Math.max(0, secs))
     var head = {
@@ -158,16 +166,17 @@ Panel {
     return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm
   }
   function set(name, value) { st.cmd(["set", name, String(value)]) }
-  function dur(min) { min = Math.max(0, Math.round(min)); var h = Math.floor(min / 60), m = min % 60; return h ? h + " h" + (m ? " " + m + " min" : "") : m + " min" }
+  function mins(n) { return lines.t("unit.min", { n: n }) }
+  function dur(min) { min = Math.max(0, Math.round(min)); var h = Math.floor(min / 60), m = min % 60; return h ? (m ? lines.t("unit.hmin", { h: h, m: m }) : lines.t("unit.h", { h: h })) : root.mins(m) }
   readonly property var labels: ({
     dormir: lines.t("bar.set.dormir"), despertar: lines.t("bar.set.despertar"), relajacion_min: lines.t("bar.set.relajacion"),
     fin_de_semana_extra_min: lines.t("bar.set.finde"), paso_min: lines.t("bar.set.paso")
   })
-  function fmtVal(name, v) { return (name === "dormir" || name === "despertar") ? v : v + " min" }
+  function fmtVal(name, v) { return (name === "dormir" || name === "despertar") ? v : root.mins(v) }
 
   component PlainText: Text { textFormat: Text.PlainText; font.family: Style.font.family; font.pixelSize: Style.font.body; color: root.pfg }
 
-  // one setting: label · value · [−] [+]; the hint says which side waits 7 days
+  // one setting: label · value · [−] [+]; the hint says which side waits a day
   component Stepper: Item {
     id: stp
     property string name: ""
@@ -197,6 +206,81 @@ Panel {
     }
   }
 
+  // ------------------------------------------------------------ the judge
+  readonly property string judge: String(st.d.judge || "ninguno")
+  readonly property string judgeSetting: String(st.d.judgeSetting || root.judge)
+  readonly property var judgeStatus: st.d.judgeStatus || null
+  readonly property bool judgeTesting: !!(root.judgeStatus && root.judgeStatus.testing)
+  readonly property bool agentAvailable: String(st.d.agentName || "") === "claude"
+  function judgeLabel(j) {
+    if (j === "agente") return lines.t("bar.judge.agent", { agent: st.d.agentName || "claude" })
+    if (j === "openrouter") return lines.t("bar.judge.openrouter")
+    if (j === "templo") return lines.t("bar.judge.templo")
+    return lines.t("bar.judge.none")
+  }
+  function judgeStatusText() {
+    var js = root.judgeStatus
+    if (root.judge === "ninguno") return lines.t("bar.judge.noneNote")
+    if (!js) return lines.t("bar.judge.untested")
+    if (js.testing) return lines.t("bar.judge.testing")
+    if (js.ok) return "✓  " + lines.t("bar.judge.ok")
+    return "✕  " + lines.t("bar.judge.failed", { error: js.error || "?" })
+  }
+  function setJudge(j) { st.cmd(["judge", j]); if (j !== "ninguno") judgeTestT.restart() }
+  // the two commands travel as separate processes: let the switch land first
+  Timer { id: judgeTestT; interval: 800; onTriggered: st.cmd(["judge-test"]) }
+
+  property string keyMsg: ""
+  Process {
+    id: setKey
+    onExited: function(code) {
+      if (code === 0) { root.keyMsg = lines.t("bar.key.saved"); keyField.text = ""; root.setJudge("openrouter") }
+      else root.keyMsg = lines.t("bar.key.failed")
+    }
+  }
+  function saveKey() {
+    var k = keyField.text.trim()
+    if (k.length < 20) { root.keyMsg = lines.t("ob.ai.needKey"); return }
+    // the key travels in the environment, never on a command line
+    setKey.environment = ({ "MONBAN_OPENROUTER_KEY": k })
+    setKey.command = [st.share + "/bin/monban-setkey"]
+    root.keyMsg = lines.t("bar.key.saving")
+    setKey.running = true
+  }
+
+  property string nameMsg: ""
+  function saveName() {
+    var n = nameField.text.trim()
+    st.cmd(["name"].concat(n === "" ? [] : n.split(/\s+/)))
+    root.nameMsg = lines.t("bar.name.saved")
+    keys.forceActiveFocus()
+  }
+  onOpenedChanged: if (opened) { root.keyMsg = ""; root.nameMsg = ""; root.uninstallArmed = false; nameField.text = st.d.name || "" }
+
+  // ------------------------------------------------------------ uninstall (by day)
+  readonly property bool dayNow: { st.nowSec; var h = new Date().getHours(); return h >= 8 && h < 20 }
+  property bool uninstallArmed: false
+  property string uninstallMsg: ""
+  Timer { id: disarm; interval: 8000; onTriggered: root.uninstallArmed = false }
+  Process {
+    id: uninstaller
+    stderr: StdioCollector { id: uninstallErr }
+    onExited: function(code) {
+      root.uninstallArmed = false
+      if (code === 0) root.uninstallMsg = lines.t("bar.uninstall.done")
+      else if (!root.dayNow || /day|día/i.test(String(uninstallErr.text || ""))) root.uninstallMsg = lines.t("bar.uninstall.night")
+      else root.uninstallMsg = lines.t("bar.uninstall.failed")
+    }
+  }
+  function uninstallClick() {
+    if (!root.dayNow || uninstaller.running) return
+    if (!root.uninstallArmed) { root.uninstallArmed = true; root.uninstallMsg = ""; disarm.restart(); return }
+    disarm.stop()
+    root.uninstallMsg = lines.t("bar.uninstall.busy")
+    uninstaller.command = [st.share + "/bin/monban-uninstall"]
+    uninstaller.running = true
+  }
+
   KeyboardPanel {
     id: panel
     anchorItem: button
@@ -210,6 +294,8 @@ Panel {
     PanelKeyCatcher {
       id: keys
       anchors.fill: parent
+      // the text fields need their keys (Esc hands focus back)
+      blocked: keyField.activeFocus || nameField.activeFocus
       onCloseRequested: root.close()
 
       ScrollView {
@@ -232,7 +318,7 @@ Panel {
             color: root.pmuted
           }
 
-          // ---- the road: where you started → tonight → goal (all = hora de apagar)
+          // ---- the road: where you started → tonight → goal (all lock times)
           Column {
             width: parent.width
             spacing: Style.space(6)
@@ -295,17 +381,17 @@ Panel {
             plusFn: function() { root.set("despertar", root.addMin(root.cfg.despertar, 15)) }
           }
           Stepper {
-            label: root.labels.relajacion_min; shown: (root.cfg.relajacion || 0) + " min"; slowSide: "minus"
+            label: root.labels.relajacion_min; shown: root.mins(root.cfg.relajacion || 0); slowSide: "minus"
             minusFn: function() { root.set("relajacion_min", Math.max(0, (root.cfg.relajacion || 0) - 5)) }
             plusFn: function() { root.set("relajacion_min", (root.cfg.relajacion || 0) + 5) }
           }
           Stepper {
-            label: root.labels.fin_de_semana_extra_min; shown: (root.cfg.finde || 0) + " min"; slowSide: "plus"
+            label: root.labels.fin_de_semana_extra_min; shown: root.mins(root.cfg.finde || 0); slowSide: "plus"
             minusFn: function() { root.set("fin_de_semana_extra_min", Math.max(0, (root.cfg.finde || 0) - 15)) }
             plusFn: function() { root.set("fin_de_semana_extra_min", (root.cfg.finde || 0) + 15) }
           }
           Stepper {
-            label: root.labels.paso_min; shown: (root.cfg.paso || 0) + " min"; slowSide: "minus"
+            label: root.labels.paso_min; shown: root.mins(root.cfg.paso || 0); slowSide: "minus"
             minusFn: function() { root.set("paso_min", Math.max(5, (root.cfg.paso || 0) - 5)) }
             plusFn: function() { root.set("paso_min", Math.min(60, (root.cfg.paso || 0) + 5)) }
           }
@@ -336,12 +422,135 @@ Panel {
             }
           }
 
+          // ---- the judge: who reads your pleas
+          PanelSeparator { width: parent.width; foreground: root.pfg }
+          PlainText { text: lines.t("bar.judge.title"); color: root.pmuted; font.letterSpacing: 2; font.pixelSize: Style.font.caption }
+          PlainText { width: parent.width; wrapMode: Text.WordWrap; text: root.judgeLabel(root.judge); font.pixelSize: Style.font.body * 1.15 }
+          PlainText {
+            width: parent.width; wrapMode: Text.WordWrap
+            visible: root.judgeSetting !== root.judge
+            text: lines.t("bar.judge.fallback", { chosen: root.judgeLabel(root.judgeSetting) })
+            color: root.vermilion; font.pixelSize: Style.font.caption
+          }
+          Item {
+            width: parent.width; height: Math.max(judgeState.implicitHeight, testBtn.implicitHeight)
+            PlainText {
+              id: judgeState
+              anchors.left: parent.left; anchors.right: testBtn.left; anchors.rightMargin: Style.space(10)
+              anchors.verticalCenter: parent.verticalCenter
+              wrapMode: Text.WordWrap
+              text: root.judgeStatusText()
+              color: root.judgeStatus && !root.judgeStatus.ok && !root.judgeStatus.testing && root.judge !== "ninguno" ? root.vermilion : root.pmuted
+              font.pixelSize: Style.font.caption
+            }
+            Button {
+              id: testBtn
+              anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+              text: lines.t("bar.judge.test"); foreground: root.pfg; bordered: true
+              enabled: st.alive && root.judge !== "ninguno" && !root.judgeTesting
+              onClicked: st.cmd(["judge-test"])
+            }
+          }
+          Flow {
+            width: parent.width
+            spacing: Style.space(8)
+            Button {
+              visible: root.agentAvailable || root.judgeSetting === "agente"
+              text: root.judgeLabel("agente"); foreground: root.pfg; bordered: true
+              selected: root.judgeSetting === "agente"; enabled: st.alive
+              onClicked: root.setJudge("agente")
+            }
+            Button {
+              text: root.judgeLabel("openrouter"); foreground: root.pfg; bordered: true
+              selected: root.judgeSetting === "openrouter"; enabled: st.alive
+              onClicked: root.setJudge("openrouter")
+            }
+            Button {
+              text: root.judgeLabel("ninguno"); foreground: root.pfg; bordered: true
+              selected: root.judgeSetting === "ninguno"; enabled: st.alive
+              onClicked: root.setJudge("ninguno")
+            }
+          }
+          PlainText { width: parent.width; wrapMode: Text.WordWrap; text: lines.t("bar.key.label"); color: root.pmuted; font.pixelSize: Style.font.caption }
+          Row {
+            width: parent.width
+            spacing: Style.space(8)
+            Kit.TextField {
+              id: keyField
+              width: parent.width - keySave.width - parent.spacing
+              password: true
+              placeholderText: "sk-or-v1-…"
+              foreground: root.pfg
+              onAccepted: root.saveKey()
+              Keys.onEscapePressed: function(ev) { ev.accepted = true; keys.forceActiveFocus() }
+            }
+            Button {
+              id: keySave
+              text: lines.t("bar.save"); foreground: root.pfg; bordered: true
+              enabled: !setKey.running && keyField.text.trim() !== ""
+              onClicked: root.saveKey()
+            }
+          }
+          PlainText { visible: root.keyMsg !== ""; width: parent.width; wrapMode: Text.WordWrap; text: root.keyMsg; color: root.pmuted; font.pixelSize: Style.font.caption }
+          Kit.Toggle {
+            width: parent.width
+            label: lines.t("bar.titles")
+            description: lines.t("bar.titles.desc")
+            checked: st.d.sendTitles === true
+            foreground: root.pfg
+            enabled: st.alive
+            onClicked: st.cmd(["titles", st.d.sendTitles === true ? "off" : "on"])
+          }
+
+          // ---- your name
+          PlainText { width: parent.width; wrapMode: Text.WordWrap; text: lines.t("bar.name.label"); color: root.pmuted; font.pixelSize: Style.font.caption }
+          Row {
+            width: parent.width
+            spacing: Style.space(8)
+            Kit.TextField {
+              id: nameField
+              width: parent.width - nameSave.width - parent.spacing
+              maximumLength: 40
+              foreground: root.pfg
+              onAccepted: root.saveName()
+              Keys.onEscapePressed: function(ev) { ev.accepted = true; keys.forceActiveFocus() }
+            }
+            Button {
+              id: nameSave
+              text: lines.t("bar.save"); foreground: root.pfg; bordered: true
+              enabled: st.alive
+              onClicked: root.saveName()
+            }
+          }
+          PlainText { visible: root.nameMsg !== ""; text: root.nameMsg; color: root.pmuted; font.pixelSize: Style.font.caption }
+
           PanelSeparator { width: parent.width; foreground: root.pfg }
           Button {
             text: st.d.demo ? lines.t("bar.demo.end") : lines.t("bar.demo.start")
             foreground: root.pfg; bordered: true
             enabled: st.alive && (st.d.demo || root.phase === "dia")
             onClicked: { root.close(); st.cmd([st.d.demo ? "demo-end" : "demo"]) }
+          }
+
+          // ---- leaving (by day only; two clicks)
+          PanelSeparator { width: parent.width; foreground: root.pfg }
+          PlainText {
+            width: parent.width; wrapMode: Text.WordWrap
+            text: lines.t(root.dayNow ? "bar.uninstall.note" : "bar.uninstall.nightNote")
+            color: root.pmuted; font.pixelSize: Style.font.caption
+          }
+          Button {
+            text: uninstaller.running ? lines.t("bar.uninstall.busy") : root.uninstallArmed ? lines.t("bar.uninstall.confirm") : lines.t("bar.uninstall")
+            foreground: root.uninstallArmed ? root.vermilion : root.pfg; bordered: true
+            enabled: root.dayNow && !uninstaller.running
+            onClicked: root.uninstallClick()
+          }
+          PlainText {
+            visible: root.uninstallMsg !== ""
+            width: parent.width; wrapMode: Text.WordWrap
+            text: root.uninstallMsg
+            color: root.uninstallMsg === lines.t("bar.uninstall.done") ? root.pfg : root.vermilion
+            font.pixelSize: Style.font.caption
           }
         }
       }

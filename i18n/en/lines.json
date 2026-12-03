@@ -473,6 +473,11 @@
   ],
   "limit": [
    "Three attempts. The gate is not a counter."
+  ],
+  "no_ai": [
+   "No judge, no deal. If you want to negotiate, choose an AI by day, from 門.",
+   "I have no one to deliberate with. By day, in 門, choose a judge. Not tonight.",
+   "You're talking to yourself. Nobody here grants minutes. Set up a judge by day."
   ]
  },
  "defeat": {
@@ -1391,5 +1396,29 @@
    "self_erase": true,
    "text": "…still there? No. Nothing. Go to sleep."
   }
+ ],
+ "watch_words": [
+  "work",
+  "just ",
+  "only ",
+  "please",
+  "pls",
+  "game",
+  "play",
+  "series",
+  "episode",
+  "video",
+  "almost done",
+  "a bit",
+  "few minutes",
+  "i swear",
+  "promise",
+  "urgent",
+  "important",
+  "deadline",
+  "last one",
+  "exam",
+  "homework",
+  "assignment"
  ]
 }

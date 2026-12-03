@@ -56,7 +56,9 @@ Item {
   property real shakeX: 0
   property real shakeAmp: 0
   property real flash: 0
-  function shake(a) { root.shakeAmp = a; shakeAnim.restart() }
+  // reduced motion: no shaking, no red flashes (the daemon may not say yet)
+  readonly property bool calm: st.d.reduceMotion === true
+  function shake(a) { if (root.calm) return; root.shakeAmp = a; shakeAnim.restart() }
   SequentialAnimation {
     id: shakeAnim
     NumberAnimation { target: root; property: "shakeX"; to: root.shakeAmp; duration: 35 }
@@ -66,7 +68,7 @@ Item {
     NumberAnimation { target: root; property: "shakeX"; to: 0; duration: 70 }
   }
   NumberAnimation { id: flashAnim; target: root; property: "flash"; to: 0; duration: 1100; easing.type: Easing.OutCubic }
-  function hit(op) { root.flash = op; flashAnim.restart() }
+  function hit(op) { if (root.calm) return; root.flash = op; flashAnim.restart() }
 
   // ---------------------------------------------------------------- demo
   // a throwaway night: the daemon runs every rule on a copy; Ctrl+Q ends it
@@ -98,7 +100,14 @@ Item {
     return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm
   }
   function bare(c) { return String(c).normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
-  function spaced(s) { return String(s).split("").join(" ") }
+  // Wide titles: letters spaced out, but only in scripts where a letter is
+  // one code point that stands alone (Latin, Greek, Cyrillic, CJK, kana,
+  // hangul). Arabic, Indic, Thai… would lose their shaping: left as they are,
+  // and wideLS() gives them a little letterSpacing instead (none for Arabic
+  // script, where any gap breaks the joins).
+  function spaceable(s) { return /^[\u0000-\u02FF\u0370-\u03FF\u0400-\u052F\u1E00-\u1FFF\u2000-\u2BFF\u3000-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]*$/.test(String(s)) }
+  function spaced(s) { s = String(s); return root.spaceable(s) ? Array.from(s).join(" ") : s }
+  function wideLS(s) { s = String(s); return root.spaceable(s) || /[\u0600-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(s) ? 0 : Style.space(3) }
 
   // Typewriter text: set `full`, it writes itself.
   component TypeText: Text {
@@ -275,7 +284,7 @@ Item {
     var now = Date.now()
     if (now - root.lastHum < 2000) return
     var low = t.toLowerCase()
-    var m = low.match(/(trabaj|chamba|solo |nomás|nada más|porfa|por favor|juego|jugar|serie|video|ya casi|tantito|un rato|ratito|te lo juro|prometo|urgente|importante|pendiente|ya merito|último|ultimo)[a-záéíóú]*\s*$/)
+    var m = root.watchRe ? low.match(root.watchRe) : null
     if (m) {
       var at = low.lastIndexOf(m[1])
       if (at !== root.lastTrigAt) {
@@ -292,13 +301,30 @@ Item {
     }
   }
   Timer { id: eyesBack; interval: 90; onTriggered: root.eyes = 0 }
+  // the excuse stems he listens for, per language (lines.json "watch_words")
+  readonly property var watchFallback: ["trabaj", "chamba", "solo ", "nomás", "nada más", "porfa", "por favor", "juego", "jugar", "serie", "video", "ya casi", "tantito", "un rato", "ratito", "te lo juro", "prometo", "urgente", "importante", "pendiente", "ya merito", "último", "ultimo"]
+  readonly property var watchRe: {
+    var w = lines.list("watch_words")
+    if (!w.length) w = root.watchFallback
+    var parts = []
+    for (var i = 0; i < w.length; i++) {
+      var x = String(w[i] || "").toLowerCase()
+      if (x !== "") parts.push(x.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&"))
+    }
+    return parts.length ? new RegExp("(" + parts.join("|") + ")\\S*\\s*$") : null
+  }
 
-  component NegoView: Item {
+  // The view itself always holds the keyboard (a FocusScope): Esc closes it
+  // even when the input is hidden (no attempts left) or disabled (he is
+  // thinking), and typing anywhere lands in the input when it can take it.
+  component NegoView: FocusScope {
     id: nv
     anchors.fill: parent
     property string greeting: ""
-    function focusInput() { input.forceActiveFocus() }
-    Component.onCompleted: greeting = lines.pick("negotiation.open." + (st.d.negoStage || "evening"), root.vars()) || "Habla."
+    readonly property bool canType: inputBox.visible && input.enabled
+    function focusInput() { if (nv.canType) input.forceActiveFocus(); else nv.forceActiveFocus() }
+    onCanTypeChanged: if (nv.visible) Qt.callLater(nv.focusInput)
+    Component.onCompleted: greeting = lines.pick("negotiation.open." + (st.d.negoStage || "evening"), root.vars()) || lines.t("fallback.nego")
 
     readonly property int cap: Number(st.d.negoCap || 0)
     readonly property int attempts: Number(st.d.negoAttempts || 0)
@@ -311,8 +337,26 @@ Item {
     Rectangle { anchors.fill: parent; color: root.bg; opacity: root.gateUp ? 1 : 0.98 }
     // his temper tints the room
     Rectangle { anchors.fill: parent; color: root.vermilion; opacity: Math.min(0.6, root.flash + root.anger * 0.008) }
-    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: nv.focusInput() }
     DemoBadge {}
+
+    // always there, always clickable
+    Rectangle {
+      anchors.top: parent.top; anchors.right: parent.right
+      anchors.topMargin: Style.space(24); anchors.rightMargin: Style.space(32)
+      width: closeText.implicitWidth + Style.space(32); height: Style.space(44)
+      color: closeMouse.containsMouse ? Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.12) : "transparent"
+      border.width: 1; border.color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.45)
+      z: 50
+      Text {
+        id: closeText
+        anchors.centerIn: parent
+        textFormat: Text.PlainText
+        text: "✕  " + lines.t("nego.closeButton")
+        font.family: root.mono; font.pixelSize: Style.font.body; color: root.fg
+      }
+      MouseArea { id: closeMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.closeNego() }
+    }
 
     Row {
       anchors.centerIn: parent
@@ -374,6 +418,7 @@ Item {
           textFormat: Text.PlainText
           text: "問   " + root.spaced(lines.t("nego.title"))
           font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.accent
+          font.letterSpacing: root.wideLS(lines.t("nego.title"))
         }
         Text {
           width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
@@ -414,7 +459,7 @@ Item {
               }
               Text {
                 width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
-                text: "門  " + parent.reply + (parent.typing ? "▌" : (modelData.minutes ? "   (+" + modelData.minutes + " min)" : ""))
+                text: "門  " + parent.reply + (parent.typing ? "▌" : (modelData.minutes ? "   " + lines.t("unit.plusMinParen", { n: modelData.minutes }) : ""))
                 font.family: root.mono; font.pixelSize: Style.font.body * 1.2
                 color: modelData.verdict === "deny" ? root.vermilion : root.fg
               }
@@ -433,12 +478,13 @@ Item {
         Text {
           visible: nv.seal !== ""
           textFormat: Text.PlainText
-          text: nv.seal + (root.nego.minutes ? "   +" + root.nego.minutes + " min" : "")
+          text: nv.seal + (root.nego.minutes ? "   " + lines.t("unit.plusMin", { n: root.nego.minutes }) : "")
           font.family: root.serif; font.weight: Font.Black; font.pixelSize: Style.font.displayLarge * 1.4
           color: root.nego.verdict === "deny" ? root.vermilion : root.fg
         }
 
         Rectangle {
+          id: inputBox
           width: parent.width; height: Style.space(48)
           color: "transparent"; border.width: 1
           border.color: root.anger >= 6 ? root.vermilion : Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.35)
@@ -459,8 +505,10 @@ Item {
               text: lines.t("nego.placeholder")
               font: input.font; color: root.muted
             }
-            Keys.onPressed: function(ev) { root.demoKey(ev) }
-            Keys.onEscapePressed: root.closeNego()
+            Keys.onPressed: function(ev) {
+              if (root.demoKey(ev)) return
+              if (ev.key === Qt.Key_Escape) { ev.accepted = true; root.closeNego() }
+            }
             onTextChanged: root.watchTyping(text)
             onAccepted: { if (text.trim() !== "") { st.cmd(["plea"].concat(text.trim().split(/\s+/))); text = ""; root.startThinking() } }
           }
@@ -472,8 +520,17 @@ Item {
         }
       }
     }
-    Keys.onPressed: function(ev) { root.demoKey(ev) }
-    Keys.onEscapePressed: root.closeNego()
+    // reached when the input can't take the key (hidden, disabled, unfocused)
+    Keys.onPressed: function(ev) {
+      if (root.demoKey(ev)) return
+      if (ev.key === Qt.Key_Escape) { ev.accepted = true; root.closeNego(); return }
+      if (nv.canType && !input.activeFocus && ev.text && ev.text.length > 0 && ev.text.charCodeAt(0) >= 32
+          && !(ev.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+        input.forceActiveFocus()
+        input.insert(input.cursorPosition, ev.text)
+        ev.accepted = true
+      }
+    }
   }
 
   OverlayWindow {
@@ -612,7 +669,7 @@ Item {
           }
         }
       }
-      // the souls moment: YA VALIÓ rises out of the black, holds, sinks
+      // the souls moment: HAS PERDIDO rises out of the black, holds, sinks
       Column {
         anchors.centerIn: parent
         spacing: Style.space(28)
@@ -633,6 +690,7 @@ Text {
           textFormat: Text.PlainText
           text: root.spaced(lines.t("gate.nightWon"))
           font.family: root.mono; font.pixelSize: Style.font.body * 1.3
+          font.letterSpacing: root.wideLS(lines.t("gate.nightWon"))
           color: root.muted
         }
       }
@@ -642,7 +700,7 @@ Text {
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height * 0.84
         textFormat: Text.PlainText
-        onVisibleChanged: if (visible) text = lines.pick("escalation.t0_caption", root.vars()) || "Corte."
+        onVisibleChanged: if (visible) text = lines.pick("escalation.t0_caption", root.vars()) || lines.t("fallback.cut")
         font.family: root.mono; font.pixelSize: Style.font.body * 1.4
         color: root.muted
       }
@@ -655,13 +713,13 @@ Text {
         focus: visible
 
         function enter() {
-          monLine.full = lines.pick("lock.lines", root.vars()) || "No pasas."
+          monLine.full = lines.pick("lock.lines", root.vars()) || lines.t("fallback.lock")
           lockScreen.forceActiveFocus()
         }
         Keys.onPressed: function(ev) {
           ev.accepted = true
           if (root.demoKey(ev)) return
-          if (ev.key === Qt.Key_P) root.beginConfession()
+          if (ev.key === Qt.Key_P) { if (st.d.panicUsed) root.refusePanic(); else root.beginConfession() }
           else if (ev.key === Qt.Key_N) root.openNego()
         }
 
@@ -711,6 +769,7 @@ Text {
             textFormat: Text.PlainText
             text: "閂   " + root.spaced(lines.t("gate.closedUntil", { wake: st.d.wakeHM || "—" }))
             font.family: root.mono; font.pixelSize: Style.font.body * 1.5
+            font.letterSpacing: root.wideLS(lines.t("gate.closedUntil"))
             color: root.fg
           }
           TypeText {
@@ -719,12 +778,16 @@ Text {
             font.pixelSize: Style.font.body * 1.35
             color: root.fg
           }
+          // a new line every 45 s; now and then he says it out loud
           Timer { running: lockScreen.visible; interval: 45000; repeat: true
-            onTriggered: monLine.full = lines.pick("lock.lines", root.vars()) || monLine.full }
+            onTriggered: {
+              monLine.full = lines.pick("lock.lines", root.vars()) || monLine.full
+              if (Math.random() < 0.33) root.vo("sleep")
+            } }
           Text {
             anchors.horizontalCenter: parent.horizontalCenter
             textFormat: Text.PlainText
-            text: lines.t("gate.keys")
+            text: lines.t(st.d.panicUsed ? "gate.keysNoPanic" : "gate.keys")
             font.family: root.mono; font.pixelSize: Style.font.body
             color: root.muted
           }
@@ -745,43 +808,73 @@ Text {
         visible: root.panicStage === "confess"
         focus: visible
 
+        // Keys that reach the page itself (the input has lost focus): Esc
+        // still regrets, anything else puts the focus back in the input.
         Keys.onPressed: function(ev) {
           ev.accepted = true
           if (root.demoKey(ev)) return
           if (ev.key === Qt.Key_Escape) { root.cancelPanic(); return }
-          if (surface.typo) return
-          if (ev.key === Qt.Key_Backspace) { surface.typed = surface.typed.slice(0, -1); return }
-          // anything that isn't a typed character is ignored — including paste
-          if (ev.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
-          if (!ev.text || ev.text.length !== 1) return
-          var want = surface.sentence.charAt(surface.typed.length)
-          // dead keys (´ then i) never compose here: accept the bare letter for an accented one
-          if (ev.text === want || root.bare(ev.text) === root.bare(want)) {
-            surface.typed += want
-            // every letter costs: the glass splits under a deep blow
-            root.play("crack_" + (1 + Math.floor(Math.random() * 4)))
-            var pr = surface.typed.length / surface.sentence.length
-            root.shake(2 + 7 * pr)
-            if (pr >= 0.25 && confess.said < 1) { confess.said = 1; root.vo("hmm") }
-            else if (pr >= 0.5 && confess.said < 2) { confess.said = 2; root.voAny(["laugh", "notice"]) }
-            else if (pr >= 0.8 && confess.said < 3) { confess.said = 3; root.vo("laugh") }
-            if (surface.typed === surface.sentence) {
-              root.play("glass_big")
-              root.hit(0.5)
-              root.shake(30)
-              sealed.visible = true
-              finalLaugh.start()
-              toWait.start()
-            }
-          } else {
-            surface.typo = true
-            badChar.text = ev.text
-            root.voAny(["laugh", "tch"])
-            typoLine.text = lines.pick("panic.typo", root.vars()) || "Otra vez."
-            typoTimer.start()
+          confessInput.forceActiveFocus()
+        }
+        // One letter right: it costs. Called once per committed character.
+        function rightChar(want) {
+          surface.typed += want
+          // every letter costs: the glass splits under a deep blow
+          root.play("crack_" + (1 + Math.floor(Math.random() * 4)))
+          var pr = surface.typed.length / surface.sentence.length
+          root.shake(2 + 7 * pr)
+          if (pr >= 0.25 && confess.said < 1) { confess.said = 1; root.vo("hmm") }
+          else if (pr >= 0.5 && confess.said < 2) { confess.said = 2; root.voAny(["laugh", "notice"]) }
+          else if (pr >= 0.8 && confess.said < 3) { confess.said = 3; root.vo("laugh") }
+          if (surface.typed === surface.sentence) {
+            root.play("glass_big")
+            root.hit(0.5)
+            root.shake(30)
+            sealed.visible = true
+            finalLaugh.start()
+            toWait.start()
           }
         }
-        Timer { id: typoTimer; interval: 400; onTriggered: { surface.typed = ""; surface.typo = false; badChar.text = "" } }
+        function wrongChar(c) {
+          surface.typo = true
+          badChar.text = c
+          root.voAny(["laugh", "tch"])
+          typoLine.text = lines.pick("panic.typo", root.vars()) || lines.t("fallback.typo")
+          typoTimer.start()
+        }
+        // what the input holds is always exactly what counts
+        property bool syncing: false
+        function sync() {
+          confess.syncing = true
+          confessInput.text = surface.typed
+          confessInput.cursorPosition = confessInput.text.length
+          confess.syncing = false
+        }
+        readonly property bool cjk: ["ja", "zh-CN", "zh-TW", "ko"].indexOf(lines.code) >= 0
+        // committed text from the keyboard or an input method (Japanese,
+        // Chinese, Korean…), compared against the sentence letter by letter
+        function commit(t) {
+          if (confess.syncing) return
+          var prev = surface.typed
+          if (surface.typo || prev === surface.sentence) { confess.sync(); return }
+          if (t.length < prev.length) { surface.typed = prev.slice(0, t.length); confess.sync(); return }
+          var added = t.substring(prev.length)
+          // a jump of several letters at once is a paste, unless an input
+          // method just committed a whole word
+          if (added.length > 4 && !confess.cjk) { confess.sync(); confess.wrongChar(""); return }
+          for (var i = 0; i < added.length; i++) {
+            var c = added.charAt(i)
+            var want = surface.sentence.charAt(surface.typed.length)
+            if (want === "") break
+            // dead keys may arrive bare: accept the bare letter for an accented one
+            if (c === want || root.bare(c) === root.bare(want)) {
+              confess.rightChar(want)
+              if (surface.typed === surface.sentence) break
+            } else { confess.wrongChar(c); break }
+          }
+          confess.sync()
+        }
+        Timer { id: typoTimer; interval: 400; onTriggered: { surface.typed = ""; surface.typo = false; badChar.text = ""; confess.sync() } }
         property int said: 0
         onVisibleChanged: if (visible) said = 0
         Timer { id: finalLaugh; interval: 900; onTriggered: { root.vo("laugh"); root.play("seal") } }
@@ -833,7 +926,7 @@ Text {
 
           TypeText { id: intro; width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: Style.font.body * 1.2 }
 
-          // 1) the road (everything measured as "hora de apagar la compu")
+          // 1) the road (everything measured as the lock time)
           Column {
             id: roadCol
             width: parent.width
@@ -949,9 +1042,30 @@ Text {
             Text { id: sealed; visible: false; textFormat: Text.PlainText; text: "破"; font.family: root.serif; font.pixelSize: Style.font.body * 1.8; color: root.vermilion }
           }
           Row {
-            Text {
-              textFormat: Text.PlainText; text: surface.typed
+            // the real input (so input methods work); styled as the typed line
+            TextInput {
+              id: confessInput
+              width: Math.max(contentWidth, Style.space(2))
               font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.accent
+              cursorVisible: false
+              selectByMouse: false
+              persistentSelection: false
+              readOnly: surface.typed === surface.sentence && surface.sentence !== ""
+              inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+              onTextChanged: confess.commit(text)
+              Keys.onPressed: function(ev) {
+                if (root.demoKey(ev)) return
+                if (ev.key === Qt.Key_Escape) { ev.accepted = true; root.cancelPanic(); return }
+                // no paste, no shortcuts, no moving the cursor back into the text
+                var ctrl = ev.modifiers & (Qt.ControlModifier | Qt.MetaModifier)
+                if (ctrl || (ev.key === Qt.Key_Insert && (ev.modifiers & Qt.ShiftModifier)) || ev.key === Qt.Key_Paste
+                    || [Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down, Qt.Key_Home, Qt.Key_End, Qt.Key_Delete, Qt.Key_Tab, Qt.Key_Backtab].indexOf(ev.key) >= 0) {
+                  ev.accepted = true; return
+                }
+                if (surface.typo) ev.accepted = true
+              }
+              // middle-click (primary selection) paste and mouse selection never reach it
+              MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: confessInput.forceActiveFocus() }
             }
             Text {
               id: badChar
@@ -1023,7 +1137,7 @@ Text {
             root.panicStage = "done"
             root.play("shing")
             root.vo("laugh")
-            waitLine.full = lines.pick("panic.done", root.vars()) || "Ya. Rota."
+            waitLine.full = lines.pick("panic.done", root.vars()) || lines.t("fallback.done")
             confirmTimer.start()
           }
         }
@@ -1081,6 +1195,19 @@ Text {
 
       DemoBadge {}
 
+      // a second surrender is refused: shown 3 s over the lock
+      Text {
+        id: refuseLine
+        visible: false
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height * 0.88
+        width: Math.min(implicitWidth, parent.width * 0.9); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
+        textFormat: Text.PlainText
+        text: lines.t("panic.refused")
+        font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.vermilion
+        Timer { id: refuseHide; interval: 3000; onTriggered: refuseLine.visible = false }
+      }
+
       // a cancel line, shown 2 s over the lock
       Text {
         id: cancelLine
@@ -1094,19 +1221,28 @@ Text {
     }
   }
 
+  function refusePanic() {
+    cancelLine.visible = false
+    refuseLine.visible = true
+    refuseHide.restart()
+    root.voAny(["no", "tch"])
+    root.shake(6)
+  }
   function beginConfession() {
+    if (st.d.panicUsed) { root.refusePanic(); return }
     var s = lines.pick("panic.sentences", root.vars())
-    surface.sentence = s || "Me rindo esta noche. Elijo perder lo que había ganado."
+    surface.sentence = s || lines.t("fallback.sentence")
     surface.typed = ""; surface.typo = false
     typoLine.text = ""
-    intro.full = lines.pick("panic.intro", root.vars()) || "Escribe. Letra por letra."
+    intro.full = lines.pick("panic.intro", root.vars()) || lines.t("fallback.intro")
     root.panicStage = "confess"
-    confess.forceActiveFocus()
+    confess.sync()
+    confessInput.forceActiveFocus()
   }
   function cancelPanic() {
     if (root.panicStage === "wait") st.cmd(["panic-cancel"])
     root.panicStage = ""
-    cancelLine.text = lines.pick("panic.cancel", root.vars()) || "Sabia decisión."
+    cancelLine.text = lines.pick("panic.cancel", root.vars()) || lines.t("fallback.cancel")
     cancelLine.visible = true
     cancelHide.restart()
     lockScreen.enter()

@@ -37,6 +37,7 @@ Item {
   property string ai: "ninguno"
   property string agentName: ""
   property string orKey: ""
+  property bool sendTitles: true       // window names go to the AI (private ones never)
 
   property int page: 0
   readonly property var pages: ["intro", "name", "start", "goal", "relax", "weekend", "step", "ai", "seal", "done"]
@@ -57,6 +58,29 @@ Item {
   readonly property int gap: Math.max(0, night(start) - night(goalOff))
   readonly property int nights: step > 0 ? Math.ceil(gap / step) : 0
   readonly property bool sleepOk: ((mins(wake) - mins(sleep) + 1440) % 1440) >= 7 * 60
+
+  // ---------------------------------------------------------------- limits
+  // wake: 03:00–14:00. Tonight's start: 18:00–06:00 (night axis 360–1080)
+  // and at least an hour before waking (the daemon enforces the same).
+  function clampWake(hhmm) { return hm(Math.max(180, Math.min(840, mins(hhmm)))) }
+  readonly property int startMax: mins(wake) >= 720 ? 1080 : Math.min(1080, night(wake) - 60)
+  function clampStart(hhmm) { return hm(Math.max(360, Math.min(ob.startMax, night(hhmm))) - 720) }
+  function stepStart(d) { ob.start = clampStart(hm(mins(ob.start) + d)) }
+  function stepWake(d) { ob.wake = clampWake(hm(mins(ob.wake) + d)); ob.start = clampStart(ob.start) }
+  function units(n) { return lines.t("unit.min", { n: n }) }
+
+  // ---------------------------------------------------------------- too late for tonight?
+  // If the chosen start is under an hour away (or gone), the daemon locks an
+  // hour from the moment of sealing, rounded up to 5 minutes. Show that.
+  property real nowMs: Date.now()
+  Timer { interval: 15000; repeat: true; running: ob.pageId === "seal"; triggeredOnStart: true; onTriggered: ob.nowMs = Date.now() }
+  readonly property int nowMin: { var d = new Date(ob.nowMs); return d.getHours() * 60 + d.getMinutes() }
+  readonly property int minsToStart: (nowMin >= 360 && nowMin < 720)
+      ? (mins(start) - nowMin + 1440) % 1440            // morning: tonight is still ahead
+      : night(start) - night(hm(nowMin))                // afternoon or night: may be past
+  readonly property bool lateTonight: minsToStart < 60
+  readonly property string lateStart: hm(Math.ceil((nowMin + 60) / 5) * 5)
+  readonly property string tonightStart: lateTonight ? lateStart : start
 
   // which agent Omarchy has
   Process {
@@ -79,6 +103,20 @@ Item {
   }
   function back() { if (busy) return; error = ""; if (page === 0) ob.dismissed(); else if (pageId !== "done") page-- }
 
+  // each page starts with the keyboard somewhere useful
+  onPageChanged: Qt.callLater(ob.focusPage)
+  function focusPage() {
+    if (ob.pageId === "name") { nameInput.forceActiveFocus(); nameInput.selectAll(); return }
+    if (ob.pageId === "start") { startRow.forceActiveFocus(); return }
+    if (ob.pageId === "goal") { sleepRow.forceActiveFocus(); return }
+    ob.forceActiveFocus()
+  }
+  // Tab / arrows from the page itself: into the chain of choices
+  function moveFocus(fwd) {
+    var it = ob.nextItemInFocusChain(fwd)
+    if (it && it !== ob) it.forceActiveFocus()
+  }
+
   // ---------------------------------------------------------------- sealing
   Process {
     id: setup
@@ -96,7 +134,8 @@ Item {
     // the key travels in the environment of the setup script, which writes it 0600
     setup.environment = ob.ai === "openrouter" ? ({ "MONBAN_OPENROUTER_KEY": ob.orKey.trim() }) : ({})
     setup.command = [plugin + "/bin/monban-setup", "name=" + name, "start=" + start, "sleep=" + sleep, "wake=" + wake,
-                     "relax=" + relax, "weekend=" + weekend, "weekend_wake=" + weekendWake, "step=" + step, "ai=" + ai]
+                     "relax=" + relax, "weekend=" + weekend, "weekend_wake=" + weekendWake, "step=" + step, "ai=" + ai,
+                     "titles=" + (sendTitles ? "on" : "off")]
     setup.running = true
   }
   // hold Enter (or the button) for 1.5 s to seal: a contract is not a click
@@ -119,6 +158,8 @@ Item {
     ev.accepted = true
     if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) { if (ob.pageId === "seal") { if (!ev.isAutoRepeat) ob.holdStart() } else ob.next() }
     else if (ev.key === Qt.Key_Escape || ev.key === Qt.Key_Backspace) ob.back()
+    else if (ev.key === Qt.Key_Tab || ev.key === Qt.Key_Right || ev.key === Qt.Key_Down) ob.moveFocus(true)
+    else if (ev.key === Qt.Key_Backtab || ev.key === Qt.Key_Left || ev.key === Qt.Key_Up) ob.moveFocus(false)
   }
   Keys.onReleased: function(ev) { if ((ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) && !ev.isAutoRepeat) ob.holdStop() }
 
@@ -193,6 +234,7 @@ Item {
           maximumLength: 40
           text: ob.name
           onTextChanged: ob.name = text
+          Keys.onTabPressed: function(ev) { ev.accepted = true; ob.moveFocus(true) }
         }
       }
 
@@ -200,9 +242,15 @@ Item {
       Column {
         visible: ob.pageId === "start" || ob.pageId === "goal"
         spacing: Style.space(14)
-        TimeRow { visible: ob.pageId === "start"; label: lines.t("ob.start.label"); value: ob.start; onMinus: ob.start = ob.add(ob.start, -15); onPlus: ob.start = ob.add(ob.start, 15) }
-        TimeRow { visible: ob.pageId === "goal"; label: lines.t("ob.goal.sleep"); value: ob.sleep; onMinus: ob.sleep = ob.add(ob.sleep, -15); onPlus: ob.sleep = ob.add(ob.sleep, 15) }
-        TimeRow { visible: ob.pageId === "goal"; label: lines.t("ob.goal.wake"); value: ob.wake; onMinus: ob.wake = ob.add(ob.wake, -15); onPlus: ob.wake = ob.add(ob.wake, 15) }
+        TimeRow { id: startRow; visible: ob.pageId === "start"; label: lines.t("ob.start.label"); value: ob.start; onMinus: ob.stepStart(-15); onPlus: ob.stepStart(15) }
+        Text {
+          visible: ob.pageId === "start"
+          textFormat: Text.PlainText
+          text: lines.t("ob.start.limits")
+          font.family: ob.mono; font.pixelSize: Style.font.caption; color: ob.muted
+        }
+        TimeRow { id: sleepRow; visible: ob.pageId === "goal"; label: lines.t("ob.goal.sleep"); value: ob.sleep; onMinus: ob.sleep = ob.add(ob.sleep, -15); onPlus: ob.sleep = ob.add(ob.sleep, 15) }
+        TimeRow { visible: ob.pageId === "goal"; label: lines.t("ob.goal.wake"); value: ob.wake; onMinus: ob.stepWake(-15); onPlus: ob.stepWake(15) }
         Text {
           visible: ob.pageId === "goal"
           textFormat: Text.PlainText
@@ -219,7 +267,7 @@ Item {
         Repeater {
           model: ob.pageId === "relax" ? [30, 45, 60, 90] : ob.pageId === "weekend" ? [0, 60, 90, 120] : [15, 20, 30]
           Choice {
-            label: modelData + " min" + ((ob.pageId === "relax" && modelData === 60) || (ob.pageId === "step" && modelData === 20) ? "  ·  " + lines.t("ob.recommended") : "")
+            label: ob.units(modelData) + ((ob.pageId === "relax" && modelData === 60) || (ob.pageId === "step" && modelData === 20) ? "  ·  " + lines.t("ob.recommended") : "")
             selected: (ob.pageId === "relax" ? ob.relax : ob.pageId === "weekend" ? ob.weekend : ob.step) === modelData
             onPick: { if (ob.pageId === "relax") ob.relax = modelData; else if (ob.pageId === "weekend") ob.weekend = modelData; else ob.step = modelData; ob.vo("hmm") }
           }
@@ -233,7 +281,7 @@ Item {
           spacing: Style.space(10)
           Repeater {
             model: [0, 30, 60]
-            Choice { label: "+" + modelData + " min"; selected: ob.weekendWake === modelData; onPick: ob.weekendWake = modelData }
+            Choice { label: lines.t("unit.plusMin", { n: modelData }); selected: ob.weekendWake === modelData; onPick: ob.weekendWake = modelData }
           }
         }
       }
@@ -244,7 +292,7 @@ Item {
         width: parent.width
         spacing: Style.space(10)
         Choice { width: parent.width; visible: ob.agentOk; label: lines.t("ob.ai.agent", { agent: ob.agentName }); selected: ob.ai === "agente"; onPick: ob.ai = "agente" }
-        Choice { width: parent.width; label: lines.t("ob.ai.openrouter"); selected: ob.ai === "openrouter"; onPick: { ob.ai = "openrouter"; keyInput.forceActiveFocus() } }
+        Choice { width: parent.width; label: lines.t("ob.ai.openrouter"); selected: ob.ai === "openrouter"; advance: false; onPick: { ob.ai = "openrouter"; keyInput.forceActiveFocus() } }
         Rectangle {
           visible: ob.ai === "openrouter"
           width: parent.width; height: Style.space(48)
@@ -260,6 +308,15 @@ Item {
           }
         }
         Choice { width: parent.width; label: lines.t("ob.ai.none"); selected: ob.ai === "ninguno"; onPick: ob.ai = "ninguno" }
+        // what the judge may see of your screen
+        Choice {
+          width: parent.width
+          visible: ob.ai !== "ninguno"
+          advance: false
+          label: (ob.sendTitles ? "■  " : "□  ") + lines.t("ob.ai.titles")
+          selected: ob.sendTitles
+          onPick: ob.sendTitles = !ob.sendTitles
+        }
       }
 
       // ---- the contract
@@ -269,8 +326,14 @@ Item {
         spacing: Style.space(10)
         Text {
           width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
-          text: lines.t("ob.seal.tonight", { start: ob.start })
+          text: lines.t("ob.seal.tonight", { start: ob.tonightStart })
           font.family: ob.serif; font.weight: Font.Black; font.pixelSize: Style.font.body * 2; color: ob.vermilion
+        }
+        Text {
+          visible: ob.lateTonight
+          width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+          text: lines.t("ob.seal.late", { time: ob.lateStart })
+          font.family: ob.mono; font.pixelSize: Style.font.body * 1.15; font.bold: true; color: ob.vermilion
         }
         Text {
           width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
@@ -307,13 +370,13 @@ Item {
       Row {
         spacing: Style.space(14)
         visible: ob.pageId !== "seal"
-        Choice { label: ob.pageId === "intro" ? lines.t("ob.notNow") : lines.t("ob.back"); visible: ob.pageId !== "done"; onPick: ob.back() }
-        Choice { label: ob.pageId === "done" ? lines.t("ob.close") : lines.t("ob.next"); selected: true; onPick: ob.next() }
+        Choice { label: ob.pageId === "intro" ? lines.t("ob.notNow") : lines.t("ob.back"); visible: ob.pageId !== "done"; advance: false; onPick: ob.back() }
+        Choice { label: ob.pageId === "done" ? lines.t("ob.close") : lines.t("ob.next"); selected: true; advance: false; onPick: ob.next() }
       }
       Row {
         spacing: Style.space(14)
         visible: ob.pageId === "seal"
-        Choice { label: lines.t("ob.back"); onPick: ob.back() }
+        Choice { label: lines.t("ob.back"); advance: false; onPick: ob.back() }
       }
       Text {
         textFormat: Text.PlainText
@@ -324,19 +387,37 @@ Item {
   }
 
   // ---------------------------------------------------------------- pieces
+  // A choice: click, or Tab/arrows to reach it and Space to pick it. Enter
+  // picks it and moves on (`advance`), or only presses it (nav, toggles).
   component Choice: Rectangle {
     id: ch
     property string label: ""
     property bool selected: false
+    property bool advance: true
+    property bool focusable: true
     signal pick()
+    activeFocusOnTab: focusable
     implicitWidth: chText.implicitWidth + Style.space(36)
     height: Style.space(46)
     color: selected ? Qt.rgba(ob.vermilion.r, ob.vermilion.g, ob.vermilion.b, 0.18) : "transparent"
-    border.width: 1; border.color: selected ? ob.vermilion : Qt.rgba(ob.fg.r, ob.fg.g, ob.fg.b, 0.35)
+    border.width: ch.activeFocus ? 2 : 1
+    border.color: ch.activeFocus ? ob.accent : selected ? ob.vermilion : Qt.rgba(ob.fg.r, ob.fg.g, ob.fg.b, 0.35)
     Text { id: chText; anchors.verticalCenter: parent.verticalCenter; x: Style.space(18); textFormat: Text.PlainText; text: ch.label
-      font.family: ob.mono; font.pixelSize: Style.font.body * 1.05; color: ch.selected ? ob.fg : ob.muted }
+      font.family: ob.mono; font.pixelSize: Style.font.body * 1.05; color: ch.selected || ch.activeFocus ? ob.fg : ob.muted }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ch.pick() }
+    Keys.onPressed: function(ev) {
+      if (ev.key === Qt.Key_Space) { ev.accepted = true; ch.pick() }
+      else if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) {
+        ev.accepted = true
+        if (ev.isAutoRepeat) return
+        ch.pick()
+        if (ch.advance) ob.next()
+      }
+      else if (ev.key === Qt.Key_Right || ev.key === Qt.Key_Down) { ev.accepted = true; ch.nextItemInFocusChain(true).forceActiveFocus() }
+      else if (ev.key === Qt.Key_Left || ev.key === Qt.Key_Up) { ev.accepted = true; ch.nextItemInFocusChain(false).forceActiveFocus() }
+    }
   }
+  // A time: ←/→ or −/+ move it 15 minutes; ↑/↓ and Tab go to the next field.
   component TimeRow: Row {
     id: tr
     property string label: ""
@@ -344,9 +425,17 @@ Item {
     signal minus()
     signal plus()
     spacing: Style.space(14)
-    Text { anchors.verticalCenter: parent.verticalCenter; width: Style.space(300); textFormat: Text.PlainText; text: tr.label; font.family: ob.mono; font.pixelSize: Style.font.body * 1.1; color: ob.muted }
-    Choice { label: "−15"; onPick: { tr.minus(); ob.vo("hmm") } }
-    Text { anchors.verticalCenter: parent.verticalCenter; textFormat: Text.PlainText; text: tr.value; font.family: ob.mono; font.pixelSize: Style.font.body * 2.2; color: ob.fg }
-    Choice { label: "+15"; onPick: { tr.plus(); ob.vo("hmm") } }
+    activeFocusOnTab: true
+    Keys.onPressed: function(ev) {
+      var k = ev.key
+      if (k === Qt.Key_Left || k === Qt.Key_Minus || k === Qt.Key_Underscore) { ev.accepted = true; tr.minus(); ob.vo("hmm") }
+      else if (k === Qt.Key_Right || k === Qt.Key_Plus || k === Qt.Key_Equal) { ev.accepted = true; tr.plus(); ob.vo("hmm") }
+      else if (k === Qt.Key_Down) { ev.accepted = true; tr.nextItemInFocusChain(true).forceActiveFocus() }
+      else if (k === Qt.Key_Up) { ev.accepted = true; tr.nextItemInFocusChain(false).forceActiveFocus() }
+    }
+    Text { anchors.verticalCenter: parent.verticalCenter; width: Style.space(300); textFormat: Text.PlainText; text: (tr.activeFocus ? "›  " : "") + tr.label; font.family: ob.mono; font.pixelSize: Style.font.body * 1.1; color: tr.activeFocus ? ob.fg : ob.muted }
+    Choice { label: "−15"; focusable: false; onPick: { tr.minus(); ob.vo("hmm") } }
+    Text { anchors.verticalCenter: parent.verticalCenter; textFormat: Text.PlainText; text: tr.value; font.family: ob.mono; font.pixelSize: Style.font.body * 2.2; color: tr.activeFocus ? ob.vermilion : ob.fg }
+    Choice { label: "+15"; focusable: false; onPick: { tr.plus(); ob.vo("hmm") } }
   }
 }

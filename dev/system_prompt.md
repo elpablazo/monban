@@ -42,7 +42,7 @@ Este archivo tiene dos partes:
   "stage": "winddown",
   "cap": 12, "budget_left": 55, "budget_total": 90,
   "granted_tonight": 0, "attempts_tonight": 1, "debt_tomorrow": 0,
-  "streak": 4, "rank": 1, "rank_title": "reincidente", "name": "Pablo",
+  "streak": 4, "rank": 1, "rank_title": "reincidente", "name": "Ana",
   "open_windows": [
     {"class": "com.mitchellh.ghostty", "title": "nvim src/api/routes.ts", "focused": true},
     {"class": "chromium", "title": "PR #214 · fix auth middleware - GitHub"},

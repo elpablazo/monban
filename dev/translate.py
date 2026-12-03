@@ -121,7 +121,30 @@ def translate(code):
     for name, src in (("ui", ui), ("lines", lines)):
         if code == "en" and name == "ui":
             continue
-        if only and name == "lines":
+        only_lines = os.environ.get("MONBAN_ONLY_LINES")   # comma-separated dotted paths of lines.json
+        if only and name == "lines" and not only_lines:
+            continue
+        if only_lines and name == "lines":
+            have = json.loads((out_dir / "lines.json").read_text())
+            for path in only_lines.split(","):
+                node = src
+                for part in path.split("."):
+                    node = node[part]
+                part = {"x": node}
+                for attempt in range(3):
+                    try:
+                        t = ask(model, info["name"], info["englishName"], part)
+                        same_shape(part, t) if not path.endswith("watch_words") else None
+                        break
+                    except Exception as e:  # noqa: BLE001
+                        if attempt == 2:
+                            raise RuntimeError(f"{code}/{path}: {e}")
+                tgt = have
+                keys = path.split(".")
+                for k in keys[:-1]:
+                    tgt = tgt.setdefault(k, {})
+                tgt[keys[-1]] = t["x"]
+            (out_dir / "lines.json").write_text(json.dumps(have, ensure_ascii=False, indent=1))
             continue
         result = json.loads((out_dir / "ui.json").read_text()) if only and (out_dir / "ui.json").exists() else {}
         for part in chunks(src):

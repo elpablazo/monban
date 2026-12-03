@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Save an OpenRouter key for Monban's judge. The key comes in the environment
+# (MONBAN_OPENROUTER_KEY), never on the command line, and is written 0600.
+set -euo pipefail
+key="${MONBAN_OPENROUTER_KEY:-}"
+[[ $key =~ ^[A-Za-z0-9_.-]{20,200}$ ]] || { echo "monban-setkey: that doesn't look like a key" >&2; exit 2; }
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/monban"
+umask 077
+mkdir -p "$CONF"; chmod 700 "$CONF"
+printf '%s\n' "$key" > "$CONF/openrouter.key.tmp"
+mv "$CONF/openrouter.key.tmp" "$CONF/openrouter.key"
+echo ok
