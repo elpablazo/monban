@@ -189,6 +189,8 @@ Panel {
     id: pb
     foreground: root.pfg; bordered: true
     hasCursor: root.cursor === pb
+    // the kit has no disabled look: a button that can't be pressed must not look pressable
+    opacity: enabled ? 1 : 0.38
     Accessible.role: Accessible.Button
     Accessible.name: pb.text
     Accessible.onPressAction: if (pb.enabled) pb.clicked()
@@ -202,7 +204,7 @@ Panel {
     property string shown: ""
     property var minusFn: null
     property var plusFn: null
-    property string slowSide: ""   // "minus" | "plus": the looser direction
+    property string slowSide: ""   // "minus" | "plus" | "both": the side(s) that wait a day
     property alias minusButton: minusB
     property alias plusButton: plusB
     // label on its own line, controls under it: no language can make them overlap
@@ -217,8 +219,9 @@ Panel {
       spacing: Style.space(8)
       PButton {
         id: minusB
-        text: stp.slowSide === "minus" ? "−  " + lines.t("bar.tomorrow") : "−"
-        Accessible.name: stp.label + ": −" + (stp.slowSide === "minus" ? "  " + lines.t("bar.tomorrow") : "")
+        readonly property bool slow: stp.slowSide === "minus" || stp.slowSide === "both"
+        text: slow ? "−  " + lines.t("bar.tomorrow") : "−"
+        Accessible.name: stp.label + ": −" + (slow ? "  " + lines.t("bar.tomorrow") : "")
         enabled: root.editable && stp.minusFn !== null; onClicked: stp.minusFn()
       }
       PlainText {
@@ -228,8 +231,9 @@ Panel {
       }
       PButton {
         id: plusB
-        text: stp.slowSide === "plus" ? "+  " + lines.t("bar.tomorrow") : "+"
-        Accessible.name: stp.label + ": +" + (stp.slowSide === "plus" ? "  " + lines.t("bar.tomorrow") : "")
+        readonly property bool slow: stp.slowSide === "plus" || stp.slowSide === "both"
+        text: slow ? "+  " + lines.t("bar.tomorrow") : "+"
+        Accessible.name: stp.label + ": +" + (slow ? "  " + lines.t("bar.tomorrow") : "")
         enabled: root.editable && stp.plusFn !== null; onClicked: stp.plusFn()
       }
     }
@@ -389,10 +393,20 @@ Panel {
         anchors.fill: parent
         clip: true
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+        // more below must be visible without scrolling first: a thin themed bar, always shown when it overflows
+        readonly property bool overflows: col.height > scroll.availableHeight + 1
+        ScrollBar.vertical: ScrollBar {
+          parent: scroll
+          x: scroll.width - width; y: scroll.topPadding
+          height: scroll.availableHeight
+          policy: scroll.overflows ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+          contentItem: Rectangle { implicitWidth: Style.space(4); radius: width / 2; color: root.pmuted }
+          background: Rectangle { implicitWidth: Style.space(4); radius: width / 2; color: Qt.rgba(root.pfg.r, root.pfg.g, root.pfg.b, 0.12) }
+        }
 
         Column {
           id: col
-          width: scroll.availableWidth
+          width: scroll.availableWidth - (scroll.overflows ? Style.space(16) : 0)
           spacing: Style.space(14)
 
           // ---- tonight, big
@@ -470,7 +484,8 @@ Panel {
           }
           Stepper {
             id: stDespertar
-            label: root.labels.despertar; shown: root.cfg.despertar || "—"; slowSide: "plus"
+            // any wake change waits a day: earlier opens the gate sooner, later drifts
+            label: root.labels.despertar; shown: root.cfg.despertar || "—"; slowSide: "both"
             minusFn: function() { root.set("despertar", root.addMin(root.cfg.despertar, -15)) }
             plusFn: function() { root.set("despertar", root.addMin(root.cfg.despertar, 15)) }
           }
