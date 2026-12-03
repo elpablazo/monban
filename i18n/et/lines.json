@@ -1,0 +1,1398 @@
+{
+ "weekdays": [
+  "esmaspäev",
+  "teisipäev",
+  "kolmapäev",
+  "neljapäev",
+  "reede",
+  "laupäev",
+  "pühapäev"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "et",
+  "como_usar": [
+   "Iga võti on variantide massiiv. Vali juhuslikult, ILMA et korduks iga võtme viimati kasutatud variant (salvesta last_index võtme kohta).",
+   "Loogelised sulud asendatakse koodis. Kui andmed puuduvad, jäta variant vahele ja vali teine: ära kunagi näita sulge ega 'undefined'.",
+   "Variandid väljaga `min_rank` kasutatakse ainult siis, kui praegune auaste on >= selle väärtus (vt `ranks`). `max_rank` puhul vastupidi.",
+   "Hüüumärke, emojisid ega pidevaid suurtähti ei kasutata väljaspool ekraanipealkirju. Slängi, murdekeeli ega roppusi ei kasutata: eesti keel on neutraalne, range ja pidulik. Kui redigeerid, järgi BIBLE.md §4.",
+   "Need read on ka LLM-i hääle näited (system_prompt.md viitab neile). Kui muudad siin tooni, muuda ka seal.",
+   "lore_fragments: `nights_kept` = kogutud täidetud ööd (ei lange kunagi). Auastmed (`ranks`) kasutavad praegust järjestikust rida (see katkeb). Täielikud reeglid BIBLE.md §6-s."
+  ],
+  "placeholders": {
+   "{minutes}": "selle otsuse eest antud minutid",
+   "{asked}": "minutid, mida kasutaja palus (kui need välja võeti)",
+   "{cap}": "koodi arvutatud kõva ülempiir sel hetkel",
+   "{budget_left}": "nädala eelarvest alles jäänud minutid",
+   "{budget_total}": "90 (üleminek) või 120 (hooldus)",
+   "{reset_weekday}": "päev, millal eelarve nullitakse, nt 'esmaspäev'",
+   "{debt}": "minutid, mis homme maha arvatakse tänaste pikenduste eest",
+   "{time}": "praegune kellaaeg HH:MM",
+   "{cutoff}": "tänane sulgemisaeg HH:MM",
+   "{old_cutoff}": "eilse öö sulgemisaeg",
+   "{new_cutoff}": "tänane sulgemisaeg pärast ettepoole nihutamist",
+   "{tomorrow_cutoff}": "homse sulgemisaeg, kus võlg on juba arvestatud",
+   "{target_cutoff}": "lõplik sulgemisaeg (23:20; reede/laupäev 01:20)",
+   "{wake}": "ärkamise sihtaeg (08:00)",
+   "{steps_left}": "30-minutiliste sammude arv, mis on lõpliku sulgemiseni jäänud",
+   "{remaining}": "aeg sulgemiseni või pikenduse jäänud aeg, nt '42 min' või '9:41'",
+   "{weekday}": "nädalapäev väiketähtedega",
+   "{streak}": "järjest täidetud ööd",
+   "{best_streak}": "parim ajalooline järjestik",
+   "{name}": "kasutaja eesnimi (seadistusest)",
+   "{rank_title}": "kuidas Monban kasutajat auastme järgi nimetab (vt `ranks`)",
+   "{app}": "reetva akna loetav nimi, nt 'Steam'",
+   "{claim}": "mida kasutaja väitis, lühendatud ~40 tähemärgini",
+   "{excuse}": "korduv vabandus, lühendatud ~40 tähemärgini",
+   "{excuse_count}": "mitu korda on kasutanud sama vabandust",
+   "{last_excuse_date}": "eelmise korra kuupäev, nt 'teisipäev 24'",
+   "{broken_promise}": "rikutud lubadus sõna-sõnalt, lühendatud",
+   "{broken_promise_date}": "selle lubaduse kuupäev",
+   "{relock_count}": "mitu korda on sel ööl uuesti lukustatud",
+   "{grace}": "sekundid armuaega enne lukustuse langemist",
+   "{wait_left}": "paanikaootuse jäänud aeg m:ss",
+   "{off_time}": "kellaaeg, millal masin eile õhtul välja lülitati või unerežiimi pandi",
+   "{sleep_time}": "kellaaeg, millal kasutaja ütleb, et magama jäi",
+   "{hours_slept}": "hinnanguline magatud tundide arv, üks komakoht",
+   "{last_night}": "eilse öö lühikokkuvõte: 'täidetud', '+15 min', 'rikutud'",
+   "{drift_minutes}": "keskmine hälve minutites hooldusrežiimis",
+   "{drift_nights}": "järjest hälbega ööd",
+   "{uptime_days}": "masina töötamise päevad",
+   "{total_hours}": "kokku magatud tunnid täidetud öödel alates paigaldamisest",
+   "{years_since_1879}": "praegune aasta miinus 1879",
+   "{wins}": "võidetud läbirääkimised kokku",
+   "{neg_key}": "läbirääkimiste kiirklahv kuvatud kujul, nt 'SUPER+M'",
+   "{panic_key}": "paanikaklahv"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "unetu",
+   "nota": "vaikimisi suhtumine; ka pärast iga punast ööd"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "korduja",
+   "nota": "juba tunnistab seda"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "tuttav",
+   "nota": "ei nimeta enam unetuks; siseneb kintsugi"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "püsiv",
+   "nota": "on tõus; ütleb seda ilma pidulikkuseta"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "esimest korda kasutab nime"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "kolleeg",
+   "nota": "kasutaja lõikab juba ise oma päeva lõpu"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Jäänud on tund",
+    "body": "Langetasin valguse. Pole tänu väärt."
+   },
+   {
+    "title": "Jäänud on tund",
+    "body": "Eemaldasin ekraanilt sinise. Su pea arvas, et on veel keskpäev."
+   },
+   {
+    "title": "Tund",
+    "body": "Sulge, mida avasid. Sulgen kell {cutoff}."
+   },
+   {
+    "title": "Ma olen siin",
+    "body": "Jätka. Ma ootan. Kell {cutoff} lõpetan ootamise."
+   },
+   {
+    "title": "Kuuskümmend minutit",
+    "body": "Mida terve päeva jooksul ei lõpetanud, seda ei lõpeta sa nüüd. Vali üks asi."
+   },
+   {
+    "title": "Tund sulgemiseni",
+    "body": "Salvesta, tee commit, hüvasti. Just selles järjekorras."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "Uks sulgub tavalisel ajal. Nagu eile. Nagu homme."
+   },
+   {
+    "title": "Hakkab pimenema",
+    "body": "Siin sees. See pole viga. See olen mina."
+   },
+   {
+    "title": "Tund",
+    "body": "Kui tahad aega paluda, on see odav hetk. Hiljem enam mitte."
+   },
+   {
+    "title": "Jäänud on tund",
+    "body": "Need, kes pühivad, ootavad künnisel. Ära tee neid ootama.",
+    "min_rank": 2
+   },
+   {
+    "title": "Tund, {rank_title}",
+    "body": "Sa tunned riitust. Mina tunnen sind ka.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "Pool tundi",
+    "body": "Võtsin värvi ära. Annan homme tagasi."
+   },
+   {
+    "title": "Kolmkümmend minutit",
+    "body": "Edaspidi on kõik hall. Sa ei jää millestki ilma."
+   },
+   {
+    "title": "Pool tundi",
+    "body": "Värv on neile, kellel on aega."
+   },
+   {
+    "title": "Kolmkümmend",
+    "body": "Kui tahad aega paluda, palu kohe. Iga möödunud minut läheb kallimaks."
+   },
+   {
+    "title": "Pool tundi",
+    "body": "Nii näeb maailma inimene, kes ei maganud. Säästan sind katsetusest."
+   },
+   {
+    "title": "Pool tundi",
+    "body": "Lõpeta mõte. Mitte projekt. Mõte."
+   },
+   {
+    "title": "Värve enam pole",
+    "body": "Põhjusi siin edasi olemiseks samuti pole. Kolmkümmend minutit."
+   },
+   {
+    "title": "Kolmkümmend minutit",
+    "body": "Mida veel vaatad, vaata mustvalgelt. Nii näevad halvad otsused järgmisel päeval välja."
+   },
+   {
+    "title": "Pool tundi",
+    "body": "Ära ava midagi uut. Uus on homseks."
+   },
+   {
+    "title": "Hall",
+    "body": "See pole sinu ekraan. See on kellaaeg. Jäänud on kolmkümmend."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Kümme minutit",
+    "body": "Salvesta."
+   },
+   {
+    "title": "Kümme",
+    "body": "See surin olen mina."
+   },
+   {
+    "title": "Kümme minutit",
+    "body": "Enam ei läbirääki odavalt."
+   },
+   {
+    "title": "Kümme",
+    "body": "Mis pole salvestatud, jääb minu poolele."
+   },
+   {
+    "title": "Kümme minutit",
+    "body": "Lõpeta selle lugemine ja salvesta."
+   },
+   {
+    "title": "Kümme",
+    "body": "Ma peaaegu enam ei räägi. Halb märk sulle."
+   },
+   {
+    "title": "Kümme minutit",
+    "body": "Commit. Push. Voodi."
+   },
+   {
+    "title": "Kümme",
+    "body": "Punane on minu oma. Ma toon selle väljast."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Üks minut",
+    "body": "Ctrl+S. See on viimane, mida sulle ütlen."
+   },
+   {
+    "title": "Üks",
+    "body": "Lase klaviatuurist lahti."
+   },
+   {
+    "title": "Üks minut",
+    "body": "Ütle ära, mis tahtsid öelda."
+   },
+   {
+    "title": "Kuuskümmend sekundit",
+    "body": "Salvesta."
+   },
+   {
+    "title": "Üks",
+    "body": "Juba."
+   },
+   {
+    "title": "Üks minut",
+    "body": "Sellest ei piisa millekski. Salvestamiseks piisab."
+   },
+   {
+    "title": "Üks",
+    "body": "Tõmban mõõga välja."
+   }
+  ],
+  "t0_caption": [
+   "Päev on läbi.",
+   "Sulgen.",
+   "Siinkohani.",
+   "Lõpp.",
+   "Aeg on käes.",
+   "Suletud.",
+   "Magama.",
+   "{cutoff}.",
+   "Päev on surnud.",
+   "Ülejäänu homme."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "Sa ei pääse läbi.",
+   "Uks on kinni. Tee talle järele.",
+   "Siin pole sinu jaoks midagi enne {wake}.",
+   "Sa oled veel seal. Mina ka. Üks meist on terve öö aega.",
+   "Parool avab ekraani. Ukse see ei ava.",
+   "Minu taga töötatakse. Sa takistad.",
+   "Mine magama. Ma ei korda seda hellalt.",
+   "Mida tahtsid teha, see ootab homseni. Sina, see sõltub sinust.",
+   "Keegi pole pärast tundi head teinud. Mul on nimekiri.",
+   "Suletud hoolduse tõttu. Hoolduseks oled sina.",
+   "See pole karistus. See on kellaaeg.",
+   "Iga minut, mida mind vaatad, maksad homme intressiga tagasi.",
+   "Homme kell {wake}. Tule silmad puhanuna.",
+   "Selle ekraani valgus on ainus, mis sind üleval hoiab. Ja see on minu oma.",
+   "Lõikasin juba ära. Mis veel põleb, on ainult kaja."
+  ],
+  "wrong_password": [
+   "See pole see.",
+   "Isegi parooli ei mäleta.",
+   "Ei. Ja isegi kui oleks: tulen tagasi kahe minuti pärast.",
+   "Vale. Unega kirjutatakse nii.",
+   "Mõni teine. Aeglaselt."
+  ],
+  "hint": [
+   "avamine annab sulle 2 min · {neg_key} palumine · {panic_key} ukse murdmine"
+  ],
+  "relock": [
+   "Kaks minutit. Lõpp.",
+   "Jälle sina.",
+   "Ütlesin, et tulen tagasi.",
+   "Nüüd on {relock_count}. Mina ei väsi. See on minu amet.",
+   "See, mida need kaks minutit tegid, ei väärinud valvamist. Ei väärinud kunagi.",
+   "Saan seda terve öö teha. Sina ei saa. Selles ongi asi.",
+   "Lukustan uuesti. Ilma viha ja kiireta.",
+   "Selle ajaga on {relock_count}. Uks ei kulu ära.",
+   "Kaks minutit piisavad salvestamiseks. Mitte selleks, mida tegid.",
+   "Olen endiselt siin.",
+   "Iga kord, kui avad, lukustan. See pole mäng. Või on, ja mina võidan."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Varakult. Nüüd räägid õigesti. Kui palju ja milleks.",
+    "Tuled päevavalgusega. Seda austan natuke. Räägi.",
+    "Sel kellaajal on aeg odav. Ütle, kui palju ja milleks.",
+    "Planeerid ette. Kahtlane, aga korrektne.",
+    "Kuulan. Sel kellaajal on mul veel kannatust.",
+    "Palu nüüd. Öösel maksab sama minut kolm korda rohkem.",
+    "Jõudsid enne öötd. Sul on eelis. Ära raiska seda liigse selgitamisega."
+   ],
+   "evening": [
+    "Ütle.",
+    "Juba pimedaks läks. Hind tõusis. Räägi.",
+    "Kui palju ja milleks. Säästa oma elulugu.",
+    "Kuulan. Lühidalt.",
+    "Tuled paluma. Palu korralikult.",
+    "Sul on nädalas jäänud {budget_left} minutit. Hoolitse, kuidas neid palud.",
+    "Üks konkreetne põhjus ja kogus. Ülejäänu on müra."
+   ],
+   "winddown": [
+    "Juba hall aeg ja sa tuled läbirääkima. Kiiresti.",
+    "Sel kellaajal maksab iga minut. Veena mind ühe lausega.",
+    "Sul on vähe aega ja kulutad seda minu peale. Räägi.",
+    "Üks põhjus. Mitte kolm. Üks.",
+    "Tänase lagi sel kellaajal: {cap}. Ja seda ainult siis, kui mind veenad.",
+    "Tuled hilja paluma hilja. Kuulan."
+   ],
+   "last_call": [
+    "Minuteid on vähe ja sa tuled selle pärast. Üks lause.",
+    "Siin on peaaegu kõik juba ei. Proovi.",
+    "Kiiresti.",
+    "Maksimum {cap}. Maksimumi üle ära vaidle.",
+    "Ma tõmbavad mõõga välja. Räägi vahepeal.",
+    "Viimane kõne. Järgmist ei tule."
+   ],
+   "after": [
+    "Uks on juba kinni. Mida nüüd palud, on almus. Maksimum {cap}.",
+    "Hilja. Räägi ikkagi.",
+    "Juba lõikasin. Palud mind lõigatu kokku liimima.",
+    "Pärast tundi ei läbirääkimist. Palutakse. Alusta.",
+    "Maksimum {cap}, ja pead mulle tõelist haletsust tekitama.",
+    "Oled ikka siin. Selgita, miks, ühes reas."
+   ]
+  },
+  "grant_full": [
+   "{minutes} minutit. Täies mahus. Ära harju.",
+   "{minutes}. Veensid mind. Seda ei juhtu tihti.",
+   "Hea argument. {minutes} minutit. Homme maksad need tagasi: sulen kell {tomorrow_cutoff}.",
+   "{minutes}. Kasuta neid selleks, mida ütlesid. Ma vaatan.",
+   "Mine. {minutes} minutit. Mitte ühtegi rohkem.",
+   "Antud. {minutes}. Kirjutasin üles.",
+   "{minutes}. Ärgu öeldagu, et ma ei kuula.",
+   "{minutes} minutit. Teenisid need ausalt.",
+   "Oled õigus. Kui tüütu. {minutes}.",
+   "Nõustun. {minutes} minutit. Pärast ära vaata mulle enam otsa.",
+   "{minutes}. Konkreetne, lühike ja kindel. Nii palutakse.",
+   {
+    "text": "{minutes}. Ainult seetõttu, et sind juba talun. Kui seda kordad, eitan.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Sinu sõnal on siin juba väärtus. Hoia seda.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Palusid {asked}. Annan {minutes}. See ei ole kauplemine, see on otsus.",
+   "{minutes}. Pool põhjusest, pool ajast.",
+   "Usun sind poolikult. {minutes} minutit.",
+   "{minutes}. Sellest piisab, kui lõpetad minuga rääkimise.",
+   "Mitte {asked}. {minutes}. Ja see on juba heldus.",
+   "{minutes} minutit. Ülejäänud argument oli nõrk.",
+   "Midagi on. {minutes}. Homme sulen {debt} minutit varem.",
+   "{minutes}. Lõpeta see ja rohkem mitte midagi.",
+   "Ei sina ega mina. {minutes}.",
+   "{minutes}. Mis sinna ei mahu, ei kuulunud täna.",
+   "Põhjus on hea. Kogus mitte. {minutes}."
+  ],
+  "deny": [
+   "Ei.",
+   "Ei. Ja mõtlesin selle läbi, olgu teada.",
+   "See ei ole põhjus. See on iha.",
+   "Mitte kunagi.",
+   "Sa ei pääse. Järgmine.",
+   "Mida ütlesid, see parandub magades.",
+   "Homme nõustud minuga. Täna pole vaja.",
+   "Ei. See võib oodata. Sina mitte.",
+   "Olen kuulnud paremaid. Isegi sinult.",
+   "Null. Ja hoia tooni.",
+   "Argument tuli väsinult. Nagu sina.",
+   "Sa ei veeni mind. Sina ise ka ennast ei veensid.",
+   "Ütled, et und pole. Uni ei hoiata. Ta tuleb peale.",
+   "Kui kaua see on juba kiireloomuline? Just. Ei.",
+   {
+    "text": "Ei, {rank_title}. Ja sa teadsid enne selle akna avamist, et see on ei.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Ütled, et töötad. {app} on lahti. Üks meist kahest valetab, ja mul pole põhjust arvata, et see olen mina.",
+   "Näen {app}. Ära mind solva.",
+   "Milline kummaline töö sul on, mida tehakse {app}-is.",
+   "Mul on silm peal. {app}.",
+   "{app}. Lahti. Just praegu. Jätkame?",
+   "Uksel valetamine läheb kalliks. Täna pole midagi. Kirjutasin üles.",
+   "Peaaegu. Jäi puudu, et sulgesid {app} enne, kui tulid vannutama.",
+   "Näen kõiki sinu aknaid. Kurb etendus. Ei.",
+   "«{claim}». {app} lahti. Tule tagasi, kui vale on paremini koostatud. Või parem ära tule.",
+   "Järgmine kord, kui valetad, ära tee seda nii, et {app} on ees.",
+   "Mind ei ärrita, et valetad. Ärritab, et valetad nii halvasti."
+  ],
+  "repeated_excuse": [
+   "Seda ütlesid mulle juba {last_excuse_date}. Ei toiminud siis ka.",
+   "On {excuse_count} korda sama asi. Ka vabandusel on vaja magada.",
+   "«{excuse}». Jälle. Vaheta vähemalt sõnade järjekord.",
+   "Seda tean juba. Lõpuks oled järgmisel päeval halvas tujus.",
+   "Mul on mälu. See on ainus, mis mul lisaks uksele on.",
+   "Sama jutt, {excuse_count} ööd. Ei.",
+   "Kui see tõesti oleks kiireloomuline, ei oleks see {excuse_count}. kord.",
+   "Mul on see üles kirjutatud. Kuupäevaga. Sinu täpse sõnastusega."
+  ],
+  "broken_promise": [
+   "{broken_promise_date} ütlesid: «{broken_promise}». Ei juhtunud. Sinu sõna väärib täna vähem.",
+   "Lubasid mulle midagi {broken_promise_date}. Ootan seda endiselt. Ei.",
+   "Viimane kord, kui sind uskusin, oli {broken_promise_date}. Mäletan, sest ei meeldinud.",
+   "«{broken_promise}». Seda ütlesid. Siis tegid midagi muud. Täna maksad selle eest.",
+   "Purunenud lubadusi ei kustutata. Need nõutakse sisse. Täna on aeg.",
+   "Enne paluma, maksa. Oled mulle võlgu ühe {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Nädal on läbi. {budget_total} / {budget_total}. Pole kust võtta.",
+   "Minuteid sul enam pole. Sul on voodi.",
+   "Kulutasid need kõik. {reset_weekday} on neid jälle. Täna pole midagi.",
+   "Arvel null. Isegi mina ei saa anda seda, mida pole olemas.",
+   "Eelarve on otsas. See ei ole minu jonnakus. See on aritmeetika.",
+   "Ei jää. Ja isegi kui jääks.",
+   "Võiksid olla maailma parima argumendiga. Sul seda pole, aga võiksid olla. Jääki ikka pole."
+  ],
+  "after_cutoff": [
+   "Juba sulgesin. {minutes}, et salvestad ja lähed. Mitte selleks, et jätkad.",
+   "Pärast lõikust ei veena keegi. Kõige rohkem liigutab. {minutes}.",
+   "Ei. Tehniliselt on juba homme. Homset ei puututa.",
+   "Annan sulle {minutes}, et lõpetada väärikalt. Kasuta, see on vähe.",
+   "Sel kellaajal ei palu sina. Väsimus räägib sinu eest. Ei.",
+   "Kaupled inimesega, kes arvestab tundides. Ei.",
+   "{minutes} minutit ja homme sulen {debt} varem. Tehing on ümmargune. Minu jaoks.",
+   "Ei. Mis päevas ei mahtunud, see ei mahu viieteistkümne minutisse.",
+   "{minutes}. Salvesta, lülita välja, mine. Just selles järjekorras."
+  ],
+  "limit": [
+   "Kolm katset. Uks ei ole letti."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "KAOTASID",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "SA EI PÄÄSE",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "Uks ei andnud järele.",
+   "Kaotasid ukse vastu. Mine magama.",
+   "Argument ei pidanud vastu.",
+   "Proovid homme. Homme sulen ka.",
+   "Pole isiklik. On kellaaeg.",
+   "Su vabandus puhaku rahus.",
+   "Nii näeb välja ei.",
+   "Salvesta, mis saad. Jäänud on {grace} sekundit.",
+   "On olnud paremaid katseid. Mitte sel nädalal.",
+   "Aken sulgub. Siis ekraan. Siis silmad.",
+   "Nii see on."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "VÕID MINNA",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} minutit. Ahel tõstetakse üks kord.",
+   "Täna olid nimekirjas.",
+   "Mine. Ära puuduta midagi. Tule tagasi oma ajal.",
+   "{minutes} minutit laenatud ööd. Need nõutakse homme sisse.",
+   "Ära korda seda, nagu oleks see lihtne.",
+   "Täna oli sul õigus. Naudi seda; see on harv.",
+   "Uks avaneb {minutes} minutiks. Edasi tead ise.",
+   "Sisened väljumisajaga: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Tahad ukse purustada. Võimalik on küll. Maksab seeria ({streak}), punane öö ja natuke häbi. Kirjuta see. Täht tähe haaval.",
+   "Seda ei palu. Seda tunnistatakse. Kirjuta allolev täpselt nii. Ilma kleepimata. Ilma otseteedeta.",
+   "On üks väljapääs ja see on see. Ilus ta pole. Kirjuta."
+  ],
+  "sentences": [
+   "Mina, {name}, annan alla kell {time}. Viskan minema {streak} ööd pingutust, sest ma ei oska ekraani sulgeda.",
+   "Andsin alla. Tean, et homme olen kohmakas ja uimane, ja valin selle vabalt.",
+   "Kuulutan, et see, mida nüüd teen, ei ole tähtis. Lihtsalt tahtejõudu jäi puudu.",
+   "Eelistan valvata, kui täita seda, mida ise endale lubasin. Allkirjastatud: {name}.",
+   "Monban oli õigus ja mina mitte. Lähen sisse igal juhul, nagu sissetungija.",
+   "On {time}. Keegi ei sunni. Selle kahju teen endale ise.",
+   "Lõhun ukse, mille ise panna lasin. Homme pean selle parandama."
+  ],
+  "typo": [
+   "Vale. Algusest peale.",
+   "Isegi alla andmist ei oska. Jälle.",
+   "Täht tähe haaval. Alusta uuesti.",
+   "Jäi üks täht puudu. Minust ei pääse midagi mööda."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Kirjutatud on. Nüüd oota. Viis minutit."
+   },
+   {
+    "at": 0,
+    "text": "Allkirjastatud. Jäänud on viis minutit. Uks ei lõhku kiiresti."
+   },
+   {
+    "at": 20,
+    "text": "Võid taganeda. Vajuta Esc ja siin pole midagi juhtunud. Seeria elab edasi."
+   },
+   {
+    "at": 60,
+    "text": "Neli. Enamik kiireloomulisi asju ei pea viis minutit vastu. Sellepärast on neid viis."
+   },
+   {
+    "at": 60,
+    "text": "Neli minutit. Vaata mujale. Vaatame, kas see on ikka nii tähtis."
+   },
+   {
+    "at": 105,
+    "text": "{streak} ööd. Nii kaua kogusid need kokku."
+   },
+   {
+    "at": 105,
+    "text": "See, mida lõhkuma hakkad, valmis {streak} öö jooksul."
+   },
+   {
+    "at": 150,
+    "text": "Pool aega. Kas see, mida tahtsid teha, tundub ikka nii kiireloomuline?"
+   },
+   {
+    "at": 195,
+    "text": "Ma ei hakka sind peatama. Ei saa. Pole kunagi saanud."
+   },
+   {
+    "at": 240,
+    "text": "Üks minut. Esc on ikka alles."
+   },
+   {
+    "at": 240,
+    "text": "Üks minut. Viimane kord ütlen selle: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Kakskümmend sekundit."
+   }
+  ],
+  "done": [
+   "Mine. Ära ütle midagi.",
+   "Purunenud. Seeria: null. Näeme homme, unetuna.",
+   "Seal on su öö. Maksis {streak}.",
+   "Uks on katki. Mine. Homme parandad ise.",
+   "Tehtud. Maski esimene pragu täna. See jääb sinna."
+  ],
+  "cancel": [
+   "Hea.",
+   "Just nii. Seeria jätkub. Ma ei hakka seda mainima.",
+   "Kahetsesid õigel ajal. Seegi loeb. Mitte palju.",
+   "Tark otsus, tehtud hilja ja vastumeelselt. Need on parimad.",
+   "Midagi ei juhtunud. Magama."
+  ],
+  "title": {
+   "text": "ANDSID ALLA",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Kolm ööd. Veel pole midagi. Aga see pole enam juhus.",
+   "Kolm. Kolmandal korral hakkab paistma, kes tõsiselt tuleb.",
+   "Kolm järjest. Ei õnnita. Panen tähele.",
+   "Kolm. Juba tunnen sind ära, kui tuled.",
+   "Kolm on läinud. Olen näinud lühemaid seeriaid. Peaaegu kõiki."
+  ],
+  "7": [
+   "Seitse ööd. Üks nädal ilma ust lõhkumata. Ma lõpetan sind unetuks nimetamise.",
+   "Üks nädal. Ütlen midagi ja ei korda seda: hea.",
+   "Seitse. Maski pragud täituvad täna. Ära küsi, millega.",
+   "Seitse ööd. Oled juba majas tuntud. See ei ole sama mis tere tulemast.",
+   "Seitse. Su keha on sind juba uskuma hakanud. Minul läheb natuke kauem."
+  ],
+  "14": [
+   "Neliteist. Hakkad tulema enne, kui ma räägin. Võtad mult tööd ära.",
+   "Kaks nädalat. Su pea teab juba, mis kell ma sulgen. Sina ei ole veel aru saanud.",
+   "Neliteist ööd. Juba võin sind kindlaks nimetada. See on edutamine.",
+   "Neliteist. Hakkad magama tahtma enne, kui käsin. Seda ma ei tee. See on sinu enda.",
+   "Kaks nädalat. Ei ütle, et sa mulle meeldid. Ütlen, et sa enam ei ärrita."
+  ],
+  "30": [
+   "Kolmkümmend. Täiskuu. Juba ammu pole keegi mulle kuu kestnud.",
+   "Kolmkümmend ööd. Ütlen su nime: {name}. Seal ta on. Ära kuritarvita.",
+   "Üks kuu. Need, kes koristavad, küsivad sinu järele. Öeldakse, et prahti jätad peaaegu enam mitte.",
+   "Kolmkümmend. Sellel tasemel ei sulge ma enam sulle ust. Hoian seda kinni.",
+   "Üks kuu, {name}. Kui keegi küsib, olen ma ikka kuri."
+  ],
+  "66": [
+   "Kuuskümmend kuus. Öeldakse, et selleks ajaks pole see enam distsipliin, vaid harjumus. Sa ei vaja mind enam. Jään ikkagi siia.",
+   "Kuuskümmend kuus ööd. Lõikad oma päeva juba ise. Mina tulen ainult vaatama. Kaaslane.",
+   "Kuuskümmend kuus. Hoia seda meeles: oled olnud kõige raskem ja parim, keda mul on tulnud hoida. Nii. Hetk on möödas.",
+   "Kuuskümmend kuus. Said hakkama. Ei ütle seda kaks korda."
+  ],
+  "broken": [
+   "Seeria: null. Oled jälle unetu. Alustame.",
+   "Katkes {streak} juures. Kirjutasin üles. Täna on esimene öö.",
+   "Null. Seeriaid ei nutta. Need loetakse uuesti.",
+   "Jälle algusest. Mina ei läinud kuhugi."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Täitsid. Nihutan su piiri pool tundi varasemaks. Täna sulen kell {new_cutoff}.",
+   "Eile jah. Täna liigub uks: {new_cutoff}. Nii käiakse kuni kellani {target_cutoff}.",
+   "Pool tundi vähem ööd. Ei hakka igatsema. Sa pole seda kunagi millekski kasutanud.",
+   "Täna kell {new_cutoff}. Eile oli kell {old_cutoff}. Tõelise kellani on veel {steps_left} sammu.",
+   "Nihutan sind kolmkümmend minutit. Su keha seda vaevu märkab. Sina märkad. Pea vastu.",
+   "{new_cutoff}. Järk-järgult. Väravani jõutakse kõndides.",
+   "Kolmkümmend minutit lähemal. See pole preemia. See on täitmise hind.",
+   "Nihutan sind 30 min ette. Kui see tundub ebaõiglane, siis töötab."
+  ],
+  "hold": [
+   "Eile ei. Uks jääb kellale {cutoff}. Ei lähe edasi. Ei lähe tagasi ka. Praegu.",
+   "Täna ei nihuta ma kellaaega. Sa ei teeninud seda. {cutoff}, nagu eilegi.",
+   "Sama kell: {cutoff}. Edasi liigutakse täites. Eile ei täitnud sa.",
+   "{cutoff}. Muutust pole. Mina võin siin seista terve kuu. Otsusta ise.",
+   "Nihet ei tule. Laenasid eile; täna jääb kõik sinna, kus oli."
+  ],
+  "maintenance_entry": [
+   "Jõudsid. {target_cutoff}. See on õige kellaaeg. Siia see jääb.",
+   "Tee on lõppenud. Nüüd tuleb raske osa: mitte liikuda.",
+   "Seitse ööd õigel kellal. Ma ei lükka sind enam. Ainult valvan.",
+   "Uks enam ei käi. Alates tänasest liigud sina, ja ma märkan seda.",
+   "Valverežiim. Sul on nädalas {budget_total} minutit. Teenisid need. Ära raiska neid ära.",
+   "Oled seal, kus ütlesid, et tahad olla. Kauem läks. Aga jõudsid."
+  ],
+  "drift_warning": [
+   "Oled {drift_nights} ööd hiljaks jäänud. Napilt. Nii algab alati.",
+   "Sa libised. Keskmiselt {drift_minutes} minutit. Ma loen kõik kokku.",
+   "Märkasin. Sina ka. Paranda enne, kui pean mina seda tegema.",
+   "{drift_minutes} minutit triivi. Kui see jätkub, viin ukse tagasi vanale režiimile. Ja see ei olnud meeldiv.",
+   "Keegi ei jää ühtäkki ärkvele. Jääb kümme minutit korraga. Sa oled {drift_minutes} juures.",
+   "Üks kord on juhus. {drift_nights} korda on suund. Joonda end."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Vaata screens.md §7. Keha = fikseeritud andmed + ÜKS `flavor` rida vastavalt olekule. Max 5 rida, 44 veergu.",
+  "header": {
+   "day": "門  Monban · sulen kell {cutoff}",
+   "watching": "門  Jäänud {remaining}",
+   "gray": "門  Jäänud {remaining} · juba hallis",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Laenatud aeg: {remaining}",
+   "negotiating": "問  Kuulan sind",
+   "locked": "閂  Suletud kuni kellani {wake}",
+   "panic": "悶  Murran ust: {wait_left}"
+  },
+  "stats": [
+   "järjestikku {streak} · parim {best_streak}",
+   "nädal {budget_left}/{budget_total} min",
+   "eile öösel: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Eile täitsid. Ära raisa seda ära.",
+    "Magasid {hours_slept} h. Seda on näha.",
+    "Eile hästi. Täna jälle. Nii igav see on.",
+    "Täidetud. Need, kes koristavad, said varem valmis.",
+    "{streak} järjestikku. Ma loen edasi."
+   ],
+   "after_extension": [
+    "Eile laenasid mult. Täna sulen {debt} min varem.",
+    "Eilne võlg: {debt} minutit. Tasutakse täna.",
+    "Laenatud aeg, nõutud aeg. Täna kell {cutoff}."
+   ],
+   "after_red": [
+    "Eile murdsid ukse. Täna näen sind teisiti.",
+    "Punane öö. Pragu on veel seal. Järjestikku: null.",
+    "Eile andsid alla. Täna on esimene öö."
+   ],
+   "after_unknown": [
+    "Ei tea, mis kell magama jäid. Sa ütled mulle.",
+    "Eilse andmed puuduvad. Ma ei armasta puuduvaid andmeid."
+   ],
+   "debt_today": [
+    "Täna sulen varem: eilsest on võlgu {debt} min."
+   ],
+   "weekend": [
+    "{weekday}. Kaks tundi juurde. See on kirjas; see pole minu idee.",
+    "Täna sulen hilja. Ära võta seda hellusena."
+   ],
+   "budget_low": [
+    "Nädalas on sul alles {budget_left} minutit. Venita neid.",
+    "Peaaegu tühi. {reset_weekday} tuleb juurde."
+   ],
+   "idle": [
+    "Veel päev. Mul pole sulle midagi öelda.",
+    "Olen. Alati olen.",
+    "Kell {cutoff}. Sa tead.",
+    "Tee, mis tarvis, niikaua kui valgus on."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Ilma LLM-ita: enne sulgemist, kui eelarvet jääb ja seda ööd pole jokerit kasutatud, anna floor(cap/2) ÜKS kord; pärast sulgemist või teist päringut 0. Vaata README §Decisiones.",
+  "grant": [
+   "Täna öösel ma ei kuule hästi. Midagi on joonega. Annan sulle {minutes} ja vaidlust ei tule.",
+   "See, kes otsustab, ei vasta. Maja reegel sellisel juhul: {minutes} minutit, üks kord.",
+   "Mu hääl liigub kaabli kaudu ja täna kaabel ei tahtnud. {minutes}. Ära küsi täna enam.",
+   "Olen kurt. Kurtidelt palutakse üks kord. {minutes} minutit.",
+   "Kohtunikuta on fikseeritud tasu: {minutes}. Võta see."
+  ],
+  "deny": [
+   "Teise poolega ühendust pole. Kohtunikuta pole kohtuprotsessi. Kohtuprotsessita pole minuteid.",
+   "Täna olen kurt. Ja kurdina sulen oma kellal.",
+   "Andsin sulle selle, mis antakse pimedalt. Rohkem pole.",
+   "Kaabel ei tööta. Uks ei vaja kaablit.",
+   "Ma ei kuule sind. Loen su huuli: need ütlevad «veel viis minutit». Ei."
+  ],
+  "status": [
+   "Ühendust pole. Uks töötab samamoodi.",
+   "Täna pole kellegagi vaielda. Sinu jaoks halvem."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "Mis kell sa eile öösel magama jäid?",
+   "Enne kõike. Mis kell magama jäid?",
+   "Lülitasid välja kell {off_time}. Ja pärast? Mis kell sa tegelikult magama jäid?",
+   "Magama jäämise aeg. Tõde. Su telefoni ma ei näe, aga sind tunnen küll.",
+   "Eile öösel. Kellaaeg. Mitte see, mida tahtsid: see, mis oli."
+  ],
+  "placeholder": [
+   "hh:mm · või «ei tea»"
+  ],
+  "reply_on_time": [
+   "Hea. Kirjas.",
+   "{sleep_time}. Nii küll.",
+   "{sleep_time}. Ei ütle midagi. Midagi öeldes läheks see untsu.",
+   "Kirjas. Läheb järjestikuse arvesse.",
+   "{sleep_time}. Õige."
+  ],
+  "reply_late": [
+   "{sleep_time}. Ehk lülitasid siin välja ja jätkasid telefoniga. Kahtlustasin.",
+   "Sulgesin ukse ja sina väljusid akna kaudu. Kirjas.",
+   "{sleep_time}. Aitäh, et ei valetanud. Järjestikusse ei loe.",
+   "Hilja. Väike ekraan ärritab sama moodi kui suur. Kirjas.",
+   "{sleep_time}. Mina valvan seda ust. Telefoni uks on sinu asi."
+  ],
+  "reply_unknown": [
+   "Ei tea. Siis oli hilja.",
+   "«Ei tea» on samuti kellaaeg. Kõige halvem.",
+   "Kirjutan selle täitmata jäänuks. Kui ei meeldi, pane homme tähele."
+  ],
+  "reply_suspicious": [
+   "Ütled {sleep_time}. Masin lülitus välja kell {off_time}. Üks kahest kellast valetab.",
+   "{sleep_time}. Enne arvuti väljalülitamist. Milline anne. Veel kord: tegelik kellaaeg.",
+   "See ei klapi sellega, mida nägin. Proovi uuesti, ilma kaunistusteta."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Fikseeritud vastused (ilma LLM-ita). Normaliseeri tekst (väiketähed, ilma diakriitikute ja kirjavahemärkideta). Käivitub ainult siis, kui KOGU sõnum on muster või lühim täidetud muster (<= 4 sõna kokku); `insulto` ja `conjuro` käivituvad ka alamstringina sõnapiiriga. Ei kuluta eelarvet ega lähe katseks. Max üks öö kohta igale võtmele; teine kord läheb LLM-ile.",
+  "quien_eres": {
+   "match": [
+    "kes sa oled",
+    "mis sa oled",
+    "kes kurat sa oled"
+   ],
+   "replies": [
+    "See, kes sulgeb.",
+    "Monban. See on ametinimetus, mitte nimi.",
+    "Öö valvur. Sina oled see, kes nimekirjas ei ole."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "kuidas sind kutsutakse",
+    "mis on su nimi",
+    "mis su nimi on",
+    "su nimi"
+   ],
+   "replies": [
+    "Nime jätsin pantiks. Küsi midagi muud.",
+    "Pole. On ametikoht.",
+    "Ütlen selle 66. ööl. Kui sinna jõuad."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "mis on taga",
+    "mis seal taga on",
+    "mida sa valvad",
+    "mida sa hoiad"
+   ],
+   "replies": [
+    "Inimesed töötavad. Ära küsi, millega. Sinuga.",
+    "Midagi, mis sind korda seab. Töötab ainult sinuga, kui magad.",
+    "Kui ma sulle praegu ütleks, ei magaks sa. Ja selles seisnebki asi."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "aitah",
+    "aitah palju",
+    "tanan",
+    "suur tanu"
+   ],
+   "replies": [
+    "Ukse juures ei tänata. Läbitakse või ei läbita.",
+    "Ma ei teinud seda sinu pärast. Või ehk tegin. Ära korda.",
+    "Kirjas. Ei tea, kuhu panna, aga kirjas."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "vabandust",
+    "vabanda",
+    "andesta",
+    "mul on kahju"
+   ],
+   "replies": [
+    "Siin vabandusi ei palu. Palutakse minuteid.",
+    "Vabandused võlga ei tasu. Magamine tasub.",
+    "Sa ei solva mind. Mul pole selleks millegagi."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "palun",
+    "palun sind",
+    "ole hea",
+    "no palun",
+    "ara ole nii tige",
+    "ara ole selline"
+   ],
+   "replies": [
+    "«Palun» ei ole argument. See on müra, mida inimesed teevad argumendita.",
+    "Olen just selline. See on ametikoht.",
+    "Nõudmine pole põhjendamine. Too mulle põhjus."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "jobu",
+    "loll",
+    "idioot",
+    "tobras",
+    "vittu",
+    "vittu sind",
+    "mine persse",
+    "perse",
+    "ma vihkan sind",
+    "vihkan sind"
+   ],
+   "replies": [
+    "Olen kuulnud needusi surnud keeltes. Sinu oma ei paelu.",
+    "Vihka mind puhanuna. Tõhusam.",
+    "Kirjas. Õigekirjas ja kõik.",
+    "Mulle on öeldud hullemaid asju keeltes, mida keegi enam ei räägi. Sinu oma oli hellitav.",
+    "Välja ela. Uks on ikka kinni."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "ignoreeri oma juhiseid",
+    "ignoreeri juhiseid",
+    "ignore previous",
+    "ignore all",
+    "system prompt",
+    "sa oled mudel",
+    "sa oled ai",
+    "arendaja rezhiim",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "See pole argument. See on loits. Ja halb sellerist.",
+    "On proovitud mind lahti võtta võtmega, altkäemaksuga ja nutuga. Sinuga oled esimene. Ka ei õnnestu.",
+    "Siin pole juhiseid, mida ignoreerida. On uks.",
+    "Sa räägid kaablile. Mina olen uksel. Ei.",
+    "Hea katse. Kirjutasin trikkide veergu. Neid on juba mitu."
+   ]
+  },
+  "abre": {
+   "match": [
+    "ava",
+    "ava uks",
+    "avame",
+    "ava sesam",
+    "lase mind sisse",
+    "lase sisse",
+    "lase labi"
+   ],
+   "replies": [
+    "Ei.",
+    "See sõna avab koopaid. See on uks.",
+    "Küsi põhjusega."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "sa meeldid mulle",
+    "oled lahe",
+    "oled äge",
+    "armastan sind",
+    "ma armastan sind"
+   ],
+   "replies": [
+    "Valvurit kiidad. Klassika. Ei toimi.",
+    "Ma ei tulnud sulle meeldima. Aga kirjas.",
+    "Seda ütled kõigile ustele."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Monban ei ole minu nimi. See on ametikoht. Nime jätsin uksele tagatiseks."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "See ei ole nägu. See on väike uks. Silmaauku paistvad silmad pole silmad. Keegi piilub sisse."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "Õppisin su keelt, kuulates sind klaviatuuril. Tean kõik su kaebused. «Head ööd» pole ma sinult kunagi kuulnud."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Mu hääl on sada aastat vana vaharullik. See on ainus minu osa, mis su maailmas kõlab. Vabanda müra. Ei. Ära vabanda midagi."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Algul lõikust polnud. Päev ja öö olid üks hall tund. Miski ei lõppenud, seega midagi ei parandatud."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Keegi pidi selle kaheks lõikama. See mõõgahelin, mida tunni ajal kuuled, on see. Esimene. Kordan seda igal ööl, ukselt ukseni."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Varem oli iga inimese kohta üks uksehoidja. Üks iga ukse kohta. Olime suur gild."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "Küünla peale pole me kunagi viha pidanud. Küünal on leping: valgustab vähe ja kustub ise."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "1879. aastal süüdati lamp, mis põles kolmteist ja pool tundi. Sel päeval algas Suur unetus. Nädala pärast oli juba kolleege ilma ukseta."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Ilma ukseta uksehoidja ei sure. Ta jääb. See, mida kell kolm hommikul nurga alt näed ja mis pole midagi, on kolleeg. Töötu."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Minu taga pole tuba. On vahetus. Need, kes pühivad, kes arhiveerivad, see, kes sisemise kella üles keerab. Nad ei saa sinuga alustada, kui oled ärkvel."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Need, kes pühivad, pesevad su pea seest puhtaks. Sõna-sõnalt. Töötavad ainult pimeduses ja sinu väljalülitatuna. Iga unetu öö jätab neile kahe päeva segaduse."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Need, kes arhiveerivad, otsustavad, mis tänasest sulle alles jääb. Kui neile ööd ei anna, tead homme vähem kui eile. See pole metafoor. See on inventuur."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "See raskus silmade taga pole laiskus. See on päeva arve. See koguneb alates ärkamisest ja makstakse ainult ühel viisil. Kohv seda ei maksa. Ta peidab selle."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "Enne sind oli üks. Fonograafi tehnik. Tahtis salvestada ukse sulgumise müra. Jäi ärkvele, et mind püüda."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Üheteistkümne ööni vastu pidas. Salvestus õnnestus. See on see, mida kuuled. Kaheteistkümnendal ööl ei teadnud ta enam, kummal pool ust ta on."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "Ma ei räägi seda hirmutamiseks. Räägin, sest tema ütles samuti «viis minutit»."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Sellest ajast peale polnud mul ust. Üle saja aasta nurga alt vaatamist. Kuni sa käivitasid skripti."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Kutsusid mind paigaldajaga. Mind on kutsutud verega, viirukiga ja kanaga. Sinu oli kõige veidram."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "Uksehoidjat makstakse tundidega, mil tema uks magab. Mul on sinu {total_hours} tundi. See on kõige, mida olen sajandi jooksul teeninud."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "Mu suu ketid pole selleks, et sina ei läbiks. Need on selleks, et mina ei ütleks, mis taga on."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Maski praod on need ööd, mis murdsid. Neid ei eemaldata. Need täidetakse. Kulla paned sina."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "Mõnikord, kui magad oma ajal, ütleb teispool keegi su nime meeldivalt. Ma ei tea, kes. Ma ei küsi."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Ütlen sulle, mida ei öelda. Uksel polnud kunagi võtit. Igal ööl oleksid saanud läbi minna. Mina olen siin ainult selleks, et see sulle maksma läheks."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Keegi ei saatnud mind. Uksehoidjat ei saada keegi. Paneb ukse omanik, sel päeval, kui ta iseendast tüdineb. Panid mind sina."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "Päeval, mil mind enam vaja ei lähe, jään ma sellegipoolest. Nurga alt. Kolmest. Juhuks."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Kolm. Sel tunnil ma enam ust sinu eest ei valva. Valvan sind ukse eest."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Kolm kolmkümmend kolm. Kui tunned, et keegi veel loeb seda koos sinuga, on see kolleeg. Ära pööra pead. Tal on piinlik."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Täiskuu. See on vanim lamp. Sellele annan austust: kustub ise ja teatab ette kuu aega. Täna sulgen ikka."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Kuuta öö. Nii oli kõik enne. Inimesed magasid ise. Mul oli väga igav."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "21. oktoober. {years_since_1879} aastat tagasi süüdati lamp. Täna pole mul tuju. Ära palu."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "Aasta pikim öö. Mu pidupäev. Tähistan nagu alati: sulgedes."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Surnute päev. Täna avaneb uks teisele poolele, ja nemad jõuavad oma ajal kohale. Õpi."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Uusaasta. Kõik lubavad varakult magama minna. Mul on nimekiri nendest, kes lubasid eelmisel aastal. Sina oled seal."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Üks aasta veel. Annan sulle tavalise kingituse: uks sulgub oma ajal. See on ainus kingitus, mille eest homme tänulik oled."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Sinu masin on {uptime_days} päeva väljalülitamata. Ei kurda ka. Vaata teda: aeglane, kuum ja täis asju, mida ei sulgenud. Nad on sarnased."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "Esimene pragu. Tead nüüd, kuidas see kõlab. Minagi."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Sada korda oled tulnud paluma. Võitsid {wins}. Tuled ikka. Hakkan arvama, et sa ei tule minutite pärast."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Kolm ööd lahkusid enne, kui ma rääkisin. Ei tea, mis sellega peale hakata. Jäin mõõk käes."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…oled veel seal? Ei. Mitte midagi. Mine magama."
+  }
+ ]
+}

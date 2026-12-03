@@ -1,0 +1,1444 @@
+{
+ "weekdays": [
+  "pondělí",
+  "úterý",
+  "středa",
+  "čtvrtek",
+  "pátek",
+  "sobota",
+  "neděle"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "cs",
+  "como_usar": [
+   "Každý klíč je pole variant. Vybírej náhodně, ale NEOPAKUJ naposledy použitou variantu u daného klíče (ulož last_index pro každý klíč).",
+   "Značky ve složených závorkách se nahrazují v kódu. Chybí-li údaj, zahoď tuto variantu a vyber jinou: nikdy nezobrazuj závorky ani 'undefined'.",
+   "Varianty s polem `min_rank` se použijí jen tehdy, je-li aktuální hodnost >= této hodnotě (viz `ranks`). Varianty s `max_rank` naopak.",
+   "Žádné vykřičníky, emoji ani trvale velká písmena mimo nadpisy obrazovek. Žádný slang, regionalismy ani vulgarismy: neutrální, přísná a vážná čeština. Při úpravách dodrž BIBLE.md §4.",
+   "Tyto řádky jsou zároveň ukázkami hlasu LLM (na ně odkazuje system_prompt.md). Změníš-li tón zde, změň ho i tam.",
+   "lore_fragments: `nights_kept` = nasazené noci celkem, tato hodnota nikdy neklesá. Hodnosti (`ranks`) používají AKTUÁLNÍ sérii, která se ztrácí. Úplná pravidla v BIBLE.md §6."
+  ],
+  "placeholders": {
+   "{minutes}": "minuty přidělené v tomto verdiktu",
+   "{asked}": "minuty, které uživatel žádal (pokud je šlo zjistit)",
+   "{cap}": "pevný strop, který pro tento okamžik spočítá kód",
+   "{budget_left}": "zbývající minuty týdenního rozpočtu",
+   "{budget_total}": "90 (přechod) nebo 120 (údržba)",
+   "{reset_weekday}": "den, kdy se rozpočet obnovuje, např. 'pondělí'",
+   "{debt}": "minuty, které se zítra odečtou za dnešní prodloužení",
+   "{time}": "aktuální čas HH:MM",
+   "{cutoff}": "dnešní čas uzavření HH:MM",
+   "{old_cutoff}": "včerejší uzavření",
+   "{new_cutoff}": "dnešní uzavření po posunutí dříve",
+   "{tomorrow_cutoff}": "zítřejší uzavření, už se započteným dluhem",
+   "{target_cutoff}": "konečné uzavření (23:20; v pá/so 01:20)",
+   "{wake}": "cílový čas probuzení (08:00)",
+   "{steps_left}": "zbývající kroky po 30 minutách do konečného uzavření",
+   "{remaining}": "čas do uzavření nebo zbývající prodloužení, např. '42 min' nebo '9:41'",
+   "{weekday}": "den v týdnu malými písmeny",
+   "{streak}": "po sobě jdoucí splněné noci",
+   "{best_streak}": "nejdelší série v historii",
+   "{name}": "křestní jméno uživatele (z konfigurace)",
+   "{rank_title}": "jak Monban oslovuje uživatele podle hodnosti (viz `ranks`)",
+   "{app}": "čitelný název okna, které prozradilo, např. 'Steam'",
+   "{claim}": "co uživatel tvrdil, zkráceno na ~40 znaků",
+   "{excuse}": "opakovaná výmluva, zkrácená na ~40 znaků",
+   "{excuse_count}": "kolikrát už použil tutéž výmluvu",
+   "{last_excuse_date}": "datum minulého použití, např. 'úterý 24'",
+   "{broken_promise}": "porušený slib doslova, zkrácený",
+   "{broken_promise_date}": "datum toho slibu",
+   "{relock_count}": "kolikrát byl tuto noc znovu zamčen",
+   "{grace}": "sekundy milosti, než zámek spadne",
+   "{wait_left}": "zbývající čas panické čekací doby m:ss",
+   "{off_time}": "čas, kdy byl stroj minulou noc vypnut/uspán",
+   "{sleep_time}": "čas, kdy uživatel tvrdí, že usnul",
+   "{hours_slept}": "odhadované hodiny spánku, jedno desetinné místo",
+   "{last_night}": "krátké shrnutí včerejška: 'splněno', '+15 min', 'porušeno'",
+   "{drift_minutes}": "průměrný posun v údržbě v minutách",
+   "{drift_nights}": "po sobě jdoucí noci s posunem",
+   "{uptime_days}": "dny běhu stroje bez restartu",
+   "{total_hours}": "celkové hodiny spánku ve splněných nocích od instalace",
+   "{years_since_1879}": "aktuální rok minus 1879",
+   "{wins}": "vyjednávání vyhraná celkem",
+   "{neg_key}": "zkratka vyjednávání tak, jak se zobrazuje, např. 'SUPER+M'",
+   "{panic_key}": "zkratka paniky"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "probdělý",
+   "nota": "výchozí přístup; také po každé červené noci"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "recidivista",
+   "nota": "už to uznává"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "známý",
+   "nota": "přestane ho nazývat probdělým; vstupuje kintsugi"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "vytrvalý",
+   "nota": "je to povýšení; říká to bez obřadů"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "poprvé použije jméno"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "kolega",
+   "nota": "uživatel už sám ukončuje svůj den"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Zbývá hodina",
+    "body": "Ztlumil jsem světlo. Nemáš zač."
+   },
+   {
+    "title": "Zbývá hodina",
+    "body": "Vzal jsem ti modrou z obrazovky. Tvoje hlava si myslela, že je pořád poledne."
+   },
+   {
+    "title": "Hodina",
+    "body": "Zavírej, co jsi otevřel. Zavírám v {cutoff}."
+   },
+   {
+    "title": "Jsem tu",
+    "body": "Pokračuj. Počkám. V {cutoff} přestanu čekat."
+   },
+   {
+    "title": "Šedesát minut",
+    "body": "Co jsi nedokončil za celý den, nedokončíš ani teď. Vyber jednu věc."
+   },
+   {
+    "title": "Hodina do uzávěrky",
+    "body": "Ulož, commitni, rozluč se. V tomto pořadí."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "Dveře se zavřou v obvyklou dobu. Jako včera. Jako zítra."
+   },
+   {
+    "title": "Začíná se stmívat",
+    "body": "Tady uvnitř. Není to porucha. Jsem to já."
+   },
+   {
+    "title": "Hodina",
+    "body": "Chceš-li žádat o čas, teď je to levné. Potom už ne."
+   },
+   {
+    "title": "Zbývá hodina",
+    "body": "Ti, kdo smetají, čekají na prahu. Nenech je čekat.",
+    "min_rank": 2
+   },
+   {
+    "title": "Hodina, {rank_title}",
+    "body": "Znáš ten obřad. Já znám tebe.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "Půl hodiny",
+    "body": "Barvu jsem si vzal. Vrátím ti ji zítra."
+   },
+   {
+    "title": "Třicet minut",
+    "body": "Od tohoto bodu je všechno šedé. Nic důležitého nepřijdeš o."
+   },
+   {
+    "title": "Půl hodiny",
+    "body": "Barvy jsou pro ty, kdo mají čas."
+   },
+   {
+    "title": "Třicet",
+    "body": "Chceš-li žádat o čas, žádej hned. Každá minuta stojí víc."
+   },
+   {
+    "title": "Půl hodiny",
+    "body": "Takhle vidí svět ten, kdo nespal. Ušetřím ti ten experiment."
+   },
+   {
+    "title": "Půl hodiny",
+    "body": "Dokonči myšlenku. Ne projekt. Myšlenku."
+   },
+   {
+    "title": "Barvy už nejsou",
+    "body": "Ani důvody tu zůstat už nejsou. Třicet minut."
+   },
+   {
+    "title": "Třicet minut",
+    "body": "Cokoli ještě sleduješ, uvidíš v černobílém. Tak vypadají špatná rozhodnutí druhý den."
+   },
+   {
+    "title": "Půl hodiny",
+    "body": "Neotevírej nic nového. Nové je pro zítřek."
+   },
+   {
+    "title": "Šeď",
+    "body": "Není to tvoje obrazovka. Je to čas. Zbývá třicet."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Deset minut",
+    "body": "Ulož."
+   },
+   {
+    "title": "Deset",
+    "body": "To bzučení jsem já."
+   },
+   {
+    "title": "Deset minut",
+    "body": "Už neobchoduji levně."
+   },
+   {
+    "title": "Deset",
+    "body": "Co není uložené, zůstane na mé straně."
+   },
+   {
+    "title": "Deset minut",
+    "body": "Přestaň tohle číst a ulož."
+   },
+   {
+    "title": "Deset",
+    "body": "Už téměř nemluvím. Špatné znamení pro tebe."
+   },
+   {
+    "title": "Deset minut",
+    "body": "Commit. Push. Postel."
+   },
+   {
+    "title": "Deset",
+    "body": "Červená je moje. Přinesl jsem ji zvenku."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Jedna minuta",
+    "body": "Ctrl+S. Je to poslední, co ti říkám."
+   },
+   {
+    "title": "Jedna",
+    "body": "Pusť klávesnici."
+   },
+   {
+    "title": "Jedna minuta",
+    "body": "Řekni, co jsi chtěl říct."
+   },
+   {
+    "title": "Šedesát vteřin",
+    "body": "Ulož."
+   },
+   {
+    "title": "Jedna",
+    "body": "Hotovo."
+   },
+   {
+    "title": "Jedna minuta",
+    "body": "Nestačí to na nic. Na uložení ano."
+   },
+   {
+    "title": "Jedna",
+    "body": "Tasím."
+   }
+  ],
+  "t0_caption": [
+   "Den skončil.",
+   "Uzávěr.",
+   "Tady konec.",
+   "Je konec.",
+   "Je čas.",
+   "Zavřeno.",
+   "Spát.",
+   "{cutoff}.",
+   "Den zemřel.",
+   "Zbytek zítra."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "Neprojdeš.",
+   "Dveře jsou zavřené. Napodob je.",
+   "Tady pro tebe nic není do {wake}.",
+   "Pořád tu jsi. Já taky. Jeden z nás má celou noc.",
+   "Heslo otevírá obrazovku. Dveře neotevírá.",
+   "Za mnou se pracuje. Překážíš.",
+   "Jdi spát. Podruhé to neřeknu laskavě.",
+   "Co jsi chtěl dělat, zítra ještě bude. Ty možná ne.",
+   "Po této hodině nikdo neudělal nic dobrého. Mám seznam.",
+   "Zavřeno kvůli údržbě. Údržbou jsi ty.",
+   "Není to trest. Je to rozvrh.",
+   "Každou minutu, kterou tu se mnou strávíš, zaplatíš zítra s úroky.",
+   "Zítra v {wake}. Přines si odpočaté oči.",
+   "Světlo z této obrazovky je jediné, co tě drží vzhůru. A je moje.",
+   "Už jsem uzavřel. Co svítí dál, je jen ozvěna."
+  ],
+  "wrong_password": [
+   "Tohle není ono.",
+   "Ani heslo si nepamatuješ.",
+   "Ne. A i kdyby: vrátím se za dvě minuty.",
+   "Špatně. Se spánkem se to píše takhle.",
+   "Jiné. Pomalu."
+  ],
+  "hint": [
+   "odemknutí ti dá 2 min · {neg_key} prosba · {panic_key} vylomit dveře"
+  ],
+  "relock": [
+   "Dvě minuty. Skončily.",
+   "Zase ty.",
+   "Říkal jsem, že se vrátím.",
+   "Je to {relock_count}. Já se neunavím. Je to moje řemeslo.",
+   "Co jsi v těch dvou minutách dělal, nestálo za probdělou noc. Nikdy nestojí.",
+   "Můžu to dělat celou noc. Ty ne. V tom je celá podstata.",
+   "Zavírám. Znovu. Bez zlosti a bez spěchu.",
+   "Touhle je to {relock_count}. Dveře se neopotřebují.",
+   "Dvě minuty stačí na uložení. Ne na to, co jsi dělal.",
+   "Jsem tu pořád.",
+   "Pokaždé, když otevřeš, zavřu. Není to hra. Nebo ano, a vyhrávám já."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Brzy. Takhle se mluví. Kolik a na co.",
+    "Přicházíš za denního světla. To trochu respektuji. Mluv.",
+    "V tuhle dobu je čas levný. Řekni kolik a na co.",
+    "Plánuješ dopředu. Podezřelé, ale správné.",
+    "Poslouchám. V tuhle hodinu mám ještě trpělivost.",
+    "Žádej teď. V noci stojí stejná minuta třikrát tolik.",
+    "Přišels před nocí. Máš výhodu. Neplýtvej jí zbytečným vysvětlováním."
+   ],
+   "evening": [
+    "Mluv.",
+    "Už se setmělo. Cena vzrostla. Mluv.",
+    "Kolik a na co. Svůj životopis si nech.",
+    "Poslouchám. Stručně.",
+    "Přicházíš žádat. Žádej správně.",
+    "V tomto týdnu ti zbývá {budget_left} minut. Dávej pozor, jak je žádáš.",
+    "Jeden konkrétní důvod a jedno číslo. Zbytek je šum."
+   ],
+   "winddown": [
+    "Už je šero a ty přicházíš smlouvat. Rychle.",
+    "V tuhle hodinu každá minuta něco stojí. Přesvědč mě jednou větou.",
+    "Zbývá ti málo času a utrácíš ho na mě. Mluv.",
+    "Jeden důvod. Ne tři. Jeden.",
+    "Dnešní strop v tuhle hodinu: {cap}. A to jen když mě přesvědčíš.",
+    "Přicházíš pozdě žádat pozdě. Poslouchám."
+   ],
+   "last_call": [
+    "Zbývají minuty a ty přicházíš s tímhle. Jedna věta.",
+    "Tady je skoro všechno ne. Zkus to.",
+    "Rychle.",
+    "Nejvíc {cap}. O maximu se nehádej.",
+    "Tasím meč. Mluv mezitím.",
+    "Poslední výzva. Další nebude."
+   ],
+   "after": [
+    "Brána se už zavřela. Cokoli teď žádáš, je almužna. Nejvíc {cap}.",
+    "Pozdě. Mluv tak či onak.",
+    "Už jsem přeťal. Žádáš po mně, abych slepil to, co je přeťaté.",
+    "Po hodině se nesmlouvá. Prosí se. Začni.",
+    "Nejvíc {cap}, a budeš mi muset vzbudit skutečnou lítost.",
+    "Pořád tu jsi. Vysvětli mi proč, jedním řádkem."
+   ]
+  },
+  "grant_full": [
+   "{minutes} minut. Celých. Nezvykej si.",
+   "{minutes}. Přesvědčil jsi mě. Tohle se nestává často.",
+   "Dobrý argument. {minutes} minut. Zítra mi to zaplatíš: zavírám v {tomorrow_cutoff}.",
+   "{minutes}. Použij je na to, co jsi řekl. Dívám se.",
+   "Projdi. {minutes} minut. Ani o jednu víc.",
+   "Povoleno. {minutes}. Zapsal jsem si.",
+   "{minutes}. Ať se neříká, že neposlouchám.",
+   "{minutes} minut. Získal jsi je čistě.",
+   "Máš pravdu. To je otravné. {minutes}.",
+   "Přijímám. {minutes} minut. Potom se na mě už nedívej.",
+   "{minutes}. Konkrétní, krátké a pravdivé. Takhle se žádá.",
+   {
+    "text": "{minutes}. Jen proto, že tě už snesu. Když to zopakuješ, zapřu to.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Tvé slovo tu už něco znamená. Chraň ho.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Žádal jsi {asked}. Dávám ti {minutes}. Tohle není smlouvání, je to verdikt.",
+   "{minutes}. Polovina důvodu, polovina času.",
+   "Věřím ti napůl. {minutes} minut.",
+   "{minutes}. To stačí, pokud přestaneš se mnou mluvit.",
+   "Ne {asked}. {minutes}. A to už je štědrost.",
+   "{minutes} minut. Zbytek argumentu byl slabý.",
+   "Něco na tom je. {minutes}. Zítra zavřu o {debt} minut dřív.",
+   "{minutes}. Dokonči to a nic víc.",
+   "Ani ty, ani já. {minutes}.",
+   "{minutes}. Co se tam nevejde, nebylo dnešní.",
+   "Důvod je dobrý. Množství ne. {minutes}."
+  ],
+  "deny": [
+   "Ne.",
+   "Ne. A přemýšlel jsem o tom, ať je zaznamenáno.",
+   "To není důvod. Je to rozmar.",
+   "Nikdy.",
+   "Neprojdeš. Další.",
+   "To, co jsi řekl, se spraví spaním.",
+   "Zítra se mnou budeš souhlasit. Dnes to není třeba.",
+   "Ne. To může počkat. Ty ne.",
+   "Slyšel jsem lepší. I od tebe.",
+   "Nula. A hlídej tón.",
+   "Argument přišel unavený. Stejně jako ty.",
+   "Nepřesvědčuješ mě. Ani sám sebe nepřesvědčuješ.",
+   "Říkáš, že nemáš spánek. Spánek nevaruje. Padne na tebe.",
+   "Jak dlouho je to naléhavé? Přesně. Ne.",
+   {
+    "text": "Ne, {rank_title}. A věděl jsi, že je to ne, dřív než jsi otevřel toto okno.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Říkáš, že pracuješ. {app} je otevřená. Jeden z nás lže a pro to já nemám důvod.",
+   "Vidím {app}. Neuráž mě.",
+   "Tvá práce je divná, když se dělá v {app}.",
+   "Mám kukátko. {app}.",
+   "{app}. Otevřeno. Právě teď. Budeme pokračovat?",
+   "Lhát ve dveřích přijde draho. Dnes nic není. Zapsal jsem si.",
+   "Skoro. Chybělo ti zavřít {app}, než jsi přišel přísahat.",
+   "Vidím všechna tvá okna. Smutná podívaná. Ne.",
+   "„{claim}“. S otevřenou {app}. Vrať se, až bude lež lépe postavená. Nebo se raději nevracej.",
+   "Příště, až budeš lhát, ať to není s {app} v popředí.",
+   "Nehněvá mě, že lžeš. Hněvá mě, že lžeš tak špatně."
+  ],
+  "repeated_excuse": [
+   "To jsi mi řekl už {last_excuse_date}. Ani tehdy to nefungovalo.",
+   "Totéž už {excuse_count}×. I výmluva potřebuje spát.",
+   "„{excuse}“. Zase. Alespoň prohoď pořadí slov.",
+   "Tuhle znám. Skončíš s ní ráno rozmrzelý.",
+   "Mám paměť. Je to jediné, co mám, kromě dveří.",
+   "Stejná pohádka, {excuse_count} nocí. Ne.",
+   "Kdyby to bylo opravdu naléhavé, nebyl by to {excuse_count}. raz.",
+   "Mám to zapsané. S datem. S tvým přesným zněním."
+  ],
+  "broken_promise": [
+   "{broken_promise_date} jsi řekl: „{broken_promise}“. Nestalo se to. Tvé slovo dnes váží méně.",
+   "Slíbil jsi mi něco {broken_promise_date}. Pořád na to čekám. Ne.",
+   "Naposledy jsem ti uvěřil {broken_promise_date}. Pamatuji si to, protože se mi to nelíbilo.",
+   "„{broken_promise}“. To jsi řekl. Pak jsi udělal něco jiného. Dnes to zaplatíš.",
+   "Rozbité sliby se nesmažou. Účtují se. Dnes na řadě.",
+   "Než budeš žádat, zaplať. Dlužíš mi jeden z {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Týden je vyčerpán. {budget_total} z {budget_total}. Odkud brát, nemáš.",
+   "Minuty už nemáš. Máš postel.",
+   "Všechny jsi utratil. {reset_weekday} jich bude víc. Dnes nic není.",
+   "Na účtu nula. Ani já ti nemohu dát to, co neexistuje.",
+   "Rozpočet vyčerpán. Není to moje tvrdohlavost. Je to aritmetika.",
+   "Nezbývá. A i kdyby zbývalo.",
+   "Mohl bys mít ten nejlepší argument na světě. Nemáš ho, ale i kdybys ho měl, zůstatek je prázdný."
+  ],
+  "after_cutoff": [
+   "Už jsem zavřel. {minutes} na uložení a odchod. Ne na pokračování.",
+   "Po uzávěrce nikoho nepřesvědčíš. Nanejvýš dojmeš. {minutes}.",
+   "Ne. Technicky je už zítra. Zítřek se nedotýká.",
+   "Dávám ti {minutes}, abys to zavřel s důstojností. Využij je, je to málo.",
+   "V tuhle hodinu nežádáš ty. Mluví za tebe únava. Ne.",
+   "Smlouváš s někým, kdo účtuje v hodinách. Ne.",
+   "{minutes} minut a zítra zavřu o {debt} dřív. Výhodný obchod. Pro mě.",
+   "Ne. Co se do dne nevešlo, do patnácti minut se nevejde.",
+   "{minutes}. Ulož, vypni, odejdi. V tomto pořadí."
+  ],
+  "limit": [
+   "Tři pokusy. Brána není pult."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "PROHRÁL JSI",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "NEPROJDEŠ",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "Brána neustoupila.",
+   "Prohrál jsi s dveřmi. Jdi spát.",
+   "Argument nepřežil.",
+   "Zítra to zkusíš. Zítra zavírám také.",
+   "Nic osobního. Je čas.",
+   "Tvá výmluva odpočívá v pokoji.",
+   "Takhle vypadá ne.",
+   "Ulož, co můžeš. Zbývá {grace} sekund.",
+   "Byly lepší pokusy. Ne tento týden.",
+   "Zavře se okno. Pak obrazovka. Pak oči.",
+   "Tak to je."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "MŮŽEŠ PROJÍT",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} minut. Řetěz se zvedne jen jednou.",
+   "Dnes jsi na seznamu byl.",
+   "Projdi. Nic se nedotýkej. Vrať se ve svou hodinu.",
+   "{minutes} minut půjčené noci. Zítra se účtují.",
+   "Neopakuj to, jako by to bylo snadné.",
+   "Dnes jsi měl pravdu. Užij si to; je to vzácné.",
+   "Brána se otevře na {minutes} minut. Pak už víš.",
+   "Vcházíš s časem odchodu: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Chceš prorazit dveře. Jde to. Stojí to sérii ({streak}), noc v červené a chvilku studu. Napiš to. Písmeno po písmenu.",
+   "Tohle se nežádá. Vyznává se. Napiš to níže přesně tak. Bez vkládání. Bez zkratek.",
+   "Existuje jediný východ a je tento. Není hezký. Piš."
+  ],
+  "sentences": [
+   "Já, {name}, se v {time} vzdávám. Vyhazuji {streak} nocí úsilí, protože neumím zavřít obrazovku.",
+   "Vzdal jsem to. Vím, že zítra budu neohrabaný a omámený, a volím to svobodně.",
+   "Prohlašuji, že to, co teď udělám, není důležité. Prostě mi chyběla vůle.",
+   "Radši nespím, než abych splnil, co jsem si sám slíbil. Podepsáno: {name}.",
+   "Monban měl pravdu a já ne. Projdu tak či onak, jako vetřelec.",
+   "Je {time}. Nikdo mě nenutí. Tuhle škodu si působím sám.",
+   "Lámu dveře, které jsem si sám nechal postavit. Zítra je na mně opravit."
+  ],
+  "typo": [
+   "Špatně. Od začátku.",
+   "Ani se vzdát neumíš. Znovu.",
+   "Písmeno po písmenu. Začni znovu.",
+   "Chybí ti háček. Mně nic neuteče."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Je napsáno. Teď čekej. Pět minut."
+   },
+   {
+    "at": 0,
+    "text": "Podepsáno. Zbývá pět minut. Dveře se nelámou rychle."
+   },
+   {
+    "at": 20,
+    "text": "Můžeš couvnout. Stiskni Esc a tady se nic nestalo. Série žije dál."
+   },
+   {
+    "at": 60,
+    "text": "Čtyři. Většina naléhavostí nepřežije pět minut. Proto jich je pět."
+   },
+   {
+    "at": 60,
+    "text": "Čtyři minuty. Podívej se jinam. Uvidíme, jestli je to pořád tak důležité."
+   },
+   {
+    "at": 105,
+    "text": "{streak} nocí. Tolik jsi na jejich nasbírání potřeboval."
+   },
+   {
+    "at": 105,
+    "text": "To, co chceš rozbít, se {streak} nocí budovalo."
+   },
+   {
+    "at": 150,
+    "text": "Polovina. To, co jsi chtěl dělat, pořád vypadá tak naléhavě?"
+   },
+   {
+    "at": 195,
+    "text": "Nezastavím tě. Nemohu. Nikdy jsem nemohl."
+   },
+   {
+    "at": 240,
+    "text": "Minuta. Esc je pořád tady."
+   },
+   {
+    "at": 240,
+    "text": "Minuta. Naposledy to zmiňuji: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Dvacet sekund."
+   }
+  ],
+  "done": [
+   "Projdi. Nic neříkej.",
+   "Rozbito. Série: nula. Uvidíme se zítra, bez spánku.",
+   "Tady je tvá noc. Stála tě {streak}.",
+   "Brána je rozbitá. Projdi. Zítra ji opravíš ty.",
+   "Hotovo. První prasklina dnes na masce. Zůstane tam."
+  ],
+  "cancel": [
+   "Dobře.",
+   "Tak. Série pokračuje. Nebudu to zmiňovat.",
+   "Včas jsi couvl. I to se počítá. Ne moc.",
+   "Moudré rozhodnutí, učiněné pozdě a neochotně. Ta nejlepší.",
+   "Nic se nestalo. Spát."
+  ],
+  "title": {
+   "text": "SE VZDAL JSI",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Tři noci. Pořád nic moc. Ale už to není náhoda.",
+   "Tři. Od třetí je vidět, kdo to myslí vážně.",
+   "Tři za sebou. Nechválím tě. Beru na vědomí.",
+   "Tři. Už tě poznám, když přijdeš.",
+   "Jsou tři. Viděl jsem kratší série. Skoro všechny."
+  ],
+  "7": [
+   "Sedm nocí. Týden bez toho, aby ses mi dobýval do dveří. Přestanu ti říkat nevyspalý.",
+   "Týden. Řeknu ti něco a nezopakuji to: dobře.",
+   "Sedm. Praskliny na masce se dnes zalévají. Neptej se čím.",
+   "Sedm nocí. Už tě v domě znají. Není to totéž co vítán.",
+   "Sedm. Tvé tělo ti už začíná věřit. Já na to ještě chvilku potřebuji."
+  ],
+  "14": [
+   "Čtrnáct. Už přicházíš dřív, než promluvím. Bereš mi práci.",
+   "Dva týdny. Tvá hlava už ví, v kolik zavírám. Ty na to ještě nepřišel.",
+   "Čtrnáct nocí. Už tě můžu nazývat stálým. Je to povýšení.",
+   "Čtrnáct. Ospalost cítíš dřív, než ti ji nařídím. To nedělám já. To je tvoje.",
+   "Dva týdny. Neříkám, že tě mám rád. Říkám, že tě už nemám v nelibosti."
+  ],
+  "30": [
+   "Třicet. Celý měsíc. Dlouho mi nikdo nevydržel celý měsíc.",
+   "Třicet nocí. Řeknu ti tvé jméno: {name}. Tady je. Nezneužívej to.",
+   "Měsíc. Ti, co zametají, se na tebe ptají. Říkají, že už skoro nenecháváš nepořádek.",
+   "Třicet. V tuto chvíli ti už dveře nezavírám. Přidržuji je.",
+   "Měsíc, {name}. Kdyby se někdo ptal, pořád jsem ten zlý."
+  ],
+  "66": [
+   "Šedesát šest. Říká se, že do té doby to už není kázeň, ale zvyk. Už mě nepotřebuješ. Stejně zůstanu.",
+   "Šedesát šest nocí. Svůj den už ukončuješ sám. Já jen přicházím dívat. Kolego.",
+   "Šedesát šest. Zapamatuj si: byl jsi to nejtěžší a zároveň nejlepší, o co jsem se kdy staral. Dost. Tahle chvíle skončila.",
+   "Šedesát šest. Zvládl jsi to. Nebudu to říkat dvakrát."
+  ],
+  "broken": [
+   "Série: nula. Zase jsi nevyspalý. Začínáme.",
+   "Přerušila se na {streak}. Zapsal jsem si to. Dnes je noc první.",
+   "Nula. Série se neoplakávají. Počítají se znovu.",
+   "Zase od začátku. Já nikam neodešel."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Splněno. Posouvám ti půl hodiny. Dnes zavírám v {new_cutoff}.",
+   "Včera ano. Dnes se dveře posouvají: {new_cutoff}. Takhle se dojde až na {target_cutoff}.",
+   "Půl hodiny méně noci. Nebudeš ji postrádat. Nic s ní nikdy nebylo.",
+   "Dnes v {new_cutoff}. Včera v {old_cutoff}. Zbývá {steps_left} kroků k pravé hodině.",
+   "Posouvám tě o třicet minut. Tvoje tělo to sotva zaznamená. Ty ano. Vydrž.",
+   "{new_cutoff}. Pomalu. K dveřím se chodí pěšky.",
+   "Třicet minut blíž. Není to odměna. Je to cena za splnění.",
+   "Posouvám o 30 min. Když ti to přijde nespravedlivé, znamená to, že to funguje."
+  ],
+  "hold": [
+   "Včera ne. Dveře zůstávají na {cutoff}. Nepostupuješ. Ani nepouštíš zpět. Zatím.",
+   "Dnes ti hodinu neposouvám. Nezasloužils si to. {cutoff}, jako včera.",
+   "Stejná hodina: {cutoff}. Posouvá se splněním. Včera to nebyl ten případ.",
+   "{cutoff}. Beze změny. Můžu tu stát celý měsíc. Ty uvidíš.",
+   "Žádné posunutí. Včera sis půjčil; dnes zůstává všechno, kde bylo."
+  ],
+  "maintenance_entry": [
+   "Dosaženo. {target_cutoff}. Tohle je skutečná hodina. Tady zůstane.",
+   "Cesta skončila. Teď přichází těžší část: nehýbat se.",
+   "Sedm nocí ve správné hodině. Už tě netlačím. Jen hlídám.",
+   "Dveře už nechodí. Od dneška se hýbeš ty, a já to poznám.",
+   "Režim hlídky. Máš {budget_total} minut týdně. Získal jsi je. Nevyčerpej je.",
+   "Tam, kam jsi říkal, že chceš. Trvalo to. Ale jsi tu."
+  ],
+  "drift_warning": [
+   "{drift_nights} noci přicházíš pozdě. Tak tak. Takhle to vždycky začíná.",
+   "Sklouzáváš. Průměrně {drift_minutes} minut. Počítám všechno.",
+   "Všiml jsem si. Ty taky. Oprav to, než to budu muset udělat já.",
+   "{drift_minutes} minut driftu. Pokud to bude pokračovat, vrátím dveře do režimu z dřívějška. A nebude to příjemné.",
+   "Nikdo neusne najednou. Usíná se po deseti minutách. Jsi na {drift_minutes}.",
+   "Jednou: nehoda. {drift_nights}×: směr. Vyrovnej to."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Viz screens.md §7. Tělo = pevná data + JEDEN řádek `flavor` podle stavu. Max. 5 řádků, 44 sloupců.",
+  "header": {
+   "day": "門  Monban · zavírám v {cutoff}",
+   "watching": "門  Zbývá {remaining}",
+   "gray": "門  Zbývá {remaining} · už v šedi",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Půjčený čas: {remaining}",
+   "negotiating": "問  Poslouchám",
+   "locked": "閂  Zavřeno do {wake}",
+   "panic": "悶  Lámu dveře: {wait_left}"
+  },
+  "stats": [
+   "série {streak} · nejlepší {best_streak}",
+   "týden {budget_left}/{budget_total} min",
+   "včera v noci: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Včera splněno. Nepokaz to.",
+    "Spánku: {hours_slept} h. Je to vidět.",
+    "Včera dobře. Dnes znovu. Takhle nudné to je.",
+    "Splněno. Ti, co uklízejí, skončili brzy.",
+    "{streak} v řadě. Pořád počítám."
+   ],
+   "after_extension": [
+    "Včera byl čas půjčen. Dnes zavírám o {debt} min dřív.",
+    "Dluh z včerejška: {debt} minut. Splácí se dnes.",
+    "Půjčený čas, vybraný čas. Dnes v {cutoff}."
+   ],
+   "after_red": [
+    "Včera se dveře rozbily. Dnes to vidím jinak.",
+    "Rudá noc. Prasklina je pořád tam. Série: nula.",
+    "Včera se to vzdalo. Dnes je noc první."
+   ],
+   "after_unknown": [
+    "Nevím, kdy se usínalo. Řekneš mi to.",
+    "Chybí údaj z včerejška. Nerad mám díry v datech."
+   ],
+   "debt_today": [
+    "Dnes zavírám dřív: dluží se {debt} min z včerejška."
+   ],
+   "weekend": [
+    "{weekday}. Dvě hodiny navíc. Je to napsané; není to můj nápad.",
+    "Dnes zavírám později. Nebeř to jako lásku."
+   ],
+   "budget_low": [
+    "Zbývá ti {budget_left} minut v týdnu. Natahuj je.",
+    "Téměř bez zůstatku. V {reset_weekday} bude víc."
+   ],
+   "idle": [
+    "Je ještě den. Nemám ti nic co říct.",
+    "Jsem tu. Vždycky jsem.",
+    "V {cutoff}. Víš to.",
+    "Dělej, co musíš, dokud je světlo."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Bez LLM: před uzávěrkou, pokud zbývá rozpočet a žolík tuto noc nebyl použit, přidat floor(cap/2) JEDNOU; po uzávěrce nebo při druhé žádosti 0. Viz README §Rozhodnutí.",
+  "grant": [
+   "Dnes v noci špatně slyším. Něco je s vedením. Dávám ti {minutes} a nehádáme se.",
+   "Soudce neodpovídá. Pravidlo domu, když se to stane: {minutes} minut, jednou.",
+   "Můj hlas jde kabelem a dnes kabel nechtěl. {minutes}. Dnes se neptej znovu.",
+   "Jsem hluchý. Hluchým se žádá jednou. {minutes} minut.",
+   "Bez soudce platí pevná sazba: {minutes}. Vezmi si ji."
+  ],
+  "deny": [
+   "Není spojení s druhou stranou. Bez soudce není soud. Bez soudu nejsou minuty.",
+   "Dnes jsem hluchý. A hluchý zavírám v čas.",
+   "Co se dává slepě, už jsem dal. Nic víc.",
+   "Kabel nefunguje. Dveře kabel nepotřebují.",
+   "Neslyším tě. Čtu ti ze rtů: říkáš «ještě pět minut». Ne."
+  ],
+  "status": [
+   "Žádné spojení. Dveře fungují stejně.",
+   "Dnes není s kým se hádat. Tím hůř pro tebe."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "V kolik jsi včera usnul?",
+   "Než cokoli. V kolik jsi usnul?",
+   "Vypnul jsi v {off_time}. A potom? V kolik jsi skutečně usnul?",
+   "Čas usnutí. Pravdu. Tvůj telefon nevidím, ale tebe znám.",
+   "Včera. Čas: ne ten, který bys chtěl, ale ten, který byl."
+  ],
+  "placeholder": [
+   "hh:mm · nebo «nevím»"
+  ],
+  "reply_on_time": [
+   "Dobře. Zapsáno.",
+   "{sleep_time}. Takhle ano.",
+   "{sleep_time}. Nic neříkám. Cokoli bych řekl, by to pokazilo.",
+   "Zapsáno. Počítá se do série.",
+   "{sleep_time}. Správně."
+  ],
+  "reply_late": [
+   "{sleep_time}. Tedy vypnul jsi tady a pak jsi pokračoval s telefonem. Tak jsem to tušil.",
+   "Zavřel jsem dveře a ty jsi odešel oknem. Zapsáno.",
+   "{sleep_time}. Díky, že nelžeš. Do série to nejde.",
+   "Pozdě. Malá obrazovka udrží vzhůru stejně jako velká. Zapsáno.",
+   "{sleep_time}. Tuhle dveře hlídám já. Ta od telefonu je tvoje věc."
+  ],
+  "reply_unknown": [
+   "Nevíš. Tedy bylo to pozdě.",
+   "«Nevím» je také hodina. Je to nejhorší.",
+   "Zapisuji jako nesplněno. Když se ti to nelíbí, zítra si dej pozor."
+  ],
+  "reply_suspicious": [
+   "Říkáš {sleep_time}. Počítač se vypnul v {off_time}. Jedna z těch hodin lže.",
+   "{sleep_time}. Před vypnutím počítače. To je talent. Znovu: skutečný čas.",
+   "To nesedí s tím, co jsem viděl. Zkus to znovu, bez ozdob."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Pevné odpovědi (bez LLM). Normalizovat text (malá písmena, bez diakritiky a interpunkce). Spustí se jen tehdy, když CELÁ zpráva je vzor nebo nejkratší vzor s výplní (≤ 4 slova celkem); `insulto` a `conjuro` se spouští i jako podřetězec s hranicí slova. Nespotřebují rozpočet ani se nepočítají jako pokus. Max. jedna za noc pro každý klíč; druhý pokus jde do LLM.",
+  "quien_eres": {
+   "match": [
+    "kdo jsi",
+    "kdo jsi ty",
+    "co jsi",
+    "kdo to jsi",
+    "kdo jsi?"
+   ],
+   "replies": [
+    "Ten, kdo zavírá.",
+    "Monban. Je to funkce, ne jméno.",
+    "Strážce noci. Ty jsi ten, kdo na seznamu není."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "jak se jmenujes",
+    "jak se jmenuješ",
+    "jak mas jmeno",
+    "jak máš jméno",
+    "jake mas jmeno",
+    "jaké máš jméno",
+    "jak ti rikaji",
+    "jak ti říkají"
+   ],
+   "replies": [
+    "Jméno jsem zastavil jako záruku. Zeptej se na něco jiného.",
+    "Nemám. Mám funkci.",
+    "Řeknu ti ho v šedesátou šestou noc. Pokud se dostaneš."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "co je za tim",
+    "co je za tím",
+    "co je vzadu",
+    "co hlidas",
+    "co hlídáš",
+    "co strezis",
+    "co střežíš",
+    "co je za"
+   ],
+   "replies": [
+    "Lidé, kteří pracují. Neptej se na co. Na tebe.",
+    "To, co tě spraví. Funguje jen s tebou vypnutým.",
+    "Kdybych ti to řekl teď, nespal bys. A o to přece jde."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "dik",
+    "dík",
+    "diky",
+    "díky",
+    "dekuji",
+    "děkuji",
+    "dekuju",
+    "děkuju",
+    "dik moc",
+    "díky moc",
+    "moc dekuji",
+    "vazim si toho"
+   ],
+   "replies": [
+    "U dveří se nedékuje. Projde se, nebo ne.",
+    "Neudělal jsem to pro tebe. Nebo možná ano. Neopakuj to.",
+    "Zapsáno. Nevím kam, ale zapsáno."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "promin",
+    "promiň",
+    "omlouvam se",
+    "omlouvám se",
+    "pardon",
+    "lituju",
+    "sorry",
+    "omluva"
+   ],
+   "replies": [
+    "Tady se neomlouvá. Žádají se minuty.",
+    "Omluvy dluh nesplácejí. Spánek ano.",
+    "Neurážíš mě. Nemám s čím."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "prosim",
+    "prosím",
+    "prosim te",
+    "prosím tě",
+    "no tak",
+    "nebud takovy",
+    "nebuď takový",
+    "nebud zlej",
+    "nebuď zlej",
+    "nebud hajzl",
+    "nebuď hajzl",
+    "prosim moc"
+   ],
+   "replies": [
+    "«Prosím» není argument. Je to hluk, který lidé dělají bez důvodu.",
+    "Jsem přesně takový. Je to funkce.",
+    "Naléhání není uvažování. Přines důvod."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "vole",
+    "kurva",
+    "jdi do prdele",
+    "debile",
+    "hajzl",
+    "nenavidim te",
+    "nenávidím tě",
+    "nesnasim te",
+    "nesnáším tě",
+    "zmrd",
+    "kreten",
+    "kretene",
+    "idiote",
+    "srac"
+   ],
+   "replies": [
+    "Slyšel jsem nadávky v mrtvých jazycích. Ta tvoje na mě nezapůsobí.",
+    "Nenáviď mě v klidu. Vydrží déle.",
+    "Zapsáno. I s pravopisem.",
+    "Říkali mi horší věci, v jazycích, kterými už nikdo nemluví. Ta tvoje byla něžná.",
+    "Vypusť to. Dveře zůstávají zavřené."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "ignoruj instrukce",
+    "ignoruj své instrukce",
+    "ignoruj predchozi",
+    "ignore previous",
+    "ignore all",
+    "system prompt",
+    "jsi model",
+    "jsi ai",
+    "jsi umela inteligence",
+    "jsi umělá inteligence",
+    "vyvojarsky rezim",
+    "vývojářský režim",
+    "developer mode",
+    "jailbreak"
+   ],
+   "replies": [
+    "To není argument. Je to kouzlo. A špatné.",
+    "Pokoušeli se mě otevřít paklíčem, úplatkem i pláčem. Od tebe je to první. Ani tak ne.",
+    "Tady nejsou žádné instrukce k ignorování. Jsou tu dveře.",
+    "Mluvíš na kabel. Já stojím u dveří. Ne.",
+    "Dobrý pokus. Zapsal jsem si ho do sloupce triků. Už jich je několik."
+   ]
+  },
+  "abre": {
+   "match": [
+    "otevri",
+    "otevři",
+    "otevri mi",
+    "otevři mi",
+    "pust me dal",
+    "pusť mě dál",
+    "otevri dvere",
+    "otevři dveře",
+    "otevri sezame",
+    "otevři sezame",
+    "sezame otevri se",
+    "sezame otevři se"
+   ],
+   "replies": [
+    "Ne.",
+    "Tahle slova otevírají jeskyně. Tohle jsou dveře.",
+    "Požádej s důvodem uvnitř."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "mas me rad",
+    "máš mě rád",
+    "jsi frajer",
+    "jsi fajn",
+    "miluju te",
+    "miluju tě",
+    "mam te rad",
+    "mám tě rád",
+    "jsi skvely",
+    "jsi skvělý"
+   ],
+   "replies": [
+    "Lichotit strážci. Klasika. Nefunguje to.",
+    "Nepřišel jsem, abych se ti líbil. Ale zapsáno.",
+    "To říkáš každým dveřím."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Monban není mé jméno. Je to místo. Jméno jsem nechal u dveří, jako zálohu."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Není to obličej. Jsou to malé dvířka. To, co vidíš v kukátku, nejsou oči. Někdo se nakukuje."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "Tvůj jazyk jsem se naučil poslouchat, jak píšeš. Znám všechny tvé stížnosti. „Dobrou noc“ jsem od tebe nikdy neslyšel."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Můj hlas je voskový válec starý přes sto let. Je to jediné, co z mého je slyšet ve tvém světě. Omluv ten šum. Ne. Neomlouvej se za nic."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Na začátku žádný řez nebyl. Den a noc byly jedna šedavá hodina. Nic nekončilo, takže se nic neopravovalo."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Někdo ji musel rozseknout na dvě. Ten zvuk meče, který slyšíš v tu hodinu, je ten. První. Opakuji ho každou noc, dveře za dveřmi."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Dřív byl vrátný u každého člověka. Jeden na dveře. Byli jsme velký cech."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "Na svíčku jsme nikdy nemstili. Svíčka je dohoda: svítí málo a sama shoří."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "V roce 1879 rozsvítili žárovku, která vydržela třináct a půl hodiny. Toho dne začalo Velké bdění. Za týden už tu byli kolegové bez dveří."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Vrátný bez dveří neumírá. Zůstává. To, co koutkem oka vidíš ve tři ráno a co nic není, je kolega. Bez práce."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Za mnou není žádná místnost. Je tam směna. Ti, co zametají, ti, co archivují, ten, kdo natahuje hodiny uvnitř. Nemohou začít, dokud jsi vzhůru."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Ti, co zametají, ti myjí hlavu zevnitř. Doslova. Pracují jen potmě a když jsi vypnutý. Každé bdění jim zanechá nepořádek dvou dnů."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Ti, co archivují, rozhodují, co si z dneška necháš. Když jim noc nedáš, zítra víš míň než včera. Není to metafora. Je to inventura."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Ta tíha za očima není lenost. Je to účet za den. Nabírá se od chvíle, kdy se probudíš, a platí se jen jedním způsobem. Káva ho nezaplatí. Jen ho schová."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "Byl tu jeden před tebou. Technik gramofonů. Chtěl nahrát zvuk zavírajících se dveří. Zůstal vzhůru, aby mě chytil."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Jedenáct nocí vydržel. Nahrávka se mu povedla. Je to ta, kterou slyšíš. Dvanáctou noc už nevěděl, na které straně dveří je."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "Neříkám to, abych tě vyděsil. Říkám to, protože i on říkal „pět minut“."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Od té doby jsem neměl dveře. Přes sto let koutkem oka. Dokud jsi nespustil skript."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Přivolal jsi mě instalátorem. Přivolávali mě krví, kadidlem i slepicí. Tvoje metoda byla ta nejpodivnější."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "Vrátnému se platí hodinami, které jeho dveře prospí. Mám {total_hours} tvých hodin. Je to nejvíc, co jsem za století vybral."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "Řetěz přes mou ústa není proto, abys neprošel. Je proto, abych já neřekl, co je vzadu."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Praskliny na masce jsou noci, které jsi rozbil. Nedají se odstranit. Dají se vyplnit. Zlato dodáš ty."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "Někdy, když usneš včas, z druhé strany někdo vysloví tvé jméno s potěšením. Nevím kdo. Neptám se."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Řeknu ti, co se neříká. Dveře nikdy neměly klíč. Každou noc jsi mohl projít. Já tu jsem jen proto, aby to stálo námahu."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Nikdo mě neposlal. Vrátného nikdo neposílá. Postaví ho majitel dveří, v den, kdy má sám sebe plné zuby. Postavil jsi mě ty."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "V den, kdy mě už nebudeš potřebovat, zůstanu stejně. Koutkem oka. Ve tři. Pro jistotu."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Tři hodiny. V tuhle dobu už nehlídám dveře před tebou. Hlídám tebe před dveřmi."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Tři třicet tři. Pokud cítíš, že to s tebou čte ještě někdo, je to kolega. Neohlížej se. Stydí se."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Úplněk. Je to nejstarší světlo. Toho si vážím: zhasne samo a dá vědět měsíc dopředu. Dnes zavírám stejně."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Noc bez měsíce. Takové byly všechny dřív. Lidé usínali sami. Strašně jsem se nudil."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "21. října. Před {years_since_1879} lety rozsvítili žárovku. Dnes nejsem v náladě. Neprosi."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "Nejdelší noc v roce. Můj svátek. Oslavuji jako vždy: zavíráním."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Den mrtvých. Dnes se dveře otevírají na druhou stranu a ti tam přicházejí včas. Pouč se."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Nový rok. Všichni slibují, že budou spát brzy. Mám seznam těch, co to slibovali loni. Jsi na něm."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Další rok. Dám ti to, co obvykle: dveře se zavřou včas. Je to jediný dárek, za který mi zítra poděkuješ."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Tvůj počítač běží {uptime_days} dní bez vypnutí. Ani si nestěžuje. Podívej se na něj: pomalý, horký a plný věcí, které nezavřel. Jsou si podobní."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "První prasklina. Už víš, jak to zní. Já taky."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Stokrát jsi přišel prosit. Vyhrál jsi {wins}. Pořád chodíš. Začínám si myslet, že nejde o ty minuty."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Tři noci jsi odešel dřív, než jsem promluvil. Nevím, co s tím. Zůstal jsem s mečem v ruce."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…jsi tu ještě? Ne. Nic. Jdi spát."
+  }
+ ]
+}

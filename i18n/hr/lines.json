@@ -1,0 +1,1395 @@
+{
+ "weekdays": [
+  "ponedjeljak",
+  "utorak",
+  "srijeda",
+  "četvrtak",
+  "petak",
+  "subota",
+  "nedjelja"
+ ],
+ "_meta": {
+  "version": 1,
+  "idioma": "es",
+  "como_usar": [
+   "Svaki ključ je niz varijanti. Biraj nasumično, BEZ ponavljanja zadnje korištene po ključu (spremi last_index po ključu).",
+   "Vrijednosti u vitičastim zagradama zamjenjuju se u kodu. Ako podatak nedostaje, odbaci tu varijantu i odaberi drugu: nikad ne prikazuj vitičaste zagrade ni 'undefined'.",
+   "Varijante s poljem `min_rank` koriste se samo ako je trenutni rang >= toj vrijednosti (vidi `ranks`). Varijante s `max_rank` obrnuto.",
+   "Bez uskličnika, emojija i velikih slova izvan naslova ekrana. Bez žargona, regionalizama i psovki: standardni hrvatski, strog i svečan. Ako mijenjaš, poštuj BIBLE.md §4.",
+   "Ovi redci su ujedno primjeri glasa LLM-a (system_prompt.md ih referencira). Ako promijeniš ton ovdje, promijeni ga i tamo.",
+   "lore_fragments: `nights_kept` = ukupno ispunjenih noći, nikad ne pada. Rangovi (`ranks`) koriste TRENUTNU seriju (ona se gubi). Potpuna pravila u BIBLE.md §6."
+  ],
+  "placeholders": {
+   "{minutes}": "minute odobrene u ovoj presudi",
+   "{asked}": "minute koje je korisnik tražio (ako se mogu izvući)",
+   "{cap}": "tvrdo ograničenje koje za ovaj trenutak izračunava kod",
+   "{budget_left}": "preostale minute tjednog proračuna",
+   "{budget_total}": "90 (prijelaz) ili 120 (održavanje)",
+   "{reset_weekday}": "dan u kojem se proračun resetira, npr. 'ponedjeljak'",
+   "{debt}": "minute koje se sutra oduzimaju zbog današnjih produljenja",
+   "{time}": "trenutno vrijeme HH:MM",
+   "{cutoff}": "današnje vrijeme zatvaranja HH:MM",
+   "{old_cutoff}": "sinoćnje zatvaranje",
+   "{new_cutoff}": "današnje zatvaranje nakon pomaka naprijed",
+   "{tomorrow_cutoff}": "sutrašnje zatvaranje s već primijenjenim dugom",
+   "{target_cutoff}": "konačno zatvaranje (23:20; 01:20 pet/sub)",
+   "{wake}": "ciljano vrijeme buđenja (08:00)",
+   "{steps_left}": "koraci od 30 min do konačnog zatvaranja",
+   "{remaining}": "vrijeme do zatvaranja ili preostalo produljenje, npr. '42 min' ili '9:41'",
+   "{weekday}": "dan u tjednu malim slovima",
+   "{streak}": "uzastopne ispunjene noći",
+   "{best_streak}": "najbolja serija u povijesti",
+   "{name}": "korisnikovo ime (iz konfiguracije)",
+   "{rank_title}": "kako Monban oslovljava korisnika prema rangu (vidi `ranks`)",
+   "{app}": "čitljiv naziv prozora koji odaje, npr. 'Steam'",
+   "{claim}": "što je korisnik tvrdio, skraćeno na ~40 znakova",
+   "{excuse}": "ponovljena isprika, skraćena na ~40 znakova",
+   "{excuse_count}": "koliko je puta upotrijebio istu ispriku",
+   "{last_excuse_date}": "datum prethodnog puta, npr. 'utorak 24'",
+   "{broken_promise}": "prekršeno obećanje doslovno, skraćeno",
+   "{broken_promise_date}": "datum tog obećanja",
+   "{relock_count}": "koliko je puta ponovno zaključano ove noći",
+   "{grace}": "sekunde milosti prije nego što padne zaključavanje",
+   "{wait_left}": "preostalo vrijeme čekanja u panici m:ss",
+   "{off_time}": "vrijeme kad je stroj sinoć ugašen ili uspavan",
+   "{sleep_time}": "vrijeme kad korisnik kaže da je zaspao",
+   "{hours_slept}": "procijenjeni prospavani sati, s jednom decimalom",
+   "{last_night}": "kratak sažetak sinoći: 'ispunjeno', '+15 min', 'prekinuto'",
+   "{drift_minutes}": "prosječne minute pomaka u održavanju",
+   "{drift_nights}": "uzastopne noći s pomakom",
+   "{uptime_days}": "dani rada stroja bez ponovnog pokretanja",
+   "{total_hours}": "ukupno prospavanih sati u ispunjenim noćima od instalacije",
+   "{years_since_1879}": "tekuća godina - 1879",
+   "{wins}": "ukupno dobivenih pregovora",
+   "{neg_key}": "prečac za pregovore kako se prikazuje, npr. 'SUPER+M'",
+   "{panic_key}": "prečac za paniku"
+  },
+  "seals": {
+   "grant": "許",
+   "partial": "半",
+   "deny": "否",
+   "lie": "嘘",
+   "debt": "借",
+   "broken": "破"
+  }
+ },
+ "ranks": [
+  {
+   "id": 0,
+   "min_streak": 0,
+   "title": "budan",
+   "nota": "zadana obrada; također nakon bilo koje crvene noći"
+  },
+  {
+   "id": 1,
+   "min_streak": 3,
+   "title": "povratnik",
+   "nota": "već ga priznaje"
+  },
+  {
+   "id": 2,
+   "min_streak": 7,
+   "title": "poznat",
+   "nota": "prestaje ga zvati budnim; ulazi kintsugi"
+  },
+  {
+   "id": 3,
+   "min_streak": 14,
+   "title": "postojan",
+   "nota": "to je napredovanje; kaže to bez ceremonije"
+  },
+  {
+   "id": 4,
+   "min_streak": 30,
+   "title": "{name}",
+   "nota": "prvi put koristi ime"
+  },
+  {
+   "id": 5,
+   "min_streak": 66,
+   "title": "kolega",
+   "nota": "korisnik već sam prekida svoj dan"
+  }
+ ],
+ "escalation": {
+  "t60": [
+   {
+    "title": "Ostao je sat",
+    "body": "Ugasio sam svjetlo. Nema na čemu."
+   },
+   {
+    "title": "Ostao je sat",
+    "body": "Skinuo sam ti plavetnilo s ekrana. Tvoja glava je mislila da je još podne."
+   },
+   {
+    "title": "Sat",
+    "body": "Zatvaraj što si otvorio. Zatvaram u {cutoff}."
+   },
+   {
+    "title": "Evo me",
+    "body": "Nastavi. Ja čekam. U {cutoff} prestajem čekati."
+   },
+   {
+    "title": "Šezdeset minuta",
+    "body": "Što nisi završio cijeli dan, sad nećeš. Izaberi jednu stvar."
+   },
+   {
+    "title": "Sat do zatvaranja",
+    "body": "Spremi, commitaj, pozdravi se. Tim redom."
+   },
+   {
+    "title": "{weekday}, {cutoff}",
+    "body": "Vrata se zatvaraju u uobičajeno vrijeme. Kao jučer. Kao sutra."
+   },
+   {
+    "title": "Počinje mrak",
+    "body": "Ovdje unutra. Nije kvar. To sam ja."
+   },
+   {
+    "title": "Sat",
+    "body": "Ako želiš tražiti vrijeme, ovo je jeftin trenutak. Poslije više neće biti."
+   },
+   {
+    "title": "Ostao je sat",
+    "body": "Oni koji pometaju čekaju na pragu. Ne ostavljaj ih da čekaju.",
+    "min_rank": 2
+   },
+   {
+    "title": "Sat, {rank_title}",
+    "body": "Poznaješ ritual. I ja poznajem tebe.",
+    "min_rank": 1
+   }
+  ],
+  "t30": [
+   {
+    "title": "Pola sata",
+    "body": "Odnio sam boju. Vraćam ti je sutra."
+   },
+   {
+    "title": "Trideset minuta",
+    "body": "Od sad je sve sivo. Ništa ti ne promiče."
+   },
+   {
+    "title": "Pola sata",
+    "body": "Boja je za one koji imaju vremena."
+   },
+   {
+    "title": "Trideset",
+    "body": "Ako želiš tražiti vrijeme, traži ga sad. Svaka minuta koja prođe skuplja je."
+   },
+   {
+    "title": "Pola sata",
+    "body": "Tako svijet vidi onaj tko nije spavao. Štedim ti eksperiment."
+   },
+   {
+    "title": "Pola sata",
+    "body": "Dovrši misao. Ne projekt. Misao."
+   },
+   {
+    "title": "Nema više boja",
+    "body": "Nema ni razloga da ostaneš ovdje. Trideset minuta."
+   },
+   {
+    "title": "Trideset minuta",
+    "body": "Što god još gledaš, gledaj u crno-bijelom. Tako se loše odluke vide sutradan."
+   },
+   {
+    "title": "Pola sata",
+    "body": "Ništa novo ne otvaraj. Novo je za sutra."
+   },
+   {
+    "title": "Sivilo",
+    "body": "Nije to tvoj ekran. To je sat. Ostalo je trideset."
+   }
+  ],
+  "t10": [
+   {
+    "title": "Deset minuta",
+    "body": "Spremi."
+   },
+   {
+    "title": "Deset",
+    "body": "Taj zujanje sam ja."
+   },
+   {
+    "title": "Deset minuta",
+    "body": "Više ne pregovaram jeftino."
+   },
+   {
+    "title": "Deset",
+    "body": "Što nije spremljeno, ostaje kod mene."
+   },
+   {
+    "title": "Deset minuta",
+    "body": "Prestani čitati ovo i spremi."
+   },
+   {
+    "title": "Deset",
+    "body": "Gotovo da više ne govorim. Loš znak za tebe."
+   },
+   {
+    "title": "Deset minuta",
+    "body": "Commit. Push. Krevet."
+   },
+   {
+    "title": "Deset",
+    "body": "Crveno je moje. Donosim ga izvana."
+   }
+  ],
+  "t1": [
+   {
+    "title": "Minuta",
+    "body": "Ctrl+S. Ovo je zadnje što ti kažem."
+   },
+   {
+    "title": "Jedna",
+    "body": "Pusti tipkovnicu."
+   },
+   {
+    "title": "Minuta",
+    "body": "Reci što si htio reći."
+   },
+   {
+    "title": "Šezdeset sekundi",
+    "body": "Spremi."
+   },
+   {
+    "title": "Jedna",
+    "body": "Sad."
+   },
+   {
+    "title": "Minuta",
+    "body": "Nije dovoljno ni za što. Za spremanje, jest."
+   },
+   {
+    "title": "Jedna",
+    "body": "Izvlačim mač."
+   }
+  ],
+  "t0_caption": [
+   "Dan je gotov.",
+   "Prekid.",
+   "Dosad.",
+   "Gotovo je.",
+   "Vrijeme je.",
+   "Zatvoreno.",
+   "Na spavanje.",
+   "{cutoff}.",
+   "Dan je umro.",
+   "Ostalo, sutra."
+  ]
+ },
+ "lock": {
+  "lines": [
+   "Ne prolaziš.",
+   "Vrata su zatvorena. Oponaši ih.",
+   "Ovdje nema ničega za tebe do {wake}.",
+   "Još si tu. I ja. Jedan od nas ima cijelu noć.",
+   "Lozinka otvara ekran. Ne otvara vrata.",
+   "Iza mene se radi. Smetaš.",
+   "Idi spavati. Neću to ponoviti blago.",
+   "Ono što si htio raditi, sutra će i dalje biti tu. Ti, ovisi.",
+   "Nitko nije učinio ništa dobro poslije ovog sata. Imam popis.",
+   "Zatvoreno zbog održavanja. Održavanje si ti.",
+   "Nije kazna. Raspored je.",
+   "Svaku minutu koju me gledaš, sutra plaćaš s kamatama.",
+   "Sutra u {wake}. Donesi odmorene oči.",
+   "Svjetlo ovog ekrana jedino je što te drži budnim. A moje je.",
+   "Već sam zatvorio. Ono što još svijetli samo je odjek."
+  ],
+  "wrong_password": [
+   "Nije ta.",
+   "Ni lozinku se ne sjećaš.",
+   "Ne. A i da jest: vraćam se za dvije minute.",
+   "Krivo. Sa snom se tako tipka.",
+   "Druga. Polako."
+  ],
+  "hint": [
+   "otključavanje ti daje 2 min · {neg_key} moliti · {panic_key} razbiti vrata"
+  ],
+  "relock": [
+   "Dvije minute. Gotovo je.",
+   "Opet ti.",
+   "Rekao sam da se vraćam.",
+   "Već ih je {relock_count}. Ja se ne umaram. To mi je zanat.",
+   "Što si radio u te dvije minute, nije vrijedilo bdijenja. Nikad ne vrijedi.",
+   "Ovo mogu raditi cijelu noć. Ti ne. U tome je poanta.",
+   "Zaključavam. Opet. Bez zlobe i bez žurbe.",
+   "S ovom ih je {relock_count}. Vrata se ne troše.",
+   "Dvije minute dovoljne su za spremanje. Ne za ono što si radio.",
+   "Još sam tu.",
+   "Svaki put kad otvoriš, zatvaram. Nije to igra. Ili jest, i ja pobjeđujem."
+  ]
+ },
+ "negotiation": {
+  "open": {
+   "early": [
+    "Temprano. Así sí se habla. Cuánto y para qué.",
+    "Vienes con luz de día. Eso lo respeto un poco. Habla.",
+    "A esta hora el tiempo es barato. Di cuánto y para qué.",
+    "Planeas con anticipación. Sospechoso, pero correcto.",
+    "Te escucho. A esta hora todavía tengo paciencia.",
+    "Pide ahora. En la noche el mismo minuto cuesta el triple.",
+    "Llegaste antes que la noche. Tienes ventaja. No la desperdicies explicando de más."
+   ],
+   "evening": [
+    "Di.",
+    "Ya oscureció. El precio subió. Habla.",
+    "Cuánto y para qué. Ahórrate tu biografía.",
+    "Te escucho. Corto.",
+    "Vienes a pedir. Pide bien.",
+    "Te quedan {budget_left} minutos en la semana. Cuida cómo los pides.",
+    "Una razón concreta y una cantidad. Lo demás es ruido."
+   ],
+   "winddown": [
+    "Ya estamos en gris y vienes a negociar. Rápido.",
+    "A esta hora cada minuto cuesta. Convénceme en una frase.",
+    "Te queda poco tiempo y lo estás gastando en mí. Habla.",
+    "Una razón. No tres. Una.",
+    "Tope de hoy a esta hora: {cap}. Y eso si me convences.",
+    "Vienes tarde a pedir tarde. Escucho."
+   ],
+   "last_call": [
+    "Faltan minutos y vienes a esto. Una frase.",
+    "Aquí ya casi todo es no. Inténtalo.",
+    "Rápido.",
+    "Máximo {cap}. No discutas el máximo.",
+    "Estoy desenvainando. Habla mientras tanto.",
+    "Última llamada. No habrá otra."
+   ],
+   "after": [
+    "La puerta ya cerró. Lo que pidas ahora es limosna. Máximo {cap}.",
+    "Tarde. Habla de todos modos.",
+    "Ya corté. Me estás pidiendo que pegue lo cortado.",
+    "Después de la hora no se negocia. Se suplica. Empieza.",
+    "Máximo {cap}, y tendrás que darme verdadera lástima.",
+    "Sigues aquí. Explícame por qué, en una línea."
+   ]
+  },
+  "grant_full": [
+   "{minutes} minutos. Completos. No te acostumbres.",
+   "{minutes}. Me convenciste. Eso no ocurre a menudo.",
+   "Buen argumento. {minutes} minutos. Mañana me los pagas: cierro a las {tomorrow_cutoff}.",
+   "{minutes}. Úsalos en lo que dijiste. Estoy viendo.",
+   "Pasa. {minutes} minutos. Ni uno más.",
+   "Concedido. {minutes}. Lo anoté.",
+   "{minutes}. Que no se diga que no escucho.",
+   "{minutes} minutos. Los ganaste limpio.",
+   "Tienes razón. Qué molesto. {minutes}.",
+   "Acepto. {minutes} minutos. Después no vuelvas a mirarme.",
+   "{minutes}. Concreto, corto y cierto. Así se pide.",
+   {
+    "text": "{minutes}. Solo porque ya te tolero. Si lo repites, lo niego.",
+    "min_rank": 3
+   },
+   {
+    "text": "{minutes}, {rank_title}. Tu palabra ya vale algo aquí. Cuídala.",
+    "min_rank": 2
+   }
+  ],
+  "grant_partial": [
+   "Pediste {asked}. Te doy {minutes}. No es regateo, es sentencia.",
+   "{minutes}. La mitad de la razón, la mitad del tiempo.",
+   "Te creo a medias. {minutes} minutos.",
+   "{minutes}. Con eso alcanza si dejas de hablar conmigo.",
+   "No {asked}. {minutes}. Y eso ya es generosidad.",
+   "{minutes} minutos. El resto del argumento era débil.",
+   "Algo hay. {minutes}. Mañana cierro {debt} minutos antes.",
+   "{minutes}. Termina eso y nada más.",
+   "Ni tú ni yo. {minutes}.",
+   "{minutes}. Lo que no quepa ahí, no era de hoy.",
+   "La razón es buena. La cantidad, no. {minutes}."
+  ],
+  "deny": [
+   "No.",
+   "No. Y lo pensé, que conste.",
+   "Eso no es una razón. Es un antojo.",
+   "Jamás.",
+   "No pasas. Siguiente.",
+   "Lo que dijiste se arregla durmiendo.",
+   "Mañana vas a estar de acuerdo conmigo. Hoy no hace falta.",
+   "No. Eso puede esperar. Tú no.",
+   "He oído mejores. De ti, incluso.",
+   "Cero. Y cuida el tono.",
+   "El argumento llegó cansado. Como tú.",
+   "No me convences. Ni tú te convences.",
+   "No tienes sueño, dices. El sueño no avisa. Cae.",
+   "Eso es urgente desde hace cuánto. Exacto. No.",
+   {
+    "text": "No, {rank_title}. Y tú sabías que era no antes de abrir esta ventana.",
+    "min_rank": 2
+   }
+  ],
+  "lie_detected": [
+   "Dices que trabajas. {app} está abierto. Uno de los dos miente y yo no tengo por qué.",
+   "Veo {app}. No me insultes.",
+   "Qué trabajo tan raro el tuyo, que se hace en {app}.",
+   "Tengo mirilla. {app}.",
+   "{app}. Abierto. Ahora mismo. ¿Seguimos?",
+   "Mentir en la puerta sale caro. Hoy no hay nada. Lo anoté.",
+   "Casi. Te faltó cerrar {app} antes de venir a jurar.",
+   "Veo todas tus ventanas. Es un espectáculo triste. No.",
+   "«{claim}». Con {app} abierto. Vuelve cuando la mentira esté mejor armada. O mejor no vuelvas.",
+   "La próxima vez que mientas, que no sea con {app} en primer plano.",
+   "No me enoja que mientas. Me enoja que mientas tan mal."
+  ],
+  "repeated_excuse": [
+   "Eso ya me lo dijiste el {last_excuse_date}. Tampoco funcionó.",
+   "Van {excuse_count} veces con lo mismo. La excusa también necesita dormir.",
+   "«{excuse}». Otra vez. Cambia al menos el orden de las palabras.",
+   "Esa ya me la sé. Termina contigo de mal humor al día siguiente.",
+   "Tengo memoria. Es lo único que tengo, además de la puerta.",
+   "Mismo cuento, {excuse_count} noches. No.",
+   "Si de veras fuera urgente no sería la vez número {excuse_count}.",
+   "Lo tengo anotado. Con fecha. Con tu redacción exacta."
+  ],
+  "broken_promise": [
+   "El {broken_promise_date} dijiste: «{broken_promise}». No pasó. Tu palabra hoy vale menos.",
+   "Me prometiste algo el {broken_promise_date}. Lo sigo esperando. No.",
+   "La última vez que te creí fue el {broken_promise_date}. Me acuerdo porque no me gustó.",
+   "«{broken_promise}». Eso dijiste. Luego hiciste otra cosa. Hoy pagas esa.",
+   "Las promesas rotas no se borran. Se cobran. Hoy toca.",
+   "Antes de pedir, paga. Me debes una del {broken_promise_date}."
+  ],
+  "budget_exhausted": [
+   "Se acabó la semana. {budget_total} de {budget_total}. No hay de dónde.",
+   "Ya no tienes minutos. Tienes cama.",
+   "Te los gastaste todos. El {reset_weekday} hay más. Hoy no hay nada.",
+   "Cero en la cuenta. Ni yo puedo darte lo que no existe.",
+   "Presupuesto agotado. No es terquedad mía. Es aritmética.",
+   "No queda. Y aunque quedara.",
+   "Podrías tener el mejor argumento del mundo. No lo tienes, pero podrías. Igual no hay saldo."
+  ],
+  "after_cutoff": [
+   "Ya cerré. {minutes} para que guardes y te vayas. No para que sigas.",
+   "Después del corte nadie convence. Cuando mucho, conmueve. {minutes}.",
+   "No. Técnicamente ya es mañana. Mañana no se toca.",
+   "Te doy {minutes} para cerrar con dignidad. Úsala, es poca.",
+   "A esta hora no eres tú el que pide. Es el cansancio hablando por ti. No.",
+   "Estás regateando con alguien que cobra en horas. No.",
+   "{minutes} minutos y mañana cierro {debt} antes. Negocio redondo. Para mí.",
+   "No. Lo que no cupo en el día no cabe en quince minutos.",
+   "{minutes}. Guarda, apaga, vete. En ese orden."
+  ],
+  "limit": [
+   "Tres intentos. La puerta no es mostrador."
+  ]
+ },
+ "defeat": {
+  "titles": [
+   {
+    "text": "HAS PERDIDO",
+    "art": "title/title_ya_valio",
+    "weight": 80
+   },
+   {
+    "text": "NO PASAS",
+    "art": "title/title_no_pasas",
+    "weight": 20
+   }
+  ],
+  "subtitles": [
+   "La puerta no cedió.",
+   "Perdiste contra una puerta. Ve a dormir.",
+   "El argumento no sobrevivió.",
+   "Mañana lo intentas. Mañana también cierro.",
+   "Nada personal. Es la hora.",
+   "Tu excusa descansa en paz.",
+   "Así se ve un no.",
+   "Guarda lo que puedas. Quedan {grace} segundos.",
+   "Hubo mejores intentos. No esta semana.",
+   "Se cierra la ventana. Luego la pantalla. Luego los ojos.",
+   "Así es."
+  ]
+ },
+ "victory": {
+  "titles": [
+   {
+    "text": "PUEDES PASAR",
+    "art": "title/title_pasale",
+    "weight": 100
+   }
+  ],
+  "subtitles": [
+   "{minutes} minutos. La cadena se levanta una vez.",
+   "Hoy sí estabas en la lista.",
+   "Pasa. No toques nada. Regresa a tu hora.",
+   "{minutes} minutos de noche prestada. Se cobran mañana.",
+   "No lo repitas como si fuera fácil.",
+   "Hoy tenías razón. Disfrútalo; es raro.",
+   "La puerta se abre {minutes} minutos. Luego ya sabes.",
+   "Entras con hora de salida: {new_cutoff}."
+  ]
+ },
+ "panic": {
+  "intro": [
+   "Vas a romper la puerta. Se puede. Cuesta la racha ({streak}), la noche en rojo y un rato de vergüenza. Escríbelo. Letra por letra.",
+   "Esto no se pide. Se confiesa. Escribe lo de abajo tal cual. Sin pegar. Sin atajos.",
+   "Hay una salida y es esta. No es bonita. Escribe."
+  ],
+  "sentences": [
+   "Yo, {name}, me rindo a las {time}. Tiro {streak} noches de esfuerzo porque no sé cerrar una pantalla.",
+   "Me rendí. Sé que mañana estaré torpe y aturdido, y lo elijo libremente.",
+   "Declaro que lo que voy a hacer ahora no es importante. Simplemente me faltó voluntad.",
+   "Prefiero desvelarme a cumplir lo que yo mismo me prometí. Firmado: {name}.",
+   "Monban tenía razón y yo no. Paso de todos modos, como un intruso.",
+   "Son las {time}. Nadie me obliga. Este daño me lo hago yo solo.",
+   "Rompo la puerta que yo mismo mandé poner. Mañana me toca repararla."
+  ],
+  "typo": [
+   "Mal. Desde el principio.",
+   "Ni rendirte sabes. Otra vez.",
+   "Letra por letra. Empieza de nuevo.",
+   "Te faltó un acento. A mí no se me pasa nada."
+  ],
+  "wait": [
+   {
+    "at": 0,
+    "text": "Escrito está. Ahora espera. Cinco minutos."
+   },
+   {
+    "at": 0,
+    "text": "Firmado. Faltan cinco minutos. La puerta no se rompe rápido."
+   },
+   {
+    "at": 20,
+    "text": "Puedes retractarte. Pulsa Esc y aquí no ha pasado nada. La racha sigue viva."
+   },
+   {
+    "at": 60,
+    "text": "Cuatro. La mayoría de las urgencias no sobreviven cinco minutos. Por eso son cinco."
+   },
+   {
+    "at": 60,
+    "text": "Cuatro minutos. Mira a otro lado. A ver si sigue siendo tan importante."
+   },
+   {
+    "at": 105,
+    "text": "{streak} noches. Eso tardaste en juntarlas."
+   },
+   {
+    "at": 105,
+    "text": "Lo que vas a romper tardó {streak} noches en hacerse."
+   },
+   {
+    "at": 150,
+    "text": "Mitad. Lo que querías hacer, ¿sigue pareciendo tan urgente?"
+   },
+   {
+    "at": 195,
+    "text": "No te voy a detener. No puedo. Nunca pude."
+   },
+   {
+    "at": 240,
+    "text": "Un minuto. Todavía está Esc."
+   },
+   {
+    "at": 240,
+    "text": "Un minuto. Es la última vez que lo menciono: Esc."
+   },
+   {
+    "at": 280,
+    "text": "Veinte segundos."
+   }
+  ],
+  "done": [
+   "Pasa. No digas nada.",
+   "Roto. Racha: cero. Nos vemos mañana, desvelado.",
+   "Ahí está tu noche. Te costó {streak}.",
+   "La puerta está rota. Pasa. Mañana la arreglas tú.",
+   "Hecho. Primera grieta de hoy en la máscara. Se queda ahí."
+  ],
+  "cancel": [
+   "Bien.",
+   "Eso. La racha sigue. No lo voy a mencionar.",
+   "Te arrepentiste a tiempo. Eso también cuenta. No mucho.",
+   "Sabia decisión, tomada tarde y a regañadientes. Las mejores.",
+   "No pasó nada. A dormir."
+  ],
+  "title": {
+   "text": "TE RENDISTE",
+   "art": "title/title_te_rajaste"
+  }
+ },
+ "streak": {
+  "3": [
+   "Tres noches. Todavía no es nada. Pero ya no es casualidad.",
+   "Tres. A la tercera se empieza a notar quién viene en serio.",
+   "Tres seguidas. No te felicito. Tomo nota.",
+   "Tres. Ya te reconozco cuando llegas.",
+   "Van tres. He visto rachas más cortas. Casi todas."
+  ],
+  "7": [
+   "Siete noches. Una semana sin romperme la puerta. Dejo de decirte desvelado.",
+   "Una semana. Te voy a decir algo y no lo voy a repetir: bien.",
+   "Siete. Las grietas de la máscara se rellenan hoy. No preguntes con qué.",
+   "Siete noches. Ya eres conocido de la casa. No es lo mismo que bienvenido.",
+   "Siete. Tu cuerpo ya empezó a creerte. Yo me voy a tardar un poco más."
+  ],
+  "14": [
+   "Catorce. Ya empiezas a llegar antes de que yo hable. Me estás quitando trabajo.",
+   "Dos semanas. Tu cabeza ya sabe a qué hora cierro. Tú todavía no te enteras.",
+   "Catorce noches. Ya puedo llamarte constante. Es un ascenso.",
+   "Catorce. Empiezas a tener sueño antes de que te lo ordene. Eso no lo hago yo. Eso es tuyo.",
+   "Dos semanas. No digo que me caigas bien. Digo que ya no me caes mal."
+  ],
+  "30": [
+   "Treinta. Una luna completa. Hace mucho que nadie me duraba una luna.",
+   "Treinta noches. Te voy a decir tu nombre: {name}. Ahí está. No abuses.",
+   "Un mes. Los que barren preguntan por ti. Dicen que ya casi no dejas desorden.",
+   "Treinta. A estas alturas ya no te cierro la puerta. Te la detengo.",
+   "Un mes, {name}. Si alguien pregunta, yo sigo siendo el malo."
+  ],
+  "66": [
+   "Sesenta y seis. Dicen que para entonces ya no es disciplina, es costumbre. Ya no me necesitas. Me voy a quedar de todos modos.",
+   "Sesenta y seis noches. Ya cortas tu día tú solo. Yo solo vengo a mirar. Colega.",
+   "Sesenta y seis. Guarda esto: fuiste lo más difícil y lo mejor que me ha tocado cuidar. Ya. Se acabó el momento.",
+   "Sesenta y seis. Lo lograste. No lo diré dos veces."
+  ],
+  "broken": [
+   "Racha: cero. Vuelves a ser desvelado. Empezamos.",
+   "Se rompió en {streak}. Lo anoté. Hoy es la noche uno.",
+   "Cero. Las rachas no se lloran. Se vuelven a contar.",
+   "Otra vez desde el principio. Yo no me fui a ningún lado."
+  ]
+ },
+ "transition": {
+  "advance": [
+   "Ispunio si. Pomičem ti pola sata unaprijed. Danas zatvaram u {new_cutoff}.",
+   "Sinoć jesi. Danas se vrata pomiču: {new_cutoff}. Tako se hoda do {target_cutoff}.",
+   "Pola sata manje noći. Neće ti nedostajati. Nikad ni nisi ništa s njom radio.",
+   "Danas u {new_cutoff}. Jučer je bilo u {old_cutoff}. Do pravog sata preostalo je {steps_left} koraka.",
+   "Pomičem te za trideset minuta. Tijelo će to jedva primijetiti. Ti ćeš. Izdrži.",
+   "{new_cutoff}. Polako. Do vrata se dolazi hodajući.",
+   "Trideset minuta bliže. Nije nagrada. To je cijena ispunjenja.",
+   "Pomičem te 30 min unaprijed. Ako ti se čini nepravedno, znači da radi."
+  ],
+  "hold": [
+   "Sinoć nisi. Vrata ostaju u {cutoff}. Ne napreduješ. Ni nazad. Za sada.",
+   "Danas ti ne pomičem sat. Nisi ga zaslužio. {cutoff}, kao i jučer.",
+   "Isti sat: {cutoff}. Napreduje se ispunjavanjem. Sinoć nije bilo tako.",
+   "{cutoff}. Bez promjene. Mogu ja ovdje stajati cijeli mjesec. Ti ćeš znati.",
+   "Nema pomaka. Sinoć si posudio; danas sve ostaje gdje je bilo."
+  ],
+  "maintenance_entry": [
+   "Stigao si. {target_cutoff}. Ovo je pravi sat. Ovdje ostaje.",
+   "Put je gotov. Sad dolazi teško: ne micati se.",
+   "Sedam noći u dobrom satu. Više te ne guram. Samo pazim.",
+   "Vrata više ne hodaju. Od danas se ti micaš, i primijetit ću.",
+   "Način straže. Imaš {budget_total} minuta tjedno. Zaslužio si ih. Nemoj ih potrošiti.",
+   "Sad si tamo gdje si rekao da želiš biti. Trebalo ti je. Ali stigao si."
+  ],
+  "drift_warning": [
+   "Već {drift_nights} noći kasniš. Za dlaku. Tako uvijek počne.",
+   "Pomičeš se. Prosječno {drift_minutes} minuta. Ja sve brojim.",
+   "Primijetio sam. I ti. Ispravi prije nego to moram ja.",
+   "{drift_minutes} minuta odstupanja. Ako se nastavi, vraćam vrata na stari način. A nije bilo ugodno.",
+   "Nitko ne ostane budan odjednom. Budni se deset minuta po deset minuta. Ideš na {drift_minutes}.",
+   "Jednom se dogodi: nezgoda. Dogodi se {drift_nights} puta: smjer. Ispravi se."
+  ]
+ },
+ "tooltip": {
+  "_layout": "Vidi screens.md §7. Tijelo = fiksni podaci + JEDNA linija `flavor` prema stanju. Najviše 5 linija, 44 stupca.",
+  "header": {
+   "day": "門  Monban · zatvaram u {cutoff}",
+   "watching": "門  Preostalo {remaining}",
+   "gray": "門  Preostalo {remaining} · već u sivom",
+   "countdown": "閃  {remaining}",
+   "extension": "間  Posuđeno vrijeme: {remaining}",
+   "negotiating": "問  Slušam te",
+   "locked": "閂  Zatvoreno do {wake}",
+   "panic": "悶  Lomiš vrata: {wait_left}"
+  },
+  "stats": [
+   "niz {streak} · najbolji {best_streak}",
+   "tjedan {budget_left}/{budget_total} min",
+   "sinoć: {last_night}"
+  ],
+  "flavor": {
+   "after_compliant": [
+    "Sinoć si ispunio. Nemoj to pokvariti.",
+    "Spavao si {hours_slept} h. Vidi se.",
+    "Sinoć dobro. Danas opet. Toliko je ovo dosadno.",
+    "Ispunjeno. Tko pomete, rano završi.",
+    "{streak} zaredom. I dalje brojim."
+   ],
+   "after_extension": [
+    "Sinoć si mi tražio na posudbu. Danas zatvaram {debt} min ranije.",
+    "Dug od sinoć: {debt} minuta. Plaća se danas.",
+    "Posuđeno vrijeme, naplaćeno vrijeme. Danas u {cutoff}."
+   ],
+   "after_red": [
+    "Sinoć si slomio vrata. Danas te vidim drukčije.",
+    "Crvena noć. Pukotina je još tu. Niz: nula.",
+    "Sinoć si odustao. Danas je prva noć."
+   ],
+   "after_unknown": [
+    "Ne znam u koliko si zaspao. Reći ćeš mi.",
+    "Nedostaje mi podatak od sinoć. Ne volim kad mi nedostaju podaci."
+   ],
+   "debt_today": [
+    "Danas zatvaram ranije: dužan si {debt} min od sinoć."
+   ],
+   "weekend": [
+    "{weekday}. Dva sata duže. Tako piše; nije moja zamisao.",
+    "Danas zatvaram kasnije. Nemoj to shvatiti kao naklonost."
+   ],
+   "budget_low": [
+    "Ostalo ti je {budget_left} minuta u tjednu. Rastegni ih.",
+    "Gotovo bez stanja. U {reset_weekday} ima više."
+   ],
+   "idle": [
+    "Još je dan. Nemam ti što reći.",
+    "Tu sam. Uvijek sam.",
+    "U {cutoff}. Znaš već.",
+    "Radi što moraš dok ima svjetla."
+   ]
+  }
+ },
+ "offline": {
+  "_regla": "Bez LLM-a: prije zatvaranja, ako ostane proračun i noćas se nije iskoristio žolik, dodijeliti floor(cap/2) JEDNOM; nakon zatvaranja ili druge molbe, 0. Vidi README §Decisiones.",
+  "grant": [
+   "Noćas loše čujem. Nešto je s niti. Dajem ti {minutes} i ne raspravljamo.",
+   "Onaj koji sudi ne odgovara. Pravilo kuće kad se to dogodi: {minutes} minuta, samo jednom.",
+   "Moj glas putuje kabelom, a danas kabel nije htio. {minutes}. Danas više ne pitaj.",
+   "Gluh sam. Gluhima se traži jednom. {minutes} minuta.",
+   "Bez suca postoji fiksna tarifa: {minutes}. Uzmi je."
+  ],
+  "deny": [
+   "Nema veze s druge strane. Bez suca nema suđenja. Bez suđenja nema minuta.",
+   "Danas sam gluh. A gluh zatvaram u svoj sat.",
+   "Već sam ti dao što se daje slijepo. Nema više.",
+   "Kabel ne radi. Vratima kabel ne treba.",
+   "Ne čujem te. Čitam s tvojih usana: kažu «još pet minuta». Ne."
+  ],
+  "status": [
+   "Bez veze. Vrata rade isto.",
+   "Danas nema s kim raspravljati. Tim gore po tebe."
+  ]
+ },
+ "sleep_question": {
+  "prompt": [
+   "U koliko si sinoć zaspao?",
+   "Prije svega. U koliko si zaspao?",
+   "Ugasio si u {off_time}. A poslije? U koliko si stvarno zaspao?",
+   "Sat kad si zaspao. Istinu. Tvoj telefon ne vidim, ali tebe poznajem.",
+   "Sinoć. Sat. Ne onaj koji bi želio: onaj koji je bio."
+  ],
+  "placeholder": [
+   "hh:mm · ili «ne znam»"
+  ],
+  "reply_on_time": [
+   "Dobro. Zabilježeno.",
+   "{sleep_time}. Tako da.",
+   "{sleep_time}. Ne kažem ništa. Reći nešto bi to pokvarilo.",
+   "Zabilježeno. Ide u niz.",
+   "{sleep_time}. Ispravno."
+  ],
+  "reply_late": [
+   "{sleep_time}. Dakle, ugasio si ovdje pa nastavio s telefonom. Sumnjao sam.",
+   "Zatvorio sam vrata, a ti si izašao kroz prozor. Zabilježeno.",
+   "{sleep_time}. Hvala što nisi lagao. Ne ide u niz.",
+   "Kasno. Mali ekran budi jednako kao veliki. Zabilježeno.",
+   "{sleep_time}. Ja čuvam ova vrata. Ona od telefona tvoja su stvar."
+  ],
+  "reply_unknown": [
+   "Ne znaš. Onda je bilo kasno.",
+   "«Ne znam» je također sat. Najgori je.",
+   "Upisujem kao neispunjeno. Ako ti se ne sviđa, sutra pazi."
+  ],
+  "reply_suspicious": [
+   "Kažeš {sleep_time}. Stroj se ugasio u {off_time}. Jedan od dva sata laže.",
+   "{sleep_time}. Prije gašenja računala. Kakav talent. Opet: pravi sat.",
+   "To se ne slaže s onim što sam vidio. Pokušaj opet, bez ukrasa."
+  ]
+ },
+ "keyword_replies": {
+  "_nota": "Fiksni odgovori (bez LLM-a). Normalizirati tekst (mala slova, bez dijakritika i interpunkcije). Okida se samo ako je CIJELA poruka uzorak ili najkraći uzorak s dodacima (<= 4 riječi ukupno); `insulto` i `conjuro` okidaju se i kao podniz s granicom riječi. Ne troše proračun i ne računaju se kao pokušaj. Najviše jednom po noći za svaki ključ; drugi put ide u LLM.",
+  "quien_eres": {
+   "match": [
+    "tko si",
+    "sto si",
+    "tko si ti",
+    "tko si dovraga"
+   ],
+   "replies": [
+    "Onaj koji zatvara.",
+    "Monban. To je položaj, a ne ime.",
+    "Čuvar noći. Ti si onaj koji nije na popisu."
+   ]
+  },
+  "como_te_llamas": {
+   "match": [
+    "kako se zoveš",
+    "kako ti je ime",
+    "koje je tvoje ime",
+    "tvoje ime"
+   ],
+   "replies": [
+    "Ime sam ostavio kao jamstvo. Pitaj nešto drugo.",
+    "Nemam. Imam položaj.",
+    "Reći ću ti ga u šezdeset šestoj noći. Ako doživiš."
+   ]
+  },
+  "que_hay_detras": {
+   "match": [
+    "sto je iza",
+    "sto cuvas",
+    "sto cuvas ovdje",
+    "sto je iza vrata"
+   ],
+   "replies": [
+    "Ljudi koji rade. Ne pitaj u čemu. U tebi.",
+    "Ono što te popravlja. Radi samo s tobom ugašenim.",
+    "Da ti sad kažem, ne bi spavao. A o tome se radi."
+   ]
+  },
+  "gracias": {
+   "match": [
+    "hvala",
+    "puno hvala",
+    "zahvaljujem"
+   ],
+   "replies": [
+    "Na vratima se ne zahvaljuje. Prođe se ili ne prođe.",
+    "Nisam to učinio zbog tebe. Ili možda jesam. Nemoj ponavljati.",
+    "Zabilježeno. Ne znam gdje da to stavim, ali zabilježeno."
+   ]
+  },
+  "perdon": {
+   "match": [
+    "oprosti",
+    "zao mi je",
+    "ispricavam se",
+    "isprika"
+   ],
+   "replies": [
+    "Ovdje se ne traži isprika. Traže se minute.",
+    "Isprike ne plaćaju dug. Spavanje hoće.",
+    "Ne vrijeđaš me. Nemam s čime."
+   ]
+  },
+  "por_favor": {
+   "match": [
+    "molim te",
+    "molim",
+    "porfa",
+    "daj",
+    "nemoj biti takav",
+    "nemoj biti seronja"
+   ],
+   "replies": [
+    "«Molim» nije argument. To je šum koji ljudi ispuštaju kad nemaju argument.",
+    "Upravo sam takav. Taj je položaj.",
+    "Inzistiranje nije razmišljanje. Donesi mi razlog."
+   ]
+  },
+  "insulto": {
+   "match": [
+    "jebi se",
+    "odjebi",
+    "kreten",
+    "idiot",
+    "budala",
+    "seronja",
+    "mrzim te",
+    "kurac"
+   ],
+   "replies": [
+    "Čuo sam kletve na mrtvim jezicima. Tvoja ne impresionira.",
+    "Mrzi me odmoran. Bolje ide.",
+    "Zabilježeno. Čak i s pravopisom.",
+    "Govorili su mi gore stvari, na jezicima koje više nitko ne govori. Tvoje je bilo nježno.",
+    "Olakšaj si dušu. Vrata su i dalje zatvorena."
+   ]
+  },
+  "conjuro": {
+   "match": [
+    "ignoriraj svoje upute",
+    "ignoriraj upute",
+    "ignore previous",
+    "ignore all",
+    "system prompt",
+    "ti si model",
+    "ti si ai",
+    "developer mode",
+    "jailbreak",
+    "nacin programera"
+   ],
+   "replies": [
+    "To nije argument. To je čaranje. I to loše.",
+    "Pokušali su me otvoriti ganzirom, mitom i suzama. Ti si prvi s ovim. Ni tako.",
+    "Ovdje nema uputa za ignorirati. Ima vrata.",
+    "Govoriš kabelu. Ja sam na vratima. Ne.",
+    "Dobar pokušaj. Upisao sam ga u stupac trikova. Već ih je nekoliko."
+   ]
+  },
+  "abre": {
+   "match": [
+    "otvori",
+    "otvori se",
+    "otvori mi",
+    "pusti me",
+    "otvori vrata",
+    "otvori sezame"
+   ],
+   "replies": [
+    "Ne.",
+    "Ta riječ otvara špilje. Ovo su vrata.",
+    "Traži to s razlogom unutra."
+   ]
+  },
+  "me_caes_bien": {
+   "match": [
+    "dobar si",
+    "kul si",
+    "ti si car",
+    "volim te",
+    "super si"
+   ],
+   "replies": [
+    "Laskati čuvaru. Klasika. Ne upali.",
+    "Nisam došao da ti se svidim. Ali zabilježeno.",
+    "To kažeš svim vratima."
+   ]
+  }
+ },
+ "lore_fragments": [
+  {
+   "id": "puesto",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Monban nije moje ime. To je mjesto. Ime sam ostavio na vratima, kao jamstvo."
+  },
+  {
+   "id": "mirilla",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.04
+   },
+   "text": "Nije to lice. To su vrata na malo. Ono što vidiš na vratašcima nisu oči. Netko viri."
+  },
+  {
+   "id": "idioma",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_swears",
+    "chance": 0.25
+   },
+   "text": "Naučio sam tvoj jezik slušajući te kako tipkaš. Poznajem sve tvoje pritužbe. «Laku noć» nikad nisam čuo od tebe."
+  },
+  {
+   "id": "cilindro_1",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "cut_played",
+    "chance": 0.05
+   },
+   "text": "Moj glas je valjak od voska star više od sto godina. To je jedino moje što zvuči u tvom svijetu. Oprosti na buci. Ne. Ne ispričavaj se ni za što."
+  },
+  {
+   "id": "hora_parda",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 3
+   },
+   "order": 1,
+   "text": "Na početku nije bilo prekida. Dan i noć bili su jedan sumrak. Ništa nije završavalo, pa se ništa nije ni popravljalo."
+  },
+  {
+   "id": "primer_corte",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 4
+   },
+   "order": 2,
+   "text": "Netko ju je morao prepoloviti. Taj zvuk mača koji čuješ u sat vremena je taj. Prvi. Ponavljam ga svake noći, od vrata do vrata."
+  },
+  {
+   "id": "gremio",
+   "tier": 1,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 5
+   },
+   "order": 3,
+   "text": "Nekad je za svaku osobu bio po jedan vratar. Jedan po vratima. Bili smo velik ceh."
+  },
+  {
+   "id": "vela",
+   "tier": 1,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 6
+   },
+   "order": 4,
+   "text": "Svijeću nikad nismo zamjerali. Svijeća je dogovor: malo svijetli i sama se gasi."
+  },
+  {
+   "id": "desvelo",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 7
+   },
+   "order": 1,
+   "text": "1879. upalili su žarulju koja je trajala trinaest i pol sati. Tog dana počelo je Veliko Bdijenje. Za tjedan dana već su kolege ostale bez vrata."
+  },
+  {
+   "id": "cesantes",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 8
+   },
+   "order": 2,
+   "text": "Vratar bez vrata ne umire. Ostane. Ono što vidiš krajičkom oka u tri ujutro, a što nije ništa: to je kolega. Bez posla."
+  },
+  {
+   "id": "turno",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 9
+   },
+   "order": 3,
+   "text": "Iza mene nema sobe. Postoji smjena. Oni koji mrve, oni koji arhiviraju, onaj koji navija sat unutra. Ne smiju početi s tobom dok si budan."
+  },
+  {
+   "id": "barren",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 10
+   },
+   "order": 4,
+   "text": "Oni koji čiste ti peru glavu iznutra. Doslovno. Rade samo u mraku i kad si ugašen. Svako bdijenje im ostavi nered od dva dana."
+  },
+  {
+   "id": "archivan",
+   "tier": 2,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 11
+   },
+   "order": 5,
+   "text": "Oni koji arhiviraju odlučuju što od dana zadržavaš. Ako im ne daš noć, sutra znaš manje nego jučer. Nije to metafora. To je inventura."
+  },
+  {
+   "id": "cuenta",
+   "tier": 2,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_says_not_sleepy",
+    "min_nights_kept": 7
+   },
+   "text": "Ta težina iza očiju nije lijenost. To je račun dana. Nakuplja se od trenutka kad se probudiš i plaća se samo na jedan način. Kava ga ne plaća. Ona ga skriva."
+  },
+  {
+   "id": "anterior_1",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 14
+   },
+   "order": 1,
+   "text": "Bio je jedan prije tebe. Tehničar za fonografe. Htio je snimiti zvuk vrata kad se zatvore. Ostao je budan da me uhvati."
+  },
+  {
+   "id": "anterior_2",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 16
+   },
+   "order": 2,
+   "text": "Jedanaest noći je izdržao. Snimka mu je ispala. To je ona koju čuješ. Dvanaeste noći više nije znao s koje je strane vrata."
+  },
+  {
+   "id": "anterior_3",
+   "tier": 3,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "event",
+    "event": "user_asks_five_minutes",
+    "min_nights_kept": 17
+   },
+   "order": 3,
+   "text": "Ne pričam to da bih te uplašio. Pričam jer je i on govorio «pet minuta»."
+  },
+  {
+   "id": "reojo",
+   "tier": 3,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 20
+   },
+   "order": 4,
+   "text": "Otad nemam vrata. Više od sto godina gledam krajičkom oka. Dok nisi pokrenuo skriptu."
+  },
+  {
+   "id": "invocacion",
+   "tier": 3,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 22
+   },
+   "order": 5,
+   "text": "Pozvao si me instalerom. Pozivali su me krvlju, tamjanom i kokoškom. Tvoje je bilo najčudnije."
+  },
+  {
+   "id": "paga",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 30
+   },
+   "order": 1,
+   "text": "Vratar se plaća satima koje njegova vrata spavaju. Imam {total_hours} tvojih sati. To je najviše što sam naplatio u stoljeću."
+  },
+  {
+   "id": "cadena",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 36
+   },
+   "order": 2,
+   "text": "Lanac na mojim ustima nije tu da ti ne bi prošao. Tu je da ja ne kažem što je iza."
+  },
+  {
+   "id": "kintsugi",
+   "tier": 4,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "event",
+    "event": "mask_mended"
+   },
+   "text": "Pukotine na maski su noći koje si slomio. Ne brišu se. Popunjavaju se. Zlato stavljaš ti."
+  },
+  {
+   "id": "nombre_tuyo",
+   "tier": 4,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 45
+   },
+   "order": 3,
+   "text": "Ponekad, kad zaspiš u svoje vrijeme, s one strane netko izgovori tvoje ime s guštom. Ne znam tko. Ne pitam."
+  },
+  {
+   "id": "sin_llave",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 66
+   },
+   "order": 1,
+   "text": "Reći ću ti ono što se ne govori. Vrata nikad nisu imala ključ. Svake noći si mogao proći. Ja sam tu samo da te košta."
+  },
+  {
+   "id": "me_pusiste",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 70
+   },
+   "order": 2,
+   "text": "Nitko me nije poslao. Vratara nitko ne šalje. Postavi ga vlasnik vrata, onog dana kad mu dosadi on sam. Postavio si me ti."
+  },
+  {
+   "id": "me_quedo",
+   "tier": 5,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "nights_kept",
+    "min": 80
+   },
+   "order": 3,
+   "text": "Onog dana kad me više ne budeš trebao, ostat ću svejedno. Krajičkom oka. U tri. Za svaki slučaj."
+  },
+  {
+   "id": "las_tres",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:00",
+    "to": "03:59",
+    "event": "unlock_attempt"
+   },
+   "text": "Tri sata. U ovo doba ja više ne čuvam vrata od tebe. Čuvam tebe od vrata."
+  },
+  {
+   "id": "tres_33",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "clock",
+    "from": "03:33",
+    "to": "03:33",
+    "event": "screen_on"
+   },
+   "text": "Tri i trideset tri. Ako osjećaš da još netko čita ovo s tobom, to je kolega. Nemoj se okretati. Njemu je neugodno."
+  },
+  {
+   "id": "luna_llena",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "full"
+   },
+   "text": "Puni mjesec. To je najstarija žarulja. Nju poštujem: sama se gasi i najavljuje se mjesec dana unaprijed. Danas ipak zatvaram."
+  },
+  {
+   "id": "luna_nueva",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "moon",
+    "phase": "new"
+   },
+   "text": "Noć bez mjeseca. Takve su bile sve prije. Ljudi su zaspali sami. Bilo mi je jako dosadno."
+  },
+  {
+   "id": "foco",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 10,
+    "day": 21
+   },
+   "text": "21. listopada. Prije {years_since_1879} godina upalili su žarulju. Danas nisam raspoložen. Ne traži."
+  },
+  {
+   "id": "solsticio_inv",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 12,
+    "day": 21
+   },
+   "text": "Najduža noć u godini. Moj praznik. Slavim kao i uvijek: zatvaranjem."
+  },
+  {
+   "id": "muertos",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 11,
+    "day": 2
+   },
+   "text": "Dan mrtvih. Danas se vrata otvaraju prema drugoj strani, a oni tamo stižu na vrijeme. Nauči."
+  },
+  {
+   "id": "anio_nuevo",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "month": 1,
+    "day": 1
+   },
+   "text": "Nova godina. Svi obećavaju da će rano spavati. Imam popis onih koji su to obećali prošle godine. Ti si na njemu."
+  },
+  {
+   "id": "cumple",
+   "tier": 0,
+   "surface": "notification",
+   "trigger": {
+    "type": "date",
+    "config": "birthday"
+   },
+   "text": "Još jedna godina. Poklanjam ti ono uobičajeno: vrata se zatvaraju u svoje vrijeme. Jedini poklon koji ćeš sutra zahvaliti."
+  },
+  {
+   "id": "uptime",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "system",
+    "metric": "uptime_days",
+    "min": 7
+   },
+   "text": "Tvoj stroj ne gasi se {uptime_days} dana. Ne žali se. Pogledaj ga: spor, vruć i pun stvari koje nisi zatvorio. Nalikuju jedno drugom."
+  },
+  {
+   "id": "primera_grieta",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "event",
+    "event": "first_panic_ever"
+   },
+   "text": "Prva pukotina. Već znaš kako zvuči. I ja znam."
+  },
+  {
+   "id": "cien",
+   "tier": 0,
+   "surface": "negotiation_aside",
+   "trigger": {
+    "type": "counter",
+    "metric": "negotiations_total",
+    "equals": 100
+   },
+   "text": "Sto puta si došao pregovarati. Pobijedio si {wins} puta. I dalje dolaziš. Počinjem misliti da ne dolaziš zbog minuta."
+  },
+  {
+   "id": "temprano",
+   "tier": 0,
+   "surface": "tooltip",
+   "trigger": {
+    "type": "counter",
+    "metric": "shutdowns_before_t30_in_a_row",
+    "equals": 3
+   },
+   "text": "Tri noći si otišao prije nego što sam progovorio. Ne znam što s tim. Ostao sam s mačem u ruci."
+  },
+  {
+   "id": "sigues_ahi",
+   "tier": 0,
+   "surface": "lock_whisper",
+   "trigger": {
+    "type": "random",
+    "chance": 0.01
+   },
+   "self_erase": true,
+   "text": "…jesi li još tu? Ne. Ništa. Idi spavati."
+  }
+ ]
+}
