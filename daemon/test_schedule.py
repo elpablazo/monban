@@ -120,6 +120,7 @@ class Commands(unittest.TestCase):
         M.LIVE_PATH = M.RUN_DIR / "state.json"
         M.SOCK_PATH = M.RUN_DIR / "ctl.sock"
         M.SEAL_PATHS = [base / "seal-a.json", base / "seal-b.json"]
+        M.RESTART_MARK = M.RUN_DIR / "restart-ok"
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -268,7 +269,7 @@ class AntiCheat(Commands):
     def test_config_file_cannot_loosen_any_rule(self):
         d = self.daemon_at("2026-12-02T18:00")
         txt = M.CONFIG_PATH.read_text().replace("presupuesto_transicion_min = 90", "presupuesto_transicion_min = 600")
-        txt = txt.replace('no_cerrar = ["org.omarchy.agent"]', 'no_cerrar = ["org.omarchy.agent", "firefox"]')
+        txt = txt.replace('no_cerrar = []', 'no_cerrar = ["firefox"]')
         M.CONFIG_PATH.write_text(txt)
         d.cfg_mtime = 0
         d.reload_config()
@@ -351,6 +352,64 @@ class AntiCheat(Commands):
         d.handle("setup 01:00")
         c = M.cutoff(d.cfg, d.h, "2026-12-02")
         self.assertGreaterEqual(c, M.dt.datetime(2026, 12, 3, 2, 30))
+
+    def fresh(self, when):
+        os.environ["MONBAN_NOW"] = when
+        M._T0 = __import__("time").monotonic()
+        return M.Daemon()
+
+    def test_nothing_is_enforced_before_sealing(self):
+        d = self.fresh("2026-12-02T23:30")              # goal cut 23:00 is already past
+        d.tick()
+        self.assertNotIn("cut_at", M.night_record(d.h, "2026-12-02"))
+        d.handle("setup 02:00")
+        d.tick()
+        self.assertEqual(M.phase_at(d.cfg, d.h, M.now())[0], "dia")
+        self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-02").strftime("%H:%M"), "02:00")
+
+    def test_sealing_in_the_morning_is_for_tonight(self):
+        d = self.fresh("2026-12-03T07:30")              # before the 08:00 wake
+        d.handle("setup 02:00")
+        d.tick()
+        self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-03"), M.dt.datetime(2026, 12, 4, 2, 0))
+        self.assertNotIn("cut_at", M.night_record(d.h, "2026-12-02"))
+        os.environ["MONBAN_NOW"] = "2026-12-03T09:00"; M._T0 = __import__("time").monotonic()
+        d.tick()
+        self.assertIsNone(M.night_record(d.h, "2026-12-02").get("complied"))   # not graded "late"
+
+    def test_wake_after_noon_still_seals(self):
+        d = self.fresh("2026-12-02T18:00")
+        M.save_user_config("usuario", "nombre", "Ana")
+        d.cfg["horario"]["despertar"] = "13:00"; d.cfg["horario"]["dormir"] = "05:00"
+        d.handle("setup 06:00")
+        self.assertTrue(d.h["setup"])
+
+    def test_wake_later_applied_in_the_morning_does_not_reclose_the_gate(self):
+        d = self.daemon_at("2026-12-02T20:45")
+        rec = M.night_record(d.h, "2026-12-02")
+        c = M.cutoff(d.cfg, d.h, "2026-12-02")
+        rec.update(cut_at=M.iso(c), cutoff_seen=M.iso(c), wake_seen="2026-12-03T08:00:00")
+        d.cfg["horario"]["despertar"] = "09:00"           # the queued "wake later" just applied
+        self.assertEqual(M.phase_at(d.cfg, d.h, M.dt.datetime(2026, 12, 3, 8, 30))[0], "dia")
+
+    def test_only_network_and_server_failures_earn_the_offline_grace(self):
+        import urllib.error, io
+        err = lambda code: urllib.error.HTTPError("u", code, "x", {}, io.BytesIO())
+        self.assertFalse(M.transient(err(401)))
+        self.assertFalse(M.transient(err(402)))
+        self.assertFalse(M.transient(err(400)))
+        self.assertTrue(M.transient(err(503)))
+        self.assertTrue(M.transient(urllib.error.URLError("down")))
+        self.assertFalse(M.transient(ValueError("garbage")))
+        self.assertFalse(M.transient(FileNotFoundError("no key")))
+
+    def test_seven_hours_count_what_is_queued_and_never_wrap(self):
+        d = self.daemon_at("2026-12-02T10:00")
+        d.h["settings"].update(dormir="04:00", despertar="12:00")
+        self.assertFalse(d.sleep_window_ok("despertar", "03:00"))   # wake before bed is not 23 h
+        d.h["settings"].update(dormir="00:00", despertar="08:00")
+        d.h["pending"] = [{"name": "dormir", "value": "01:00", "applyOn": "2026-12-03"}]
+        self.assertFalse(d.sleep_window_ok("despertar", "07:00"))   # 01:00 → 07:00 is 6 h
 
     def test_night_is_graded_at_wake_not_at_15h(self):
         d = self.daemon_at("2026-12-02T20:45")

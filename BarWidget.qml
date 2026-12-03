@@ -26,7 +26,7 @@ Panel {
   readonly property color gold: "#c9a24a"
   readonly property string phase: st.phase
   readonly property int secs: Number(st.d.secsToCutoff || 0)
-  readonly property bool panicking: st.alive && st.d.panicWaitLeft !== null && st.d.panicWaitLeft !== undefined
+  readonly property bool panicking: st.alive && st.phase === "cerrado" && st.d.panicWaitLeft !== null && st.d.panicWaitLeft !== undefined
   readonly property bool small: { st.nowSec; var h = new Date().getHours(); return h >= 3 && h < 5 }
   property bool blinkOn: true
   // the last minute blinks in the bar (not with reduced motion)
@@ -41,7 +41,7 @@ Panel {
     switch (phase) {
       case "aviso": return ["門", "", null]
       case "gris": return ["門", String(Math.ceil(secs / 60)), null]
-      case "ultimos": return ["閃", (secs <= 60 && !blinkOn) ? "" : st.fmt(secs), vermilion]
+      case "ultimos": return ["閃", st.fmt(secs), vermilion]
       case "cerrado": return ["閂", "", null]
       case "tregua":
         if (st.d.treguaKind === "panic") return [small ? "闇" : "破", "", small ? null : vermilion]
@@ -90,7 +90,7 @@ Panel {
     if (panicking) head = "悶  " + lines.t("bar.tip.panicking", { left: st.fmt(d.panicWaitLeft) })
     L.push(head)
     L.push("────────────────────────────────────────────")
-    var meta = d.mode === "transicion" && d.offsetMin > 0 ? "   " + lines.t("bar.tip.goal", { goal: d.targetCutoffHM }) : ""
+    var meta = d.mode === "transicion" && d.offsetMin > 0 ? "   " + lines.t("bar.tip.goal", { goal: d.goalCutoffHM }) : ""
     if (d.debtMin) meta = "   " + lines.t("bar.tip.debt", { debt: d.debtMin })
     L.push(pad(lines.t("bar.tip.today"), 16) + d.cutoffHM + meta)
     L.push(pad(lines.t("bar.tip.streak"), 16) + lines.t(d.streak === 1 ? "bar.tip.streakValue.one" : "bar.tip.streakValue.other", { n: d.streak, best: d.bestStreak || d.streak }))
@@ -135,9 +135,12 @@ Panel {
     width: text !== "" ? implicitWidth + Style.space(4) : 0
     textFormat: Text.PlainText
     text: root.look[1]
+    // the last minute blinks without changing width (neighbours must not jump)
+    opacity: root.phase === "ultimos" && root.secs <= 60 && !root.blinkOn ? 0 : 1
     font.family: root.bar && root.bar.fontFamily ? root.bar.fontFamily : Style.font.family
     font.pixelSize: Style.font.body
-    color: root.look[2] !== null ? root.look[2] : (Commons.Color.bar ? Commons.Color.bar.text : Commons.Color.foreground)
+    // same colour as the glyph (the bar's own foreground follows its background)
+    color: root.look[2] !== null ? root.look[2] : (root.bar ? root.bar.barForeground : Commons.Color.foreground)
     MouseArea { anchors.fill: parent; onClicked: root.clickMain() }
   }
 
@@ -158,6 +161,8 @@ Panel {
     active: root.look[2] !== null
     dimmed: st.alive && root.phase === "dia" && !root.panicking
     tooltipText: root.opened ? "" : root.tooltip()
+    // the bar keeps a copy of the text it shows: refresh it so the countdown doesn't freeze
+    onTooltipTextChanged: if (root.bar && root.bar.tooltipTarget === button && tooltipText !== "") root.bar.tooltipText = tooltipText
     // every way in goes through clickMain: not running yet → the first-run questions
     onPressed: function(b) { root.clickMain() }
     Text {
@@ -190,6 +195,17 @@ Panel {
     return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm
   }
   function set(name, value) { st.cmd(["set", name, String(value)]) }
+  // a queued (tomorrow) value is where the next step starts: "+" then "−" undoes, "+" "+" adds up
+  function pendingOf(name, cur) { var P = st.d.pending || []; for (var i = P.length - 1; i >= 0; i--) if (P[i].name === name) return P[i].value; return cur }
+  // the daemon's own limits (TIME_RANGES, LIMITS, at least 7 h of sleep): a button never sends a refused value
+  function clockMin(v) { var p = String(v).split(":"); return Number(p[0]) * 60 + Number(p[1]) }
+  function inClock(v, a, b) { var m = clockMin(v), A = clockMin(a), B = clockMin(b); return A <= B ? (m >= A && m <= B) : (m >= A || m <= B) }
+  // on a 15:00-based day bedtime comes before wake: no wrap, so "wake before bed" is never 23 h
+  function dayMin(v) { return (root.clockMin(v) - 900 + 1440) % 1440 }
+  function sleepOk(dormir, despertar) { return root.dayMin(despertar) - root.dayMin(dormir) >= 420 }
+  // the other side as it will be tomorrow (queued values count, like in the daemon)
+  function okDormir(v) { return root.inClock(v, "20:00", "04:00") && root.sleepOk(v, root.pendingOf("despertar", root.cfg.despertar || "08:00")) }
+  function okDespertar(v) { return root.inClock(v, "03:00", "14:00") && root.sleepOk(root.pendingOf("dormir", root.cfg.dormir || "00:00"), v) }
   function mins(n) { return lines.t("unit.min", { n: n }) }
   function dur(min) { min = Math.max(0, Math.round(min)); var h = Math.floor(min / 60), m = min % 60; return h ? (m ? lines.t("unit.hmin", { h: h, m: m }) : lines.t("unit.h", { h: h })) : root.mins(m) }
   readonly property var labels: ({
@@ -329,7 +345,8 @@ Panel {
 
   // ------------------------------------------------------------ the judge
   readonly property string judge: String(st.d.judge || "ninguno")
-  readonly property string judgeSetting: String(st.d.judgeSetting || root.judge)
+  // "auto" (the default) means "whatever is available": show and select what it resolved to
+  readonly property string judgeSetting: st.d.judgeSetting && st.d.judgeSetting !== "auto" ? String(st.d.judgeSetting) : root.judge
   readonly property var judgeStatus: st.d.judgeStatus || null
   readonly property bool judgeTesting: !!(root.judgeStatus && root.judgeStatus.testing)
   readonly property bool agentAvailable: String(st.d.agentName || "") === "claude"
@@ -346,7 +363,11 @@ Panel {
     if (js.ok) return "✓  " + lines.t("bar.judge.ok")
     return "✕  " + lines.t("bar.judge.failed", { error: js.error || "?" })
   }
-  function setJudge(j) { st.cmd(["judge", j]); if (j !== "ninguno") judgeTestT.restart() }
+  function setJudge(j) {
+    st.cmd(["judge", j])
+    // testing OpenRouter before a key exists only shows a file-not-found error
+    if (j === "agente" || (j === "openrouter" && st.d.openrouterKey === true)) judgeTestT.restart()
+  }
   // the two commands travel as separate processes: let the switch land first
   Timer { id: judgeTestT; interval: 800; onTriggered: st.cmd(["judge-test"]) }
 
@@ -379,10 +400,11 @@ Panel {
     root.nameMsg = lines.t("bar.name.saved")
     keys.forceActiveFocus()
   }
-  onOpenedChanged: if (opened) { root.keyMsg = ""; root.nameMsg = ""; root.uninstallArmed = false; root.cursor = null; nameField.text = st.d.name || "" }
+  onOpenedChanged: if (opened) { root.keyMsg = ""; root.nameMsg = ""; root.uninstallMsg = ""; root.uninstallArmed = false; root.cursor = null; nameField.text = st.d.name || "" }
 
   // ------------------------------------------------------------ uninstall (by day)
-  readonly property bool dayNow: { st.nowSec; var h = new Date().getHours(); return h >= 8 && h < 20 }
+  // the same rule bin/monban-uninstall applies: the guard says edits are allowed, and no demo is running
+  readonly property bool canLeave: !st.alive || (st.d.canEdit === true && st.d.demo !== true)
   property bool uninstallArmed: false
   property string uninstallMsg: ""
   property bool uninstallOk: false
@@ -399,12 +421,12 @@ Panel {
         root.uninstallMsg = lines.t("bar.uninstall.done")
         Quickshell.execDetached(["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && echo 1 > \"$1\"", "sh", root.seenPath])
       }
-      else if (!root.dayNow || /day|día/i.test(String(uninstallErr.text || ""))) root.uninstallMsg = lines.t("bar.uninstall.night")
+      else if (!root.canLeave || /day|día/i.test(String(uninstallErr.text || ""))) root.uninstallMsg = lines.t("bar.uninstall.night")
       else root.uninstallMsg = lines.t("bar.uninstall.failed")
     }
   }
   function uninstallClick() {
-    if (!root.dayNow || uninstaller.running) return
+    if (!root.canLeave || uninstaller.running) return
     if (!root.uninstallArmed) { root.uninstallArmed = true; root.uninstallMsg = ""; disarm.restart(); return }
     disarm.stop()
     root.uninstallOk = false
@@ -454,6 +476,18 @@ Panel {
           width: scroll.availableWidth - (scroll.overflows ? Style.space(16) : 0)
           spacing: Style.space(14)
 
+          // ---- the guard isn't answering: say so, show nothing made up
+          PlainText {
+            visible: !st.alive
+            width: parent.width; wrapMode: Text.WordWrap
+            text: "門·  " + lines.t(root.unitExists ? "bar.notResponding" : "bar.notInstalled")
+            color: root.vermilionText
+          }
+          Column {
+            visible: st.alive
+            width: parent.width
+            spacing: Style.space(14)
+
           // ---- tonight, big
           PlainText { width: parent.width; wrapMode: Text.WordWrap; text: "門番  " + lines.t("bar.tonight"); color: root.pmuted; font.letterSpacing: 2 }
           PlainText { text: st.d.cutoffHM || "—"; font.pixelSize: Style.font.displayLarge * 1.6; color: root.vermilion }
@@ -467,10 +501,10 @@ Panel {
           Column {
             width: parent.width
             spacing: Style.space(6)
-            readonly property int start: root.night(st.d.baselineCutoff || st.d.cutoffHM)
-            readonly property int today: root.night(st.d.cutoffHM)
-            readonly property int goal: root.night(st.d.goalCutoffHM)
-            readonly property real frac: start <= goal ? 1 : Math.max(0, Math.min(1, (start - today) / (start - goal)))
+            // in minutes from the goal: weekend extras and tonight's debt don't move the road
+            readonly property int left: Math.max(0, Number(st.d.offsetMin || 0))
+            readonly property int total: Math.max(left, Number(st.d.baselineOffsetMin || 0))
+            readonly property real frac: total <= 0 ? 1 : Math.max(0, Math.min(1, (total - left) / total))
             Item {
               width: parent.width; height: Style.space(18)
               Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 2; color: root.pmuted }
@@ -489,8 +523,8 @@ Panel {
             }
             PlainText {
               width: parent.width; wrapMode: Text.WordWrap
-              text: parent.today <= parent.goal ? lines.t("bar.road.reached") :
-                    lines.t("bar.road.left", { left: root.dur(parent.today - parent.goal), step: root.cfg.paso || 30 })
+              text: parent.left <= 0 ? lines.t("bar.road.reached") :
+                    lines.t("bar.road.left", { left: root.dur(parent.left), step: root.cfg.paso || 20 })
               color: root.pmuted; font.pixelSize: root.noteSize
             }
           }
@@ -505,7 +539,7 @@ Panel {
             id: earlierBtn
             text: lines.t("bar.earlier15")
             visible: root.editable; enabled: root.editable
-            onClicked: root.set("start", root.addMin(st.d.cutoffHM, -15))
+            onClicked: root.set("earlier", 15)
           }
 
           PanelSeparator { width: parent.width; foreground: root.pfg }
@@ -524,33 +558,38 @@ Panel {
           Stepper {
             id: stDormir
             label: root.labels.dormir; shown: root.cfg.dormir || "—"; slowSide: "plus"
-            minusFn: function() { root.set("dormir", root.addMin(root.cfg.dormir, -15)) }
-            plusFn: function() { root.set("dormir", root.addMin(root.cfg.dormir, 15)) }
+            readonly property string base: root.pendingOf("dormir", root.cfg.dormir || "00:00")
+            minusFn: root.okDormir(root.addMin(base, -15)) ? function() { root.set("dormir", root.addMin(base, -15)) } : null
+            plusFn: root.okDormir(root.addMin(base, 15)) ? function() { root.set("dormir", root.addMin(base, 15)) } : null
           }
           Stepper {
             id: stDespertar
             // any wake change waits a day: earlier opens the gate sooner, later drifts
             label: root.labels.despertar; shown: root.cfg.despertar || "—"; slowSide: "both"
-            minusFn: function() { root.set("despertar", root.addMin(root.cfg.despertar, -15)) }
-            plusFn: function() { root.set("despertar", root.addMin(root.cfg.despertar, 15)) }
+            readonly property string base: root.pendingOf("despertar", root.cfg.despertar || "08:00")
+            minusFn: root.okDespertar(root.addMin(base, -15)) ? function() { root.set("despertar", root.addMin(base, -15)) } : null
+            plusFn: root.okDespertar(root.addMin(base, 15)) ? function() { root.set("despertar", root.addMin(base, 15)) } : null
           }
           Stepper {
             id: stRelax
             label: root.labels.relajacion_min; shown: root.mins(root.cfg.relajacion || 0); slowSide: "minus"
-            minusFn: function() { root.set("relajacion_min", Math.max(0, (root.cfg.relajacion || 0) - 5)) }
-            plusFn: function() { root.set("relajacion_min", (root.cfg.relajacion || 0) + 5) }
+            readonly property int base: Number(root.pendingOf("relajacion_min", root.cfg.relajacion || 0))
+            minusFn: base - 5 >= 0 ? function() { root.set("relajacion_min", base - 5) } : null
+            plusFn: base + 5 <= 240 ? function() { root.set("relajacion_min", base + 5) } : null
           }
           Stepper {
             id: stFinde
             label: root.labels.fin_de_semana_extra_min; shown: root.mins(root.cfg.finde || 0); slowSide: "plus"
-            minusFn: function() { root.set("fin_de_semana_extra_min", Math.max(0, (root.cfg.finde || 0) - 15)) }
-            plusFn: function() { root.set("fin_de_semana_extra_min", (root.cfg.finde || 0) + 15) }
+            readonly property int base: Number(root.pendingOf("fin_de_semana_extra_min", root.cfg.finde || 0))
+            minusFn: base - 15 >= 0 ? function() { root.set("fin_de_semana_extra_min", base - 15) } : null
+            plusFn: base + 15 <= 360 ? function() { root.set("fin_de_semana_extra_min", base + 15) } : null
           }
           Stepper {
             id: stPaso
             label: root.labels.paso_min; shown: root.mins(root.cfg.paso || 0); slowSide: "minus"
-            minusFn: function() { root.set("paso_min", Math.max(5, (root.cfg.paso || 0) - 5)) }
-            plusFn: function() { root.set("paso_min", Math.min(60, (root.cfg.paso || 0) + 5)) }
+            readonly property int base: Number(root.pendingOf("paso_min", root.cfg.paso || 20))
+            minusFn: base - 5 >= 5 ? function() { root.set("paso_min", base - 5) } : null
+            plusFn: base + 5 <= 60 ? function() { root.set("paso_min", base + 5) } : null
           }
 
           // ---- waiting loosening requests
@@ -754,18 +793,20 @@ Panel {
             color: root.pmuted; font.pixelSize: root.noteSize
           }
 
+          }
+
           // ---- leaving (by day only; two clicks)
           PanelSeparator { width: parent.width; foreground: root.pfg }
           PlainText {
             width: parent.width; wrapMode: Text.WordWrap
-            text: lines.t(root.dayNow ? "bar.uninstall.note" : "bar.uninstall.nightNote")
+            text: lines.t(root.canLeave ? "bar.uninstall.note" : "bar.uninstall.nightNote")
             color: root.pmuted; font.pixelSize: root.noteSize
           }
           PButton {
             id: uninstallBtn
             text: uninstaller.running ? lines.t("bar.uninstall.busy") : root.uninstallArmed ? lines.t("bar.uninstall.confirm") : lines.t("bar.uninstall")
             foreground: root.uninstallArmed ? root.vermilionText : root.pfg
-            enabled: root.dayNow && !uninstaller.running
+            enabled: root.canLeave && !uninstaller.running
             onClicked: root.uninstallClick()
           }
           PlainText {

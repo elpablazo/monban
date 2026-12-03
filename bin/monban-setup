@@ -30,7 +30,11 @@ hhmm "${v[sleep]}"; hhmm "${v[wake]}"; [[ -z ${v[start]} ]] || hhmm "${v[start]}
 for k in relax weekend weekend_wake step; do int "${v[$k]}"; done
 [[ ${v[titles]} =~ ^(on|off)$ ]] || v[titles]=on
 [[ ${v[ai]} =~ ^(agente|openrouter|ninguno|auto)$ ]] || v[ai]=ninguno
-name="${v[name]//[^[:alnum:] áéíóúÁÉÍÓÚñÑüÜ._-]/}"; name="${name:0:40}"
+# the daemon's own rule (letters, digits, combining marks, " ._-'"), written as an escaped TOML
+# string: bash's [:alnum:] drops viramas and tone marks, and a quote would break the file
+name_toml=$(python3 -I -c 'import json, sys, unicodedata
+n = "".join(c for c in sys.argv[1] if c.isalnum() or unicodedata.category(c)[0] == "M" or c in " ._-\x27")[:40].strip()
+print(json.dumps(n, ensure_ascii=False))' "${v[name]}")
 
 umask 077
 mkdir -p "$CONF" "$STATE"
@@ -51,7 +55,7 @@ if (( ! sealed )) || [[ ! -f $CONF/config.toml ]]; then
 # cannot loosen anything.
 
 [usuario]
-nombre = "$name"
+nombre = $name_toml
 
 [horario]
 dormir = "${v[sleep]}"              # asleep by
@@ -82,11 +86,17 @@ motor = "${v[ai]}"                  # agente | openrouter | ninguno
 titulos = $([[ ${v[titles]} == off ]] && echo false || echo true)   # send open window names to the judge
 TOML
 fi
-# the AI choice is not a schedule setting: it may change on a reinstall
+# the AI choice and "send window names" are not schedule settings: a reinstall may change them
+titles=$([[ ${v[titles]} == off ]] && echo false || echo true)
 if grep -q '^\[ia\]' "$CONF/config.toml"; then
   sed -i "s/^motor = .*/motor = \"${v[ai]}\"/" "$CONF/config.toml"
+  if grep -q '^titulos = ' "$CONF/config.toml"; then
+    sed -i "s/^titulos = .*/titulos = $titles/" "$CONF/config.toml"
+  else
+    sed -i "/^motor = /a titulos = $titles" "$CONF/config.toml"
+  fi
 else
-  printf '\n[ia]\nmotor = "%s"\n' "${v[ai]}" >> "$CONF/config.toml"
+  printf '\n[ia]\nmotor = "%s"\ntitulos = %s\n' "${v[ai]}" "$titles" >> "$CONF/config.toml"
 fi
 
 # systemd needs % doubled; quotes keep paths with spaces in one piece
@@ -123,6 +133,8 @@ WantedBy=graphical-session.target
 UNIT
 systemctl --user daemon-reload
 systemctl --user enable monban.service >/dev/null 2>&1
+# a planned restart: the old guard must not record it as a desertion
+touch "$RUN/restart-ok"
 systemctl --user restart monban.service
 
 # wait for the NEW daemon (a fresh state file), not a socket left by the old one
@@ -131,7 +143,14 @@ for _ in $(seq 100); do
   [[ -S $RUN/ctl.sock && -f $RUN/state.json && $(stat -c %Y "$RUN/state.json") -ge $since ]] && break
   sleep 0.1
 done
+rm -f "$RUN/restart-ok"
 if (( ! sealed )) && [[ -n ${v[start]} ]]; then
   "$HERE/bin/monban-send" setup "${v[start]}"
+  # the send is a datagram: make sure the guard really sealed before saying so
+  for _ in $(seq 50); do
+    jq -e '.setup == true' "$RUN/state.json" >/dev/null 2>&1 && break
+    sleep 0.1
+  done
+  jq -e '.setup == true' "$RUN/state.json" >/dev/null 2>&1 || { echo "monban-setup: the guard did not accept the start time ${v[start]}" >&2; exit 4; }
 fi
 echo ok

@@ -7,9 +7,19 @@ Item {
   id: root
   property var s: null
   property real nowSec: Date.now() / 1000
-  readonly property bool alive: s !== null && (nowSec - Number(s.t || 0)) < 15
-  // the daemon died behind a closed gate: the gate stays until morning
-  readonly property bool lockedStale: !alive && s !== null && s.phase === "cerrado" && !s.demo && nowSec < Number(s.wakeEpoch || 0)
+  // back from a suspend the clock jumps before the daemon has written again: give it a few seconds
+  property real graceUntil: 0
+  readonly property bool alive: s !== null && ((nowSec - Number(s.t || 0)) < 15 || nowSec < graceUntil)
+  // The daemon stopped on a running night (killed, or stopped by hand). Until the wake time the
+  // gate stands where it stood, and falls at the cut (or when the granted time ends) if it wasn't down yet.
+  readonly property real cutEpoch: s && s.cutoff ? new Date(s.cutoff).getTime() / 1000 : 0
+  readonly property bool lockedStale: {
+    if (alive || s === null || s.demo || nowSec >= Number(s.wakeEpoch || 0)) return false
+    if (s.phase === "cerrado") return true
+    if (s.phase === "tregua") return nowSec >= Number(s.t || 0) + Number(s.treguaLeft || 0)
+    if (s.phase === "aviso" || s.phase === "gris" || s.phase === "ultimos") return cutEpoch > 0 && nowSec >= cutEpoch
+    return false
+  }
   readonly property var d: alive && s ? s : ({})
   readonly property string phase: alive ? String(s.phase || "dia") : "off"
   readonly property string path: (Quickshell.env("XDG_RUNTIME_DIR") || "/nonexistent") + "/monban/state.json"
@@ -37,6 +47,11 @@ Item {
   }
   Timer {
     interval: root.fastMs; running: true; repeat: true; triggeredOnStart: true
-    onTriggered: { root.nowSec = Date.now() / 1000; file.reload() }
+    onTriggered: {
+      var now = Date.now() / 1000
+      if (now - root.nowSec > 5) root.graceUntil = now + 4   // the machine slept: not the daemon's fault
+      root.nowSec = now
+      file.reload()
+    }
   }
 }

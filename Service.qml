@@ -131,14 +131,19 @@ Item {
   function bare(c) { return String(c).normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
   // typed vs wanted, forgiving what a keyboard can't tell apart: accents a dead
   // key dropped, typographic quotes, odd spaces, full-width punctuation
+  // zero of every decimal digit set a keyboard row may type (Arabic, Persian, Devanagari, Bengali, … Thai, Lao, Myanmar)
+  readonly property var digitBases: [0x0660, 0x06F0, 0x0966, 0x09E6, 0x0A66, 0x0AE6, 0x0B66, 0x0BE6, 0x0C66, 0x0CE6, 0x0D66, 0x0DE6, 0x0E50, 0x0ED0, 0x1040]
   function plainChar(c) {
     return root.bare(String(c).normalize("NFKC"))
       .replace(/[\u2018\u2019\u201A\u201B\u2032\u02BC\u0060\u00B4]/g, "'")
       .replace(/[\u201C\u201D\u201E\u201F\u2033\u00AB\u00BB]/g, "\"")
       .replace(/[\u00A0\u2007\u2009\u202F]/g, " ")
       .replace(/\u3002/g, ".").replace(/\u3001/g, ",")
+      .replace(/[\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\u09E6-\u09EF\u0A66-\u0A6F\u0AE6-\u0AEF\u0B66-\u0B6F\u0BE6-\u0BEF\u0C66-\u0C6F\u0CE6-\u0CEF\u0D66-\u0D6F\u0DE6-\u0DEF\u0E50-\u0E59\u0ED0-\u0ED9\u1040-\u1049]/g,
+               function(d) { var c = d.charCodeAt(0); for (var i = 0; i < root.digitBases.length; i++) if (c >= root.digitBases[i] && c <= root.digitBases[i] + 9) return String(c - root.digitBases[i]); return d })
   }
-  function sameChar(c, want) { return c === want || root.plainChar(c) === root.plainChar(want) }
+  // a space typed where the sentence has a zero-width non-joiner (Persian habit) counts
+  function sameChar(c, want) { return c === want || (want === "\u200C" && c === " ") || root.plainChar(c) === root.plainChar(want) }
   // zero-width joiners and Arabic vowel marks: rarely typed, never required
   function optionalMark(c) { return /^[\u200C\u200D\u064B-\u0652\u0670]$/.test(c) }
   // letters outside the Latin alphabet (Greek, Cyrillic, Arabic, Indic, CJK…)
@@ -180,35 +185,45 @@ Item {
   // ================================================================ T-10
   readonly property int secsLeft: Number(st.d.secsToCutoff || 0)
   property bool pulse: true
-  Timer { interval: 500; repeat: true; running: edge.shown && root.secsLeft <= 60 && !root.calm; onTriggered: root.pulse = !root.pulse }
+  Timer { interval: 500; repeat: true; running: root.edgeShown && root.secsLeft <= 60 && !root.calm; onTriggered: root.pulse = !root.pulse }
 
-  OverlayWindow {
-    id: edge
-    shown: st.alive && st.phase === "ultimos"
-    shownKeyboardFocus: WlrKeyboardFocus.None
-    WlrLayershell.namespace: "monban-edge"
-    mask: Region {}
-
-    Rectangle {
-      anchors.fill: parent
+  // on every monitor: the one you're working on may not be the focused one at T-10
+  readonly property bool edgeShown: st.alive && st.phase === "ultimos"
+  Variants {
+    model: Quickshell.screens
+    PanelWindow {
+      required property var modelData
+      screen: modelData
+      visible: root.edgeShown
+      anchors { top: true; bottom: true; left: true; right: true }
+      exclusionMode: ExclusionMode.Ignore
+      WlrLayershell.layer: WlrLayer.Overlay
+      WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+      WlrLayershell.namespace: "monban-edge"
       color: "transparent"
-      border.width: 2
-      border.color: root.secsLeft <= 60 ? root.vermilionText : root.edgeBlood
-      opacity: root.secsLeft <= 60 && !root.calm ? (root.pulse ? 1 : 0.55) : 1
-    }
-    // last ten seconds: the number, big, appearing dry and fading
-    Text {
-      id: bigDigit
-      anchors.centerIn: parent
-      visible: root.secsLeft <= 10 && root.secsLeft > 0
-      textFormat: Text.PlainText
-      text: String(root.secsLeft)
-      font.family: root.mono
-      font.pixelSize: parent.height * 0.12
-      color: root.vermilion
-      opacity: 0.7
-      onTextChanged: { opacity = 0.7; if (!root.calm) fade.restart() }
-      NumberAnimation { id: fade; target: bigDigit; property: "opacity"; to: 0; duration: 900; easing.type: Easing.OutCubic }
+      mask: Region {}
+
+      Rectangle {
+        anchors.fill: parent
+        color: "transparent"
+        border.width: 2
+        border.color: root.secsLeft <= 60 ? root.vermilionText : root.edgeBlood
+        opacity: root.secsLeft <= 60 && !root.calm ? (root.pulse ? 1 : 0.55) : 1
+      }
+      // last ten seconds: the number, big, appearing dry and fading
+      Text {
+        id: bigDigit
+        anchors.centerIn: parent
+        visible: root.secsLeft <= 10 && root.secsLeft > 0
+        textFormat: Text.PlainText
+        text: String(root.secsLeft)
+        font.family: root.mono
+        font.pixelSize: parent.height * 0.12
+        color: root.vermilion
+        opacity: 0.7
+        onTextChanged: { opacity = 0.7; if (!root.calm) fade.restart() }
+        NumberAnimation { id: fade; target: bigDigit; property: "opacity"; to: 0; duration: 900; easing.type: Easing.OutCubic }
+      }
     }
   }
 
@@ -287,6 +302,8 @@ Item {
   Timer { id: greetT; interval: 700; onTriggered: root.babble(8) }
   function closeNego() {
     root.negotiating = false
+    thinkT.stop()
+    st.cmd(["nego-close"])          // a finished verdict must not replay later (a pending plea stays)
     // the gate already went (a grant): close everything now
     if (root.holdGate) { root.releaseGate(); return }
     if (root.panicStage === "nego") { root.panicStage = ""; lockScreen.enter() }
@@ -302,7 +319,15 @@ Item {
   property int lastTrigAt: -1
   property real eyes: 0
 
+  property bool negoSeeded: false
   onNegoChanged: {
+    // the first state read after a (shell) restart: an old verdict is history, not news
+    if (!root.negoSeeded && st.alive) { root.negoSeeded = true; root.lastSeenNego = Number(nego.id || 0); return }
+    // the daemon restarted (ids start over)
+    if (Number(nego.id || 0) < root.lastSeenNego) root.lastSeenNego = Number(nego.id || 0)
+    if (nego.status !== "pending") thinkT.stop()
+    // a reply that lands with the window closed: note it, say nothing
+    if (!root.negotiating) { if (nego.status === "done") root.lastSeenNego = Math.max(root.lastSeenNego, Number(nego.id || 0)); return }
     if (nego.status === "done" && Number(nego.id) > root.lastSeenNego) {
       root.lastSeenNego = Number(nego.id)
       thinkT.stop()
@@ -345,7 +370,10 @@ Item {
   }
   // while he deliberates: muttering, and growling if he is already angry
   Timer { id: thinkT; repeat: true
-    onTriggered: { if (root.anger >= 6 && Math.random() < 0.5) root.vo("growl"); else root.babble(3 + Math.floor(Math.random() * 4)); interval = 2200 + Math.random() * 1800 } }
+    onTriggered: {
+      if (!root.negoPending || !root.negotiating) { stop(); return }   // nothing left to think about
+      if (root.anger >= 6 && Math.random() < 0.5) root.vo("growl"); else root.babble(3 + Math.floor(Math.random() * 4))
+      interval = 2200 + Math.random() * 1800 } }
 
   // he reads over your shoulder
   function watchTyping(t) {
@@ -651,6 +679,8 @@ Item {
       releaseGate(); return
     }
     holdGate = false; gateRelease.stop(); gateSafety.stop()
+    // a negotiation window open at the cut is gone with it: keys must reach the lock (P, N)
+    negotiating = false; thinkT.stop()
     // the cut happens once a night, only when the gate has just come down
     var cutAt = st.d.cutAt ? new Date(st.d.cutAt).getTime() : 0
     panicStage = (st.d.panicWaitLeft !== null && st.d.panicWaitLeft !== undefined) ? "wait" : ""
@@ -663,6 +693,9 @@ Item {
     holdGate = false
     if (gateUp) return
     panicStage = ""; cutting = false; negotiating = false
+    // nothing of the night keeps playing over the desktop
+    cutAnim.stop(); soundTimer.stop(); defeatTimer.stop(); laughAfter.stop()
+    thinkT.stop(); furyT.stop(); laughT.stop(); toWait.stop(); finalLaugh.stop()
   }
   // after the reply has been written out and sealed: 3.5 s, then the gate goes
   Timer { id: gateRelease; interval: 3500
@@ -859,12 +892,13 @@ Item {
           if (root.stale) return
           // a plea typed while its window is still opening must not land here
           if (root.panicStage !== "" || root.negotiating) return
-          if (ev.key === Qt.Key_P) { if (root.sd.panicUsed) root.refusePanic(); else root.beginConfession() }
-          else if (ev.key === Qt.Key_N) root.openNego()
+          // by letter or by position (XKB keycodes 33/57): a Cyrillic, Greek or Arabic layout types its own letter there
+          if (ev.key === Qt.Key_P || ev.nativeScanCode === 33) { if (root.sd.panicUsed) root.refusePanic(); else root.beginConfession() }
+          else if (ev.key === Qt.Key_N || ev.nativeScanCode === 57) root.openNego()
         }
 
         Text {
-          x: Style.space(32); y: Style.space(24)
+          anchors.left: parent.left; anchors.leftMargin: Style.space(32); y: Style.space(24)
           textFormat: Text.PlainText; text: "門番"
           font.family: root.mono; font.pixelSize: Style.font.body * 1.2; color: root.muted
         }
@@ -948,6 +982,7 @@ Item {
       // ----------------------------------------------------------- panic a: confession
       Item {
         id: confess
+        readonly property bool compact: height < 860
         anchors.fill: parent
         visible: root.panicStage === "confess"
         focus: visible
@@ -1050,8 +1085,9 @@ Item {
         Timer {
           running: confess.visible && surface.typed.length > 0
           repeat: true
-          interval: Math.max(520, 1300 - 900 * loss.progress)
-          onTriggered: { root.play("heart"); if (!root.calm) beat.restart() }
+          interval: 1300
+          // set the next beat here: a binding would restart the timer on every letter (no beat while typing)
+          onTriggered: { root.play("heart"); if (!root.calm) beat.restart(); interval = Math.max(520, 1300 - 900 * loss.progress) }
         }
         property real pulse: 0
         NumberAnimation { id: beat; target: confess; property: "pulse"; from: 1; to: 0; duration: 500; easing.type: Easing.OutQuad }
@@ -1074,18 +1110,19 @@ Item {
         }
         AsciiArt {
           id: cracked
-          x: parent.width * 0.06; y: parent.height * 0.3
+          x: parent.width * 0.06; y: parent.height * (confess.compact ? 0.24 : 0.3)
           art: "mask/mask_cracked_40"
-          cell: 18
+          // short screens (768 px): a smaller mask, or the sentence block below runs into it
+          cell: confess.compact ? 12 : 18
           fg: root.fg; muted: root.artMuted; accent: root.accent
         }
         // ---- what you are about to throw away
         Column {
           id: loss
           x: cracked.x + cracked.width + parent.width * 0.05
-          y: parent.height * 0.24
+          y: parent.height * (confess.compact ? 0.2 : 0.24)
           width: parent.width - x - parent.width * 0.06
-          spacing: Style.space(18)
+          spacing: Style.space(confess.compact ? 10 : 18)
           readonly property real progress: surface.sentence.length ? surface.typed.length / surface.sentence.length : 0
           readonly property int streak: Number(st.d.streak || 0)
           readonly property int boxes: Math.min(streak, 30)
@@ -1093,8 +1130,8 @@ Item {
           property int heardBroken: 0
           onBrokenCountChanged: {
             if (brokenCount > heardBroken) {
-              if (brokenCount === boxes) root.play("glass_big")
-              else root.playLimited("glass", "glass_" + (1 + Math.floor(Math.random() * 3)), 90)
+              // the big one belongs to the sealed sentence (rightChar): here, just glass
+              root.playLimited("glass", "glass_" + (1 + Math.floor(Math.random() * 3)), 90)
             }
             heardBroken = brokenCount
           }

@@ -48,12 +48,28 @@ Item {
   // rules that won't change, only the judge.
   readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")
   readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
+  readonly property string dataHome: Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")
+  // the same four places bin/monban-setup looks: otherwise the questions promise rules it won't seal
   FileView { id: oldHistory; path: ob.stateHome + "/monban/history.json"; blockLoading: true; printErrors: false }
+  FileView { id: oldHistory1; path: ob.stateHome + "/monban/history.json.1"; blockLoading: true; printErrors: false }
   FileView { id: oldSeal; path: ob.configHome + "/monban/.seal.json"; blockLoading: true; printErrors: false }
+  FileView { id: oldSeal2; path: ob.dataHome + "/monban/seal.json"; blockLoading: true; printErrors: false }
+  FileView { id: oldConfig; path: ob.configHome + "/monban/config.toml"; blockLoading: true; printErrors: false }
   readonly property bool resume: {
-    var texts = [oldHistory.text(), oldSeal.text()]
+    var texts = [oldHistory.text(), oldHistory1.text(), oldSeal.text(), oldSeal2.text()]
     for (var i = 0; i < texts.length; i++) { try { if (texts[i] && JSON.parse(texts[i]).setup === true) return true } catch (e) {} }
     return false
+  }
+  // resuming: start from the judge and the window-names choice already in the config
+  property bool aiChosen: false
+  property bool keyOnFile: false
+  Component.onCompleted: {
+    if (!ob.resume) return
+    var t = String(oldConfig.text() || "")
+    var m = /^motor\s*=\s*"(\w+)"/m.exec(t)
+    if (m && ["agente", "openrouter", "ninguno"].indexOf(m[1]) >= 0) { ob.ai = m[1]; ob.aiChosen = true; ob.keyOnFile = m[1] === "openrouter" }
+    var tt = /^titulos\s*=\s*(true|false)/m.exec(t)
+    if (tt) ob.sendTitles = tt[1] === "true"
   }
   readonly property var pages: ob.resume ? ["intro", "resume", "ai", "seal", "done"]
                                          : ["intro", "name", "start", "goal", "relax", "weekend", "step", "ai", "seal", "done"]
@@ -85,11 +101,14 @@ Item {
   function hm(m) { m = ((m % 1440) + 1440) % 1440; var h = Math.floor(m / 60), r = m % 60; return (h < 10 ? "0" : "") + h + ":" + (r < 10 ? "0" : "") + r }
   function night(hhmm) { return (mins(hhmm) + 720) % 1440 }
   function add(hhmm, d) { return hm(mins(hhmm) + d) }
-  readonly property string goalOff: add(sleep, -relax)
+  // the daemon never cuts before 21:00: show the cut it will really make
+  readonly property string goalOff: { var g = add(sleep, -relax); return night(g) < night("21:00") ? "21:00" : g }
+  function clampSleep(hhmm) { return hm(Math.max(480, Math.min(960, night(hhmm))) - 720) }   // 20:00–04:00
   readonly property real sleepHours: Math.round(((mins(wake) - mins(sleep) + 1440) % 1440) / 6) / 10
   readonly property int gap: Math.max(0, night(start) - night(goalOff))
   readonly property int nights: step > 0 ? Math.ceil(gap / step) : 0
-  readonly property bool sleepOk: ((mins(wake) - mins(sleep) + 1440) % 1440) >= 7 * 60
+  // on a 15:00-based day bedtime comes before wake (the daemon checks the same, without a wrap)
+  readonly property bool sleepOk: ((mins(wake) - 900 + 1440) % 1440) - ((mins(sleep) - 900 + 1440) % 1440) >= 7 * 60
 
   // ---------------------------------------------------------------- limits
   // wake: 03:00–14:00. Tonight's start: 18:00–06:00 (night axis 360–1080)
@@ -112,28 +131,31 @@ Item {
       : night(start) - night(hm(nowMin))                // afternoon or night: may be past
   readonly property bool lateTonight: minsToStart < 60
   readonly property string lateStart: hm(Math.ceil((nowMin + 60) / 5) * 5)
-  readonly property string tonightStart: lateTonight ? lateStart : start
+  readonly property bool weekendTonight: { var d = new Date(ob.nowMs); if (d.getHours() < 6) d.setDate(d.getDate() - 1); return d.getDay() === 5 || d.getDay() === 6 }
+  readonly property string goalTonight: add(goalOff, weekendTonight ? weekend : 0)
+  function later(a, b) { return night(a) >= night(b) ? a : b }
+  readonly property string tonightStart: later(lateTonight ? lateStart : start, goalTonight)
 
   // which agent Omarchy has
   Process {
     id: agentProbe
     command: ["omarchy-default-agent"]
     running: true
-    stdout: StdioCollector { onStreamFinished: { ob.agentName = String(text).trim(); if (ob.agentName === "claude") ob.ai = "agente" } }
+    stdout: StdioCollector { onStreamFinished: { ob.agentName = String(text).trim(); if (ob.agentName === "claude" && !ob.aiChosen) ob.ai = "agente" } }
   }
   readonly property bool agentOk: agentName === "claude"   // the only agent that can run with zero tools
 
   function next() {
     if (busy) return
     if (pageId === "goal" && !sleepOk) { error = lines.t("ob.goal.tooShort"); vo("tch"); return }
-    if (pageId === "ai" && ai === "openrouter" && orKey.trim().length < 20) { error = lines.t("ob.ai.needKey"); vo("tch"); return }
+    if (pageId === "ai" && ai === "openrouter" && orKey.trim().length < 20 && !keyOnFile) { error = lines.t("ob.ai.needKey"); vo("tch"); return }
     error = ""
     if (pageId === "seal") { sealIt(); return }
     if (pageId === "done") { ob.finished(); return }
     page = Math.min(page + 1, pages.length - 1)
     vo(pageId === "seal" ? "think" : "hmm")
   }
-  function back() { if (busy) return; error = ""; if (page === 0) ob.dismissed(); else if (pageId !== "done") page-- }
+  function back() { if (busy) return; holdStop(); error = ""; if (page === 0) ob.dismissed(); else if (pageId !== "done") page-- }
   // "Not now", from any page: nothing is saved, he waits in the bar
   function notNow() { if (busy || pageId === "done") return; holdStop(); ob.dismissed() }
 
@@ -185,7 +207,7 @@ Item {
   // hold Enter (or the button) for 1.5 s to seal: a contract is not a click
   property real hold: 0
   NumberAnimation { id: holdAnim; target: ob; property: "hold"; from: 0; to: 1; duration: 1500
-    onFinished: if (ob.hold >= 1) { ob.hold = 0; ob.sealIt() } }
+    onFinished: if (ob.hold >= 1 && ob.pageId === "seal") { ob.hold = 0; ob.sealIt() } }
   function holdStart() { if (pageId === "seal" && !busy) { holdAnim.restart(); vo("growl") } }
   function holdStop() { holdAnim.stop(); hold = 0 }
 
@@ -200,7 +222,7 @@ Item {
       return
     }
     ev.accepted = true
-    if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) { if (ob.pageId === "seal") { if (!ev.isAutoRepeat) ob.holdStart() } else ob.next() }
+    if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) { if (ev.isAutoRepeat) return; if (ob.pageId === "seal") ob.holdStart(); else ob.next() }
     else if (ev.key === Qt.Key_Escape) ob.back()
     else if (ev.key === Qt.Key_Backspace) { if (ob.page > 0) ob.back() }
     else if (ev.key === Qt.Key_Tab || ev.key === Qt.Key_Right || ev.key === Qt.Key_Down) ob.moveFocus(true)
@@ -297,7 +319,7 @@ Item {
           text: lines.t("ob.start.limits")
           font.family: ob.mono; font.pixelSize: Style.font.body * 0.95; color: ob.muted
         }
-        TimeRow { id: sleepRow; visible: ob.pageId === "goal"; label: lines.t("ob.goal.sleep"); value: ob.sleep; onMinus: ob.sleep = ob.add(ob.sleep, -15); onPlus: ob.sleep = ob.add(ob.sleep, 15) }
+        TimeRow { id: sleepRow; visible: ob.pageId === "goal"; label: lines.t("ob.goal.sleep"); value: ob.sleep; onMinus: ob.sleep = ob.clampSleep(ob.add(ob.sleep, -15)); onPlus: ob.sleep = ob.clampSleep(ob.add(ob.sleep, 15)) }
         TimeRow { visible: ob.pageId === "goal"; label: lines.t("ob.goal.wake"); value: ob.wake; onMinus: ob.stepWake(-15); onPlus: ob.stepWake(15) }
         Text {
           visible: ob.pageId === "goal"

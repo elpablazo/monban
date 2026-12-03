@@ -3,8 +3,14 @@
 # way out of the gate. History and settings stay unless --purge.
 set -euo pipefail
 RUN="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/monban"
-if [[ -f $RUN/state.json ]] && ! jq -e '.canEdit == true or .demo == true' "$RUN/state.json" >/dev/null; then
-  echo "monban-uninstall: only by day (08:00–20:00)" >&2; exit 1
+# the guard's word, while it's alive (a state file older than 30 s belongs to a dead guard).
+# Never during a demo: it runs until an hour before the cut, so "demo" is no proof of daytime.
+st="$RUN/state.json"
+if [[ -f $st ]]; then
+  age=$(( $(date +%s) - $(jq -r '(.t // 0) | floor' "$st" 2>/dev/null || echo 0) ))
+  if (( age < 30 )) && ! jq -e '.canEdit == true and .demo != true' "$st" >/dev/null 2>&1; then
+    echo "monban-uninstall: only by day (08:00–20:00), and not during the demo" >&2; exit 1
+  fi
 fi
 systemctl --user disable --now monban.service 2>/dev/null || true
 rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/monban.service"

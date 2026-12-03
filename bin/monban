@@ -24,9 +24,15 @@ case "${1:-status}" in
     send setup "$hora"; sleep 1.5; "$0" status ;;
   demo) alive && send demo ;;
   demo-end) alive && send demo-end ;;
-  start|stop|restart) systemctl --user "$1" monban.service ;;
+  start)   systemctl --user start monban.service ;;
   enable)  systemctl --user enable --now monban.service ;;
-  disable) systemctl --user disable --now monban.service ;;
+  stop|disable|restart)
+    # the same rule as uninstalling: only while the guard allows edits (by day), never in a demo
+    if [[ $1 != restart ]] && alive && ! jq -e '.canEdit == true and .demo != true' "$RUN/state.json" >/dev/null 2>&1; then
+      echo "monban: de noche no se apaga. De 08:00 a 20:00."; exit 1
+    fi
+    [[ $1 == restart ]] && touch "$RUN/restart-ok"        # planned: not a desertion
+    if [[ $1 == disable ]]; then systemctl --user disable --now monban.service; else systemctl --user "$1" monban.service; fi ;;
   logs)    journalctl --user -u monban.service -n "${2:-50}" --no-pager ;;
   config)  "${EDITOR:-nvim}" "$HOME/.config/monban/config.toml" ;;
   *) echo "uso: monban {status|setup [HH:MM]|demo|config|start|stop|restart|enable|disable|logs [n]}"; exit 1 ;;

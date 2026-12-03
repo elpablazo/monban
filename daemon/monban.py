@@ -24,6 +24,7 @@ import os
 import queue
 import threading
 import unicodedata
+import urllib.error
 import urllib.request
 import random
 import re
@@ -48,6 +49,7 @@ RUN_DIR = Path(os.environ.get("MONBAN_RUN_DIR") or (Path(_XRD) / "monban" if _XR
 HISTORY_PATH = STATE_DIR / "history.json"
 LIVE_PATH = RUN_DIR / "state.json"
 SOCK_PATH = RUN_DIR / "ctl.sock"
+RESTART_MARK = RUN_DIR / "restart-ok"        # written by monban-setup / `monban restart` before a planned restart
 # The daemon runs from its own copy of the plugin (SHARE, under XDG_DATA), so
 # disabling or deleting the plugin folder at night can't take the guard away:
 # the copy puts the plugin back. PLUGIN_DIR is the folder Omarchy loads.
@@ -298,7 +300,8 @@ def empty_history() -> dict:
 
 
 SEAL_KEYS = ("setup", "rules", "settings", "offset_min", "mode", "at_target", "baseline_cutoff",
-             "baseline_sleep", "streak", "best_streak", "nights_kept", "pending")
+             "baseline_sleep", "streak", "best_streak", "nights_kept", "pending", "strict", "first_night",
+             "baseline_offset")
 
 
 def _read_json(p: Path):
@@ -327,6 +330,8 @@ def load_history() -> dict:
     if seals:
         seal = max(seals, key=lambda s: s.get("saved_at", ""))
         base.update({k: seal[k] for k in SEAL_KEYS if k in seal})
+        if isinstance(seal.get("nights"), dict):
+            base["nights"] = seal["nights"]
         base["contract_restored"] = dt.date.today().isoformat()
         log("historial borrado: restauro el contrato sellado; sin cambios hasta mañana")
     return base
@@ -342,6 +347,8 @@ def save_history(h: dict):
     atomic_write(HISTORY_PATH, json.dumps(h, indent=1, ensure_ascii=False))
     if h.get("setup"):
         seal = {k: h[k] for k in SEAL_KEYS if k in h}
+        # this week's nights too: deleting the history must not erase debt, minutes used, a surrender
+        seal["nights"] = dict(sorted(h["nights"].items())[-8:])
         seal["saved_at"] = dt.datetime.now().isoformat(timespec="seconds")
         for p in SEAL_PATHS:
             try:
@@ -414,8 +421,10 @@ PHASES = ("dia", "aviso", "gris", "ultimos", "cerrado", "tregua")
 def phase_at(cfg: dict, h: dict, t: dt.datetime) -> tuple[str, str, dt.datetime, dt.datetime]:
     key = night_key(t)
     c = cutoff(cfg, h, key)
-    w = wake_time(cfg, key)
     rec = h["nights"].get(key, {})
+    # the wake this night was announced with: a "wake later" that applies at 08:00 belongs
+    # to the next night, not to the one ending (it would close the gate again until then)
+    w = parse(rec.get("wake_seen")) or wake_time(cfg, key)
     if t >= w or t < c - dt.timedelta(minutes=60):
         ph = "dia"
     elif t < c - dt.timedelta(minutes=30):
@@ -503,8 +512,8 @@ def evaluate_night(cfg: dict, h: dict, key: str):
             add_event(h, "mantenimiento")
             news.append("transition.maintenance_entry")
     else:
-        recent = [r for k, r in sorted(h["nights"].items())[-7:] if r.get("evaluated")]
-        misses = sum(1 for r in recent if not r.get("complied"))
+        recent = [r for k, r in sorted(h["nights"].items()) if r.get("evaluated")][-7:]
+        misses = sum(1 for r in recent if r.get("complied") is False)   # None = no data, not a miss
         was = h["strict"]
         h["strict"] = misses >= 2
         if h["strict"] and not was:
@@ -923,11 +932,12 @@ def call_agent(payload: dict) -> dict:
     return parse_answer(d.get("structured_output") or d.get("result", ""))
 
 
-def transient(err) -> bool:
-    """A network hiccup earns the offline grace; a judge that was never set up doesn't."""
-    e = str(err)
-    return not any(x in e for x in ("FileNotFoundError", "No such file", "no soportado", "sin IA", "HTTP Error 401",
-                                    "HTTP Error 402", "HTTP Error 403", "is_error", "claude:"))
+def transient(e) -> bool:
+    """A network hiccup or a server outage earns the offline grace once; a judge that refuses
+    (401/402/403), is misconfigured (400/404, no key, no agent) or answers garbage doesn't."""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code == 429 or e.code >= 500
+    return isinstance(e, (urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError, subprocess.TimeoutExpired))
 
 
 def call_ai(payload: dict, cfg: dict) -> dict:
@@ -974,13 +984,13 @@ class Daemon:
     # someone stopped us while the gate was closed?
     def check_desertion(self):
         info = self.h.get("running")
-        if info and info.get("phase") == "cerrado" and not info.get("clean_stop"):
+        if info and info.get("phase") not in (None, "dia") and not info.get("clean_stop"):
             gap = (now() - parse(info["t"])).total_seconds()
             if gap > 180:
                 # could be a suspend/shutdown; we only call it desertion if the
                 # gate was up and we come back within the same night still in it
                 ph, key, c, w = phase_at(self.cfg, self.h, now())
-                if ph == "cerrado" and key == info.get("night"):
+                if ph != "dia" and key == info.get("night"):
                     rec = night_record(self.h, key)
                     if not rec["deserter"]:
                         rec["deserter"] = True
@@ -994,7 +1004,17 @@ class Daemon:
         except FileNotFoundError:
             return
         if m != self.cfg_mtime:
-            self.cfg, self.cfg_mtime = self.effective_cfg(load_config()), m
+            new = self.effective_cfg(load_config())
+            old = getattr(self, "cfg", None)
+            if old and hasattr(self, "h") and self.h.get("setup") and not self.can_edit(now()):
+                # by night, editing the file can't switch the judge or its model (the panel can't
+                # either); the name and "send window names" may still change
+                for k in ("motor", "modelo"):
+                    if k in old.get("ia", {}):
+                        new.setdefault("ia", {})[k] = old["ia"][k]
+                    else:
+                        new.get("ia", {}).pop(k, None)
+            self.cfg, self.cfg_mtime = new, m
             log("config recargada (el horario sellado no cambia desde el archivo)")
 
     def vars(self, t, key, c, w) -> dict:
@@ -1016,6 +1036,8 @@ class Daemon:
 
     def deliver_news(self, kw: dict):
         """Progress news is told with the T-60 warning (never in the morning)."""
+        if self.demo:
+            return                              # the real T-60 tells it; the demo would tell it twice
         news = self.h.pop("news", [])
         delay = 4
         for path in news:
@@ -1051,9 +1073,13 @@ class Daemon:
 
     def sleep_window_ok(self, name: str, v: str) -> bool:
         cur = {n: self.h["settings"].get(n, self.cfg["horario"][n]) for n in ("dormir", "despertar")}
+        for p in self.h.get("pending", []):        # what's queued for tomorrow counts too
+            if p["name"] in cur:
+                cur[p["name"]] = p["value"]
         cur[name] = v
-        h1, m1 = hm(cur["dormir"]); h2, m2 = hm(cur["despertar"])
-        return ((h2 * 60 + m2) - (h1 * 60 + m1)) % 1440 >= self.MIN_SLEEP_H * 60
+        # on a 15:00-based day bedtime (20–04) comes before wake (03–14): no modulo, no wrap
+        day = lambda x: (hm(x)[0] * 60 + hm(x)[1] - 900) % 1440
+        return day(cur["despertar"]) - day(cur["dormir"]) >= self.MIN_SLEEP_H * 60
 
     def effective_cfg(self, cfg: dict) -> dict:
         """Once sealed, the file only names you and picks the AI: every rule
@@ -1119,12 +1145,15 @@ class Daemon:
         tgt = target_cutoff(self.cfg, key)
         off = max(0, round((cut - tgt).total_seconds() / 60 / 5) * 5)
         first = not self.h["setup"]
+        if not first:
+            off = min(off, self.h["offset_min"])     # rounding to 5 must never move the cut later
         if first:
             self.seal_rules()
         self.h.update(setup=True, offset_min=off)
         if first:
-            self.h.update(mode="transicion", at_target=0)
+            self.h.update(mode="transicion", at_target=0, first_night=key)
         self.h.setdefault("baseline_cutoff", hhmm)
+        self.h.setdefault("baseline_offset", off)    # where the road started, kept past the bounded event log
         add_event(self.h, "setup", cutoff=hhmm, offset_min=off)
         log("apagar hoy:", hhmm, "offset", off)
 
@@ -1152,16 +1181,24 @@ class Daemon:
         if name in ("dormir", "relajacion_min") and self.h["setup"]:
             after = cutoff(self.cfg, self.h, key)
             self.h["offset_min"] = max(0, self.h["offset_min"] + round((before - after).total_seconds() / 60))
+            if self.h["offset_min"] > 0 and self.h["mode"] != "transicion":
+                # a stricter goal while holding the old one: walk to it again (maintenance never moves)
+                self.h.update(mode="transicion", at_target=0, strict=False)
+                add_event(self.h, "nueva_meta", offset_min=self.h["offset_min"])
         add_event(self.h, "ajuste", name=name, value=value)
         log("ajuste:", name, "=", value)
 
     def set_option(self, name: str, value: str, t):
+        if name == "cancel":      # dropping a queued loosening only makes things stricter: any hour
+            self.h["pending"] = [p for p in self.h.get("pending", []) if p["name"] != value]
+            return
         if not self.can_edit(t) and self.h["setup"]:
             self.h["last_refusal"] = iso(t)
             log("cambio rechazado (es de noche):", name, value)
             return
         if name == "start":
-            key = self.upcoming_key(t)
+            # the first seal happens before any wake time exists: from 06:00 on, "tonight" is today's
+            key = self.upcoming_key(t) if self.h["setup"] else (t - dt.timedelta(hours=6)).date().isoformat()
             # tonight's planned time, without minutes won or owed
             cur = (target_cutoff(self.cfg, key) + dt.timedelta(minutes=self.h["offset_min"])).strftime("%H:%M")
             # tonight's cutoff can only move EARLIER (later is negotiated, not configured)
@@ -1170,14 +1207,25 @@ class Daemon:
             except ValueError:
                 return
             wake = self.cfg["horario"]["despertar"]
-            if not in_range(value, "18:00", "06:00") or night_min(value) > night_min(wake) - 60:
+            # on the noon-based axis a wake at 12:00 or later belongs to the next day
+            wake_n = night_min(wake) + (1440 if hm(wake)[0] >= 12 else 0)
+            if not in_range(value, "18:00", "06:00") or night_min(value) > wake_n - 60:
                 log("hora de inicio fuera de rango:", value)
                 return
             if not self.h["setup"] or self._clock(value) <= self._clock(cur):
                 self.set_start_cutoff(value, key, t)
             return
-        if name == "cancel":
-            self.h["pending"] = [p for p in self.h.get("pending", []) if p["name"] != value]
+        if name == "earlier":
+            # "close N min earlier": move the plan itself. The time on screen already has
+            # tonight's debt and extensions in it; starting from it counted them twice.
+            try:
+                n = int(value)
+            except ValueError:
+                return
+            if self.h["setup"] and 5 <= n <= 120 and self.h["offset_min"] > 0:
+                self.h["offset_min"] = max(0, self.h["offset_min"] - n)
+                add_event(self.h, "adelanto_manual", offset_min=self.h["offset_min"])
+                log("adelanto manual:", n, "min, offset", self.h["offset_min"])
             return
         if name not in self.SEALED:
             return
@@ -1225,6 +1273,8 @@ class Daemon:
     def stage(self, t) -> tuple[str, int, dt.datetime]:
         """Where in the night we are, and the most the code will ever give."""
         ph, key, c, w = phase_at(self.cfg, self.h, t)
+        if ph == "dia":
+            c = self.night_at(t)[2]            # by day: tonight's cut, not last night's
         mins = (c - t).total_seconds() / 60
         if ph in ("cerrado", "tregua"):
             return "after", 15, c
@@ -1362,7 +1412,7 @@ class Daemon:
                 r = call_ai(payload, self.cfg)
                 self.results.put((epoch, nid, text, t, cap, stage, r, None))
             except Exception as e:  # noqa: BLE001
-                self.results.put((epoch, nid, text, t, cap, stage, None, repr(e)))
+                self.results.put((epoch, nid, text, t, cap, stage, None, (repr(e), transient(e))))
         threading.Thread(target=work, daemon=True).start()
 
     def finish_pleas(self):
@@ -1388,11 +1438,12 @@ class Daemon:
                 kind = "llm"
                 self.judge_status = {"ok": True, "error": "", "at": iso(real_now()), "testing": False}
             else:
-                log("el juez no respondió:", err)
-                self.judge_status = {"ok": False, "error": str(err)[:200], "at": iso(real_now()), "testing": False}
+                err_text, err_transient = err if isinstance(err, tuple) else (str(err), False)
+                log("el juez no respondió:", err_text)
+                self.judge_status = {"ok": False, "error": err_text[:200], "at": iso(real_now()), "testing": False}
                 vars_ = self.vars(t, key, c, w)
                 # grace for a judge that is configured but unreachable, once, for a real plea
-                if stage != "after" and not rec.get("offline_used") and len(text.strip()) >= 12 and transient(err):
+                if stage != "after" and not rec.get("offline_used") and len(text.strip()) >= 12 and err_transient:
                     minutes = min(cap // 2, budget_left)
                     rec["offline_used"] = True
                 else:
@@ -1493,6 +1544,8 @@ class Daemon:
         DEMO_SHIFT[0] = dt.timedelta(0)
         self.nego = {"id": self.nego["id"], "status": "idle"}
         self.last_phase = None
+        self.cfg = self.effective_cfg(load_config())   # settings changed inside the demo go with it
+        self.cfg_mtime = 0
         self.dirty = True
         log("demo: termina, todo como estaba")
 
@@ -1501,7 +1554,7 @@ class Daemon:
             self.demo_start()
             return
         if msg == "name" or msg.startswith("name "):
-            name = "".join(ch for ch in msg[5:] if ch.isalnum() or ch in " ._-'")[:40].strip()
+            name = "".join(ch for ch in msg[5:] if ch.isalnum() or unicodedata.category(ch)[0] == "M" or ch in " ._-'")[:40].strip()
             save_user_config("usuario", "nombre", name)
             self.cfg_mtime = 0
             return
@@ -1565,6 +1618,8 @@ class Daemon:
                 rec["panic"] += 1
                 rec["tregua_until"] = iso(t + dt.timedelta(minutes=self.cfg["panico"]["tregua_min"]))
                 rec.pop("panic_started", None)
+                if self.h["streak"] >= 3:          # grading sees 0 afterwards and wouldn't tell
+                    self.h.setdefault("news", []).append("streak.broken")
                 self.h["streak"] = 0
                 add_event(self.h, "panico", night=key)
                 log("pánico concedido")
@@ -1636,9 +1691,16 @@ class Daemon:
             shutil.copytree(PLUGIN_DIR, tmp, ignore=shutil.ignore_patterns(".git", "dev", "__pycache__"))
             (tmp / ".rev").write_text(plugin_rev(PLUGIN_DIR))
             # never swap in a copy that can't even start: compile it and read its manifest first
-            check = subprocess.run([sys.executable, "-I", "-c", "import json,sys,py_compile;py_compile.compile(sys.argv[1],doraise=True);"
-                                    "json.load(open(sys.argv[2]))", str(tmp / "daemon/monban.py"), str(tmp / "manifest.json")],
-                                   capture_output=True, text=True, timeout=30)
+            # never swap in a copy that can't start: it must compile AND import (an import-time
+            # error would crash-loop the guard with no old copy left), in a sandbox
+            with tempfile.TemporaryDirectory() as box:
+                env = {**os.environ, "MONBAN_DRY": "1", "XDG_RUNTIME_DIR": box, "XDG_CONFIG_HOME": box,
+                       "XDG_STATE_HOME": box, "XDG_DATA_HOME": box}
+                check = subprocess.run([sys.executable, "-I", "-c",
+                                        "import json,sys,importlib.util as u;json.load(open(sys.argv[2]));"
+                                        "s=u.spec_from_file_location('m',sys.argv[1]);s.loader.exec_module(u.module_from_spec(s))",
+                                        str(tmp / "daemon/monban.py"), str(tmp / "manifest.json")],
+                                       capture_output=True, text=True, timeout=30, env=env)
             shutil.rmtree(tmp / "daemon/__pycache__", ignore_errors=True)
             if check.returncode != 0:
                 log("la versión nueva del plugin no compila; sigo con la actual:", check.stderr[-300:])
@@ -1669,6 +1731,12 @@ class Daemon:
         self.apply_due(t)
         cfg, h = self.cfg, self.h
         ph, key, c, w = phase_at(cfg, h, t)
+        # Nights before the contract's first night (or with no contract yet) are neither
+        # enforced nor graded: a fresh install's first tick would lock at the bare goal before
+        # "setup" arrives, and sealing at 07:30 would lock until 08:00 against last night's cut.
+        presealed = not self.demo and (not h["setup"] or key < h.get("first_night", ""))
+        if presealed:
+            ph = "dia"
         try:
             if self.guard_plugin(ph):
                 return
@@ -1680,17 +1748,22 @@ class Daemon:
         # tick after, if the machine was off), not at the 15:00 day boundary: you wake up
         # and the panel already shows tonight's earlier cut
         for k in list(h["nights"].keys()):
-            if not h["nights"][k].get("evaluated") and (k < key or t >= wake_time(cfg, k)):
-                evaluate_night(cfg, h, k)
+            if not h["nights"][k].get("evaluated") and (k < key or t >= (parse(h["nights"][k].get("wake_seen")) or wake_time(cfg, k))):
+                if k < h.get("first_night", ""):
+                    h["nights"][k].update(evaluated=True, complied=None)   # before the contract
+                else:
+                    evaluate_night(cfg, h, k)
                 self.dirty = True
 
         # last time the machine was usable (not behind the gate)
         # (only during the night itself: morning use after wake doesn't count)
-        if ph != "cerrado" and t < w:
+        if ph != "cerrado" and t < w and not presealed:
             rec["last_seen"] = iso(t)
         if ph != "dia" and rec.get("cutoff_seen") != iso(c):
             rec["cutoff_seen"] = iso(c)       # graded against this, not tomorrow's settings
             self.dirty = True
+        if ph != "dia" and not rec.get("wake_seen"):
+            rec["wake_seen"] = iso(w)         # and it ends at this wake, whatever applies at 08:00
 
         # effects, idempotent every tick. The gray and the warm light stay
         # through any truce: borrowed time looks gray.
@@ -1788,6 +1861,7 @@ class Daemon:
             "demoLeft": self.demo_left(self.demo["saved"] if self.demo else self.h, real_now()),
             "judge": ai_backend(cfg),
             "judgeSetting": str(cfg.get("ia", {}).get("motor", "auto")),
+            "openrouterKey": (CONFIG_PATH.parent / "openrouter.key").is_file(),
             "judgeStatus": self.judge_status,
             "sendTitles": bool(cfg.get("ia", {}).get("titulos", True)),
             "reduceMotion": bool(cfg.get("usuario", {}).get("calma", False)),
@@ -1799,7 +1873,7 @@ class Daemon:
             "panicWaitTotal": self.panic_wait_s(),
             "panicWaitReal": int(cfg["panico"]["espera_min"]),
             "panicStarted": rec.get("panic_started"),
-            "panicWaitLeft": max(0, int(self.panic_wait_s() - (t - ps).total_seconds())) if ps else None,
+            "panicWaitLeft": max(0, int(self.panic_wait_s() - (t - ps).total_seconds())) if ps and ph == "cerrado" else None,
             "panicCount": rec["panic"],
             "mode": h["mode"],
             "strict": h["strict"],
@@ -1810,6 +1884,7 @@ class Daemon:
             "streak": h["streak"],
             "baselineSleep": h.get("baseline_sleep"),
             "baselineCutoff": h.get("baseline_cutoff"),
+            "baselineOffsetMin": h.get("baseline_offset", next((e.get("offset_min") for e in h.get("events", []) if e.get("kind") == "setup"), h["offset_min"])),
             "goalCutoffHM": (target_cutoff(cfg, key) - (dt.timedelta(minutes=cfg["horario"]["fin_de_semana_extra_min"]) if is_weekend_night(key) else dt.timedelta(0))).strftime("%H:%M"),
             "pending": h.get("pending", []),
             "nego": self.nego,
@@ -1918,7 +1993,13 @@ class Daemon:
         sysstate = run(["systemctl", "is-system-running"]).strip()
         shutting = "true" in run(["busctl", "get-property", "org.freedesktop.login1", "/org/freedesktop/login1",
                                   "org.freedesktop.login1.Manager", "PreparingForShutdown"])
-        clean = sysstate == "stopping" or shutting or self.last_phase != "cerrado"
+        planned = RESTART_MARK.exists()        # setup / the CLI restarting us on purpose
+        RESTART_MARK.unlink(missing_ok=True)
+        # once the night is under way (from the first warning), stopping the guard is
+        # desertion unless the system itself is going down; before, the night would be
+        # graded "kept" from the moment it was stopped
+        session_ending = run(["systemctl", "--user", "is-active", "graphical-session.target"]).strip() in ("deactivating", "inactive", "failed")
+        clean = sysstate == "stopping" or shutting or planned or session_ending or self.last_phase in (None, "dia")
         self.h.setdefault("running", {})["clean_stop"] = clean
         if not clean:
             key = night_key(now())
@@ -1928,7 +2009,9 @@ class Daemon:
         self.fx.grayscale(False)
         self.fx.nightlight(None)
         save_history(self.h)
-        for f in (LIVE_PATH, SOCK_PATH):
+        # a stop on a running night leaves its last state behind: the shell keeps (or drops) the gate
+        # from it until the wake time, even if the shell restarts. A clean stop clears it.
+        for f in ((LIVE_PATH, SOCK_PATH) if clean else (SOCK_PATH,)):
             f.unlink(missing_ok=True)
         log("Monban duerme.")
 
