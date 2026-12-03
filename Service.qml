@@ -1413,7 +1413,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: waitScreen.width * 0.7; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
             textFormat: Text.PlainText
-            text: root.panicStage === "wait" ? lines.t("panic.waitHint", { streak: st.d.streak || 0 }) : ""
+            // "the streak (0) still lives" says nothing: with no streak, just the way back
+            text: root.panicStage !== "wait" ? "" : (st.d.streak || 0) > 0 ? lines.t("panic.waitHint", { streak: st.d.streak }) : lines.t("panic.regret")
             font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted
           }
           // the demo shortens the wait; say so, or "five minutes" reads like a lie
