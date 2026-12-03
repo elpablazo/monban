@@ -1567,7 +1567,8 @@ class Daemon:
             shutil.copytree(SHARE, PLUGIN_DIR, dirs_exist_ok=True)
             run(["omarchy-shell", "shell", "rescanPlugins"])
             self.dirty = True
-        if night:
+        real_night = ph != "dia" or not (8 <= now().hour < 20)
+        if night and real_night:
             listing = run(["omarchy-plugin-list", "--json"], timeout=10)
             try:
                 mine = [p for p in json.loads(listing) if p.get("id") == PLUGIN_ID]
@@ -1579,7 +1580,11 @@ class Daemon:
                 run(["omarchy-shell", "shell", "setPluginEnabled", PLUGIN_ID, "true"])
                 self.dirty = True
             return False
-        # by day: a newer plugin (omarchy plugin update) replaces our copy, then we restart
+        # by day: a newer plugin (omarchy plugin update) replaces our copy, then we restart.
+        # (An update is not a rule change: a frozen, restored contract doesn't block it.)
+        t = now()
+        if ph != "dia" or not (8 <= t.hour < 20):
+            return False
         try:
             if getattr(self, "update_failed", None) == (PLUGIN_DIR / "daemon/monban.py").read_bytes():
                 return False      # this exact broken version was already refused
