@@ -173,5 +173,11 @@
  "bar.uninstall.night": "No. Uninstalling is only allowed by day, between 08:00 and 20:00.",
  "bar.uninstall.failed": "I couldn't uninstall. Try again later.",
  "ob.ai.titlesOn": "On: if you say \"it's for work\" while a game or a series is open, I'll notice and give you nothing. In exchange, the names of your windows (for example a tab or document title) are sent to the AI you chose each time you negotiate. Private windows never are.",
- "ob.ai.titlesOff": "Off: the AI only reads what you type. Nothing from your screen leaves your computer, but I'll be easier to fool. You can change it later from 門."
+ "ob.ai.titlesOff": "Off: the AI only reads what you type. Nothing from your screen leaves your computer, but I'll be easier to fool. You can change it later from 門.",
+ "ob.resume.title": "We've met before.",
+ "ob.resume.body": "You have a contract sealed earlier. I'm picking it up as it was: your schedule, your goal and your progress stay the same, so there's nothing to ask about them.\nTo change your rules, use 門 in the bar, by day, under the same conditions as always.",
+ "ob.resume.seal.title": "We pick it up",
+ "ob.resume.seal.body": "Your contract stays the same. Only your judge choice changes. Once you confirm, I'm back at work tonight.",
+ "ob.resume.hold": "HOLD ENTER TO RESUME",
+ "bar.rules.restored": "Your history was lost and I restored your contract from a copy. So that isn't a shortcut, nothing changes today. Tomorrow it can."
 }

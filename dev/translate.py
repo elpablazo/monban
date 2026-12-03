@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 I18N = ROOT / "i18n"
-KEY = (Path.home() / ".config/monban/openrouter.key").read_text().strip()
+KEY_FILE = Path.home() / ".config/monban/openrouter.key"
 LOCALES = json.loads(Path("/usr/share/omarchy/default/i18n/locales.json").read_text())
 STRONG = "google/gemini-3.8-flash"            # the languages most people will see
 CHEAP = "deepseek/deepseek-v4.1-flash-1017"
@@ -63,7 +63,7 @@ def ask(model, lang, english, payload):
             "messages": [{"role": "system", "content": GUIDE.format(lang=lang, english=english)},
                          {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}]}
     req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"authorization": "Bearer " + KEY, "content-type": "application/json",
+                                 headers={"authorization": "Bearer " + KEY_FILE.read_text().strip(), "content-type": "application/json",
                                           "user-agent": "monban/1.0", "x-title": "Monban i18n"})
     with urllib.request.urlopen(req, timeout=600) as r:
         txt = json.loads(r.read())["choices"][0]["message"]["content"]

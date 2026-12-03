@@ -472,7 +472,12 @@
    "{minutes}. Itago mo, patayin mo, umalis ka. Ayon sa pagkakasunod na iyan."
   ],
   "limit": [
-   "Tatlong pagtatangka. Hindi mostrador ang pinto."
+   "Tatlong beses. Ang pinto ay hindi tindahan."
+  ],
+  "no_ai": [
+   "Walang hukom, walang usapan. Kung gusto mong makipag-negosasyon, mag-set up ka ng AI ng araw, mula sa 門.",
+   "Wala akong makakasama sa pagpapasya. Sa araw, sa 門, pumili ka ng hukom. Ngayong gabi, hindi.",
+   "Nagsasalita ka mag-isa. Walang nakikinig para magbigay ng minuto. Mag-set up ka ng hukom sa araw."
   ]
  },
  "defeat": {
@@ -1406,5 +1411,30 @@
    "self_erase": true,
    "text": "…nandiyan ka pa ba? Wala. Wala iyon. Matulog ka na."
   }
+ ],
+ "watch_words": [
+  "trabaho",
+  "raket",
+  "lang ",
+  "yun lang",
+  "pakiusap",
+  "pakiusap po",
+  "laro",
+  "maglaro",
+  "serye",
+  "video",
+  "malapit na",
+  "saglit",
+  "saglit lang",
+  "promise",
+  "promise ko",
+  "urgent",
+  "importante",
+  "pending",
+  "huli",
+  "huli",
+  "deadline",
+  "exam",
+  "assignment"
  ]
 }

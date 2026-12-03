@@ -472,7 +472,12 @@
    "{minutes}. Sauvegarde, éteins, va-t'en. Dans cet ordre."
   ],
   "limit": [
-   "Trois sommations. Cette porte n'est pas un étal."
+   "Trois essais. La porte n'est pas un comptoir."
+  ],
+  "no_ai": [
+   "Sans juge, pas de marché. Si tu veux négocier, configure une IA de jour, depuis 門.",
+   "Je n'ai personne avec qui délibérer. De jour, dans 門, choisis un juge. Pas cette nuit.",
+   "Tu parles seul. Personne n'écoute pour accorder des minutes. Configure un juge de jour."
   ]
  },
  "defeat": {
@@ -1397,5 +1402,41 @@
    "self_erase": true,
    "text": "… Tu es encore là ? Non. Rien. Va dormir."
   }
+ ],
+ "watch_words": [
+  "travail",
+  "boulot",
+  "juste ",
+  "rien de plus",
+  "pas plus que",
+  "stp",
+  "s'il te plait",
+  "s'il vous plait",
+  "jeu",
+  "jouer",
+  "serie",
+  "video",
+  "presque fini",
+  "bientot fini",
+  "un moment",
+  "un instant",
+  "deux minutes",
+  "je te le jure",
+  "je le jure",
+  "promis",
+  "je promets",
+  "urgent",
+  "important",
+  "en attente",
+  "a finir",
+  "dernier",
+  "derniere",
+  "rendu",
+  "livraison",
+  "deadline",
+  "examen",
+  "partiel",
+  "devoir",
+  "devoirs"
  ]
 }

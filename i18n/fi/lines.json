@@ -472,7 +472,12 @@
    "{minutes}. Pakkaa, sammuta, lähde. Siinä järjestyksessä."
   ],
   "limit": [
-   "Kolme yritystä. Portti ei ole tiski."
+   "Kolme yritystä. Ovi ei ole tiskki."
+  ],
+  "no_ai": [
+   "Ilman tuomaria ei ole sopimusta. Jos haluat neuvotella, aseta päivän tuomari 門:stä.",
+   "Minulla ei ole kenenkään kanssa pohdittavaa. Päivisin, 門:ssä, valitse tuomari. Tänä yönä ei.",
+   "Puhut yksin. Kukaan ei kuuntele, kun minuutteja jaetaan. Aseta päivätuomari."
   ]
  },
  "defeat": {
@@ -1402,5 +1407,30 @@
    "self_erase": true,
    "text": "…oletko vielä siellä? Ei. Ei mitään. Mene nukkumaan."
   }
+ ],
+ "watch_words": [
+  "töi",
+  "duuni",
+  "vain ",
+  "ei muuta",
+  "pliis",
+  "ole hyvä",
+  "peli",
+  "pelata",
+  "sarja",
+  "video",
+  "melkein valmis",
+  "hetki",
+  "pikku hetki",
+  "vannon",
+  "lupaan",
+  "kiireellinen",
+  "tärkeä",
+  "kesken",
+  "viimeinen",
+  "viimeinen",
+  "deadline",
+  "tentti",
+  "tehtävä"
  ]
 }

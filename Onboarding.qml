@@ -40,7 +40,19 @@ Item {
   property bool sendTitles: true       // window names go to the AI (private ones never)
 
   property int page: 0
-  readonly property var pages: ["intro", "name", "start", "goal", "relax", "weekend", "step", "ai", "seal", "done"]
+  // A contract sealed before (a reinstall) is kept as it was: no questions about
+  // rules that won't change, only the judge.
+  readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")
+  readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
+  FileView { id: oldHistory; path: ob.stateHome + "/monban/history.json"; blockLoading: true; printErrors: false }
+  FileView { id: oldSeal; path: ob.configHome + "/monban/.seal.json"; blockLoading: true; printErrors: false }
+  readonly property bool resume: {
+    var texts = [oldHistory.text(), oldSeal.text()]
+    for (var i = 0; i < texts.length; i++) { try { if (texts[i] && JSON.parse(texts[i]).setup === true) return true } catch (e) {} }
+    return false
+  }
+  readonly property var pages: ob.resume ? ["intro", "resume", "ai", "seal", "done"]
+                                         : ["intro", "name", "start", "goal", "relax", "weekend", "step", "ai", "seal", "done"]
   readonly property string pageId: pages[page]
   property bool busy: false
   property string error: ""
@@ -208,7 +220,7 @@ Item {
 
       Text {
         width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
-        text: lines.t("ob." + ob.pageId + ".title", { name: ob.name })
+        text: lines.t((ob.resume && ob.pageId === "seal" ? "ob.resume.seal" : "ob." + ob.pageId) + ".title", { name: ob.name })
         font.family: ob.pageId === "intro" || ob.pageId === "done" ? ob.serif : ob.mono
         font.weight: ob.pageId === "intro" || ob.pageId === "done" ? Font.Black : Font.Normal
         font.pixelSize: ob.pageId === "intro" || ob.pageId === "done" ? Style.font.displayLarge * 1.1 : Style.font.body * 1.6
@@ -224,7 +236,7 @@ Item {
       }
       Text {
         width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
-        text: lines.t("ob." + ob.pageId + ".body", { name: ob.name, agent: ob.agentName, sleep: ob.sleep, relax: ob.relax,
+        text: lines.t((ob.resume && ob.pageId === "seal" ? "ob.resume.seal" : "ob." + ob.pageId) + ".body", { name: ob.name, agent: ob.agentName, sleep: ob.sleep, relax: ob.relax,
                                                      off: ob.goalOff, start: ob.start, next: ob.add(ob.start, -ob.step) })
         font.family: ob.mono; font.pixelSize: Style.font.body * 1.1
         color: Qt.rgba(ob.fg.r, ob.fg.g, ob.fg.b, 0.82)
@@ -343,17 +355,19 @@ Item {
         width: parent.width
         spacing: Style.space(10)
         Text {
+          visible: !ob.resume
           width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
           text: lines.t("ob.seal.tonight", { start: ob.tonightStart })
           font.family: ob.serif; font.weight: Font.Black; font.pixelSize: Style.font.body * 2; color: ob.vermilion
         }
         Text {
-          visible: ob.lateTonight
+          visible: ob.lateTonight && !ob.resume
           width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
           text: lines.t("ob.seal.late", { time: ob.lateStart })
           font.family: ob.mono; font.pixelSize: Style.font.body * 1.15; font.bold: true; color: ob.vermilion
         }
         Text {
+          visible: !ob.resume
           width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
           text: lines.t("ob.seal.road", { goal: ob.goalOff, sleep: ob.sleep, wake: ob.wake, step: ob.step, nights: ob.nights })
           font.family: ob.mono; font.pixelSize: Style.font.body * 1.1; color: ob.fg
@@ -370,7 +384,7 @@ Item {
           Rectangle { width: parent.width * ob.hold; height: parent.height; color: ob.vermilion; opacity: 0.85 }
           Text {
             anchors.centerIn: parent; textFormat: Text.PlainText
-            text: ob.busy ? lines.t("ob.seal.busy") : lines.t("ob.seal.hold")
+            text: ob.busy ? lines.t("ob.seal.busy") : lines.t(ob.resume ? "ob.resume.hold" : "ob.seal.hold")
             font.family: ob.mono; font.pixelSize: Style.font.body * 1.2; font.letterSpacing: 2; color: ob.fg
           }
           MouseArea { anchors.fill: parent; onPressed: ob.holdStart(); onReleased: ob.holdStop(); onCanceled: ob.holdStop() }

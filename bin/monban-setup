@@ -41,7 +41,9 @@ if [[ -n ${MONBAN_OPENROUTER_KEY:-} ]]; then
   chmod 600 "$CONF/openrouter.key"
 fi
 sealed=0
-[[ -f $STATE/history.json ]] && jq -e '.setup == true' "$STATE/history.json" >/dev/null 2>&1 && sealed=1
+for f in "$STATE/history.json" "$STATE/history.json.1" "$CONF/.seal.json" "${XDG_DATA_HOME:-$HOME/.local/share}/monban/seal.json"; do
+  [[ -f $f ]] && jq -e '.setup == true' "$f" >/dev/null 2>&1 && sealed=1
+done
 
 if (( ! sealed )) || [[ ! -f $CONF/config.toml ]]; then
   cat > "$CONF/config.toml" <<TOML

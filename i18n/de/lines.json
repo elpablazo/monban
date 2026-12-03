@@ -472,7 +472,12 @@
    "{minutes}. Speichern, ausschalten, gehen. In dieser Reihenfolge."
   ],
   "limit": [
-   "Drei Versuche. Das Tor ist kein Ladentisch."
+   "Drei Versuche. Das Tor ist keine Ladentheke."
+  ],
+  "no_ai": [
+   "Ohne Richter kein Handel. Willst du verhandeln, richte tagsüber eine KI ein, in 門.",
+   "Ich habe niemanden, mit dem ich beraten kann. Wähle tagsüber in 門 einen Richter. Heute Nacht nicht.",
+   "Du sprichst allein. Niemand hört zu, um Minuten zu gewähren. Richte tagsüber einen Richter ein."
   ]
  },
  "defeat": {
@@ -1416,5 +1421,45 @@
    "self_erase": true,
    "text": "…Bist du noch da? Nein. Nichts. Geh schlafen."
   }
+ ],
+ "watch_words": [
+  "arbeit",
+  "arbeite",
+  "job",
+  "nur ",
+  "nur noch",
+  "mehr nicht",
+  "bitte",
+  "bitte bitte",
+  "spiel",
+  "spielen",
+  "zocken",
+  "serie",
+  "folge",
+  "video",
+  "fast fertig",
+  "gleich fertig",
+  "kurz noch",
+  "nur kurz",
+  "ein bisschen",
+  "ich schwöre",
+  "ich schwoere",
+  "ich verspreche",
+  "versprochen",
+  "ehrlich",
+  "dringend",
+  "wichtig",
+  "noch offen",
+  "muss noch",
+  "letzte",
+  "letztes",
+  "abgabe",
+  "deadline",
+  "prüfung",
+  "pruefung",
+  "klausur",
+  "hausaufgabe",
+  "hausaufgaben",
+  "aufgabe"
  ]
 }

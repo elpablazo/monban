@@ -472,7 +472,12 @@
    "{minutes}. Pak sammen, sluk, gå. I den rækkefølge."
   ],
   "limit": [
-   "Tre forsøg. Døren er ikke en skranke."
+   "Tre forsøg. Døren er ikke en disk."
+  ],
+  "no_ai": [
+   "Ingen dommer, ingen handel. Vil du forhandle, så opsæt en dagsAI i 門.",
+   "Jeg har ingen at rådslå med. Om dagen, i 門, vælg en dommer. Ikke i nat.",
+   "Du taler alene. Ingen lytter, og ingen minutter gives. Opsæt en dommer til dagen."
   ]
  },
  "defeat": {
@@ -1394,5 +1399,30 @@
    "self_erase": true,
    "text": "…er du der stadig? Nej. Ingenting. Gå i seng."
   }
+ ],
+ "watch_words": [
+  "trabaj",
+  "chamba",
+  "solo ",
+  "nada más",
+  "porfa",
+  "por favor",
+  "juego",
+  "jugar",
+  "serie",
+  "video",
+  "ya casi",
+  "un rato",
+  "ratito",
+  "te lo juro",
+  "prometo",
+  "urgente",
+  "importante",
+  "pendiente",
+  "último",
+  "ultimo",
+  "entrega",
+  "examen",
+  "tarea"
  ]
 }

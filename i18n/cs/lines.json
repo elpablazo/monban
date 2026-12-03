@@ -472,7 +472,12 @@
    "{minutes}. Ulož, vypni, odejdi. V tomto pořadí."
   ],
   "limit": [
-   "Tři pokusy. Brána není pult."
+   "Tři pokusy. Dveře nejsou přepážka."
+  ],
+  "no_ai": [
+   "Sin juez no hay trato. Si quieres negociar, configura una IA de día, desde 門.",
+   "No tengo con quién deliberar. De día, en 門, elige un juez. Esta noche, no.",
+   "Hablas solo. Nadie te escucha para dar minutos. Configura un juez de día."
   ]
  },
  "defeat": {
@@ -1440,5 +1445,30 @@
    "self_erase": true,
    "text": "…jsi tu ještě? Ne. Nic. Jdi spát."
   }
+ ],
+ "watch_words": [
+  "prac",
+  "robota",
+  "jen ",
+  "nic víc",
+  "prosím",
+  "prosím vás",
+  "hra",
+  "hrát",
+  "seriál",
+  "video",
+  "už skoro",
+  "chvilku",
+  "chviličku",
+  "přísahám",
+  "slibuju",
+  "naléhavé",
+  "důležité",
+  "nedodělané",
+  "poslední",
+  "poslední",
+  "odevzdání",
+  "zkouška",
+  "úkol"
  ]
 }

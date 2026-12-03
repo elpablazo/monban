@@ -173,5 +173,11 @@
  "bar.uninstall.night": "No. Solo se desinstala de día, entre las 08:00 y las 20:00.",
  "bar.uninstall.failed": "No pude desinstalar. Intenta de nuevo más tarde.",
  "ob.ai.titlesOn": "Activado: si dices «es del trabajo» pero tienes un juego o una serie abierta, me doy cuenta y no te doy minutos. A cambio, los nombres de tus ventanas (por ejemplo, el título de una pestaña o de un documento) se envían a la IA que elegiste cada vez que negocias. Las ventanas privadas nunca.",
- "ob.ai.titlesOff": "Desactivado: la IA solo lee lo que escribes. Nada de tu pantalla sale de tu computadora, pero será más fácil engañarme. Lo puedes cambiar después desde 門."
+ "ob.ai.titlesOff": "Desactivado: la IA solo lee lo que escribes. Nada de tu pantalla sale de tu computadora, pero será más fácil engañarme. Lo puedes cambiar después desde 門.",
+ "ob.resume.title": "Ya nos conocemos.",
+ "ob.resume.body": "Tienes un contrato sellado de antes. Lo retomo tal como estaba: tu horario, tu meta y tu avance no cambian, así que no tengo que preguntarte nada de eso.\nSi quieres cambiar tus reglas, hazlo desde 門 en la barra, de día y con las mismas condiciones de siempre.",
+ "ob.resume.seal.title": "Retomamos",
+ "ob.resume.seal.body": "Tu contrato sigue igual. Solo cambia lo que elegiste del juez. Al confirmar, vuelvo a trabajar hoy mismo.",
+ "ob.resume.hold": "MANTÉN ENTER PARA RETOMAR",
+ "bar.rules.restored": "Tu historial se perdió y recuperé tu contrato de una copia. Para que eso no sea un atajo, hoy no se cambia nada. Mañana sí."
 }

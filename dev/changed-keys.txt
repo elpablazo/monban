@@ -3,3 +3,9 @@ ob.ai.titlesOn
 ob.ai.titlesOff
 ob.ai.titles
 bar.titles.desc
+ob.resume.title
+ob.resume.body
+ob.resume.seal.title
+ob.resume.seal.body
+ob.resume.hold
+bar.rules.restored

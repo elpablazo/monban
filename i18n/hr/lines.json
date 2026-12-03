@@ -472,7 +472,12 @@
    "{minutes}. Guarda, apaga, vete. En ese orden."
   ],
   "limit": [
-   "Tres intentos. La puerta no es mostrador."
+   "Tri pokušaja. Vrata nisu šalter."
+  ],
+  "no_ai": [
+   "Bez suca nema nagodbe. Ako želiš pregovarati, postavi dnevnog suca u 門.",
+   "Nemam s kim vijećati. Danju, u 門, izaberi suca. Ne večeras.",
+   "Govoriš sam. Nitko te ne sluša da ti odobri minute. Postavi dnevnog suca."
   ]
  },
  "defeat": {
@@ -1391,5 +1396,30 @@
    "self_erase": true,
    "text": "…jesi li još tu? Ne. Ništa. Idi spavati."
   }
+ ],
+ "watch_words": [
+  "radim",
+  "posao",
+  "samo",
+  "to je sve",
+  "molim",
+  "molim te",
+  "igram",
+  "igrati",
+  "serija",
+  "video",
+  "skoro sam gotov",
+  "malo",
+  "malo",
+  "kunem se",
+  "obećavam",
+  "hitno",
+  "važno",
+  "na čekanju",
+  "zadnje",
+  "zadnji",
+  "rok",
+  "ispit",
+  "zadaća"
  ]
 }

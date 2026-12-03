@@ -473,6 +473,11 @@
   ],
   "limit": [
    "Три опита. Вратата не е гише."
+  ],
+  "no_ai": [
+   "Sin juez no hay trato. Si quieres negociar, configura una IA de día, desde 門.",
+   "No tengo con quién deliberar. De día, en 門, elige un juez. Esta noche, no.",
+   "Hablas solo. Nadie te escucha para dar minutos. Configura un juez de día."
   ]
  },
  "defeat": {
@@ -1393,5 +1398,30 @@
    "self_erase": true,
    "text": "…още ли си там? Не. Нищо. Иди да спиш."
   }
+ ],
+ "watch_words": [
+  "тряб",
+  "чамба",
+  "само ",
+  "нищо повече",
+  "моля ти се",
+  "моля",
+  "игра",
+  "играя",
+  "сериал",
+  "видео",
+  "почти свършвам",
+  "малко",
+  "минутка",
+  "кълна се",
+  "обещавам",
+  "спешно",
+  "важно",
+  "задържано",
+  "последен",
+  "последно",
+  "предаване",
+  "изпит",
+  "домашно"
  ]
 }

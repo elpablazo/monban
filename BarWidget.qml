@@ -177,7 +177,7 @@ Panel {
   component PlainText: Text { textFormat: Text.PlainText; font.family: Style.font.family; font.pixelSize: Style.font.body; color: root.pfg }
 
   // one setting: label · value · [−] [+]; the hint says which side waits a day
-  component Stepper: Item {
+  component Stepper: Column {
     id: stp
     property string name: ""
     property string label: ""
@@ -185,21 +185,20 @@ Panel {
     property var minusFn: null
     property var plusFn: null
     property string slowSide: ""   // "minus" | "plus": the looser direction
+    // label on its own line, controls under it: no language can make them overlap
     width: parent ? parent.width : 0
-    height: Style.space(40)
+    spacing: Style.space(4)
     PlainText {
-      anchors.verticalCenter: parent.verticalCenter
+      width: parent.width; wrapMode: Text.WordWrap
       text: stp.label
       color: root.pmuted
     }
     Row {
-      anchors.right: parent.right
-      anchors.verticalCenter: parent.verticalCenter
       spacing: Style.space(8)
       Button { text: stp.slowSide === "minus" ? "−  " + lines.t("bar.tomorrow") : "−"; foreground: root.pfg; bordered: true; enabled: root.editable && stp.minusFn !== null; onClicked: stp.minusFn() }
       PlainText {
         anchors.verticalCenter: parent.verticalCenter
-        width: Style.space(76); horizontalAlignment: Text.AlignHCenter
+        width: Style.space(90); horizontalAlignment: Text.AlignHCenter
         text: stp.shown; font.pixelSize: Style.font.body * 1.25
       }
       Button { text: stp.slowSide === "plus" ? "+  " + lines.t("bar.tomorrow") : "+"; foreground: root.pfg; bordered: true; enabled: root.editable && stp.plusFn !== null; onClicked: stp.plusFn() }
@@ -364,8 +363,10 @@ Panel {
           // ---- the rules, then the knobs
           PlainText {
             width: parent.width; wrapMode: Text.WordWrap
+            // say WHY nothing can change: the night, or a contract restored from its copy
             text: root.editable ? lines.t("bar.rules.day")
-                                : lines.t("bar.rules.night")
+                : st.d.contractRestored === true ? lines.t("bar.rules.restored")
+                : lines.t("bar.rules.night")
             color: root.editable ? root.pmuted : root.vermilion
             font.pixelSize: Style.font.caption
           }

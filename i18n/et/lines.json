@@ -472,7 +472,12 @@
    "{minutes}. Salvesta, lülita välja, mine. Just selles järjekorras."
   ],
   "limit": [
-   "Kolm katset. Uks ei ole letti."
+   "Kolm katset. Uks ei ole lett."
+  ],
+  "no_ai": [
+   "Ilma kohtunikuta ei ole kokkulepet. Kui tahad läbi rääkida, seadista päevane AI-kohtunik 門-s.",
+   "Mul pole kellega nõu pidada. Päeval vali 門-s kohtunik. Täna öösel ei.",
+   "Räägid iseendaga. Keegi ei kuula sind, et minuteid anda. Seadista päevane kohtunik."
   ]
  },
  "defeat": {
@@ -1394,5 +1399,30 @@
    "self_erase": true,
    "text": "…oled veel seal? Ei. Mitte midagi. Mine magama."
   }
+ ],
+ "watch_words": [
+  "töö",
+  "tööga",
+  "ainult ",
+  "ainult",
+  "palun",
+  "palun",
+  "mäng",
+  "mängida",
+  "sari",
+  "video",
+  "peaaegu valmis",
+  "veidi aega",
+  "natukene",
+  "vannun",
+  "lubban",
+  "kiiresti",
+  "oluline",
+  "ootel",
+  "viimane",
+  "viimane",
+  "tähtaeg",
+  "eksam",
+  "kodutöö"
  ]
 }

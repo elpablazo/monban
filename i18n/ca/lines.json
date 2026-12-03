@@ -472,7 +472,12 @@
    "{minutes}. Guarda, apaga, vete. En ese orden."
   ],
   "limit": [
-   "Tres intentos. La puerta no es mostrador."
+   "Tres intents. La porta no és un taulell."
+  ],
+  "no_ai": [
+   "Sense jutge no hi ha tracte. Si vols negociar, configura una IA de dia, des de 門.",
+   "No tinc amb qui deliberar. De dia, a 門, tria un jutge. Aquesta nit, no.",
+   "Parles sol. Ningú no t'escolta per donar minuts. Configura un jutge de dia."
   ]
  },
  "defeat": {
@@ -1393,5 +1398,30 @@
    "self_erase": true,
    "text": "…Encara hi ets? No. Res. Vés a dormir."
   }
+ ],
+ "watch_words": [
+  "treballo",
+  "feina",
+  "només ",
+  "res més",
+  "porfa",
+  "per favor",
+  "jugo",
+  "jugar",
+  "sèrie",
+  "vídeo",
+  "ja gairebé",
+  "una estona",
+  "una estoneta",
+  "t'ho juro",
+  "ho prometo",
+  "urgent",
+  "important",
+  "pendent",
+  "últim",
+  "ultim",
+  "entrega",
+  "examen",
+  "deures"
  ]
 }
