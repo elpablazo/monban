@@ -10,6 +10,10 @@
   <img alt="No telemetry" src="https://img.shields.io/badge/telemetry-none-1d1c1b?style=flat-square">
 </p>
 
+https://github.com/user-attachments/assets/d44d4cde-7694-4678-b060-ec5a257c6501
+
+<p align="center"><sub>▶ A real night, sped up: setup, the warnings, the gate, a plea, and giving up. Sound on.</sub></p>
+
 **Monban** (門番, *gatekeeper*) is an [Omarchy](https://omarchy.org) plugin that **locks your screen at bedtime** and **moves that bedtime a little earlier every night you keep it**, until you reach the hour you actually want to sleep. Then he holds the gate there.
 
 You set the rules by day. By night, he enforces them. You can try to talk him out of it. He has heard every excuse.
