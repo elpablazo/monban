@@ -49,11 +49,10 @@ Panel {
     return ["門", "", null]
   }
 
-  // the bar's open-panel mark goes under the glyph, not under glyph + countdown + gap
-  readonly property Item openPanelIndicatorItem: button
-
-  // CJK glyphs are wider than an icon slot: keep a gap to the next widget
-  implicitWidth: countLabel.width + button.implicitWidth + Style.space(10)
+  // CJK glyphs are wider than an icon slot: the same gap on both sides, so the
+  // widget's center is the glyph's center and the bar's open-panel mark sits under it
+  readonly property real gap: Style.space(5)
+  implicitWidth: root.gap + countLabel.width + button.implicitWidth + root.gap
   implicitHeight: button.implicitHeight
 
   IpcHandler {
@@ -130,7 +129,7 @@ Panel {
   // the countdown, drawn by us (the button's own label doesn't reserve its width)
   Text {
     id: countLabel
-    anchors.left: parent.left
+    anchors.left: parent.left; anchors.leftMargin: root.gap
     anchors.verticalCenter: parent.verticalCenter
     width: text !== "" ? implicitWidth + Style.space(4) : 0
     textFormat: Text.PlainText
@@ -144,7 +143,7 @@ Panel {
   BarIconButton {
     id: button
     anchors.top: parent.top; anchors.bottom: parent.bottom
-    anchors.right: parent.right; anchors.rightMargin: Style.space(10)
+    anchors.right: parent.right; anchors.rightMargin: root.gap
     width: implicitWidth
     bar: root.bar
     // The kit centers glyphs from font metrics that are off for CJK (門 lands ~7 px right
