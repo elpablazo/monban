@@ -111,8 +111,10 @@ Item {
   // st.d is empty: read its last word instead, so the gate still says until when.
   readonly property var sd: st.alive ? st.d : (st.lockedStale && st.s ? st.s : ({}))
   readonly property bool stale: !st.alive && st.lockedStale
+  // the clock he lives by: in the demo it's the shifted one, so the screen never says 20:33 at the gate
+  function clockNow() { return st.d.demo === true && st.d.now ? new Date(st.d.now) : new Date() }
   function vars() {
-    var d = new Date(), x = root.sd
+    var d = root.clockNow(), x = root.sd
     return {
       name: x.name || "", streak: x.streak, best_streak: x.bestStreak,
       wake: x.wakeHM, cutoff: x.cutoffHM,
@@ -869,7 +871,7 @@ Item {
         Text {
           anchors.right: parent.right; anchors.rightMargin: Style.space(32); y: Style.space(24)
           textFormat: Text.PlainText
-          text: { st.nowSec; return lines.dateTime(new Date(), "ddd dd · HH:mm") }
+          text: { st.nowSec; return lines.dateTime(root.clockNow(), "ddd dd · HH:mm") }
           font.family: root.mono; font.pixelSize: Style.font.body * 1.2; color: root.muted
         }
 
@@ -1008,8 +1010,12 @@ Item {
         readonly property bool cjk: ["ja", "zh-CN", "zh-TW", "ko"].indexOf(lines.code) >= 0 && !surface.useEn
         // committed text from the keyboard or an input method (Japanese,
         // Chinese, Korean…), compared against the sentence letter by letter
+        // the P that opened this screen can still arrive as text: nobody types the first
+        // letter within 300 ms of the sentence appearing, so that's never a mistake
+        property real openedAt: 0
         function commit(t) {
           if (confess.syncing) return
+          if (Date.now() - confess.openedAt < 300) { confess.sync(); return }
           var prev = surface.typed
           if (surface.typo || prev === surface.sentence) { confess.sync(); return }
           if (t.length < prev.length) { surface.typed = prev.slice(0, t.length); confess.sync(); return }
@@ -1479,6 +1485,7 @@ Item {
     typoLine.text = ""
     intro.full = lines.pick("panic.intro", root.vars()) || lines.t("fallback.intro")
     root.panicStage = "confess"
+    confess.openedAt = Date.now()
     confess.sync()
     confessInput.forceActiveFocus()
   }
