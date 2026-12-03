@@ -197,6 +197,17 @@ Panel {
   })
   function fmtVal(name, v) { return (name === "dormir" || name === "despertar") ? v : root.mins(v) }
 
+  // where the keyboard cursor is: the kit's own highlight is too faint on some themes
+  component FocusRing: Rectangle {
+    property bool on: false
+    anchors.fill: parent; anchors.margins: -Style.space(3)
+    z: 10
+    visible: on
+    color: "transparent"
+    radius: Style.cornerRadius + Style.space(3)
+    border.width: Math.max(2, Math.round(Style.space(2)))
+    border.color: root.gold
+  }
   component PlainText: Text { textFormat: Text.PlainText; font.family: Style.font.family; font.pixelSize: Style.font.body; color: root.pfg }
   // a panel button: themed, named for screen readers, and lit when the
   // keyboard cursor is on it
@@ -209,6 +220,7 @@ Panel {
     Accessible.role: Accessible.Button
     Accessible.name: pb.text
     Accessible.onPressAction: if (pb.enabled) pb.clicked()
+    FocusRing { on: pb.hasCursor }
   }
 
   // one setting per row: name (and which side waits a day) on the left, a fixed
@@ -641,6 +653,7 @@ Panel {
               placeholderText: "sk-or-v1-…"
               foreground: root.pfg
               hasCursor: root.cursor === keyField
+            FocusRing { on: keyField.hasCursor }
               Accessible.name: lines.t("bar.key.label")
               onActiveFocusChanged: if (activeFocus) root.cursor = keyField
               onAccepted: root.saveKey()
@@ -668,6 +681,7 @@ Panel {
             visible: root.judgeSetting !== "ninguno"
             enabled: st.alive
             hasCursor: root.cursor === titlesToggle
+            FocusRing { on: titlesToggle.hasCursor }
             Accessible.role: Accessible.CheckBox
             Accessible.name: lines.t("bar.titles")
             Accessible.description: lines.t("bar.titles.desc")
@@ -688,6 +702,7 @@ Panel {
               maximumLength: 40
               foreground: root.pfg
               hasCursor: root.cursor === nameField
+            FocusRing { on: nameField.hasCursor }
               Accessible.name: lines.t("bar.name.label")
               onActiveFocusChanged: if (activeFocus) root.cursor = nameField
               onAccepted: root.saveName()
@@ -716,6 +731,7 @@ Panel {
             foreground: root.pfg
             enabled: st.alive
             hasCursor: root.cursor === motionToggle
+            FocusRing { on: motionToggle.hasCursor }
             Accessible.role: Accessible.CheckBox
             Accessible.name: lines.t("bar.motion")
             Accessible.description: lines.t("bar.motion.desc")
