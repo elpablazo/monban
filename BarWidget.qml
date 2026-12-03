@@ -147,10 +147,11 @@ Panel {
     anchors.right: parent.right; anchors.rightMargin: Style.space(10)
     width: implicitWidth
     bar: root.bar
-    // 門 isn't in the bar font: the kit centers glyphs by measuring them in fontFamily,
-    // so measure and draw with the font that has it (noto-fonts-cjk ships with Omarchy)
-    fontFamily: "Noto Sans CJK JP"
+    // The kit centers glyphs from font metrics that are off for CJK (門 lands ~7 px right
+    // of the slot's center, and the open-panel mark under the slot looks crooked). The
+    // button keeps the slot, the click and the mark; the glyph is drawn centered by us.
     text: root.look[0]
+    foreground: "transparent"; activeColor: "transparent"
     labelText: ""
     // reserve real room for the countdown so it never overlaps the neighbour
     slotSize: Style.bar.statusSlot
@@ -160,6 +161,16 @@ Panel {
     tooltipText: root.opened ? "" : root.tooltip()
     // every way in goes through clickMain: not running yet → the first-run questions
     onPressed: function(b) { root.clickMain() }
+    Text {
+      anchors.centerIn: parent
+      textFormat: Text.PlainText
+      text: root.look[0]
+      font.family: "Noto Sans CJK JP"      // noto-fonts-cjk ships with Omarchy
+      font.pixelSize: Math.round(Style.bar.iconSize * 1.12)
+      color: root.look[2] !== null ? root.look[2] : (root.bar ? root.bar.barForeground : Color.foreground)
+      scale: button.pressScale
+      renderType: Text.NativeRendering
+    }
   }
 
   // ------------------------------------------------------------ settings panel
