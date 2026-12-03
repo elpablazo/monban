@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  ileri     Tab / oklar  hareket     Boşluk  seç     Esc  şimdi değil",
  "panic.tabEnglish": "Tab: cümleyi İngilizce yaz",
  "panic.tabNative": "Tab: cümleye dilinde geri dön",
- "panic.demoWait": "DEMO: Burada bekleyiş {minutes} dakika sürer, zaman kaybetmeyesin. Gerçekte {real} dakikadır."
+ "panic.demoWait": "DEMO: Burada bekleyiş {minutes} dakika sürer, zaman kaybetmeyesin. Gerçekte {real} dakikadır.",
+ "bar.demo.try": "Demoyu dene (sonuçsuz)",
+ "bar.demo.closed": "Demo, yatma saatinden bir saat önce kapanır. Yarın tekrar gel."
 }

@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  naprej     Tab / puščice  premik     Preslednica  izberi     Esc  ne zdaj",
  "panic.tabEnglish": "Tab: napiši stavek v angleščini",
  "panic.tabNative": "Tab: nazaj na stavek v tvojem jeziku",
- "panic.demoWait": "DEMO: tukaj čakanje traja {minutes} minuto, da ne izgubiš časa. Resnično je {real} minut."
+ "panic.demoWait": "DEMO: tukaj čakanje traja {minutes} minuto, da ne izgubiš časa. Resnično je {real} minut.",
+ "bar.demo.try": "Preizkusi demo (brez posledic)",
+ "bar.demo.closed": "Demo se zapre uro pred tvojim spanjem. Vrni se jutri."
 }

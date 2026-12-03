@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  tālāk     Tab / bultiņas  pārvietoties     Atstarpe  izvēlēties     Esc  ne tagad",
  "panic.tabEnglish": "Tab: uzraksti teikumu angliski",
  "panic.tabNative": "Tab: atpakaļ pie teikuma tavā valodā",
- "panic.demoWait": "DEMO: šeit gaidīšana ilgst {minutes} minūti, lai tu nezaudētu laiku. Patiesībā tas ir {real} minūtes."
+ "panic.demoWait": "DEMO: šeit gaidīšana ilgst {minutes} minūti, lai tu nezaudētu laiku. Patiesībā tas ir {real} minūtes.",
+ "bar.demo.try": "Izmēģini demo versiju (bez sekām)",
+ "bar.demo.closed": "Demo versija aizveras stundu pirms tava gulētiešanas laika. Atgriezies rīt."
 }

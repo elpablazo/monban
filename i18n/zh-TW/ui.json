@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  下一步     Tab / 方向鍵  移動     Space  選擇     Esc  暫不",
  "panic.tabEnglish": "Tab：以英文輸入此句",
  "panic.tabNative": "Tab：回到你的語言的此句",
- "panic.demoWait": "演示：這裡的等待只持續 {minutes} 分鐘，免得你浪費時間。實際上需要 {real} 分鐘。"
+ "panic.demoWait": "演示：這裡的等待只持續 {minutes} 分鐘，免得你浪費時間。實際上需要 {real} 分鐘。",
+ "bar.demo.try": "試用示範（無任何後果）",
+ "bar.demo.closed": "示範版於你就寢前一小時關閉。明日再來。"
 }

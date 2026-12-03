@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  weiter     Tab / Pfeile  bewegen     Leertaste  wählen     Esc  jetzt nicht",
  "panic.tabEnglish": "Tab: den Satz auf Englisch tippen",
  "panic.tabNative": "Tab: zurück zum Satz in deiner Sprache",
- "panic.demoWait": "DEMO: Hier dauert das Warten {minutes} Minute, damit du keine Zeit verlierst. In Wirklichkeit sind es {real} Minuten."
+ "panic.demoWait": "DEMO: Hier dauert das Warten {minutes} Minute, damit du keine Zeit verlierst. In Wirklichkeit sind es {real} Minuten.",
+ "bar.demo.try": "Probiere die Demo (ohne Folgen)",
+ "bar.demo.closed": "Die Demo schließt eine Stunde vor deiner Schlafenszeit. Komm morgen wieder."
 }

@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  næst     Tab / örvar  færa     Space  velja     Esc  ekki núna",
  "panic.tabEnglish": "Tab: skrifaðu setninguna á ensku",
  "panic.tabNative": "Tab: aftur í setninguna á þínu máli",
- "panic.demoWait": "DEMO: hér varir biðin í {minutes} mínútu svo þú týnir ekki tíma. Í alvöru eru það {real} mínútur."
+ "panic.demoWait": "DEMO: hér varir biðin í {minutes} mínútu svo þú týnir ekki tíma. Í alvöru eru það {real} mínútur.",
+ "bar.demo.try": "Prófaðu kynninguna (án afleiðinga)",
+ "bar.demo.closed": "Kynningin lokar klukkustund fyrir háttatíma. Komdu aftur á morgun."
 }

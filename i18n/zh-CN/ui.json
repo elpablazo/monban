@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  下一步     Tab / 方向键  移动     空格  选择     Esc  暂不",
  "panic.tabEnglish": "Tab:用英文输入这句话",
  "panic.tabNative": "Tab:回到母语的那句话",
- "panic.demoWait": "演示:此处只需等待 {minutes} 分钟,免得你浪费时间。正式时为 {real} 分钟。"
+ "panic.demoWait": "演示:此处只需等待 {minutes} 分钟,免得你浪费时间。正式时为 {real} 分钟。",
+ "bar.demo.try": "试用演示版（无后果）",
+ "bar.demo.closed": "演示版将于就寝前一小时关闭。明日再来。"
 }

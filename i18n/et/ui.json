@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  edasi     Tab / nooled  liigu     Tühik  vali     Esc  mitte praegu",
  "panic.tabEnglish": "Tab: kirjuta lause inglise keeles",
  "panic.tabNative": "Tab: tagasi lause juurde sinu keeles",
- "panic.demoWait": "DEMO: siin ootamine kestab {minutes} minuti, et sa aega ei kaotaks. Päriselt on see {real} minutit."
+ "panic.demoWait": "DEMO: siin ootamine kestab {minutes} minuti, et sa aega ei kaotaks. Päriselt on see {real} minutit.",
+ "bar.demo.try": "Proovi demot (ilma tagajärgedeta)",
+ "bar.demo.closed": "Demo sulgub tund enne sinu magamaminekut. Tule tagasi homme."
 }

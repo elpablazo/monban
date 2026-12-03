@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  dál     Tab / šipky  pohyb     Mezerník  vybrat     Esc  teď ne",
  "panic.tabEnglish": "Tab: napiš větu anglicky",
  "panic.tabNative": "Tab: zpět na větu v tvém jazyce",
- "panic.demoWait": "DEMO: zde čekání trvá {minutes} minutu, abys neztratil čas. Doopravdy je to {real} minut."
+ "panic.demoWait": "DEMO: zde čekání trvá {minutes} minutu, abys neztratil čas. Doopravdy je to {real} minut.",
+ "bar.demo.try": "Vyzkoušet ukázku (bez následků)",
+ "bar.demo.closed": "Ukázka se zavírá hodinu před tvým spánkem. Vrať se zítra."
 }

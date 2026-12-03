@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  següent     Tab / fletxes  moure     Espai  triar     Esc  ara no",
  "panic.tabEnglish": "Tab: escriu la frase en anglès",
  "panic.tabNative": "Tab: torna a la frase en la teva llengua",
- "panic.demoWait": "DEMO: aquí l'espera dura {minutes} minut perquè no perdis temps. De debò són {real} minuts."
+ "panic.demoWait": "DEMO: aquí l'espera dura {minutes} minut perquè no perdis temps. De debò són {real} minuts.",
+ "bar.demo.try": "Prova la demo (sense conseqüències)",
+ "bar.demo.closed": "La demo es tanca una hora abans de l'hora de dormir. Torna demà."
 }

@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  dalje     Tab / strelice  kretanje     Space  izaberi     Esc  ne sada",
  "panic.tabEnglish": "Tab: unesi rečenicu na engleskom",
  "panic.tabNative": "Tab: nazad na rečenicu na tvom jeziku",
- "panic.demoWait": "ДЕМО: овде чекање траје {minutes} минут да не бисте изгубили време. Стварно је {real} минута."
+ "panic.demoWait": "ДЕМО: овде чекање траје {minutes} минут да не бисте изгубили време. Стварно је {real} минута.",
+ "bar.demo.try": "Пробај демо (без последица)",
+ "bar.demo.closed": "Демо се затвара сат времена пре твог времена за спавање. Врати се сутра."
 }

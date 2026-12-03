@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  tiếp     Tab / mũi tên  di chuyển     Space  chọn     Esc  để sau",
  "panic.tabEnglish": "Tab: viết câu bằng tiếng Anh",
  "panic.tabNative": "Tab: quay lại câu bằng tiếng của bạn",
- "panic.demoWait": "DEMO: ở đây thời gian chờ kéo dài {minutes} phút để bạn không mất thời gian. Thực tế là {real} phút."
+ "panic.demoWait": "DEMO: ở đây thời gian chờ kéo dài {minutes} phút để bạn không mất thời gian. Thực tế là {real} phút.",
+ "bar.demo.try": "Thử bản demo (không có hậu quả)",
+ "bar.demo.closed": "Bản demo đóng cửa trước giờ đi ngủ một tiếng. Hãy quay lại vào ngày mai."
 }

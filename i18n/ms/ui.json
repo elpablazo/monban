@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  seterusnya     Tab / anak panah  alih     Space  pilih     Esc  bukan sekarang",
  "panic.tabEnglish": "Tab: taip ayat dalam bahasa Inggeris",
  "panic.tabNative": "Tab: kembali ke ayat dalam bahasa anda",
- "panic.demoWait": "DEMO: di sini tunggu berlangsung {minutes} minit supaya anda tidak kehilangan masa. Yang sebenar ialah {real} minit."
+ "panic.demoWait": "DEMO: di sini tunggu berlangsung {minutes} minit supaya anda tidak kehilangan masa. Yang sebenar ialah {real} minit.",
+ "bar.demo.try": "Cuba demo (tiada akibat)",
+ "bar.demo.closed": "Demo ditutup satu jam sebelum waktu tidur anda. Kembalilah esok."
 }

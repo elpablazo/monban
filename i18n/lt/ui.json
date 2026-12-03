@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  toliau     Tab / rodyklės  judėti     Tarpas  pasirinkti     Esc  ne dabar",
  "panic.tabEnglish": "Tab: parašyk sakinį anglų kalba",
  "panic.tabNative": "Tab: grįžti prie sakinio tavo kalba",
- "panic.demoWait": "DEMO: čia laukimas trunka {minutes} min., kad nepraleistum laiko. Tikrai – {real} min."
+ "panic.demoWait": "DEMO: čia laukimas trunka {minutes} min., kad nepraleistum laiko. Tikrai – {real} min.",
+ "bar.demo.try": "Išbandyk demonstraciją (be pasekmių)",
+ "bar.demo.closed": "Demonstracija užsidaro valandą prieš tavo miegą. Grįžk rytoj."
 }

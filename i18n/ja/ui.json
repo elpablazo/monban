@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  次へ     Tab / 矢印  移動     Space  選択     Esc  今は不要",
  "panic.tabEnglish": "Tab：英語で文を入力",
  "panic.tabNative": "Tab：母語の文に戻る",
- "panic.demoWait": "デモ:ここでは待ち時間を{minutes}分にしてある。時間を無駄にさせぬためだ。本番は{real}分。"
+ "panic.demoWait": "デモ:ここでは待ち時間を{minutes}分にしてある。時間を無駄にさせぬためだ。本番は{real}分。",
+ "bar.demo.try": "試しの門(何も起こらぬ)",
+ "bar.demo.closed": "試しの門は就寝の一時間前に閉じる。明日また来い。"
 }

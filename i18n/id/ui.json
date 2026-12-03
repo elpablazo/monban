@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  lanjut     Tab / panah  pindah     Spasi  pilih     Esc  nanti saja",
  "panic.tabEnglish": "Tab: ketik kalimat dalam bahasa Inggris",
  "panic.tabNative": "Tab: kembali ke kalimat dalam bahasamu",
- "panic.demoWait": "DEMO: di sini tunggu berlangsung {minutes} menit supaya kamu tidak kehilangan waktu. Sungguhan nanti {real} menit."
+ "panic.demoWait": "DEMO: di sini tunggu berlangsung {minutes} menit supaya kamu tidak kehilangan waktu. Sungguhan nanti {real} menit.",
+ "bar.demo.try": "Coba demo (tanpa konsekuensi)",
+ "bar.demo.closed": "Demo ditutup satu jam sebelum jam tidurmu. Kembalilah besok."
 }

@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  volgende     Tab / pijltjes  verplaatsen     Spatie  kiezen     Esc  niet nu",
  "panic.tabEnglish": "Tab: typ de zin in het Engels",
  "panic.tabNative": "Tab: terug naar de zin in jouw taal",
- "panic.demoWait": "DEMO: hier duurt de wachttijd {minutes} minuut, zodat je geen tijd verliest. In het echt is het {real} minuten."
+ "panic.demoWait": "DEMO: hier duurt de wachttijd {minutes} minuut, zodat je geen tijd verliest. In het echt is het {real} minuten.",
+ "bar.demo.try": "Probeer de demo (zonder gevolgen)",
+ "bar.demo.closed": "De demo sluit een uur voor je bedtijd. Kom morgen terug."
 }

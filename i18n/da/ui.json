@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  næste     Tab / pile  flyt     Mellemrum  vælg     Esc  ikke nu",
  "panic.tabEnglish": "Tab: skriv sætningen på engelsk",
  "panic.tabNative": "Tab: tilbage til sætningen på dit sprog",
- "panic.demoWait": "DEMO: her varer ventetiden {minutes} minut, så du ikke mister tid. I virkeligheden er det {real} minutter."
+ "panic.demoWait": "DEMO: her varer ventetiden {minutes} minut, så du ikke mister tid. I virkeligheden er det {real} minutter.",
+ "bar.demo.try": "Prøv demoen (ingen konsekvenser)",
+ "bar.demo.closed": "Demoen lukker en time før din sengetid. Kom tilbage i morgen."
 }

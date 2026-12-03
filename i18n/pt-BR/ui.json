@@ -187,5 +187,7 @@
  "ob.keys.first": "Enter  avançar     Tab / setas  mover     Espaço  escolher     Esc  agora não",
  "panic.tabEnglish": "Tab: digite a frase em inglês",
  "panic.tabNative": "Tab: voltar à frase no seu idioma",
- "panic.demoWait": "DEMO: aqui a espera dura {minutes} minuto para você não perder tempo. De verdade são {real} minutos."
+ "panic.demoWait": "DEMO: aqui a espera dura {minutes} minuto para você não perder tempo. De verdade são {real} minutos.",
+ "bar.demo.try": "Experimente a demonstração (sem consequências)",
+ "bar.demo.closed": "A demonstração fecha uma hora antes da sua hora de dormir. Volte amanhã."
 }
