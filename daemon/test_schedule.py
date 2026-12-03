@@ -352,6 +352,24 @@ class AntiCheat(Commands):
         c = M.cutoff(d.cfg, d.h, "2026-12-02")
         self.assertGreaterEqual(c, M.dt.datetime(2026, 12, 3, 2, 30))
 
+    def test_night_is_graded_at_wake_not_at_15h(self):
+        d = self.daemon_at("2026-12-02T20:45")
+        before = M.cutoff(d.cfg, d.h, "2026-12-03")
+        rec = M.night_record(d.h, "2026-12-02")
+        c = M.cutoff(d.cfg, d.h, "2026-12-02")
+        rec.update(last_seen=M.iso(c - M.dt.timedelta(seconds=1)), cutoff_seen=M.iso(c), cut_at=M.iso(c))
+        os.environ["MONBAN_NOW"] = "2026-12-03T07:30"           # still the night: not yet
+        M._T0 = __import__("time").monotonic()
+        d.tick()
+        self.assertFalse(M.night_record(d.h, "2026-12-02")["evaluated"])
+        os.environ["MONBAN_NOW"] = "2026-12-03T13:23"           # the machine comes back at midday
+        M._T0 = __import__("time").monotonic()
+        d.tick()
+        self.assertTrue(M.night_record(d.h, "2026-12-02")["complied"])
+        step = d.cfg["transicion"]["paso_min"]
+        self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-03"), before - M.dt.timedelta(minutes=step))
+        self.assertEqual(d.night_at(M.now())[2], before - M.dt.timedelta(minutes=step))
+
     def test_demo_refused_close_to_the_cut(self):
         d = self.daemon_at("2026-12-03T00:45")       # cut 01:30: the real T-60 has passed
         d.handle("demo")

@@ -1676,9 +1676,11 @@ class Daemon:
             log("guardia del plugin falló:", repr(e))
         rec = night_record(h, key)
 
-        # close books on any past night that ended
+        # close the books on a night as soon as it's over, at its wake time (or at the first
+        # tick after, if the machine was off), not at the 15:00 day boundary: you wake up
+        # and the panel already shows tonight's earlier cut
         for k in list(h["nights"].keys()):
-            if k < key and not h["nights"][k].get("evaluated"):
+            if not h["nights"][k].get("evaluated") and (k < key or t >= wake_time(cfg, k)):
                 evaluate_night(cfg, h, k)
                 self.dirty = True
 
