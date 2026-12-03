@@ -147,7 +147,6 @@
  "bar.judge.agent": "Omarchy ajanın ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Yapay zeka yok",
- "bar.judge.templo": "Kendi sunucun (templo)",
  "bar.judge.noneNote": "Yapay zeka olmadan sabit cümlelerle cevap veririm.",
  "bar.judge.untested": "Henüz test edilmedi.",
  "bar.judge.testing": "Test ediliyor…",

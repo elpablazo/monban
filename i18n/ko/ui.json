@@ -147,7 +147,6 @@
  "bar.judge.agent": "Omarchy 에이전트({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "AI 없음",
- "bar.judge.templo": "내 서버(templo)",
  "bar.judge.noneNote": "AI가 없으면 정해진 말로만 답한다.",
  "bar.judge.untested": "아직 시험하지 않았다.",
  "bar.judge.testing": "시험 중…",

@@ -147,7 +147,6 @@
  "bar.judge.agent": "وكيل Omarchy الخاص بك ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "بلا ذكاء اصطناعي",
- "bar.judge.templo": "خادمك الخاص (templo)",
  "bar.judge.noneNote": "بلا ذكاء اصطناعي أجيب بعبارات ثابتة.",
  "bar.judge.untested": "لم يُختبر بعد.",
  "bar.judge.testing": "جارٍ الاختبار…",

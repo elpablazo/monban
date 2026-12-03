@@ -147,7 +147,6 @@
  "bar.judge.agent": "El teu agent d'Omarchy ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Sense IA",
- "bar.judge.templo": "El teu propi servidor (templo)",
  "bar.judge.noneNote": "Sense IA responc amb frases fixes.",
  "bar.judge.untested": "Encara no provat.",
  "bar.judge.testing": "Provant…",

@@ -147,7 +147,6 @@
  "bar.judge.agent": "உங்கள் Omarchy முகவர் ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "AI இல்லை",
- "bar.judge.templo": "உங்கள் சொந்த சேவையகம் (templo)",
  "bar.judge.noneNote": "AI இல்லாமல் நிலையான வரிகளால் பதில் சொல்வேன்.",
  "bar.judge.untested": "இன்னும் சோதிக்கப்படவில்லை.",
  "bar.judge.testing": "சோதிக்கிறேன்…",

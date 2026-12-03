@@ -147,7 +147,6 @@
  "bar.judge.agent": "तुम्हारा Omarchy एजेंट ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "कोई AI नहीं",
- "bar.judge.templo": "तुम्हारा अपना सर्वर (templo)",
  "bar.judge.noneNote": "AI के बिना मैं तय वाक्यों में जवाब दूँगा।",
  "bar.judge.untested": "अभी जाँचा नहीं गया।",
  "bar.judge.testing": "जाँच हो रही है…",

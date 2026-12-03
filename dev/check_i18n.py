@@ -70,12 +70,13 @@ def main():
         used |= t_keys(q.read_text())
     for k in sorted(used - set(en_ui)):
         print(f"en: QML uses missing key {k}"); bad += 1
-    # keys are never removed: an updated shell can keep running the previous panel until it restarts
+    # keys of a released version (tag v*) are never removed: an updated shell can keep
+    # running the previous panel, which still asks for them, until it restarts
     try:
         import subprocess
-        revs = subprocess.run(["git", "-C", str(root), "log", "--format=%H", "--", "i18n/en/ui.json"], capture_output=True, text=True).stdout.split()
+        revs = subprocess.run(["git", "-C", str(root), "tag", "-l", "v*"], capture_output=True, text=True).stdout.split()
         ever = set()
-        for r in revs[:200]:
+        for r in revs:
             out = subprocess.run(["git", "-C", str(root), "show", f"{r}:i18n/en/ui.json"], capture_output=True, text=True).stdout
             try: ever |= set(json.loads(out))
             except ValueError: pass

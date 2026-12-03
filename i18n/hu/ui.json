@@ -147,7 +147,6 @@
  "bar.judge.agent": "Az Omarchy ügynököd ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Nincs AI",
- "bar.judge.templo": "Saját szervered (templo)",
  "bar.judge.noneNote": "AI nélkül rögzített mondatokkal válaszolok.",
  "bar.judge.untested": "Még nincs tesztelve.",
  "bar.judge.testing": "Tesztelés…",

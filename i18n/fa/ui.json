@@ -147,7 +147,6 @@
  "bar.judge.agent": "عامل Omarchy ات ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "بدون هوش مصنوعی",
- "bar.judge.templo": "سرور خودت (templo)",
  "bar.judge.noneNote": "بدون هوش مصنوعی، با جملات ثابت پاسخ می‌دهم.",
  "bar.judge.untested": "هنوز آزمایش نشده.",
  "bar.judge.testing": "در حال آزمایش…",

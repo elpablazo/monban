@@ -147,7 +147,6 @@
  "bar.judge.agent": "Agentul tău Omarchy ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Fără IA",
- "bar.judge.templo": "Serverul tău (templo)",
  "bar.judge.noneNote": "Fără IA, răspund cu replici fixe.",
  "bar.judge.untested": "Netestat încă.",
  "bar.judge.testing": "Testez…",

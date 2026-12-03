@@ -147,7 +147,6 @@
  "bar.judge.agent": "ඔබේ Omarchy නියෝජිතයා ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "AI නැත",
- "bar.judge.templo": "ඔබේම සේවාදායකය (templo)",
  "bar.judge.noneNote": "AI නොමැතිව මම ස්ථිර වාක්‍ය වලින් පිළිතුරු දෙමි.",
  "bar.judge.untested": "තවම පරීක්ෂා කර නැත.",
  "bar.judge.testing": "පරීක්ෂා කරමින්…",

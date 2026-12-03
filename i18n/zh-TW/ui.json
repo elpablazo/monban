@@ -147,7 +147,6 @@
  "bar.judge.agent": "你的 Omarchy 代理（{agent}）",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "不用 AI",
- "bar.judge.templo": "你自己的伺服器（templo）",
  "bar.judge.noneNote": "不用 AI 時，我以固定的話語回應。",
  "bar.judge.untested": "尚未測試。",
  "bar.judge.testing": "測試中…",

@@ -29,7 +29,7 @@ int() { [[ $1 =~ ^[0-9]{1,3}$ ]] || { echo "monban-setup: bad number '$1'" >&2; 
 hhmm "${v[sleep]}"; hhmm "${v[wake]}"; [[ -z ${v[start]} ]] || hhmm "${v[start]}"
 for k in relax weekend weekend_wake step; do int "${v[$k]}"; done
 [[ ${v[titles]} =~ ^(on|off)$ ]] || v[titles]=on
-[[ ${v[ai]} =~ ^(agente|openrouter|ninguno|templo|auto)$ ]] || v[ai]=ninguno
+[[ ${v[ai]} =~ ^(agente|openrouter|ninguno|auto)$ ]] || v[ai]=ninguno
 name="${v[name]//[^[:alnum:] áéíóúÁÉÍÓÚñÑüÜ._-]/}"; name="${name:0:40}"
 
 umask 077

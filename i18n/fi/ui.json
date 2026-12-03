@@ -147,7 +147,6 @@
  "bar.judge.agent": "Omarchy-agenttisi ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Ei tekoälyä",
- "bar.judge.templo": "Oma palvelimesi (templo)",
  "bar.judge.noneNote": "Ilman tekoälyä vastaan kiinteillä lauseilla.",
  "bar.judge.untested": "Ei vielä testattu.",
  "bar.judge.testing": "Testataan…",

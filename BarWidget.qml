@@ -335,7 +335,6 @@ Panel {
   function judgeLabel(j) {
     if (j === "agente") return lines.t("bar.judge.agent", { agent: st.d.agentName || "claude" })
     if (j === "openrouter") return lines.t("bar.judge.openrouter")
-    if (j === "templo") return lines.t("bar.judge.templo")
     return lines.t("bar.judge.none")
   }
   function judgeStatusText() {

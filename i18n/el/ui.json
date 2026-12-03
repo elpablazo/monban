@@ -147,7 +147,6 @@
  "bar.judge.agent": "Ο πράκτορας Omarchy σου ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Χωρίς AI",
- "bar.judge.templo": "Ο δικός σου server (templo)",
  "bar.judge.noneNote": "Χωρίς AI απαντώ με σταθερές φράσεις.",
  "bar.judge.untested": "Δεν έχει δοκιμαστεί ακόμα.",
  "bar.judge.testing": "Δοκιμή…",

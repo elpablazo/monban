@@ -147,7 +147,6 @@
  "bar.judge.agent": "Ton agent Omarchy ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Sans IA",
- "bar.judge.templo": "Ton propre serveur (templo)",
  "bar.judge.noneNote": "Sans IA, je réponds avec des phrases fixes.",
  "bar.judge.untested": "Pas encore testé.",
  "bar.judge.testing": "Test en cours…",

@@ -147,7 +147,6 @@
  "bar.judge.agent": "Omarchy のエージェント({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "AIなし",
- "bar.judge.templo": "自前のサーバー(templo)",
  "bar.judge.noneNote": "AIがなければ、決まった台詞で答える。",
  "bar.judge.untested": "未検証。",
  "bar.judge.testing": "検証中…",

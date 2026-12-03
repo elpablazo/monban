@@ -147,7 +147,6 @@
  "bar.judge.agent": "Tác tử Omarchy của bạn ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Không dùng AI",
- "bar.judge.templo": "Máy chủ riêng của bạn (templo)",
  "bar.judge.noneNote": "Không có AI thì ta trả lời bằng những câu cố định.",
  "bar.judge.untested": "Chưa thử.",
  "bar.judge.testing": "Đang thử…",

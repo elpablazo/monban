@@ -133,7 +133,6 @@
  "bar.judge.agent": "Je Omarchy-agent ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Geen AI",
- "bar.judge.templo": "Je eigen server (templo)",
  "bar.judge.noneNote": "Zonder AI antwoord ik met vaste zinnen.",
  "bar.judge.untested": "Nog niet getest.",
  "bar.judge.testing": "Testen…",

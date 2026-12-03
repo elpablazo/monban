@@ -147,7 +147,6 @@
  "bar.judge.agent": "Sinu Omarchy agent ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Ilma AI-ta",
- "bar.judge.templo": "Sinu oma server (templo)",
  "bar.judge.noneNote": "Ilma AI-ta vastan fikseeritud lausetega.",
  "bar.judge.untested": "Pole veel testitud.",
  "bar.judge.testing": "Testin…",

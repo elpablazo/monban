@@ -147,7 +147,6 @@
  "bar.judge.agent": "Твій агент Omarchy ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Без ШІ",
- "bar.judge.templo": "Твій власний сервер (templo)",
  "bar.judge.noneNote": "Без ШІ я відповідаю фіксованими фразами.",
  "bar.judge.untested": "Ще не перевірено.",
  "bar.judge.testing": "Перевіряю…",

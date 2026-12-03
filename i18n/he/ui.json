@@ -147,7 +147,6 @@
  "bar.judge.agent": "סוכן Omarchy שלך ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "בלי AI",
- "bar.judge.templo": "השרת שלך (templo)",
  "bar.judge.noneNote": "בלי AI אענה בשורות קבועות.",
  "bar.judge.untested": "עוד לא נבדק.",
  "bar.judge.testing": "בודק…",

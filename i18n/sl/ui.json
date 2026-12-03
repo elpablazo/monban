@@ -147,7 +147,6 @@
  "bar.judge.agent": "Tvoj Omarchy agent ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Brez umetne inteligence",
- "bar.judge.templo": "Tvoj lastni strežnik (templo)",
  "bar.judge.noneNote": "Brez umetne inteligence odgovarjam s fiksnimi vrsticami.",
  "bar.judge.untested": "Še ni preizkušeno.",
  "bar.judge.testing": "Preizkušam…",

@@ -147,7 +147,6 @@
  "bar.judge.agent": "Your Omarchy agent ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "No AI",
- "bar.judge.templo": "Your own server (templo)",
  "bar.judge.noneNote": "Without an AI I answer with fixed lines.",
  "bar.judge.untested": "Not tested yet.",
  "bar.judge.testing": "Testing…",

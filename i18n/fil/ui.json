@@ -147,7 +147,6 @@
  "bar.judge.agent": "Ang iyong Omarchy agent ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Walang AI",
- "bar.judge.templo": "Sarili mong server (templo)",
  "bar.judge.noneNote": "Kung walang AI, sasagot ako ng nakapirming linya.",
  "bar.judge.untested": "Hindi pa nasusubukan.",
  "bar.judge.testing": "Sinusubukan…",

@@ -147,7 +147,6 @@
  "bar.judge.agent": "เอเจนต์ Omarchy ของคุณ ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "ไม่ใช้ AI",
- "bar.judge.templo": "เซิร์ฟเวอร์ของคุณเอง (templo)",
  "bar.judge.noneNote": "หากไม่มี AI ข้าจะตอบด้วยประโยคสำเร็จรูป",
  "bar.judge.untested": "ยังไม่ได้ทดสอบ",
  "bar.judge.testing": "กำลังทดสอบ…",

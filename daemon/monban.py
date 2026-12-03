@@ -763,7 +763,7 @@ def say(glyph: str, path: str, urgency="normal", ms=9000, **kw):
 # -------------------------------------------------------------- negotiation
 
 MAX_PLEAS = 3
-TEMPLO_TIMEOUT = 12
+HTTP_TIMEOUT = 12
 PRIVATE_CLASSES = ("1password", "keepassxc", "bitwarden", "org.gnome.seahorse")
 
 
@@ -791,12 +791,11 @@ def keyword_reply(text: str, used: list[str]) -> tuple[str, str] | None:
 
 
 # ------------------------------------------------------------------- the judge
-# Three ways to give Monban a mind (config [ia] motor), all optional:
+# Two ways to give Monban a mind (config [ia] motor), both optional:
 #   agente     → the coding agent Omarchy already has (omarchy-default-agent;
 #                Claude Code for now), run headless with every tool switched off
 #   openrouter → an OpenRouter key in ~/.config/monban/openrouter.key
-#   templo     → a self-hosted HTTP endpoint (templo.json + templo.token),
-#                only when named explicitly
+#   ninguno    → no AI: fixed lines and no extra minutes
 # Whatever answers, the code clamps the minutes afterwards; the model only
 # chooses inside the cap. With none, the offline lines answer.
 PROMPT_FILE = SHARE / "assets/prompt/system.txt"
@@ -833,7 +832,7 @@ def ai_backend(cfg: dict) -> str:
         if default_agent() in AGENTS:
             return "agente"
         return "ninguno"
-    return want
+    return want if want in ("agente", "openrouter", "ninguno") else "ninguno"
 
 
 def system_prompt(name: str, lang: str) -> str:
@@ -861,16 +860,6 @@ def parse_answer(raw) -> dict:
             "anger": int(v.get("anger") or 0), "reply": v["reply"][:320]}
 
 
-def call_templo(payload: dict) -> dict:
-    url = json.loads((CONFIG_PATH.parent / "templo.json").read_text())["url"]
-    token = (CONFIG_PATH.parent / "templo.token").read_text().strip()
-    req = urllib.request.Request(url.rstrip("/") + "/negotiate", data=json.dumps(payload).encode(),
-                                 headers={"content-type": "application/json", "authorization": "Bearer " + token, "user-agent": "monban/1.0"},
-                                 method="POST")
-    with urllib.request.urlopen(req, timeout=TEMPLO_TIMEOUT) as r:
-        return parse_answer(json.loads(r.read().decode()))
-
-
 def call_openrouter(payload: dict, cfg: dict) -> dict:
     key = (CONFIG_PATH.parent / "openrouter.key").read_text().strip()
     ctx = payload.get("context", {})
@@ -884,7 +873,7 @@ def call_openrouter(payload: dict, cfg: dict) -> dict:
     req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=json.dumps(body).encode(),
                                  headers={"content-type": "application/json", "authorization": "Bearer " + key,
                                           "user-agent": "monban/1.0", "x-title": "Monban"}, method="POST")
-    with urllib.request.urlopen(req, timeout=TEMPLO_TIMEOUT) as r:
+    with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as r:
         out = json.loads(r.read().decode())
     return parse_answer(out["choices"][0]["message"]["content"])
 
@@ -928,8 +917,6 @@ def transient(err) -> bool:
 
 def call_ai(payload: dict, cfg: dict) -> dict:
     b = ai_backend(cfg)
-    if b == "templo":
-        return call_templo(payload)
     if b == "openrouter":
         return call_openrouter(payload, cfg)
     if b == "agente":

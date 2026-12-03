@@ -147,7 +147,6 @@
  "bar.judge.agent": "Omarchy-aðstoðarmaðurinn þinn ({agent})",
  "bar.judge.openrouter": "OpenRouter",
  "bar.judge.none": "Engin gervigreind",
- "bar.judge.templo": "Þinn eigin þjónn (templo)",
  "bar.judge.noneNote": "Án gervigreindar svara ég með föstum setningum.",
  "bar.judge.untested": "Ekki prófað ennþá.",
  "bar.judge.testing": "Prófa…",
