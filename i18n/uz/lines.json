@@ -12,57 +12,57 @@
   "version": 1,
   "idioma": "uz",
   "como_usar": [
-   "Har bir kalit variantlar massivi. Har bir kalit boʻyicha oxirgi ishlatilganini takrorlamasdan tasodifiy tanlang (kalit boʻyicha last_index saqlang).",
-   "Jingalak qavs ichidagi belgilar kodda almashtiriladi. Agar maʼlumot yetishmasa, bu variantni tashlab, boshqasini tanlang: hech qachon qavslar yoki 'undefined' koʻrsatmang.",
-   "`min_rank` maydoni boʻlgan variantlar faqat joriy daraja shu qiymatdan >= boʻlsa ishlatiladi (`ranks` ga qarang). `max_rank` boʻlganlar esa aksincha.",
-   "Undov belgilari, emoji va ekran sarlavhalaridan tashqari doimiy katta harflar yoʻq. Jargon, shevachilik va haqorat yoʻq: neytral, qattiq va tantanali oʻzbekcha. Agar tahrir qilsangiz, BIBLE.md §4 ga rioya qiling.",
-   "Bu satirlar LLM ovozi uchun namunalar hamdir (system_prompt.md ularga havola qiladi). Bu yerda ohangni oʻzgartirsangiz, u yerda ham oʻzgartiring.",
-   "lore_fragments: `nights_kept` = jamlangan bajarilgan tunlar (hech qachon kamaymaydi). `ranks` joriy seriyani ishlatadi (u yoʻqoladi). Toʻliq qoidalar BIBLE.md §6."
+   "Har bir kalit variantlar massivi. Har bir kalit bo'yicha oxirgi ishlatilganini takrorlamasdan tasodifiy tanlang (kalit bo'yicha last_index saqlang).",
+   "Jingalak qavs ichidagi belgilar kodda almashtiriladi. Agar ma'lumot yetishmasa, bu variantni tashlab, boshqasini tanlang: hech qachon qavslar yoki 'undefined' ko'rsatmang.",
+   "`min_rank` maydoni bo'lgan variantlar faqat joriy daraja shu qiymatdan >= bo'lsa ishlatiladi (`ranks` ga qarang). `max_rank` bo'lganlar esa aksincha.",
+   "Undov belgilari, emoji va ekran sarlavhalaridan tashqari doimiy katta harflar yo'q. Jargon, shevachilik va haqorat yo'q: neytral, qattiq va tantanali o'zbekcha. Agar tahrir qilsangiz, BIBLE.md §4 ga rioya qiling.",
+   "Bu satirlar LLM ovozi uchun namunalar hamdir (system_prompt.md ularga havola qiladi). Bu yerda ohangni o'zgartirsangiz, u yerda ham o'zgartiring.",
+   "lore_fragments: `nights_kept` = jamlangan bajarilgan tunlar (hech qachon kamaymaydi). `ranks` joriy seriyani ishlatadi (u yo'qoladi). To'liq qoidalar BIBLE.md §6."
   ],
   "placeholders": {
    "{minutes}": "bu hukmda berilgan daqiqalar",
-   "{asked}": "foydalanuvchi soʻragan daqiqalar (agar aniqlansa)",
-   "{cap}": "kod tomonidan shu lahza uchun hisoblangan qatʼiy chegara",
+   "{asked}": "foydalanuvchi so'ragan daqiqalar (agar aniqlansa)",
+   "{cap}": "kod tomonidan shu lahza uchun hisoblangan qat'iy chegara",
    "{budget_left}": "haftalik byudjetdan qolgan daqiqalar",
-   "{budget_total}": "90 (oʻtish) yoki 120 (doimiy)",
+   "{budget_total}": "90 (o'tish) yoki 120 (doimiy)",
    "{reset_weekday}": "byudjet qayta boshlanadigan kun, masalan, 'dushanba'",
    "{debt}": "bugungi uzaytirishlar uchun ertaga chegiriladigan daqiqalar",
    "{time}": "joriy vaqt HH:MM",
-   "{cutoff}": "bugungi toʻxtatish vaqti HH:MM",
-   "{old_cutoff}": "kechagi toʻxtatish vaqti",
-   "{new_cutoff}": "oldinga surilgandan keyingi bugungi toʻxtatish vaqti",
-   "{tomorrow_cutoff}": "qarz qoʻllangan holda ertangi toʻxtatish vaqti",
-   "{target_cutoff}": "yakuniy toʻxtatish (23:20; 01:20 juma/shanba)",
-   "{wake}": "maqsadli uygʻonish vaqti (08:00)",
-   "{steps_left}": "yakuniy toʻxtatishgacha qolgan 30 daqiqalik qadamlar",
-   "{remaining}": "toʻxtatishgacha qolgan yoki uzaytirishdan qolgan vaqt, masalan, '42 min' yoki '9:41'",
+   "{cutoff}": "bugungi to'xtatish vaqti HH:MM",
+   "{old_cutoff}": "kechagi to'xtatish vaqti",
+   "{new_cutoff}": "oldinga surilgandan keyingi bugungi to'xtatish vaqti",
+   "{tomorrow_cutoff}": "qarz qo'llangan holda ertangi to'xtatish vaqti",
+   "{target_cutoff}": "yakuniy to'xtatish (23:20; 01:20 juma/shanba)",
+   "{wake}": "maqsadli uyg'onish vaqti (08:00)",
+   "{steps_left}": "yakuniy to'xtatishgacha qolgan 30 daqiqalik qadamlar",
+   "{remaining}": "to'xtatishgacha qolgan yoki uzaytirishdan qolgan vaqt, masalan, '42 min' yoki '9:41'",
    "{weekday}": "hafta kuni kichik harflarda",
    "{streak}": "ketma-ket bajarilgan tunlar",
    "{best_streak}": "tarixdagi eng yaxshi seriya",
    "{name}": "foydalanuvchining ismi (config)",
-   "{rank_title}": "Monban foydalanuvchiga darajasiga koʻra qanday murojaat qiladi (`ranks` ga qarang)",
-   "{app}": "ayblovchi oynaning oʻqiladigan nomi, masalan, 'Steam'",
-   "{claim}": "foydalanuvchi daʼvo qilgan narsa, ~40 belgigacha qisqartirilgan",
+   "{rank_title}": "Monban foydalanuvchiga darajasiga ko'ra qanday murojaat qiladi (`ranks` ga qarang)",
+   "{app}": "ayblovchi oynaning o'qiladigan nomi, masalan, 'Steam'",
+   "{claim}": "foydalanuvchi da'vo qilgan narsa, ~40 belgigacha qisqartirilgan",
    "{excuse}": "takrorlangan bahona, ~40 belgigacha qisqartirilgan",
    "{excuse_count}": "shu bahonani necha marta ishlatgani",
    "{last_excuse_date}": "oldingi marta sanasi, masalan, 'seshanba 24'",
-   "{broken_promise}": "bajarilmagan vaʼda matni, qisqartirilgan",
-   "{broken_promise_date}": "oʻsha vaʼda sanasi",
+   "{broken_promise}": "bajarilmagan va'da matni, qisqartirilgan",
+   "{broken_promise_date}": "o'sha va'da sanasi",
    "{relock_count}": "bu kecha necha marta qayta bloklangani",
    "{grace}": "blok tushishidan oldingi imtiyoz soniyalari",
    "{wait_left}": "vahima kutishidan qolgan vaqt m:ss",
-   "{off_time}": "kecha mashina oʻchirilgan/toʻxtatilgan vaqt",
+   "{off_time}": "kecha mashina o'chirilgan/to'xtatilgan vaqt",
    "{sleep_time}": "foydalanuvchi uxlab qolganini aytgan vaqt",
    "{hours_slept}": "taxminiy uxlangan soatlar, bir kasr bilan",
    "{last_night}": "kechagi qisqa xulosa: 'bajarildi', '+15 min', 'buzildi'",
-   "{drift_minutes}": "doimiy tartibda oʻrtacha siljish daqiqalari",
+   "{drift_minutes}": "doimiy tartibda o'rtacha siljish daqiqalari",
    "{drift_nights}": "siljish bilan ketma-ket tunlar",
    "{uptime_days}": "mashinaning uzluksiz ishlash kunlari",
-   "{total_hours}": "oʻrnatilgandan beri bajarilgan tunlarda jami uxlangan soatlar",
+   "{total_hours}": "o'rnatilgandan beri bajarilgan tunlarda jami uxlangan soatlar",
    "{years_since_1879}": "joriy yil - 1879",
    "{wins}": "jami yutilgan muzokaralar",
-   "{neg_key}": "muzokara yorligʻi koʻrsatilganidek, masalan, 'SUPER+M'",
-   "{panic_key}": "vahima yorligʻi"
+   "{neg_key}": "muzokara yorlig'i ko'rsatilganidek, masalan, 'SUPER+M'",
+   "{panic_key}": "vahima yorlig'i"
   },
   "seals": {
    "grant": "許",
@@ -96,7 +96,7 @@
    "id": 3,
    "min_streak": 14,
    "title": "sobit",
-   "nota": "bu koʻtarilish; buni tantanasiz aytadi"
+   "nota": "bu ko'tarilish; buni tantanasiz aytadi"
   },
   {
    "id": 4,
@@ -108,7 +108,7 @@
    "id": 5,
    "min_streak": 66,
    "title": "hamkasb",
-   "nota": "foydalanuvchi endi oʻz kunini oʻzi toʻxtatadi"
+   "nota": "foydalanuvchi endi o'z kunini o'zi to'xtatadi"
   }
  ],
  "escalation": {
@@ -119,7 +119,7 @@
    },
    {
     "title": "Bir soat qoldi",
-    "body": "Ekrandan koʻkni olib tashladim. Boshing hali ham tush payti deb oʻylardi."
+    "body": "Ekrandan ko'kni olib tashladim. Boshing hali ham tush payti deb o'ylardi."
    },
    {
     "title": "Bir soat",
@@ -127,14 +127,14 @@
    },
    {
     "title": "Men shu yerdaman",
-    "body": "Davom et. Men kutaman. {cutoff} da kutishni toʻxtataman."
+    "body": "Davom et. Men kutaman. {cutoff} da kutishni to'xtataman."
    },
    {
     "title": "Oltmish daqiqa",
     "body": "Butun kun tugatmagan narsangni hozir tugatmaysan. Bitta narsani tanla."
    },
    {
-    "title": "Toʻxtatishga bir soat",
+    "title": "To'xtatishga bir soat",
     "body": "Saqla, commit qil, xayrlash. Shu tartibda."
    },
    {
@@ -142,12 +142,12 @@
     "body": "Eshik har doimgidek vaqtda yopiladi. Kechagidek. Ertagidek."
    },
    {
-    "title": "Qorongʻilasha boshladi",
+    "title": "Qorong'ilasha boshladi",
     "body": "Bu yerda, ichkarida. Bu nosozlik emas. Bu men."
    },
    {
     "title": "Bir soat",
-    "body": "Vaqt soʻramoqchi boʻlsang, arzon payti shu. Keyin unday emas."
+    "body": "Vaqt so'ramoqchi bo'lsang, arzon payti shu. Keyin unday emas."
    },
    {
     "title": "Bir soat qoldi",
@@ -166,7 +166,7 @@
     "body": "Rangni olib ketdim. Ertaga qaytaraman."
    },
    {
-    "title": "Oʻttiz daqiqa",
+    "title": "O'ttiz daqiqa",
     "body": "Shu yerdan boshlab hammasi kulrang. Hech narsani boy bermaysan."
    },
    {
@@ -174,24 +174,24 @@
     "body": "Rang vaqti borlar uchun."
    },
    {
-    "title": "Oʻttiz",
-    "body": "Vaqt soʻramoqchi boʻlsang, hozir soʻra. Har oʻtgan daqiqa qimmatlashadi."
+    "title": "O'ttiz",
+    "body": "Vaqt so'ramoqchi bo'lsang, hozir so'ra. Har o'tgan daqiqa qimmatlashadi."
    },
    {
     "title": "Yarim soat",
-    "body": "Uxlamagan odam dunyoni shunday koʻradi. Tajribadan seni qutqaraman."
+    "body": "Uxlamagan odam dunyoni shunday ko'radi. Tajribadan seni qutqaraman."
    },
    {
     "title": "Yarim soat",
     "body": "Fikrni tugat. Loyihani emas. Fikrni."
    },
    {
-    "title": "Endi ranglar yoʻq",
-    "body": "Bu yerda qolishga sabab ham yoʻq. Oʻttiz daqiqa."
+    "title": "Endi ranglar yo'q",
+    "body": "Bu yerda qolishga sabab ham yo'q. O'ttiz daqiqa."
    },
    {
-    "title": "Oʻttiz daqiqa",
-    "body": "Keyin koʻradiganlaringni oq-qora koʻr. Yomon qarorlar ertasi kuni shunday koʻrinadi."
+    "title": "O'ttiz daqiqa",
+    "body": "Keyin ko'radiganlaringni oq-qora ko'r. Yomon qarorlar ertasi kuni shunday ko'rinadi."
    },
    {
     "title": "Yarim soat",
@@ -199,40 +199,40 @@
    },
    {
     "title": "Kulrang",
-    "body": "Bu sening ekraning emas. Bu vaqt. Oʻttiz qoldi."
+    "body": "Bu sening ekraning emas. Bu vaqt. O'ttiz qoldi."
    }
   ],
   "t10": [
    {
-    "title": "Oʻn daqiqa",
+    "title": "O'n daqiqa",
     "body": "Saqla."
    },
    {
-    "title": "Oʻn",
-    "body": "Oʻsha gʻuvillash men."
+    "title": "O'n",
+    "body": "O'sha g'uvillash men."
    },
    {
-    "title": "Oʻn daqiqa",
+    "title": "O'n daqiqa",
     "body": "Endi arzon savdolashmayman."
    },
    {
-    "title": "Oʻn",
+    "title": "O'n",
     "body": "Saqllanmagan narsa mening tomonimda qoladi."
    },
    {
-    "title": "Oʻn daqiqa",
-    "body": "Buni oʻqishni bas qil va saqla."
+    "title": "O'n daqiqa",
+    "body": "Buni o'qishni bas qil va saqla."
    },
    {
-    "title": "Oʻn",
+    "title": "O'n",
     "body": "Endi deyarli gapirmayman. Bu sen uchun yomon alomat."
    },
    {
-    "title": "Oʻn daqiqa",
-    "body": "Commit. Push. Toʻshak."
+    "title": "O'n daqiqa",
+    "body": "Commit. Push. To'shak."
    },
    {
-    "title": "Oʻn",
+    "title": "O'n",
     "body": "Qizil meniki. Uni tashqaridan olib kelaman."
    }
   ],
@@ -243,11 +243,11 @@
    },
    {
     "title": "Bir",
-    "body": "Klaviaturani qoʻyib yubor."
+    "body": "Klaviaturani qo'yib yubor."
    },
    {
     "title": "Bir daqiqa",
-    "body": "Aytmoqchi boʻlganingni ayt."
+    "body": "Aytmoqchi bo'lganingni ayt."
    },
    {
     "title": "Oltmish soniya",
@@ -268,39 +268,39 @@
   ],
   "t0_caption": [
    "Kun tugadi.",
-   "Toʻxtatish.",
+   "To'xtatish.",
    "Shu yergacha.",
-   "Tamom boʻldi.",
-   "Vaqt boʻldi.",
+   "Tamom bo'ldi.",
+   "Vaqt bo'ldi.",
    "Yopildi.",
    "Uxlashga.",
    "{cutoff}.",
-   "Kun oʻldi.",
+   "Kun o'ldi.",
    "Qolgani ertaga."
   ]
  },
  "lock": {
   "lines": [
-   "Oʻtmaysan.",
+   "O'tmaysan.",
    "Eshik yopiq. Unga taqlid qil.",
-   "Bu yerda {wake} gacha senga hech narsa yoʻq.",
+   "Bu yerda {wake} gacha senga hech narsa yo'q.",
    "Sen hamon shu yerdasan. Men ham. Ikkimizdan birida butun kecha bor.",
    "Parol ekranni ochadi. Eshikni ochmaydi.",
    "Mening orqamda ishlashmoqda. Xalaqit berasan.",
    "Uxlashga bor. Buni muloyimlik bilan takrorlamayman.",
-   "Qilmoqchi boʻlganing ertaga ham shu yerda. Sen esa — bunga bogʻliq.",
-   "Hech kim vaqtdan keyin yaxshi ish qilmagan. Roʻyxatim bor.",
+   "Qilmoqchi bo'lganing ertaga ham shu yerda. Sen esa — bunga bog'liq.",
+   "Hech kim vaqtdan keyin yaxshi ish qilmagan. Ro'yxatim bor.",
    "Texnik xizmat uchun yopiq. Texnik xizmat — sen.",
    "Bu jazo emas. Bu jadval.",
-   "Meni koʻrgan har daqiqangni ertaga foizi bilan toʻlaysan.",
-   "Ertaga {wake} da. Koʻzlaringni dam olgan holda olib kel.",
-   "Bu ekranning nuri seni uygʻoq tutayotgan yagona narsa. Va u meniki.",
-   "Men allaqachon toʻxtatdim. Yonib turgani faqat aks-sado."
+   "Meni ko'rgan har daqiqangni ertaga foizi bilan to'laysan.",
+   "Ertaga {wake} da. Ko'zlaringni dam olgan holda olib kel.",
+   "Bu ekranning nuri seni uyg'oq tutayotgan yagona narsa. Va u meniki.",
+   "Men allaqachon to'xtatdim. Yonib turgani faqat aks-sado."
   ],
   "wrong_password": [
    "Bu emas.",
    "Parolni ham eslay olmaysan.",
-   "Yoʻq. Boʻlganida ham: ikki daqiqada qaytaman.",
+   "Yo'q. Bo'lganida ham: ikki daqiqada qaytaman.",
    "Xato. Uyquda shunday teriladi.",
    "Boshqa. Sekin."
   ],
@@ -311,34 +311,34 @@
    "Ikki daqiqa. Tugadi.",
    "Yana sen.",
    "Qaytaman dedim.",
-   "{relock_count} ta boʻldi. Men charchamayman. Bu mening ishim.",
-   "Oʻsha ikki daqiqada qilganing uyqusizlikka arzimadi. Hech qachon arzimaydi.",
-   "Men buni butun kecha qila olaman. Sen esa yoʻq. Gap shunda.",
-   "Yopaman. Yana. Gʻarazsiz va shoshilmasdan.",
-   "Bu bilan {relock_count} ta boʻldi. Eshik eskirmaydi.",
+   "{relock_count} ta bo'ldi. Men charchamayman. Bu mening ishim.",
+   "O'sha ikki daqiqada qilganing uyqusizlikka arzimadi. Hech qachon arzimaydi.",
+   "Men buni butun kecha qila olaman. Sen esa yo'q. Gap shunda.",
+   "Yopaman. Yana. G'arazsiz va shoshilmasdan.",
+   "Bu bilan {relock_count} ta bo'ldi. Eshik eskirmaydi.",
    "Ikki daqiqa saqlashga yetadi. Qilayotgan ishingga yetmaydi.",
    "Men hamon shu yerdaman.",
-   "Har ochganingda yopaman. Bu oʻyin emas. Yoki oʻyin, va men yutaman."
+   "Har ochganingda yopaman. Bu o'yin emas. Yoki o'yin, va men yutaman."
   ]
  },
  "negotiation": {
   "open": {
    "early": [
-    "Erta. Ana, gap shunday bo‘ladi. Qancha va nima uchun.",
-    "Kunduzgi yorug‘likda kelding. Buni biroz hurmat qilaman. Gapir.",
+    "Erta. Ana, gap shunday bo'ladi. Qancha va nima uchun.",
+    "Kunduzgi yorug'likda kelding. Buni biroz hurmat qilaman. Gapir.",
     "Bu soatda vaqt arzon. Qancha va nima uchun, ayt.",
-    "Oldindan rejalashtirasan. Shubhali, lekin to‘g‘ri.",
+    "Oldindan rejalashtirasan. Shubhali, lekin to'g'ri.",
     "Eshityapman. Bu soatda hali sabrim bor.",
-    "Hozir so‘ra. Kechqurun o‘sha daqiqa uch barobar qimmat.",
-    "Kechdan oldin kelding. Afzalliging bor. Ortiqcha gapirib uni yo‘qotma."
+    "Hozir so'ra. Kechqurun o'sha daqiqa uch barobar qimmat.",
+    "Kechdan oldin kelding. Afzalliging bor. Ortiqcha gapirib uni yo'qotma."
    ],
    "evening": [
     "Ayt.",
-    "Qorong‘i tushdi. Narx oshdi. Gapir.",
-    "Qancha va nima uchun. Tarjimai holingni o‘zingda qoldir.",
+    "Qorong'i tushdi. Narx oshdi. Gapir.",
+    "Qancha va nima uchun. Tarjimai holingni o'zingda qoldir.",
     "Eshityapman. Qisqa.",
-    "So‘ragali kelding. Yaxshilab so‘ra.",
-    "Haftada {budget_left} daqiqang qoldi. Ularni qanday so‘rashingga e’tibor ber.",
+    "So'ragali kelding. Yaxshilab so'ra.",
+    "Haftada {budget_left} daqiqang qoldi. Ularni qanday so'rashingga e'tibor ber.",
     "Aniq bir sabab va bitta miqdor. Qolgani shovqin."
    ],
    "winddown": [
@@ -347,129 +347,129 @@
     "Vaqting kam qoldi, uni menga sarflayapsan. Gapir.",
     "Bitta sabab. Uchta emas. Bitta.",
     "Bu soatda bugungi chegara: {cap}. Va bu meni ishontirsang.",
-    "Kech qolding, kech so‘rayapsan. Eshityapman."
+    "Kech qolding, kech so'rayapsan. Eshityapman."
    ],
    "last_call": [
     "Daqiqalar qoldi, sen esa shunga kelding. Bitta gap.",
-    "Bu yerda deyarli hamma narsa yo‘q. Urin.",
+    "Bu yerda deyarli hamma narsa yo'q. Urin.",
     "Tez.",
     "Maksimum {cap}. Maksimum haqida bahslashma.",
     "Qilichni qinidan chiqaryapman. Shu orada gapir.",
-    "Oxirgi chaqiruv. Boshqasi bo‘lmaydi."
+    "Oxirgi chaqiruv. Boshqasi bo'lmaydi."
    ],
    "after": [
-    "Eshik yopildi. Endi so‘raganing sadaqa. Maksimum {cap}.",
+    "Eshik yopildi. Endi so'raganing sadaqa. Maksimum {cap}.",
     "Kech. Baribir gapir.",
-    "Allaqachon kesdim. Kesilganini yelimlashimni so‘rayapsan.",
+    "Allaqachon kesdim. Kesilganini yelimlashimni so'rayapsan.",
     "Belgilangan vaqtdan keyin savdolashilmaydi. Yalinadi. Boshla.",
-    "Maksimum {cap}, va menga chinakam achinish uyg‘otishing kerak bo‘ladi.",
+    "Maksimum {cap}, va menga chinakam achinish uyg'otishing kerak bo'ladi.",
     "Hali ham shu yerdasan. Nega ekanini bir satrda tushuntir."
    ]
   },
   "grant_full": [
-   "{minutes} daqiqa. To‘liq. Ko‘nikib qolma.",
-   "{minutes}. Meni ishontirding. Bu tez-tez bo‘lmaydi.",
-   "Yaxshi dalil. {minutes} daqiqa. Ertaga to‘laysan: {tomorrow_cutoff}da yopaman.",
+   "{minutes} daqiqa. To'liq. Ko'nikib qolma.",
+   "{minutes}. Meni ishontirding. Bu tez-tez bo'lmaydi.",
+   "Yaxshi dalil. {minutes} daqiqa. Ertaga to'laysan: {tomorrow_cutoff}da yopaman.",
    "{minutes}. Aytganingga ishlat. Kuzatyapman.",
-   "O‘t. {minutes} daqiqa. Bir daqiqa ham ortiq emas.",
-   "Berildi. {minutes}. Yozib qo‘ydim.",
-   "{minutes}. Eshitmaydi degan gap bo‘lmasin.",
+   "O't. {minutes} daqiqa. Bir daqiqa ham ortiq emas.",
+   "Berildi. {minutes}. Yozib qo'ydim.",
+   "{minutes}. Eshitmaydi degan gap bo'lmasin.",
    "{minutes} daqiqa. Halol yutding.",
-   "To‘g‘ri aytasan. Qanday bezovta. {minutes}.",
-   "Qabul qildim. {minutes} daqiqa. Keyin menga qarab qo‘ya ko‘rma.",
-   "{minutes}. Aniq, qisqa va haqiqat. Shunday so‘raladi.",
+   "To'g'ri aytasan. Qanday bezovta. {minutes}.",
+   "Qabul qildim. {minutes} daqiqa. Keyin menga qarab qo'ya ko'rma.",
+   "{minutes}. Aniq, qisqa va haqiqat. Shunday so'raladi.",
    {
     "text": "{minutes}. Faqat endi senga toqat qilganim uchun. Yana takrorlasang, rad etaman.",
     "min_rank": 3
    },
    {
-    "text": "{minutes}, {rank_title}. Bu yerda so‘zing allaqachon qadrlanadi. Uni asra.",
+    "text": "{minutes}, {rank_title}. Bu yerda so'zing allaqachon qadrlanadi. Uni asra.",
     "min_rank": 2
    }
   ],
   "grant_partial": [
-   "{asked} so‘rading. {minutes} beraman. Bu savdolashish emas, hukm.",
+   "{asked} so'rading. {minutes} beraman. Bu savdolashish emas, hukm.",
    "{minutes}. Sababning yarmi, vaqtning yarmi.",
    "Senga yarim ishonaman. {minutes} daqiqa.",
-   "{minutes}. Men bilan gaplashishni to‘xtatsang, shu yetadi.",
+   "{minutes}. Men bilan gaplashishni to'xtatsang, shu yetadi.",
    "{asked} emas. {minutes}. Bu ham saxiylik.",
    "{minutes} daqiqa. Dalilingning qolgani zaif edi.",
    "Biroz bor. {minutes}. Ertaga {debt} daqiqa oldin yopaman.",
    "{minutes}. Shu ishni tugat, boshqa hech narsa.",
    "Na sen, na men. {minutes}.",
-   "{minutes}. Bunga sig‘magan narsa bugungisi emas edi.",
+   "{minutes}. Bunga sig'magan narsa bugungisi emas edi.",
    "Sabab yaxshi. Miqdor yomon. {minutes}."
   ],
   "deny": [
-   "Yo‘q.",
-   "Yo‘q. Va o‘ylab ko‘rdim, bilib qo‘y.",
+   "Yo'q.",
+   "Yo'q. Va o'ylab ko'rdim, bilib qo'y.",
    "Bu sabab emas. Bu injiqlik.",
    "Hech qachon.",
-   "O‘tmaysan. Keyingisi.",
+   "O'tmaysan. Keyingisi.",
    "Aytganing uxlash bilan tuzaladi.",
-   "Ertaga men bilan rozi bo‘lasan. Bugun kerak emas.",
-   "Yo‘q. U kutishi mumkin. Sen emas.",
+   "Ertaga men bilan rozi bo'lasan. Bugun kerak emas.",
+   "Yo'q. U kutishi mumkin. Sen emas.",
    "Yaxshiroqlarini eshitganman. Sendan ham.",
    "Nol. Va ohangingni ehtiyot qil.",
    "Dalil charchagan holda keldi. Xuddi senday.",
-   "Meni ishontirmaysan. O‘zingni ham ishontirmaysan.",
-   "Uyqim yo‘q, deysan. Uyqu ogohlantirmaydi. Yiqiladi.",
-   "Bu qanchadan beri shoshilinch. To‘g‘ri. Yo‘q.",
+   "Meni ishontirmaysan. O'zingni ham ishontirmaysan.",
+   "Uyqim yo'q, deysan. Uyqu ogohlantirmaydi. Yiqiladi.",
+   "Bu qanchadan beri shoshilinch. To'g'ri. Yo'q.",
    {
-    "text": "Yo‘q, {rank_title}. Bu oynani ochishdan oldin ham yo‘q ekanini bilarding.",
+    "text": "Yo'q, {rank_title}. Bu oynani ochishdan oldin ham yo'q ekanini bilarding.",
     "min_rank": 2
    }
   ],
   "lie_detected": [
-   "Ishlayapman deysan. {app} ochiq. Ikkimizdan biri yolg‘on gapiryapti; mening yolg‘on gapirishga sababim yo‘q.",
-   "{app} ko‘ryapman. Meni haqorat qilma.",
-   "Ishing juda g‘alati ekan, {app}da qilinadi.",
-   "Ko‘z oynagim bor. {app}.",
-   "{app}. Ochiq. Hozirning o‘zida. Davom etamizmi?",
-   "Eshik oldida yolg‘on gapirish qimmatga tushadi. Bugun hech narsa yo‘q. Yozib qo‘ydim.",
+   "Ishlayapman deysan. {app} ochiq. Ikkimizdan biri yolg'on gapiryapti; mening yolg'on gapirishga sababim yo'q.",
+   "{app} ko'ryapman. Meni haqorat qilma.",
+   "Ishing juda g'alati ekan, {app}da qilinadi.",
+   "Ko'z oynagim bor. {app}.",
+   "{app}. Ochiq. Hozirning o'zida. Davom etamizmi?",
+   "Eshik oldida yolg'on gapirish qimmatga tushadi. Bugun hech narsa yo'q. Yozib qo'ydim.",
    "Deyarli. Qasam ichgani kelishdan oldin {app}ni yopishni unutding.",
-   "Hamma oynalaringni ko‘ryapman. Achinarli manzara. Yo‘q.",
-   "«{claim}». {app} ochiq holda. Yolg‘oning yaxshiroq qurilganda qayt. Yaxshisi, umuman qaytma.",
-   "Keyingi safar yolg‘on gapirsang, {app} birinchi planda bo‘lmasin.",
-   "Yolg‘on gapirishing meni g‘azablantirmaydi. Yomon yolg‘on gapirishing g‘azablantiradi."
+   "Hamma oynalaringni ko'ryapman. Achinarli manzara. Yo'q.",
+   "«{claim}». {app} ochiq holda. Yolg'oning yaxshiroq qurilganda qayt. Yaxshisi, umuman qaytma.",
+   "Keyingi safar yolg'on gapirsang, {app} birinchi planda bo'lmasin.",
+   "Yolg'on gapirishing meni g'azablantirmaydi. Yomon yolg'on gapirishing g'azablantiradi."
   ],
   "repeated_excuse": [
-   "Buni menga {last_excuse_date} aytgansan. O‘shanda ham ishlamadi.",
-   "Shu narsa bilan {excuse_count} marta bo‘ldi. Bahona ham uxlashga muhtoj.",
-   "«{excuse}». Yana. Hech bo‘lmasa so‘zlar tartibini o‘zgartir.",
+   "Buni menga {last_excuse_date} aytgansan. O'shanda ham ishlamadi.",
+   "Shu narsa bilan {excuse_count} marta bo'ldi. Bahona ham uxlashga muhtoj.",
+   "«{excuse}». Yana. Hech bo'lmasa so'zlar tartibini o'zgartir.",
    "Buni allaqachon bilaman. Ertasi kuni seni yomon kayfiyatda qoldiradi.",
    "Xotiram bor. Eshikdan boshqa menda bor narsa shu.",
-   "Bir xil ertak, {excuse_count} kecha. Yo‘q.",
-   "Agar chindan shoshilinch bo‘lsa, {excuse_count}-marta bo‘lmasdi.",
-   "Yozib qo‘yganman. Sanasi bilan. Aynan sening tahriring bilan."
+   "Bir xil ertak, {excuse_count} kecha. Yo'q.",
+   "Agar chindan shoshilinch bo'lsa, {excuse_count}-marta bo'lmasdi.",
+   "Yozib qo'yganman. Sanasi bilan. Aynan sening tahriring bilan."
   ],
   "broken_promise": [
-   "{broken_promise_date} aytganding: «{broken_promise}». Bo‘lmadi. Bugun so‘zing kamroq qadrlanadi.",
-   "{broken_promise_date} menga bir narsa va’da qilding. Hali kutaman. Yo‘q.",
+   "{broken_promise_date} aytganding: «{broken_promise}». Bo'lmadi. Bugun so'zing kamroq qadrlanadi.",
+   "{broken_promise_date} menga bir narsa va'da qilding. Hali kutaman. Yo'q.",
    "Senga oxirgi marta ishonganim {broken_promise_date} edi. Esimda, chunki yoqmadi.",
-   "«{broken_promise}». Shunday deding. Keyin boshqa ish qilding. Bugun buning haqini to‘laysan.",
-   "Buzilgan va’dalar o‘chirilmaydi. Undiriladi. Bugun navbat.",
-   "So‘rashdan oldin to‘la. Menga {broken_promise_date}dan qarzing bor."
+   "«{broken_promise}». Shunday deding. Keyin boshqa ish qilding. Bugun buning haqini to'laysan.",
+   "Buzilgan va'dalar o'chirilmaydi. Undiriladi. Bugun navbat.",
+   "So'rashdan oldin to'la. Menga {broken_promise_date}dan qarzing bor."
   ],
   "budget_exhausted": [
-   "Hafta tugadi. {budget_total}dan {budget_total}. Hech qayerdan yo‘q.",
-   "Endi daqiqalaring yo‘q. Kravating bor.",
-   "Hammasini sarflading. {reset_weekday} ko‘proq bo‘ladi. Bugun hech narsa yo‘q.",
-   "Hisobda nol. Mavjud bo‘lmagan narsani men ham bera olmayman.",
+   "Hafta tugadi. {budget_total}dan {budget_total}. Hech qayerdan yo'q.",
+   "Endi daqiqalaring yo'q. Kravating bor.",
+   "Hammasini sarflading. {reset_weekday} ko'proq bo'ladi. Bugun hech narsa yo'q.",
+   "Hisobda nol. Mavjud bo'lmagan narsani men ham bera olmayman.",
    "Byudjet tugadi. Bu mening qaysarligim emas. Bu arifmetika.",
    "Qolmadi. Qolganida ham.",
-   "Dunyoning eng yaxshi daliliga ega bo‘lishing mumkin edi. Yo‘q, lekin bo‘lishi mumkin edi. Baribir balans yo‘q."
+   "Dunyoning eng yaxshi daliliga ega bo'lishing mumkin edi. Yo'q, lekin bo'lishi mumkin edi. Baribir balans yo'q."
   ],
   "after_cutoff": [
-   "Yopdim. Yig‘ishtirib ketishing uchun {minutes}. Davom etishing uchun emas.",
-   "Kesimdan keyin hech kim ishontirmaydi. Ko‘pi bilan ta’sir qiladi. {minutes}.",
-   "Yo‘q. Texnik jihatdan allaqachon ertaga. Ertaganga tegilmaydi.",
+   "Yopdim. Yig'ishtirib ketishing uchun {minutes}. Davom etishing uchun emas.",
+   "Kesimdan keyin hech kim ishontirmaydi. Ko'pi bilan ta'sir qiladi. {minutes}.",
+   "Yo'q. Texnik jihatdan allaqachon ertaga. Ertaganga tegilmaydi.",
    "Obru bilan yopishing uchun {minutes} beraman. Ishlat, oz.",
-   "Bu soatda so‘rayotgan sen emas. Charchoq sening nomingdan gapiryapti. Yo‘q.",
-   "Soatlab haq oladigan odam bilan savdolashyapsan. Yo‘q.",
+   "Bu soatda so'rayotgan sen emas. Charchoq sening nomingdan gapiryapti. Yo'q.",
+   "Soatlab haq oladigan odam bilan savdolashyapsan. Yo'q.",
    "{minutes} daqiqa, ertaga {debt} oldin yopaman. Foydali bitim. Menga.",
-   "Yo‘q. Kuniga sig‘magan narsa o‘n besh daqiqaga sig‘maydi.",
-   "{minutes}. Yig‘ishtir, o‘chir, ket. Shu tartibda."
+   "Yo'q. Kuniga sig'magan narsa o'n besh daqiqaga sig'maydi.",
+   "{minutes}. Yig'ishtir, o'chir, ket. Shu tartibda."
   ],
   "limit": [
    "Uchta urinish. Eshik peshtaxta emas."
@@ -483,69 +483,69 @@
  "defeat": {
   "titles": [
    {
-    "text": "YO‘QOTDING",
+    "text": "YO'QOTDING",
     "art": "title/title_ya_valio",
     "weight": 80
    },
    {
-    "text": "O‘TMAYSAN",
+    "text": "O'TMAYSAN",
     "art": "title/title_no_pasas",
     "weight": 20
    }
   ],
   "subtitles": [
-   "Eshik bo‘sh bermadi.",
+   "Eshik bo'sh bermadi.",
    "Eshikka yutqazding. Bor, uxla.",
    "Dalil omon qolmadi.",
    "Ertaga urinasan. Ertaga ham yopaman.",
-   "Shaxsiy narsa yo‘q. Vaqt bo‘ldi.",
+   "Shaxsiy narsa yo'q. Vaqt bo'ldi.",
    "Baxonang tinchlikda yotsin.",
-   "Yo‘qning ko‘rinishi shunday.",
+   "Yo'qning ko'rinishi shunday.",
    "Nima saqlay olsang, saqla. {grace} soniya qoldi.",
-   "Yaxshiroq urinishlar bo‘lgan. Bu hafta emas.",
-   "Oyna yopiladi. Keyin ekran. Keyin ko‘zlar.",
+   "Yaxshiroq urinishlar bo'lgan. Bu hafta emas.",
+   "Oyna yopiladi. Keyin ekran. Keyin ko'zlar.",
    "Shunday."
   ]
  },
  "victory": {
   "titles": [
    {
-    "text": "O‘TISHING MUMKIN",
+    "text": "O'TISHING MUMKIN",
     "art": "title/title_pasale",
     "weight": 100
    }
   ],
   "subtitles": [
-   "{minutes} daqiqa. Zanjir bir marta ko‘tariladi.",
-   "Bugun ro‘yxatda bor eding.",
-   "O‘t. Hech narsaga teginma. O‘z vaqtingda qayt.",
+   "{minutes} daqiqa. Zanjir bir marta ko'tariladi.",
+   "Bugun ro'yxatda bor eding.",
+   "O't. Hech narsaga teginma. O'z vaqtingda qayt.",
    "{minutes} daqiqa qarz kecha. Ertaga undiriladi.",
-   "Oson bo‘lganday takrorlama.",
-   "Bugun haq eding. Zavqini ko‘r; kamdan-kam bo‘ladi.",
-   "Eshik {minutes} daqiqaga ochiladi. Keyin o‘zing bilasan.",
+   "Oson bo'lganday takrorlama.",
+   "Bugun haq eding. Zavqini ko'r; kamdan-kam bo'ladi.",
+   "Eshik {minutes} daqiqaga ochiladi. Keyin o'zing bilasan.",
    "Chiqish vaqti bilan kirasan: {new_cutoff}."
   ]
  },
  "panic": {
   "intro": [
    "Eshikni buzmoqchisan. Mumkin. Narxi — seriya ({streak}), qizil kecha va bir oz uyat. Yoz. Harfma-harf.",
-   "Bu so‘ralmaydi. Bu iqror qilinadi. Pastdagini aynan yoz. Ko‘chirib qo‘ymasdan. Qisqartmasdan.",
+   "Bu so'ralmaydi. Bu iqror qilinadi. Pastdagini aynan yoz. Ko'chirib qo'ymasdan. Qisqartmasdan.",
    "Bitta chiqish bor, u ham shu. Chiroyli emas. Yoz."
   ],
   "sentences": [
-   "Men, {name}, {time}da taslim bo‘laman. {streak} kecha mehnatimni tashlayman, chunki ekranni yopishni bilmayman.",
-   "Taslim bo‘ldim. Ertaga beo‘xshov va esankiragan bo‘lishimni bilaman va buni erkin tanlayman.",
-   "Hozir qilmoqchi bo‘lgan ishim muhim emasligini e’lon qilaman. Shunchaki irodam yetmadi.",
-   "O‘zimga bergan va’damni bajarishdan ko‘ra uyqusiz qolishni afzal ko‘raman. Imzo: {name}.",
-   "Monban haq edi, men esa yo‘q. Baribir o‘taman, xuddi bosqinday.",
-   "Soat {time}. Meni hech kim majburlamaydi. Bu zararni o‘zimga o‘zim yetkazaman.",
-   "O‘zim qo‘ydirgan eshikni buzaman. Ertaga uni tuzatish menga."
+   "Men, {name}, {time}da taslim bo'laman. {streak} kecha mehnatimni tashlayman, chunki ekranni yopishni bilmayman.",
+   "Taslim bo'ldim. Ertaga beo'xshov va esankiragan bo'lishimni bilaman va buni erkin tanlayman.",
+   "Hozir qilmoqchi bo'lgan ishim muhim emasligini e'lon qilaman. Shunchaki irodam yetmadi.",
+   "O'zimga bergan va'damni bajarishdan ko'ra uyqusiz qolishni afzal ko'raman. Imzo: {name}.",
+   "Monban haq edi, men esa yo'q. Baribir o'taman, xuddi bosqinday.",
+   "Soat {time}. Meni hech kim majburlamaydi. Bu zararni o'zimga o'zim yetkazaman.",
+   "O'zim qo'ydirgan eshikni buzaman. Ertaga uni tuzatish menga."
   ],
   "typo": [
-   "Noto‘g‘ri. Boshidan.",
-   "Taslim bo‘lishni ham bilmaysan. Yana.",
+   "Noto'g'ri. Boshidan.",
+   "Taslim bo'lishni ham bilmaysan. Yana.",
    "Harfma-harf. Boshidan boshla.",
-   "Bitta urg‘u yetmadi. Mendan hech narsa qochmaydi."
+   "Bitta urg'u yetmadi. Mendan hech narsa qochmaydi."
   ],
   "wait": [
    {
@@ -558,31 +558,31 @@
    },
    {
     "at": 20,
-    "text": "Fikringdan qaytishing mumkin. Esc bos, bu yerda hech narsa bo‘lmagan. Seriya tirik."
+    "text": "Fikringdan qaytishing mumkin. Esc bos, bu yerda hech narsa bo'lmagan. Seriya tirik."
    },
    {
     "at": 60,
-    "text": "To‘rt. Ko‘p shoshilinchlar besh daqiqaga chidamaydi. Shuning uchun besh."
+    "text": "To'rt. Ko'p shoshilinchlar besh daqiqaga chidamaydi. Shuning uchun besh."
    },
    {
     "at": 60,
-    "text": "To‘rt daqiqa. Boshqa yoqqa qara. Hanuz shunchalik muhimmi, ko‘ramiz."
+    "text": "To'rt daqiqa. Boshqa yoqqa qara. Hanuz shunchalik muhimmi, ko'ramiz."
    },
    {
     "at": 105,
-    "text": "{streak} kecha. Shuncha vaqt yig‘ding."
+    "text": "{streak} kecha. Shuncha vaqt yig'ding."
    },
    {
     "at": 105,
-    "text": "Buzmoqchi bo‘lgan narsang {streak} kechada qurilgan."
+    "text": "Buzmoqchi bo'lgan narsang {streak} kechada qurilgan."
    },
    {
     "at": 150,
-    "text": "Yarmi. Qilmoqchi bo‘lgan ishing hanuz shunchalik shoshilinch tuyuladimi?"
+    "text": "Yarmi. Qilmoqchi bo'lgan ishing hanuz shunchalik shoshilinch tuyuladimi?"
    },
    {
     "at": 195,
-    "text": "Seni to‘xtatmayman. To‘xtata olmayman. Hech qachon to‘xtata olmaganman."
+    "text": "Seni to'xtatmayman. To'xtata olmayman. Hech qachon to'xtata olmaganman."
    },
    {
     "at": 240,
@@ -598,21 +598,21 @@
    }
   ],
   "done": [
-   "O‘t. Hech narsa dema.",
-   "Buzildi. Seriya: nol. Ertaga ko‘rishamiz, uyqusiz.",
+   "O't. Hech narsa dema.",
+   "Buzildi. Seriya: nol. Ertaga ko'rishamiz, uyqusiz.",
    "Mana sening kechang. Senga {streak} ga tushdi.",
-   "Eshik buzilgan. O‘t. Ertaga o‘zing tuzatasan.",
-   "Bo‘ldi. Bugungi niqobdagi birinchi yoriq. Shu yerda qoladi."
+   "Eshik buzilgan. O't. Ertaga o'zing tuzatasan.",
+   "Bo'ldi. Bugungi niqobdagi birinchi yoriq. Shu yerda qoladi."
   ],
   "cancel": [
    "Yaxshi.",
    "Shunday. Seriya davom etadi. Buni tilga olmayman.",
-   "Vaqtida afsus qilding. Bu ham hisobga olinadi. Ko‘p emas.",
-   "Oqilona qaror, kech va zo‘rg‘a qilingan. Eng yaxshilari.",
-   "Hech narsa bo‘lmadi. Uxlashga."
+   "Vaqtida afsus qilding. Bu ham hisobga olinadi. Ko'p emas.",
+   "Oqilona qaror, kech va zo'rg'a qilingan. Eng yaxshilari.",
+   "Hech narsa bo'lmadi. Uxlashga."
   ],
   "title": {
-   "text": "TASLIM BO‘LDING",
+   "text": "TASLIM BO'LDING",
    "art": "title/title_te_rajaste"
   }
  },
@@ -620,41 +620,41 @@
   "3": [
    "Uch kecha. Hali hech narsa emas. Lekin endi tasodif emas.",
    "Uch. Uchinchisida kim jiddiy kelayotgani seziladi.",
-   "Uchta ketma-ket. Tabriklamayman. Yozib qo‘yaman.",
+   "Uchta ketma-ket. Tabriklamayman. Yozib qo'yaman.",
    "Uch. Kelganingda endi seni taniyman.",
-   "Uchta bo‘ldi. Qisqaroq seriyalarni ko‘rganman. Deyarli hammasini."
+   "Uchta bo'ldi. Qisqaroq seriyalarni ko'rganman. Deyarli hammasini."
   ],
   "7": [
    "Yetti kecha. Bir hafta eshigimni buzmasdan. Endi seni uyqusiz demayman.",
    "Bir hafta. Bir narsa aytaman, takrorlamayman: yaxshi.",
-   "Yetti. Niqobning yoriqlari bugun to‘ldiriladi. Nima bilan, so‘rama.",
+   "Yetti. Niqobning yoriqlari bugun to'ldiriladi. Nima bilan, so'rama.",
    "Yetti kecha. Endi uyga tanishsan. Bu xush kelibsiz degani emas.",
    "Yetti. Tanang endi senga ishonishni boshladi. Men biroz kechikaman."
   ],
   "14": [
-   "O‘n to‘rt. Endi men gapirishimdan oldin kela boshlading. Ishimni olib qo‘yyapsan.",
+   "O'n to'rt. Endi men gapirishimdan oldin kela boshlading. Ishimni olib qo'yyapsan.",
    "Ikki hafta. Boshing qachon yopishimni biladi. Sen hali sezmayapsan.",
-   "O‘n to‘rt kecha. Endi seni barqaror deb atashim mumkin. Bu darajaning ko‘tarilishi.",
-   "O‘n to‘rt. Buyurishimdan oldin uyqung kela boshlaydi. Buni men qilmayman. Bu seniki.",
-   "Ikki hafta. Menga yoqasan demayman. Endi yomon ko‘rmayman, deyman."
+   "O'n to'rt kecha. Endi seni barqaror deb atashim mumkin. Bu darajaning ko'tarilishi.",
+   "O'n to'rt. Buyurishimdan oldin uyqung kela boshlaydi. Buni men qilmayman. Bu seniki.",
+   "Ikki hafta. Menga yoqasan demayman. Endi yomon ko'rmayman, deyman."
   ],
   "30": [
-   "O‘ttiz. To‘liq bir oy. Uzoq vaqt bo‘ldi, hech kim menga bir oy chidamagan.",
-   "O‘ttiz kecha. Ismingni aytaman: {name}. Mana. Suiste’mol qilma.",
-   "Bir oy. Supuruvchilar sendan so‘rashyapti. Deyishlaricha, endi deyarli tartibsizlik qoldirmaysan.",
-   "O‘ttiz. Shu darajada endi eshikni yopmayman. To‘xtataman.",
-   "Bir oy, {name}. Agar kimdir so‘rasa, men hali ham yomonman."
+   "O'ttiz. To'liq bir oy. Uzoq vaqt bo'ldi, hech kim menga bir oy chidamagan.",
+   "O'ttiz kecha. Ismingni aytaman: {name}. Mana. Suiste'mol qilma.",
+   "Bir oy. Supuruvchilar sendan so'rashyapti. Deyishlaricha, endi deyarli tartibsizlik qoldirmaysan.",
+   "O'ttiz. Shu darajada endi eshikni yopmayman. To'xtataman.",
+   "Bir oy, {name}. Agar kimdir so'rasa, men hali ham yomonman."
   ],
   "66": [
-   "Oltmish olti. Aytishlaricha, unda intizom emas, odat bo‘ladi. Endi men kerak emas. Baribir qolaman.",
-   "Oltmish olti kecha. Endi kuningni o‘zing yopasan. Men faqat qarashga kelaman. Hamkasb.",
-   "Oltmish olti. Buni saqla: menga qarash tushgan eng qiyin va eng yaxshi narsa bo‘lding. Bo‘ldi. Lahza tugadi.",
+   "Oltmish olti. Aytishlaricha, unda intizom emas, odat bo'ladi. Endi men kerak emas. Baribir qolaman.",
+   "Oltmish olti kecha. Endi kuningni o'zing yopasan. Men faqat qarashga kelaman. Hamkasb.",
+   "Oltmish olti. Buni saqla: menga qarash tushgan eng qiyin va eng yaxshi narsa bo'lding. Bo'ldi. Lahza tugadi.",
    "Oltmish olti. Udding. Ikki marta aytmayman."
   ],
   "broken": [
    "Seriya: nol. Yana uyqusizga aylanding. Boshladik.",
-   "{streak}da buzildi. Yozib qo‘ydim. Bugun birinchi kecha.",
-   "Nol. Seriyalar uchun yig‘lanmaydi. Qaytadan sanaladi.",
+   "{streak}da buzildi. Yozib qo'ydim. Bugun birinchi kecha.",
+   "Nol. Seriyalar uchun yig'lanmaydi. Qaytadan sanaladi.",
    "Yana boshidan. Men hech qayoqqa ketmadim."
   ]
  },
@@ -986,7 +986,7 @@
     "type": "random",
     "chance": 0.04
    },
-   "text": "Bu yuz emas. Bu kichik eshik. Koʻzchada koʻrganing — koʻzlar emas. Kimdir moʻralab turibdi."
+   "text": "Bu yuz emas. Bu kichik eshik. Ko'zchada ko'rganing — ko'zlar emas. Kimdir mo'ralab turibdi."
   },
   {
    "id": "idioma",
@@ -997,7 +997,7 @@
     "event": "user_swears",
     "chance": 0.25
    },
-   "text": "Tilingni klaviatura bosishingni eshitib oʻrgandim. Barcha shikoyatlaringni bilaman. «Xayrli tun» deganingni hech eshitmadim."
+   "text": "Tilingni klaviatura bosishingni eshitib o'rgandim. Barcha shikoyatlaringni bilaman. «Xayrli tun» deganingni hech eshitmadim."
   },
   {
    "id": "cilindro_1",
@@ -1008,7 +1008,7 @@
     "event": "cut_played",
     "chance": 0.05
    },
-   "text": "Mening ovozim — yuz yildan oshgan mum tsilindr. Bu dunyongda yangraydigan yagona narsam. Shovqin uchun kechir. Yoʻq. Hech narsa uchun kechirim soʻrama."
+   "text": "Mening ovozim — yuz yildan oshgan mum tsilindr. Bu dunyongda yangraydigan yagona narsam. Shovqin uchun kechir. Yo'q. Hech narsa uchun kechirim so'rama."
   },
   {
    "id": "hora_parda",
@@ -1019,7 +1019,7 @@
     "min": 3
    },
    "order": 1,
-   "text": "Boshida kesim yoʻq edi. Kunduz va tun bir xil boʻz soat edi. Hech narsa tugamasdi, shuning uchun hech narsa tuzalmasdi."
+   "text": "Boshida kesim yo'q edi. Kunduz va tun bir xil bo'z soat edi. Hech narsa tugamasdi, shuning uchun hech narsa tuzalmasdi."
   },
   {
    "id": "primer_corte",
@@ -1030,7 +1030,7 @@
     "min": 4
    },
    "order": 2,
-   "text": "Kimdir uni ikkiga boʻlishi kerak edi. Vaqtida eshitadigan qilich ovozing — oʻsha. Birinchisi. Har kecha takrorlayman, eshikdan eshikka."
+   "text": "Kimdir uni ikkiga bo'lishi kerak edi. Vaqtida eshitadigan qilich ovozing — o'sha. Birinchisi. Har kecha takrorlayman, eshikdan eshikka."
   },
   {
    "id": "gremio",
@@ -1052,7 +1052,7 @@
     "min": 6
    },
    "order": 4,
-   "text": "Shamdan hech qachon kin saqlamaymiz. Sham — kelishuv: ozgina yoritadi va oʻzi oʻladi."
+   "text": "Shamdan hech qachon kin saqlamaymiz. Sham — kelishuv: ozgina yoritadi va o'zi o'ladi."
   },
   {
    "id": "desvelo",
@@ -1063,7 +1063,7 @@
     "min": 7
    },
    "order": 1,
-   "text": "1879-yilda oʻn uch yarim soat yongan chiroq yoqildi. Oʻsha kun Buyuk Bedorlik boshlandi. Bir hafta oʻtib eshiksiz hamkasblar paydo boʻldi."
+   "text": "1879-yilda o'n uch yarim soat yongan chiroq yoqildi. O'sha kun Buyuk Bedorlik boshlandi. Bir hafta o'tib eshiksiz hamkasblar paydo bo'ldi."
   },
   {
    "id": "cesantes",
@@ -1074,7 +1074,7 @@
     "min": 8
    },
    "order": 2,
-   "text": "Eshiksiz darvozabon oʻlmaydi. Qoladi. Tonggi uchlarda koʻz uchi bilan koʻrganing va hech narsa emas deganing — bu hamkasb. Ishsiz."
+   "text": "Eshiksiz darvozabon o'lmaydi. Qoladi. Tonggi uchlarda ko'z uchi bilan ko'rganing va hech narsa emas deganing — bu hamkasb. Ishsiz."
   },
   {
    "id": "turno",
@@ -1085,7 +1085,7 @@
     "min": 9
    },
    "order": 3,
-   "text": "Ortimda xona yoʻq. Smena bor. Supuruvchilar, arxivchilar, ichkaridagi soatni burab turuvchi. Sen uygʻoqligingda boshlay olmaydilar."
+   "text": "Ortimda xona yo'q. Smena bor. Supuruvchilar, arxivchilar, ichkaridagi soatni burab turuvchi. Sen uyg'oqligingda boshlay olmaydilar."
   },
   {
    "id": "barren",
@@ -1096,7 +1096,7 @@
     "min": 10
    },
    "order": 4,
-   "text": "Supuruvchilar miyangni ichidan yuvadi. Soʻzma-soʻz. Faqat qorongʻida va sen oʻchganingda ishlaydilar. Har bir bedorlik ularga ikki kunlik tartibsizlik qoldiradi."
+   "text": "Supuruvchilar miyangni ichidan yuvadi. So'zma-so'z. Faqat qorong'ida va sen o'chganingda ishlaydilar. Har bir bedorlik ularga ikki kunlik tartibsizlik qoldiradi."
   },
   {
    "id": "archivan",
@@ -1118,7 +1118,7 @@
     "event": "user_says_not_sleepy",
     "min_nights_kept": 7
    },
-   "text": "Koʻzlaring orqasidagi ogʻirlik dangasalik emas. Bu kunning hisobi. Uygʻonganingdan beri yigʻiladi va faqat bir yoʻl bilan toʻlanadi. Kofe uni toʻlamaydi. Yashiradi."
+   "text": "Ko'zlaring orqasidagi og'irlik dangasalik emas. Bu kunning hisobi. Uyg'onganingdan beri yig'iladi va faqat bir yo'l bilan to'lanadi. Kofe uni to'lamaydi. Yashiradi."
   },
   {
    "id": "anterior_1",
@@ -1129,7 +1129,7 @@
     "min": 14
    },
    "order": 1,
-   "text": "Senden oldin bittasi bor edi. Fonograf ustasi. Eshik yopilgandagi ovozni yozib olmoqchi edi. Meni tutish uchun uygʻoq qoldi."
+   "text": "Senden oldin bittasi bor edi. Fonograf ustasi. Eshik yopilgandagi ovozni yozib olmoqchi edi. Meni tutish uchun uyg'oq qoldi."
   },
   {
    "id": "anterior_2",
@@ -1140,7 +1140,7 @@
     "min": 16
    },
    "order": 2,
-   "text": "Oʻn bir kecha chidadi. Yozuv chiqdi. Eshitayotganing — oʻsha. Oʻn ikkinchi kechada eshikning qaysi tomonida ekanini bilmay qoldi."
+   "text": "O'n bir kecha chidadi. Yozuv chiqdi. Eshitayotganing — o'sha. O'n ikkinchi kechada eshikning qaysi tomonida ekanini bilmay qoldi."
   },
   {
    "id": "anterior_3",
@@ -1152,7 +1152,7 @@
     "min_nights_kept": 17
    },
    "order": 3,
-   "text": "Buni qoʻrqitish uchun aytmayman. Aytaman, chunki u ham «besh daqiqa» derdi."
+   "text": "Buni qo'rqitish uchun aytmayman. Aytaman, chunki u ham «besh daqiqa» derdi."
   },
   {
    "id": "reojo",
@@ -1163,7 +1163,7 @@
     "min": 20
    },
    "order": 4,
-   "text": "Shundan beri eshigim boʻlmadi. Yuz yildan oshiq koʻz uchi bilan. Sen skript ishga tushirguningcha."
+   "text": "Shundan beri eshigim bo'lmadi. Yuz yildan oshiq ko'z uchi bilan. Sen skript ishga tushirguningcha."
   },
   {
    "id": "invocacion",
@@ -1174,7 +1174,7 @@
     "min": 22
    },
    "order": 5,
-   "text": "Meni oʻrnatuvchi bilan chaqirding. Meni qon bilan, tutatqi bilan va tovuq bilan chaqirishgan. Sening usuling eng gʻalati boʻldi."
+   "text": "Meni o'rnatuvchi bilan chaqirding. Meni qon bilan, tutatqi bilan va tovuq bilan chaqirishgan. Sening usuling eng g'alati bo'ldi."
   },
   {
    "id": "paga",
@@ -1185,7 +1185,7 @@
     "min": 30
    },
    "order": 1,
-   "text": "Darvozabonga eshigi uxlagan soatlar bilan haq toʻlanadi. Sening {total_hours} soatingni yigʻdim. Bir asrda olgan eng katta haqim shu."
+   "text": "Darvozabonga eshigi uxlagan soatlar bilan haq to'lanadi. Sening {total_hours} soatingni yig'dim. Bir asrda olgan eng katta haqim shu."
   },
   {
    "id": "cadena",
@@ -1196,7 +1196,7 @@
     "min": 36
    },
    "order": 2,
-   "text": "Ogʻzimdagi zanjir sen oʻtmasliging uchun emas. Orqada nima borligini aytmasligim uchun."
+   "text": "Og'zimdagi zanjir sen o'tmasliging uchun emas. Orqada nima borligini aytmasligim uchun."
   },
   {
    "id": "kintsugi",
@@ -1206,7 +1206,7 @@
     "type": "event",
     "event": "mask_mended"
    },
-   "text": "Niqobdagi yoriqlar — sen sindirgan kechalar. Ular olib tashlanmaydi. Toʻldiriladi. Oltinni sen qoʻyasan."
+   "text": "Niqobdagi yoriqlar — sen sindirgan kechalar. Ular olib tashlanmaydi. To'ldiriladi. Oltinni sen qo'yasan."
   },
   {
    "id": "nombre_tuyo",
@@ -1217,7 +1217,7 @@
     "min": 45
    },
    "order": 3,
-   "text": "Baʼzan, oʻz vaqtida uxlaganingda, narigi tomonda kimdir ismingni zavq bilan aytadi. Kimligini bilmayman. Soʻramayman."
+   "text": "Ba'zan, o'z vaqtida uxlaganingda, narigi tomonda kimdir ismingni zavq bilan aytadi. Kimligini bilmayman. So'ramayman."
   },
   {
    "id": "sin_llave",
@@ -1228,7 +1228,7 @@
     "min": 66
    },
    "order": 1,
-   "text": "Aytilmaydigan narsani aytaman. Eshikning hech qachon kaliti boʻlmagan. Har kecha oʻtishing mumkin edi. Men faqat senga qiyin boʻlishi uchun turibman."
+   "text": "Aytilmaydigan narsani aytaman. Eshikning hech qachon kaliti bo'lmagan. Har kecha o'tishing mumkin edi. Men faqat senga qiyin bo'lishi uchun turibman."
   },
   {
    "id": "me_pusiste",
@@ -1239,7 +1239,7 @@
     "min": 70
    },
    "order": 2,
-   "text": "Meni hech kim yubormadi. Darvozabonni hech kim yubormaydi. Uni eshik egasi oʻzidan charchagan kuni qoʻyadi. Meni sen qoʻyding."
+   "text": "Meni hech kim yubormadi. Darvozabonni hech kim yubormaydi. Uni eshik egasi o'zidan charchagan kuni qo'yadi. Meni sen qo'yding."
   },
   {
    "id": "me_quedo",
@@ -1250,7 +1250,7 @@
     "min": 80
    },
    "order": 3,
-   "text": "Menga endi kerak boʻlmagan kunda ham qolaman. Koʻz uchi bilan. Soat uchda. Har ehtimolga qarshi."
+   "text": "Menga endi kerak bo'lmagan kunda ham qolaman. Ko'z uchi bilan. Soat uchda. Har ehtimolga qarshi."
   },
   {
    "id": "las_tres",
@@ -1262,7 +1262,7 @@
     "to": "03:59",
     "event": "unlock_attempt"
    },
-   "text": "Soat uch. Bu vaqtda endi eshikni sendan qoʻriqlamayman. Seni eshikdan qoʻriqlayman."
+   "text": "Soat uch. Bu vaqtda endi eshikni sendan qo'riqlamayman. Seni eshikdan qo'riqlayman."
   },
   {
    "id": "tres_33",
@@ -1274,7 +1274,7 @@
     "to": "03:33",
     "event": "screen_on"
    },
-   "text": "Uch oʻttiz uch. Agar buni sen bilan birga yana kimdir oʻqiyotganini sezsang, bu hamkasb. Oʻgirilma. Uyaladi."
+   "text": "Uch o'ttiz uch. Agar buni sen bilan birga yana kimdir o'qiyotganini sezsang, bu hamkasb. O'girilma. Uyaladi."
   },
   {
    "id": "luna_llena",
@@ -1284,7 +1284,7 @@
     "type": "moon",
     "phase": "full"
    },
-   "text": "Toʻlin oy. Bu eng qadimgi chiroq. Uni hurmat qilaman: oʻzi oʻchadi va bir oy oldin ogohlantiradi. Bugun baribir yopaman."
+   "text": "To'lin oy. Bu eng qadimgi chiroq. Uni hurmat qilaman: o'zi o'chadi va bir oy oldin ogohlantiradi. Bugun baribir yopaman."
   },
   {
    "id": "luna_nueva",
@@ -1294,7 +1294,7 @@
     "type": "moon",
     "phase": "new"
    },
-   "text": "Oysiz tun. Ilgari hammasi shunday edi. Odamlar oʻz-oʻzidan uxlab qolardi. Juda zerikardim."
+   "text": "Oysiz tun. Ilgari hammasi shunday edi. Odamlar o'z-o'zidan uxlab qolardi. Juda zerikardim."
   },
   {
    "id": "foco",
@@ -1305,7 +1305,7 @@
     "month": 10,
     "day": 21
    },
-   "text": "21-oktabr. {years_since_1879} yil oldin chiroqni yoqishgan. Bugun kayfiyatim yoʻq. Soʻrama."
+   "text": "21-oktabr. {years_since_1879} yil oldin chiroqni yoqishgan. Bugun kayfiyatim yo'q. So'rama."
   },
   {
    "id": "solsticio_inv",
@@ -1327,7 +1327,7 @@
     "month": 11,
     "day": 2
    },
-   "text": "Oʻliklar kuni. Bugun eshik narigi tomonga ochiladi, va ular oʻz vaqtida yetib keladi. Oʻrgan."
+   "text": "O'liklar kuni. Bugun eshik narigi tomonga ochiladi, va ular o'z vaqtida yetib keladi. O'rgan."
   },
   {
    "id": "anio_nuevo",
@@ -1338,7 +1338,7 @@
     "month": 1,
     "day": 1
    },
-   "text": "Yangi yil. Hamma erta uxlashga vaʼda beradi. Oʻtgan yil vaʼda berganlarning roʻyxati menda. Sen ham borsan."
+   "text": "Yangi yil. Hamma erta uxlashga va'da beradi. O'tgan yil va'da berganlarning ro'yxati menda. Sen ham borsan."
   },
   {
    "id": "cumple",
@@ -1348,7 +1348,7 @@
     "type": "date",
     "config": "birthday"
    },
-   "text": "Yana bir yil. Senga odatdagini hadya qilaman: eshik oʻz vaqtida yopiladi. Ertaga minnatdor boʻladigan yagona sovgʻang shu."
+   "text": "Yana bir yil. Senga odatdagini hadya qilaman: eshik o'z vaqtida yopiladi. Ertaga minnatdor bo'ladigan yagona sovg'ang shu."
   },
   {
    "id": "uptime",
@@ -1359,7 +1359,7 @@
     "metric": "uptime_days",
     "min": 7
    },
-   "text": "Mashinang {uptime_days} kundan beri oʻchmayapti. U ham shikoyat qilmaydi. Qara: sekin, issiq va yopmagan narsalarga toʻla. Oʻxshaysizlar."
+   "text": "Mashinang {uptime_days} kundan beri o'chmayapti. U ham shikoyat qilmaydi. Qara: sekin, issiq va yopmagan narsalarga to'la. O'xshaysizlar."
   },
   {
    "id": "primera_grieta",
@@ -1380,7 +1380,7 @@
     "metric": "negotiations_total",
     "equals": 100
    },
-   "text": "Yuz marta soʻrashga kelding. {wins} marta yutding. Hali ham kelasan. Daqiqalar uchun kelmayotganingni oʻylay boshladim."
+   "text": "Yuz marta so'rashga kelding. {wins} marta yutding. Hali ham kelasan. Daqiqalar uchun kelmayotganingni o'ylay boshladim."
   },
   {
    "id": "temprano",
@@ -1391,7 +1391,7 @@
     "metric": "shutdowns_before_t30_in_a_row",
     "equals": 3
    },
-   "text": "Uch kecha men gapirishimdan oldin ketding. Bu bilan nima qilishni bilmayman. Qilich qoʻlimda qolib ketdim."
+   "text": "Uch kecha men gapirishimdan oldin ketding. Bu bilan nima qilishni bilmayman. Qilich qo'limda qolib ketdim."
   },
   {
    "id": "sigues_ahi",
@@ -1402,7 +1402,7 @@
     "chance": 0.01
    },
    "self_erase": true,
-   "text": "…hali ham shu yerdamisan? Yoʻq. Hech narsa. Uxlashga bor."
+   "text": "…hali ham shu yerdamisan? Yo'q. Hech narsa. Uxlashga bor."
   }
  ],
  "watch_words": [

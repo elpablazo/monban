@@ -537,6 +537,13 @@ Item {
               }
             }
           }
+          // your plea stays on screen while he thinks
+          Text {
+            visible: root.negoPending && String(root.nego.text || "") !== ""
+            width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+            text: "›  " + String(root.nego.text || "")
+            font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted
+          }
           Text {
             visible: root.negoPending
             textFormat: Text.PlainText
@@ -848,6 +855,8 @@ Item {
           if (root.demoKey(ev)) return
           // with the guard silent, nobody would answer a plea or a surrender
           if (root.stale) return
+          // a plea typed while its window is still opening must not land here
+          if (root.panicStage !== "" || root.negotiating) return
           if (ev.key === Qt.Key_P) { if (root.sd.panicUsed) root.refusePanic(); else root.beginConfession() }
           else if (ev.key === Qt.Key_N) root.openNego()
         }
@@ -952,6 +961,7 @@ Item {
         // One letter right: it costs. Called once per committed character.
         function rightChar(want) {
           surface.typed += want
+          typoLine.text = ""             // the scolding goes once you're typing right again
           // every letter costs: the glass splits under a deep blow (at most
           // one crack every 90 ms, so fast typing doesn't pile them up)
           root.playLimited("crack", "crack_" + (1 + Math.floor(Math.random() * 4)), 90)
@@ -1399,6 +1409,15 @@ Item {
             textFormat: Text.PlainText
             text: root.panicStage === "wait" ? lines.t("panic.waitHint", { streak: st.d.streak || 0 }) : ""
             font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted
+          }
+          // the demo shortens the wait; say so, or "five minutes" reads like a lie
+          Text {
+            visible: !!st.d.demo && root.panicStage === "wait"
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: waitScreen.width * 0.7; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
+            text: lines.t("panic.demoWait", { minutes: Math.round(waitScreen.total / 60), real: Number(st.d.panicWaitReal || 5) })
+            font.family: root.mono; font.pixelSize: Style.font.body; color: root.accent
           }
         }
       }

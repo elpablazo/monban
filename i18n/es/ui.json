@@ -187,5 +187,6 @@
  "ob.seal.roadReached": "Tu meta: cerrar a las {goal}, dormido a las {sleep}, despierto a las {wake}.\nYa empiezas en tu meta. Desde hoy solo la sostengo.",
  "ob.keys.first": "Enter  siguiente     Tab / flechas  moverse     Espacio  elegir     Esc  ahora no",
  "panic.tabEnglish": "Tab: escribir la frase en inglés",
- "panic.tabNative": "Tab: volver a la frase en tu idioma"
+ "panic.tabNative": "Tab: volver a la frase en tu idioma",
+ "panic.demoWait": "DEMO: aquí la espera dura {minutes} minuto para no hacerte perder tiempo. De verdad son {real} minutos."
 }

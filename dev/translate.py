@@ -81,7 +81,7 @@ def same_shape(a, b, path=""):
     elif isinstance(a, list):
         if not isinstance(b, list):
             raise ValueError("list expected at " + path)
-        if path.endswith(".match"):
+        if path.endswith(".match") or path.endswith("watch_words"):
             return
         if len(a) != len(b):
             raise ValueError("length differs at " + path)

@@ -187,5 +187,6 @@
  "ob.seal.roadReached": "Your goal: close at {goal}, asleep by {sleep}, awake at {wake}.\nYou already start at your goal. From tonight I only hold it there.",
  "ob.keys.first": "Enter  next     Tab / arrows  move     Space  pick     Esc  not now",
  "panic.tabEnglish": "Tab: type the sentence in English",
- "panic.tabNative": "Tab: back to the sentence in your language"
+ "panic.tabNative": "Tab: back to the sentence in your language",
+ "panic.demoWait": "DEMO: here the wait lasts {minutes} minute so you don't lose time. For real it's {real} minutes."
 }

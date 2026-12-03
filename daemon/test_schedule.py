@@ -151,6 +151,15 @@ class Commands(unittest.TestCase):
             del os.environ["MONBAN_NOW"]
 
 
+class Shader(unittest.TestCase):
+    def test_reads_only_a_real_user_shader(self):
+        self.assertEqual(M.user_shader_from("str: \nset: true"), "")
+        self.assertEqual(M.user_shader_from("str: [[EMPTY]]\nset: false"), "")
+        self.assertEqual(M.user_shader_from("str: /nonexistent/x.frag\nset: true"), "")
+        with tempfile.NamedTemporaryFile(suffix=".frag") as f:
+            self.assertEqual(M.user_shader_from("str: %s\nset: true" % f.name), f.name)
+
+
 class AntiCheat(Commands):
     def daemon_at(self, when):
         os.environ["MONBAN_NOW"] = when

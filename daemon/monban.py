@@ -500,6 +500,17 @@ def evaluate_night(cfg: dict, h: dict, key: str):
 
 # ------------------------------------------------------------------ effects
 
+def user_shader_from(getoption: str) -> str:
+    """The shader the user had, from `hyprctl getoption decoration:screen_shader`
+    ("str: <path>" on the first line, "set: true" on the next). Only a real file
+    counts: anything else would make Hyprland complain."""
+    first = getoption.splitlines()[0] if getoption else ""
+    prev = first[4:].strip() if first.startswith("str:") else ""
+    if not prev or prev == "[[EMPTY]]" or str(SHADER) in prev:
+        return ""
+    return prev if os.path.isfile(os.path.expanduser(prev)) else ""
+
+
 class Effects:
     def __init__(self):
         self.gray = None
@@ -515,13 +526,13 @@ class Effects:
         current_on = str(SHADER) in cur
         saved = STATE_DIR / "user-shader.txt"
         if on and not current_on:
-            m = re.search(r"str:\s*(.*)", cur)
-            prev = m.group(1).strip() if m else ""
-            prev = "" if prev in ("", "[[EMPTY]]") or str(SHADER) in prev else prev
+            prev = user_shader_from(cur)
             atomic_write(saved, prev)       # on disk: a restart while gray must not lose it
         try:
             user_shader = saved.read_text().strip()
         except OSError:
+            user_shader = ""
+        if user_shader and not os.path.isfile(os.path.expanduser(user_shader)):
             user_shader = ""
         want = str(SHADER) if on else user_shader
         if DRY:
@@ -1312,7 +1323,7 @@ class Daemon:
             if p["kind"] == "llm":
                 turns += [{"role": "user", "content": p["text"]},
                           {"role": "assistant", "content": json.dumps({"minutes": p["minutes"], "verdict": p["verdict"], "anger": p.get("anger", 0), "reply": p["reply"]}, ensure_ascii=False)}]
-        self.set_nego(id=nid, status="pending", reply="", minutes=0, verdict="", attempts=attempts, cap=cap)
+        self.set_nego(id=nid, status="pending", reply="", minutes=0, verdict="", attempts=attempts, cap=cap, text=text[:600])
         payload = {"context": ctx, "plea": text, "turns": turns}
 
         epoch = self.demo_epoch
@@ -1735,6 +1746,7 @@ class Daemon:
             # real epoch of wake: if the daemon dies at night the shell keeps the gate until then
             "wakeEpoch": (w - DEMO_SHIFT[0]).timestamp(),
             "panicWaitTotal": self.panic_wait_s(),
+            "panicWaitReal": int(cfg["panico"]["espera_min"]),
             "panicStarted": rec.get("panic_started"),
             "panicWaitLeft": max(0, int(self.panic_wait_s() - (t - ps).total_seconds())) if ps else None,
             "panicCount": rec["panic"],
