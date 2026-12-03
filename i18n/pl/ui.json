@@ -190,5 +190,6 @@
  "panic.demoWait": "DEMO: tutaj czekanie trwa {minutes} minutę, żebyś nie stracił czasu. Naprawdę będzie to {real} minut.",
  "bar.demo.try": "Wypróbuj wersję demo (bez konsekwencji)",
  "bar.demo.closed": "Wersja demo zamyka się godzinę przed porą snu. Wróć jutro.",
- "bar.demo.start": "Wypróbuj demo (tylko za dnia, bez konsekwencji)"
+ "bar.demo.start": "Wypróbuj demo (tylko za dnia, bez konsekwencji)",
+ "ob.keys.resume": "Przytrzymaj Enter (lub przycisk), aby wznowić     Esc  wstecz"
 }

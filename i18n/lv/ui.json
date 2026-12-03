@@ -190,5 +190,6 @@
  "panic.demoWait": "DEMO: šeit gaidīšana ilgst {minutes} minūti, lai tu nezaudētu laiku. Patiesībā tas ir {real} minūtes.",
  "bar.demo.try": "Izmēģini demo versiju (bez sekām)",
  "bar.demo.closed": "Demo versija aizveras stundu pirms tava gulētiešanas laika. Atgriezies rīt.",
- "bar.demo.start": "Izmēģināt demo (tikai dienā, bez sekām)"
+ "bar.demo.start": "Izmēģināt demo (tikai dienā, bez sekām)",
+ "ob.keys.resume": "Turiet Enter (vai pogu), lai atsāktu     Esc  atpakaļ"
 }

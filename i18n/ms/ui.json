@@ -190,5 +190,6 @@
  "panic.demoWait": "DEMO: di sini tunggu berlangsung {minutes} minit supaya anda tidak kehilangan masa. Yang sebenar ialah {real} minit.",
  "bar.demo.try": "Cuba demo (tiada akibat)",
  "bar.demo.closed": "Demo ditutup satu jam sebelum waktu tidur anda. Kembalilah esok.",
- "bar.demo.start": "Cuba demo (pada siang hari sahaja, tanpa akibat)"
+ "bar.demo.start": "Cuba demo (pada siang hari sahaja, tanpa akibat)",
+ "ob.keys.resume": "Tahan Enter (atau butang) untuk menyambung     Esc  kembali"
 }

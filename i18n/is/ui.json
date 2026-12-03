@@ -190,5 +190,6 @@
  "panic.demoWait": "DEMO: hér varir biðin í {minutes} mínútu svo þú týnir ekki tíma. Í alvöru eru það {real} mínútur.",
  "bar.demo.try": "Prófaðu kynninguna (án afleiðinga)",
  "bar.demo.closed": "Kynningin lokar klukkustund fyrir háttatíma. Komdu aftur á morgun.",
- "bar.demo.start": "Prófa kynninguna (aðeins á daginn, án afleiðinga)"
+ "bar.demo.start": "Prófa kynninguna (aðeins á daginn, án afleiðinga)",
+ "ob.keys.resume": "Haltu inni Enter (eða hnappnum) til að halda áfram     Esc  til baka"
 }

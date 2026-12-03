@@ -190,5 +190,6 @@
  "panic.demoWait": "DEMO: here the wait lasts {minutes} minute so you don't lose time. For real it's {real} minutes.",
  "bar.demo.try": "Try the demo (no consequences)",
  "bar.demo.closed": "The demo closes an hour before your bedtime. Come back tomorrow.",
- "bar.demo.start": "Try the demo (by day only, no consequences)"
+ "bar.demo.start": "Try the demo (by day only, no consequences)",
+ "ob.keys.resume": "Hold Enter (or the button) to resume     Esc  back"
 }

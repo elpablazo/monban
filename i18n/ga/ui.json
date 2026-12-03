@@ -190,5 +190,6 @@
  "panic.demoWait": "DEMO: anseo maireann an fanacht {minutes} nóiméad ionas nach gcaillfidh tú am. Go fíor is {real} nóiméad atá ann.",
  "bar.demo.try": "Bain triail as an demo (gan iarmhairt)",
  "bar.demo.closed": "Dúnfar an demo uair an chloig roimh am do leapa. Tar ar ais amárach.",
- "bar.demo.start": "Bain triail as an taispeántas (i rith an lae amháin, gan iarmhairtí)"
+ "bar.demo.start": "Bain triail as an taispeántas (i rith an lae amháin, gan iarmhairtí)",
+ "ob.keys.resume": "Coinnigh Iontráil (nó an cnaipe) chun atosú     Esc  ar ais"
 }

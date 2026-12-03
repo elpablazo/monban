@@ -190,5 +190,6 @@
  "panic.demoWait": "DEMO: här varar väntan {minutes} minut så att du inte förlorar tid. På riktigt är det {real} minuter.",
  "bar.demo.try": "Prova demon (utan konsekvenser)",
  "bar.demo.closed": "Demon stänger en timme före din läggningstid. Kom tillbaka i morgon.",
- "bar.demo.start": "Prova demon (endast på dagen, utan konsekvenser)"
+ "bar.demo.start": "Prova demon (endast på dagen, utan konsekvenser)",
+ "ob.keys.resume": "Håll ned Enter (eller knappen) för att återuppta     Esc  tillbaka"
 }

@@ -190,5 +190,6 @@
  "panic.demoWait": "DEMO: qui l'attesa dura {minutes} minuto per non farti perdere tempo. Nella realtà sono {real} minuti.",
  "bar.demo.try": "Prova la demo (nessuna conseguenza)",
  "bar.demo.closed": "La demo chiude un'ora prima di andare a dormire. Torna domani.",
- "bar.demo.start": "Prova la demo (solo di giorno, senza conseguenze)"
+ "bar.demo.start": "Prova la demo (solo di giorno, senza conseguenze)",
+ "ob.keys.resume": "Tieni premuto Invio (o il pulsante) per riprendere     Esc  indietro"
 }

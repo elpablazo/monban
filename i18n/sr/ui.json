@@ -190,5 +190,6 @@
  "panic.demoWait": "ДЕМО: овде чекање траје {minutes} минут да не бисте изгубили време. Стварно је {real} минута.",
  "bar.demo.try": "Пробај демо (без последица)",
  "bar.demo.closed": "Демо се затвара сат времена пре твог времена за спавање. Врати се сутра.",
- "bar.demo.start": "Probaj demo (samo po danu, bez posledica)"
+ "bar.demo.start": "Probaj demo (samo po danu, bez posledica)",
+ "ob.keys.resume": "Držite Enter (ili dugme) da nastavite     Esc  nazad"
 }

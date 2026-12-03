@@ -190,5 +190,6 @@
  "panic.demoWait": "시연: 시간을 허비하지 않도록 이번 대기는 {minutes}분이다. 실제로는 {real}분이다.",
  "bar.demo.try": "시험해 보라 (대가는 없다)",
  "bar.demo.closed": "시연은 취침 한 시간 전에 닫힌다. 내일 다시 오라.",
- "bar.demo.start": "데모 해보기(낮에만, 결과 없음)"
+ "bar.demo.start": "데모 해보기(낮에만, 결과 없음)",
+ "ob.keys.resume": "Enter 길게 누르기(또는 버튼)로 재개     Esc  뒤로"
 }

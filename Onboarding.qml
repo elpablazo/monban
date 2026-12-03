@@ -456,7 +456,7 @@ Item {
       Text {
         width: parent.width; wrapMode: Text.WordWrap
         textFormat: Text.PlainText
-        text: lines.t(ob.pageId === "seal" ? "ob.keys.seal" : ob.page === 0 && ob.hasLine("ob.keys.first") ? "ob.keys.first" : "ob.keys")
+        text: lines.t(ob.pageId === "seal" ? (ob.resume ? "ob.keys.resume" : "ob.keys.seal") : ob.page === 0 && ob.hasLine("ob.keys.first") ? "ob.keys.first" : "ob.keys")
         font.family: ob.mono; font.pixelSize: Style.font.body * 0.95; color: ob.muted
       }
     }

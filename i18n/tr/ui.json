@@ -190,5 +190,6 @@
  "panic.demoWait": "DEMO: Burada bekleyiş {minutes} dakika sürer, zaman kaybetmeyesin. Gerçekte {real} dakikadır.",
  "bar.demo.try": "Demoyu dene (sonuçsuz)",
  "bar.demo.closed": "Demo, yatma saatinden bir saat önce kapanır. Yarın tekrar gel.",
- "bar.demo.start": "Demoyu dene (yalnızca gündüz, sonuçsuz)"
+ "bar.demo.start": "Demoyu dene (yalnızca gündüz, sonuçsuz)",
+ "ob.keys.resume": "Enter tuşunu (ya da düğmeyi) basılı tutarak devam et     Esc  geri"
 }

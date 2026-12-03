@@ -190,5 +190,6 @@
  "panic.demoWait": "デモ:ここでは待ち時間を{minutes}分にしてある。時間を無駄にさせぬためだ。本番は{real}分。",
  "bar.demo.try": "試しの門(何も起こらぬ)",
  "bar.demo.closed": "試しの門は就寝の一時間前に閉じる。明日また来い。",
- "bar.demo.start": "デモを試す(昼のみ、咎めなし)"
+ "bar.demo.start": "デモを試す(昼のみ、咎めなし)",
+ "ob.keys.resume": "Enterを長押し(またはボタン)で再開     Esc  戻る"
 }

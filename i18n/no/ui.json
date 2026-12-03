@@ -190,5 +190,6 @@
  "panic.demoWait": "DEMO: Her varer ventetiden {minutes} minutt, så du ikke mister tid. På ekte er det {real} minutter.",
  "bar.demo.try": "Prøv demoen (uten konsekvenser)",
  "bar.demo.closed": "Demoen stenger en time før leggetid. Kom tilbake i morgen.",
- "bar.demo.start": "Prøv demoen (kun på dagtid, uten konsekvenser)"
+ "bar.demo.start": "Prøv demoen (kun på dagtid, uten konsekvenser)",
+ "ob.keys.resume": "Hold Enter (eller knappen) for å gjenoppta     Esc  tilbake"
 }

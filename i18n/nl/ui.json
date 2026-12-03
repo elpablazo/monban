@@ -190,5 +190,6 @@
  "panic.demoWait": "DEMO: hier duurt de wachttijd {minutes} minuut, zodat je geen tijd verliest. In het echt is het {real} minuten.",
  "bar.demo.try": "Probeer de demo (zonder gevolgen)",
  "bar.demo.closed": "De demo sluit een uur voor je bedtijd. Kom morgen terug.",
- "bar.demo.start": "Probeer de demo (alleen overdag, zonder gevolgen)"
+ "bar.demo.start": "Probeer de demo (alleen overdag, zonder gevolgen)",
+ "ob.keys.resume": "Houd Enter (of de knop) vast om te hervatten     Esc  terug"
 }

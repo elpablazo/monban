@@ -190,5 +190,6 @@
  "panic.demoWait": "DEMO: ở đây thời gian chờ kéo dài {minutes} phút để bạn không mất thời gian. Thực tế là {real} phút.",
  "bar.demo.try": "Thử bản demo (không có hậu quả)",
  "bar.demo.closed": "Bản demo đóng cửa trước giờ đi ngủ một tiếng. Hãy quay lại vào ngày mai.",
- "bar.demo.start": "Thử bản demo (chỉ ban ngày, không có hậu quả)"
+ "bar.demo.start": "Thử bản demo (chỉ ban ngày, không có hậu quả)",
+ "ob.keys.resume": "Giữ Enter (hoặc nút bấm) để tiếp tục     Esc  quay lại"
 }

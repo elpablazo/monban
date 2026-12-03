@@ -190,5 +190,6 @@
  "panic.demoWait": "DEMO: zde čekání trvá {minutes} minutu, abys neztratil čas. Doopravdy je to {real} minut.",
  "bar.demo.try": "Vyzkoušet ukázku (bez následků)",
  "bar.demo.closed": "Ukázka se zavírá hodinu před tvým spánkem. Vrať se zítra.",
- "bar.demo.start": "Vyzkoušet demo (jen za dne, bez následků)"
+ "bar.demo.start": "Vyzkoušet demo (jen za dne, bez následků)",
+ "ob.keys.resume": "Podrž Enter (nebo tlačítko) pro pokračování     Esc  zpět"
 }

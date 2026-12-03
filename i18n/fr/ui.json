@@ -190,5 +190,6 @@
  "panic.demoWait": "DÉMO : ici l'attente dure {minutes} minute pour ne pas vous faire perdre de temps. En vrai, c'est {real} minutes.",
  "bar.demo.try": "Essayer la démo (sans conséquence)",
  "bar.demo.closed": "La démo ferme une heure avant ton coucher. Reviens demain.",
- "bar.demo.start": "Essayer la démo (de jour seulement, sans conséquences)"
+ "bar.demo.start": "Essayer la démo (de jour seulement, sans conséquences)",
+ "ob.keys.resume": "Maintenez Entrée (ou le bouton) pour reprendre     Échap  retour"
 }

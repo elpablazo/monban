@@ -190,5 +190,6 @@
  "panic.demoWait": "演示：這裡的等待只持續 {minutes} 分鐘，免得你浪費時間。實際上需要 {real} 分鐘。",
  "bar.demo.try": "試用示範（無任何後果）",
  "bar.demo.closed": "示範版於你就寢前一小時關閉。明日再來。",
- "bar.demo.start": "試用示範（僅白天，不會有後果）"
+ "bar.demo.start": "試用示範（僅白天，不會有後果）",
+ "ob.keys.resume": "按住 Enter（或按鈕）以恢復     Esc  返回"
 }
