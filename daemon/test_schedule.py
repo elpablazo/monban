@@ -375,7 +375,9 @@ class AntiCheat(Commands):
         self.assertNotIn("cut_at", M.night_record(d.h, "2026-12-02"))
         os.environ["MONBAN_NOW"] = "2026-12-03T09:00"; M._T0 = __import__("time").monotonic()
         d.tick()
-        self.assertIsNone(M.night_record(d.h, "2026-12-02").get("complied"))   # not graded "late"
+        r = M.night_record(d.h, "2026-12-02")
+        self.assertTrue(r.get("evaluated"))
+        self.assertIsNone(r.get("complied"))                              # graded neutral, not "late"
 
     def test_wake_after_noon_still_seals(self):
         d = self.fresh("2026-12-02T18:00")
@@ -410,6 +412,33 @@ class AntiCheat(Commands):
         d.h["settings"].update(dormir="00:00", despertar="08:00")
         d.h["pending"] = [{"name": "dormir", "value": "01:00", "applyOn": "2026-12-03"}]
         self.assertFalse(d.sleep_window_ok("despertar", "07:00"))   # 01:00 → 07:00 is 6 h
+
+    def test_judge_chosen_by_day_survives_a_night_restart_and_follows_the_file_by_day(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        M.save_user_config("ia", "motor", "ninguno"); d.cfg_mtime = 0; d.tick()
+        self.assertEqual(d.h["ia_day"]["motor"], "ninguno")
+        M.save_user_config("ia", "motor", "openrouter")              # edited at night...
+        os.environ["MONBAN_NOW"] = "2026-12-02T22:00"; M._T0 = __import__("time").monotonic()
+        d2 = M.Daemon()                                              # ...and the guard restarted
+        self.assertEqual(d2.cfg["ia"]["motor"], "ninguno")
+        os.environ["MONBAN_NOW"] = "2026-12-03T10:00"; M._T0 = __import__("time").monotonic()
+        d2.tick(); d2.tick()
+        self.assertEqual(d2.cfg["ia"]["motor"], "openrouter")       # the morning after, the file wins
+
+    def test_cancelling_the_queued_wake_drops_the_bedtime_it_allowed(self):
+        d = self.daemon_at("2026-12-02T10:00")
+        d.handle("set despertar 09:00")
+        d.handle("set dormir 01:30")                                 # 7.5 h only with the queued 09:00
+        names = [p["name"] for p in d.h["pending"]]
+        self.assertIn("dormir", names)
+        d.handle("set cancel despertar")
+        self.assertEqual(d.h["pending"], [])
+
+    def test_tonight_after_a_later_wake_is_the_next_night(self):
+        d = self.daemon_at("2026-12-02T20:45")
+        M.night_record(d.h, "2026-12-02")["wake_seen"] = "2026-12-03T08:00:00"
+        d.cfg["horario"]["despertar"] = "09:00"
+        self.assertEqual(d.upcoming_key(M.dt.datetime(2026, 12, 3, 8, 30)), "2026-12-03")
 
     def test_night_is_graded_at_wake_not_at_15h(self):
         d = self.daemon_at("2026-12-02T20:45")

@@ -49,7 +49,8 @@ Item {
     interval: root.fastMs; running: true; repeat: true; triggeredOnStart: true
     onTriggered: {
       var now = Date.now() / 1000
-      if (now - root.nowSec > 5) root.graceUntil = now + 4   // the machine slept: not the daemon's fault
+      // the machine slept: give a daemon that was alive before it a few seconds (never a dead one)
+      if (now - root.nowSec > 5 && root.s && root.nowSec - Number(root.s.t || 0) < 15) root.graceUntil = now + 4
       root.nowSec = now
       file.reload()
     }

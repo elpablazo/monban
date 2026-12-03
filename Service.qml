@@ -116,7 +116,9 @@ Item {
   function vars() {
     var d = root.clockNow(), x = root.sd
     return {
-      name: x.name || "", streak: x.streak, best_streak: x.bestStreak,
+      // a streak of 0 fills nothing: "it costs your streak (0)" / "I cast away 0 nights" are dropped
+      name: x.name || "", streak: Number(x.streak || 0) > 0 ? x.streak : "", best_streak: x.bestStreak,
+      cap: Number(x.negoCap || 0) > 0 ? x.negoCap : "",
       wake: x.wakeHM, cutoff: x.cutoffHM,
       time: Qt.formatTime(d, "HH:mm"),
       budget_left: (x.budget || 0) - (x.budgetUsed || 0), budget_total: x.budget
@@ -327,7 +329,6 @@ Item {
     if (!root.negoSeeded && st.alive) { root.negoSeeded = true; root.lastSeenNego = Number(nego.id || 0); return }
     // the daemon restarted (ids start over)
     if (Number(nego.id || 0) < root.lastSeenNego) root.lastSeenNego = Number(nego.id || 0)
-    if (nego.status !== "pending") thinkT.stop()
     // a reply that lands with the window closed: note it, say nothing
     if (!root.negotiating) { if (nego.status === "done") root.lastSeenNego = Math.max(root.lastSeenNego, Number(nego.id || 0)); return }
     if (nego.status === "done" && Number(nego.id) > root.lastSeenNego) {
@@ -895,8 +896,9 @@ Item {
           // a plea typed while its window is still opening must not land here
           if (root.panicStage !== "" || root.negotiating) return
           // by letter or by position (XKB keycodes 33/57): a Cyrillic, Greek or Arabic layout types its own letter there
-          if (ev.key === Qt.Key_P || ev.nativeScanCode === 33) { if (root.sd.panicUsed) root.refusePanic(); else root.beginConfession() }
-          else if (ev.key === Qt.Key_N || ev.nativeScanCode === 57) root.openNego()
+          var byPos = root.nonLatin(ev.text)     // Latin layouts (Dvorak, Colemak…) have other letters there
+          if (ev.key === Qt.Key_P || (byPos && ev.nativeScanCode === 33)) { if (root.sd.panicUsed) root.refusePanic(); else root.beginConfession() }
+          else if (ev.key === Qt.Key_N || (byPos && ev.nativeScanCode === 57)) root.openNego()
         }
 
         Text {

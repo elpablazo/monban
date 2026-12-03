@@ -293,7 +293,7 @@
    "Zavřeno kvůli údržbě. Údržbou jsi ty.",
    "Není to trest. Je to rozvrh.",
    "Každou minutu, kterou tu se mnou strávíš, zaplatíš zítra s úroky.",
-   "Zítra v {wake}. Přines si odpočaté oči.",
+   "V {wake}. Přines si odpočinuté oči.",
    "Světlo z této obrazovky je jediné, co tě drží vzhůru. A je moje.",
    "Už jsem uzavřel. Co svítí dál, je jen ozvěna."
   ],
@@ -475,9 +475,9 @@
    "Tři pokusy. Dveře nejsou přepážka."
   ],
   "no_ai": [
-   "Sin juez no hay trato. Si quieres negociar, configura una IA de día, desde 門.",
-   "No tengo con quién deliberar. De día, en 門, elige un juez. Esta noche, no.",
-   "Hablas solo. Nadie te escucha para dar minutos. Configura un juez de día."
+   "Bez soudce žádná dohoda. Chceš-li smlouvat, nastav si denního soudce v 門.",
+   "Nemám s kým jednat. Ve dne v 門 si vyber soudce. Dnes v noci ne.",
+   "Mluvíš sám se sebou. Nikdo tě neposlouchá, aby ti povolil minuty. Nastav si denního soudce."
   ]
  },
  "defeat": {
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Splněno. Posouvám ti půl hodiny. Dnes zavírám v {new_cutoff}.",
+   "Splnil jsi to. Posouvám ti to o {step} minut dřív. Dnes zavírám v {new_cutoff}.",
    "Včera ano. Dnes se dveře posouvají: {new_cutoff}. Takhle se dojde až na {target_cutoff}.",
-   "Půl hodiny méně noci. Nebudeš ji postrádat. Nic s ní nikdy nebylo.",
+   "{step} minutos menos de noche. No los vas a extrañar. Nunca hiciste nada con ellos.",
    "Dnes v {new_cutoff}. Včera v {old_cutoff}. Zbývá {steps_left} kroků k pravé hodině.",
-   "Posouvám tě o třicet minut. Tvoje tělo to sotva zaznamená. Ty ano. Vydrž.",
+   "Seberu ti {step} minut. Tvoje tělo to sotva zaznamená. Ty ano. Vydrž.",
    "{new_cutoff}. Pomalu. K dveřím se chodí pěšky.",
-   "Třicet minut blíž. Není to odměna. Je to cena za splnění.",
-   "Posouvám o 30 min. Když ti to přijde nespravedlivé, znamená to, že to funguje."
+   "{step} minut blíž. Není to odměna. Je to cena za splněný slib.",
+   "Posouvám ti to o {step} min dřív. Pokud ti to přijde nespravedlivé, funguje to."
   ],
   "hold": [
    "Včera ne. Dveře zůstávají na {cutoff}. Nepostupuješ. Ani nepouštíš zpět. Zatím.",
@@ -736,7 +736,7 @@
     "Dnes zavírám dřív: dluží se {debt} min z včerejška."
    ],
    "weekend": [
-    "{weekday}. Dvě hodiny navíc. Je to napsané; není to můj nápad.",
+    "{weekday}. {extra} více. Je to zapsáno; není to můj nápad.",
     "Dnes zavírám později. Nebeř to jako lásku."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Jsem tu. Vždycky jsem.",
     "V {cutoff}. Víš to.",
     "Dělej, co musíš, dokud je světlo."
+   ],
+   "after_late": [
+    "Včera jsi přišel k vratům pozdě. Dnes tě čekám včas.",
+    "Pozdě o {late}. Série se vrátila na nulu.",
+    "Včera jsi nezavřel včas. Dnes začínáme znovu."
    ]
   }
  },

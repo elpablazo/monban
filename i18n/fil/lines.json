@@ -293,7 +293,7 @@
    "Sarado para sa maintenance. Ikaw ang maintenance.",
    "Hindi ito parusa. Oras lang ito.",
    "Bawat minutong nakikita mo ako, babayaran mo bukas nang may interes.",
-   "Bukas nang {wake}. Magdala ka ng mga matang nakapagpahinga.",
+   "Sa {wake}. Dalhin mo ang mga matang nakapagpahinga.",
    "Ang liwanag ng screen na ito ang tanging nagpapagising sa iyo. At akin ito.",
    "Isinara ko na. Ang anumang nakasindi pa ay alingawngaw na lamang."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Tumupad ka. Aabante ko ang oras mo ng kalahating oras. Ngayon, magsasara ako nang {new_cutoff}.",
+   "Natupad mo. Pauunahin ko ng {step} minuto ang oras mo. Ngayon, magsasara ako sa {new_cutoff}.",
    "Kagabi, oo. Gumagalaw ngayon ang pinto: {new_cutoff}. Ganito ang paglakad hanggang {target_cutoff}.",
-   "Kalahating oras na mas kaunting gabi. Hindi mo ito mamimiss. Wala ka namang ginawa rito.",
+   "{step} minutong mas kaunting gabi. Hindi mo sila mami-miss. Wala ka namang ginawa sa kanila kailanman.",
    "Ngayon, {new_cutoff}. Kahapon, {old_cutoff}. May {steps_left} hakbang pa bago ang tunay na oras.",
-   "Iuurong ko ng tatlumpung minuto ang oras mo. Halos hindi ito mapapansin ng katawan mo. Ikaw, mapapansin. Magtiis ka.",
+   "Ipagpapaliban kita ng {step} minuto. Hindi ito mapapansin ng katawan mo. Ikaw ang makakapansin. Magtiis ka.",
    "{new_cutoff}. Dahan-dahan. Sa pinto, naglalakad ang nakakarating.",
-   "Tatlumpung minuto na mas malapit. Hindi ito gantimpala. Bayad ito sa pagtupad mo.",
-   "Aabante ko ng 30 min. Kung sa tingin mo'y hindi makatarungan, ibig sabihin gumagana."
+   "{step} minuto na mas malapit. Hindi ito gantimpala. Ito ang kabayaran sa pagsunod mo.",
+   "Iuusad kita ng {step} min. Kung sa tingin mo ay hindi makatarungan, ibig sabihin gumagana ito."
   ],
   "hold": [
    "Kagabi, hindi. Mananatili ang pinto sa {cutoff}. Hindi ka umuusad. Hindi ka rin umuurong. Sa ngayon.",
@@ -736,7 +736,7 @@
     "Ngayon, magsasara ako nang mas maaga: may utang ka na {debt} min mula kagabi."
    ],
    "weekend": [
-    "{weekday}. Dalawang oras pa. Nakasulat iyan; hindi ko ideya.",
+    "{weekday}. {extra} pa. Nakasulat na 'yan; hindi akin ang ideya.",
     "Ngayon, late ako magsasara. Huwag mo itong ituring na lambing."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Nandito ako. Palagi.",
     "Sa {cutoff}. Alam mo na.",
     "Gawin mo ang kailangan mong gawin habang may liwanag."
+   ],
+   "after_late": [
+    "Kagabi huli kang dumating sa pinto. Ngayon, inaasahan kitang nasa oras.",
+    "Huli ka dahil sa {late}. Bumalik sa zero ang racha.",
+    "Kagabi hindi ka nagsara sa oras. Ngayon, magsisimula tayong muli."
    ]
   }
  },

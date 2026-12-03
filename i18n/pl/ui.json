@@ -1,6 +1,6 @@
 {
  "ob.intro.title": "門番  MONBAN",
- "ob.intro.body": "Jestem Monbanem, strażnikiem twojej nocy. Moim zadaniem jest to, żebyś zasnął o czasie.\n\nJAK DZIAŁAM\n1. Dziś powiesz mi, kiedy zwykle odchodzisz od komputera i kiedy chcesz już spać.\n2. Każdej nocy ostrzegam cię: godzinę przed, pół godziny przed (wtedy odbieram kolor z ekranu) i dziesięć minut przed.\n3. O ustalonej porze zamykam okna i blokuję ekran, aż się obudzisz.\n4. Każdej nocy, którą wytrzymasz, zamykam trochę wcześniej, aż dojdziesz do celu.\n\nPOTRZEBUJESZ WIĘCEJ CZASU?\nZapytaj mnie i powiedz dlaczego. Przekonaj mnie, a dostaniesz kilka minut. Okłamiesz mnie, a zauważę.\nNa wypadek nagłej sprawy jest wyjście. Zaboli: stracisz serię.\n\nTO TY USTALASZ ZASADY\nZajmie to 2 minuty. Później zmienisz je z門 na pasku, za dnia. Nocą rządzę ja.",
+ "ob.intro.body": "Jestem Monbanem, strażnikiem twojej nocy. Moim zadaniem jest to, żebyś zasnął o czasie.\n\nJAK DZIAŁAM\n1. Dziś powiesz mi, kiedy zwykle odchodzisz od komputera i kiedy chcesz już spać.\n2. Każdej nocy ostrzegam cię: godzinę przed, pół godziny przed (wtedy odbieram kolor z ekranu) i dziesięć minut przed.\n3. O ustalonej porze zamykam okna i blokuję ekran, aż się obudzisz.\n4. Każdej nocy, którą wytrzymasz, zamykam trochę wcześniej, aż dojdziesz do celu.\n\nPOTRZEBUJESZ WIĘCEJ CZASU?\nZapytaj mnie i powiedz dlaczego. Przekonaj mnie, a dostaniesz kilka minut. Okłamiesz mnie, a zauważę.\nNa wypadek nagłej sprawy jest wyjście. Zaboli: stracisz serię.\n\nTO TY USTALASZ ZASADY\nZajmie to 2 minuty. Później zmienisz je z 門 na pasku, za dnia. Nocą rządzę ja.",
  "ob.name.title": "Jak mam się do ciebie zwracać?",
  "ob.name.body": "Tak będę się do ciebie odzywał. Wolisz zostać anonimowy? Zostaw puste. I tak cię znajdę.",
  "ob.start.title": "Kiedy zwykle odchodzisz od komputera?",
@@ -30,7 +30,7 @@
  "ob.seal.body": "Przeczytaj uważnie. Jeśli coś ci nie pasuje, wróć klawiszem Esc. Gdy potwierdzisz, zaczynam pracę dziś w nocy.",
  "ob.seal.tonight": "DZIŚ ZAMYKAM KOMPUTER O {start}",
  "ob.seal.road": "Twój cel: zamknięcie o {goal}, sen o {sleep}, pobudka o {wake}.\nPrzesuwając się o {step} min wcześniej za każdą wytrzymaną noc, dotrzemy tam w około {nights} nocy.",
- "ob.seal.rules": "Zasady możesz zmienić później z門 na pasku:\n· Jeśli uczynisz je surowszymi, obowiązują od razu.\n· Jeśli uczynisz je łagodniejszymi, obowiązują od następnego dnia.\n· Od 20:00 do 08:00 nic się nie zmienia.\nDzięki temu decyduje twoje wypoczęte ja, a nie ty o pierwszej w nocy.",
+ "ob.seal.rules": "Zasady możesz zmienić później z 門 na pasku:\n· Jeśli uczynisz je surowszymi, obowiązują od razu.\n· Jeśli uczynisz je łagodniejszymi, obowiązują od następnego dnia.\n· Od 20:00 do 08:00 nic się nie zmienia.\nDzięki temu decyduje twoje wypoczęte ja, a nie ty o pierwszej w nocy.",
  "ob.seal.hold": "PRZYTRZYMAJ ENTER, ABY PODPISAĆ UMOWĘ",
  "ob.seal.busy": "Podpisuję…",
  "ob.seal.failed": "Nie udało mi się dokończyć instalacji: {detail}. Spróbuj ponownie; jeśli to się powtarza, zgłoś tę wiadomość.",
@@ -171,7 +171,7 @@
  "bar.uninstall.night": "Nie. Odinstalowanie jest dozwolone tylko za dnia, między 08:00 a 20:00.",
  "bar.uninstall.failed": "Nie udało mi się odinstalować. Spróbuj później.",
  "ob.ai.titlesOn": "Włączone: jeśli powiesz „to do pracy”, gdy otwarta jest gra lub serial, zauważę to i nie dam ci nic. W zamian nazwy twoich okien (na przykład tytuł karty lub dokumentu) są wysyłane do wybranego przez ciebie AI przy każdej negocjacji. Okna prywatne nigdy.",
- "ob.ai.titlesOff": "Wyłączone: AI czyta tylko to, co wpiszesz. Nic z twojego ekranu nie opuszcza komputera, ale łatwiej będzie mnie oszukać. Możesz to zmienić później z門.",
+ "ob.ai.titlesOff": "Wyłączone: AI czyta tylko to, co wpiszesz. Nic z twojego ekranu nie opuszcza komputera, ale łatwiej będzie mnie oszukać. Możesz to zmienić później z 門.",
  "ob.resume.title": "Już się spotkaliśmy.",
  "ob.resume.body": "Wcześniej zapieczętowałeś umowę. Podejmuję ją tak, jak była: twój harmonogram, cel i postępy pozostają bez zmian, więc nie ma o nich o co pytać.\nAby zmienić zasady, użyj 門 na pasku, w ciągu dnia, na tych samych warunkach co zawsze.",
  "ob.resume.seal.title": "Podejmujemy ją",
@@ -190,5 +190,6 @@
  "bar.demo.try": "Wypróbuj wersję demo (bez konsekwencji)",
  "bar.demo.closed": "Wersja demo zamyka się godzinę przed porą snu. Wróć jutro.",
  "bar.demo.start": "Wypróbuj demo (tylko za dnia, bez konsekwencji)",
- "ob.keys.resume": "Przytrzymaj Enter (lub przycisk), aby wznowić     Esc  wstecz"
+ "ob.keys.resume": "Przytrzymaj Enter (lub przycisk), aby wznowić     Esc  wstecz",
+ "bar.earlierPlan": "Przesuń mój plan o 15 min wcześniej"
 }

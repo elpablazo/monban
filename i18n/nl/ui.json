@@ -190,5 +190,6 @@
  "bar.demo.try": "Probeer de demo (zonder gevolgen)",
  "bar.demo.closed": "De demo sluit een uur voor je bedtijd. Kom morgen terug.",
  "bar.demo.start": "Probeer de demo (alleen overdag, zonder gevolgen)",
- "ob.keys.resume": "Houd Enter (of de knop) vast om te hervatten     Esc  terug"
+ "ob.keys.resume": "Houd Enter (of de knop) vast om te hervatten     Esc  terug",
+ "bar.earlierPlan": "Zet mijn plan 15 min eerder"
 }

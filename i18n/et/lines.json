@@ -293,7 +293,7 @@
    "Suletud hoolduse tõttu. Hoolduseks oled sina.",
    "See pole karistus. See on kellaaeg.",
    "Iga minut, mida mind vaatad, maksad homme intressiga tagasi.",
-   "Homme kell {wake}. Tule silmad puhanuna.",
+   "Hommikul kell {wake}. Tule silmad puhanuna.",
    "Selle ekraani valgus on ainus, mis sind üleval hoiab. Ja see on minu oma.",
    "Lõikasin juba ära. Mis veel põleb, on ainult kaja."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Täitsid. Nihutan su piiri pool tundi varasemaks. Täna sulen kell {new_cutoff}.",
+   "Täitsid selle. Annan sulle {step} minutit ette. Täna sulen ukse kell {new_cutoff}.",
    "Eile jah. Täna liigub uks: {new_cutoff}. Nii käiakse kuni kellani {target_cutoff}.",
-   "Pool tundi vähem ööd. Ei hakka igatsema. Sa pole seda kunagi millekski kasutanud.",
+   "{step} minuto menos de noche. No los vas a echar de menos. Nunca hiciste nada con ellos.",
    "Täna kell {new_cutoff}. Eile oli kell {old_cutoff}. Tõelise kellani on veel {steps_left} sammu.",
-   "Nihutan sind kolmkümmend minutit. Su keha seda vaevu märkab. Sina märkad. Pea vastu.",
+   "Sinu eest käin läbi {step} minutit. Su keha seda vevaevu märkab. Sina märkad küll. Kanna vastu.",
    "{new_cutoff}. Järk-järgult. Väravani jõutakse kõndides.",
-   "Kolmkümmend minutit lähemal. See pole preemia. See on täitmise hind.",
-   "Nihutan sind 30 min ette. Kui see tundub ebaõiglane, siis töötab."
+   "{step} minutit lähemal. See ei ole auhind. See on hind täidetud lubaduse eest.",
+   "Toon sind {step} min varem sisse. Kui see tundub ebaõiglane, siis see toimibki."
   ],
   "hold": [
    "Eile ei. Uks jääb kellale {cutoff}. Ei lähe edasi. Ei lähe tagasi ka. Praegu.",
@@ -736,7 +736,7 @@
     "Täna sulen varem: eilsest on võlgu {debt} min."
    ],
    "weekend": [
-    "{weekday}. Kaks tundi juurde. See on kirjas; see pole minu idee.",
+    "{weekday}. {extra} veel. Nii on kirjutatud; see pole minu mõte.",
     "Täna sulen hilja. Ära võta seda hellusena."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Olen. Alati olen.",
     "Kell {cutoff}. Sa tead.",
     "Tee, mis tarvis, niikaua kui valgus on."
+   ],
+   "after_late": [
+    "Eile jõudsid väravasse hilja. Täna ootan sind õigeks ajaks.",
+    "Hilja {late} tõttu. Ööde rida läks nulli.",
+    "Eile ei sulgenud õigeks ajaks. Täna alustame otsast peale."
    ]
   }
  },

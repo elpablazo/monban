@@ -293,7 +293,7 @@
    "Gesloten wegens onderhoud. Het onderhoud ben jij.",
    "Dit is geen straf. Het is een rooster.",
    "Elke minuut dat je me ziet, betaal je morgen met rente.",
-   "Morgen om {wake}. Kom met uitgeruste ogen.",
+   "Om {wake}. Kom met uitgeruste ogen.",
    "Het licht van dit scherm houdt je als enige wakker. En het is van mij.",
    "Ik heb al gesloten. Wat nog brandt is slechts echo."
   ],
@@ -475,9 +475,9 @@
    "Drie pogingen. De poort is geen loket."
   ],
   "no_ai": [
-   "Sin juez no hay trato. Si quieres negociar, configura una IA de día, desde 門.",
-   "No tengo con quién deliberar. De día, en 門, elige un juez. Esta noche, no.",
-   "Hablas solo. Nadie te escucha para dar minutos. Configura un juez de día."
+   "Zonder rechter geen deal. Wil je onderhandelen, stel dan overdag een AI in, via 門.",
+   "Ik heb niemand om mee te overleggen. Kies overdag in 門 een rechter. Vannacht niet.",
+   "Je praat tegen jezelf. Niemand luistert en geeft minuten. Stel overdag een rechter in."
   ]
  },
  "defeat": {
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Gehaald. Ik schuif een half uur op. Vandaag sluit ik om {new_cutoff}.",
+   "Je hebt voldaan. Ik schuif het moment {step} minuten naar voren. Vandaag sluit ik om {new_cutoff}.",
    "Gisteravond wel. Vandaag beweegt de poort: {new_cutoff}. Zo loop je naar {target_cutoff} toe.",
-   "Een half uur minder nacht. Je zult het niet missen. Je deed er toch nooit iets mee.",
+   "{step} minuto menos de noche. No los vas a extrañar. Nunca hiciste nada con ellos.",
    "Vandaag om {new_cutoff}. Gisteren was het {old_cutoff}. Nog {steps_left} stappen tot het echte uur.",
-   "Ik schuif dertig minuten op. Je lichaam merkt het amper. Jij wel. Hou vol.",
+   "Ik schuif je {step} minuten op. Je lichaam zal het nauwelijks merken. Jij wel. Hou stand.",
    "{new_cutoff}. Stap voor stap. Een poort bereik je te voet.",
-   "Dertig minuten dichterbij. Geen beloning. De prijs van het halen.",
-   "Ik schuif 30 min op. Vind je dat oneerlijk, dan werkt het."
+   "{step} minuten dichterbij. Het is geen beloning. Het is de prijs van je nakoming.",
+   "Ik zet je {step} min vooruit. Als je dat oneerlijk vindt, werkt het."
   ],
   "hold": [
    "Gisteravond niet. De poort blijft op {cutoff}. Je gaat niet vooruit. Ook niet terug. Voorlopig.",
@@ -736,7 +736,7 @@
     "Vandaag sluit ik eerder: je bent {debt} min schuldig van gisteravond."
    ],
    "weekend": [
-    "{weekday}. Twee uur extra. Staat geschreven; niet mijn idee.",
+    "{weekday}. {extra} más. Está escrito; no es idea mía.",
     "Vandaag sluit ik laat. Zie het niet als genegenheid."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Ik ben er. Altijd.",
     "Om {cutoff}. Je weet het.",
     "Doe wat je moet doen zolang er licht is."
+   ],
+   "after_late": [
+    "Gisteravond kwam je te laat bij de poort. Vandaag verwacht ik je op tijd.",
+    "Te laat door {late}. De reeks staat weer op nul.",
+    "Gisteravond sloot je niet op tijd af. Vandaag beginnen we opnieuw."
    ]
   }
  },

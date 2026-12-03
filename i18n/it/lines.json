@@ -293,7 +293,7 @@
    "Chiuso per manutenzione. La manutenzione sei tu.",
    "Non è una punizione. È l'orario.",
    "Ogni minuto che passi a guardarmi, domani lo paghi con gli interessi.",
-   "Domani alle {wake}. Porta occhi riposati.",
+   "Alle {wake}. Presentati con gli occhi riposati.",
    "La luce di questo schermo è la sola cosa a tenerti sveglio. Ed è mia.",
    "Ho già reciso. Quel che resta acceso è solo un'eco."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Hai rispettato i patti. Ti anticipo di mezz'ora. Oggi chiudo alle {new_cutoff}.",
+   "Hai tenuto fede. Ti anticipo di {step} minuti. Oggi chiudo alle {new_cutoff}.",
    "Ieri notte sì. Oggi la porta si sposta: {new_cutoff}. È così che si cammina fino alle {target_cutoff}.",
-   "Mezz'ora di notte in meno. Non ti mancherà. Non ne hai mai fatto nulla.",
+   "{step} minuti in meno di notte. Non ne sentirai la mancanza. Non ci hai mai fatto niente.",
    "Oggi alle {new_cutoff}. Ieri era alle {old_cutoff}. Mancano {steps_left} passi all'ora vera.",
-   "Ti sposto avanti di trenta minuti. Il tuo corpo lo noterà appena. Tu sì. Resisti.",
+   "Ti sposto di {step} minuti. Il tuo corpo a malapena se ne accorgerà. Tu sì. Resisti.",
    "{new_cutoff}. Passo dopo passo. Alle porte si arriva camminando.",
-   "Trenta minuti più vicino. Non è un premio. È il prezzo per aver rispettato la parola.",
-   "Ti anticipo di 30 min. Se ti sembra ingiusto, vuol dire che funziona."
+   "{step} minuti più vicino. Non è un premio. È il prezzo di aver tenuto fede al patto.",
+   "Ti anticipo di {step} min. Se ti sembra ingiusto, vuol dire che funziona."
   ],
   "hold": [
    "Ieri notte no. La porta resta a {cutoff}. Non avanzi. Non indietreggi. Per ora.",
@@ -736,7 +736,7 @@
     "Oggi chiudo prima: devi {debt} min da ieri notte."
    ],
    "weekend": [
-    "{weekday}. Due ore in più. È la regola; non è una mia concessione.",
+    "{weekday}. {extra} in più. È scritto; non è una mia idea.",
     "Oggi chiudo tardi. Non prenderla come una gentilezza."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Ci sono. Ci sono sempre.",
     "Alle {cutoff}. Lo sai già.",
     "Fai ciò che devi fare finché c'è luce."
+   ],
+   "after_late": [
+    "Ieri sera sei arrivato tardi alla porta. Oggi ti aspetto puntuale.",
+    "In ritardo di {late}. La serie è tornata a zero.",
+    "Ieri sera non hai chiuso in tempo. Oggi si ricomincia."
    ]
   }
  },

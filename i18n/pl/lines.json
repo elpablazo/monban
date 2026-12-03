@@ -293,7 +293,7 @@
    "Zamknięte na konserwację. Konserwacją jesteś ty.",
    "To nie kara. To harmonogram.",
    "Każda minuta, w której mnie widzisz, jutro kosztuje cię z odsetkami.",
-   "Jutro o {wake}. Przynieś wypoczęte oczy.",
+   "O {wake}. Przyjdź z wypoczętymi oczami.",
    "Światło tego ekranu to jedyne, co nie pozwala ci spać. I jest moje.",
    "Już zamknąłem. To, co jeszcze świeci, to tylko echo."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Słowo dotrzymane. Przesuwam bramę o pół godziny. Dziś zamykam o {new_cutoff}.",
+   "Wywiązałeś się. Przybliżam ci zamknięcie o {step} minut. Dziś zamykam bramę o {new_cutoff}.",
    "Ostatniej nocy tak. Dziś brama się przesuwa: {new_cutoff}. Tak się idzie aż do {target_cutoff}.",
-   "Pół godziny mniej nocy. Nie będziesz za nią tęsknić. Nigdy nie było z niej pożytku.",
+   "{step} minutos menos de noche. No los vas a extrañar. Nunca hiciste nada con ellos.",
    "Dziś o {new_cutoff}. Wczoraj było o {old_cutoff}. Do prawdziwej godziny zostało kroków: {steps_left}.",
-   "Przesuwam cię o trzydzieści minut. Ciało prawie tego nie zauważy. Ty tak. Wytrzymaj.",
+   "Przesuwam cię o {step} minut. Twoje ciało ledwo to zauważy. Ty – owszem. Wytrzymaj.",
    "{new_cutoff}. Krok po kroku. Do bram się dochodzi pieszo.",
-   "Trzydzieści minut bliżej. To nie nagroda. To cena za dotrzymanie słowa.",
-   "Przesuwam cię o 30 min. Jeśli wydaje ci się to niesprawiedliwe, to działa."
+   "{step} minut bliżej. To nie nagroda. To cena za dotrzymanie słowa.",
+   "Przesuwam ci to o {step} min wcześniej. Jeśli wydaje ci się to niesprawiedliwe, to znaczy, że działa."
   ],
   "hold": [
    "Ostatniej nocy nie. Brama zostaje na {cutoff}. Nie idziesz naprzód. Nie cofasz się też. Na razie.",
@@ -736,7 +736,7 @@
     "Dziś zamykam wcześniej: dług z wczoraj to {debt} min."
    ],
    "weekend": [
-    "{weekday}. Dwie godziny dłużej. Tak jest zapisane; to nie mój pomysł.",
+    "{weekday}. {extra} más. Está escrito; no es idea mía.",
     "Dziś zamykam późno. Nie bierz tego za czułość."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Jestem. Zawsze jestem.",
     "O {cutoff}. Wiesz.",
     "Rób, co masz do zrobienia, póki jest światło."
+   ],
+   "after_late": [
+    "Zeszłej nocy przyszedłeś do bramy za późno. Dziś czekam na ciebie o czas.",
+    "Spóźnienie przez {late}. Seria wróciła do zera.",
+    "Zeszłej nocy nie zamknąłeś na czas. Dziś zaczynamy od nowa."
    ]
   }
  },

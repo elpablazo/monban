@@ -293,7 +293,7 @@
    "Fechado para manutenção. A manutenção é você.",
    "Não é castigo. É horário.",
    "Cada minuto que você me vê, amanhã paga com juros.",
-   "Amanhã às {wake}. Traga os olhos descansados.",
+   "Às {wake}. Chegue com os olhos descansados.",
    "A luz desta tela é a única coisa que o mantém acordado. E é minha.",
    "Já cortei. O que continua aceso é só eco."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Cumpriu. Adianto meia hora. Hoje fecho às {new_cutoff}.",
+   "Cumpriu. Adianto {step} minutos. Hoje fecho às {new_cutoff}.",
    "Ontem à noite, sim. Hoje a porta se move: {new_cutoff}. Assim se caminha até as {target_cutoff}.",
-   "Meia hora a menos de noite. Você não vai sentir falta. Nunca fez nada com ela.",
+   "{step} minutos a menos de noite. Você não vai sentir falta deles. Nunca fez nada com eles.",
    "Hoje às {new_cutoff}. Ontem era às {old_cutoff}. Faltam {steps_left} passos para a hora de verdade.",
-   "Puxo trinta minutos. Seu corpo mal vai notar. Você vai. Aguente.",
+   "Eu te desço {step} minutos. Seu corpo mal vai perceber. Você, sim. Aguenta.",
    "{new_cutoff}. Aos poucos. Às portas se chega a pé.",
-   "Trinta minutos mais perto. Não é prêmio. É o preço de ter cumprido.",
-   "Adianto 30 min. Se parece injusto, é porque está funcionando."
+   "{step} minutos más cerca. No es premio. Es el precio de haber cumplido.",
+   "Eu te adianto {step} min. Se parecer injusto, é porque está funcionando."
   ],
   "hold": [
    "Ontem à noite, não. A porta fica em {cutoff}. Você não avança. Também não recua. Por ora.",
@@ -697,7 +697,7 @@
   "_layout": "Ver screens.md §7. Corpo = dados fixos + UMA linha de `flavor` conforme o estado. Máx. 5 linhas, 44 colunas.",
   "header": {
    "day": "門  Monban · fecho às {cutoff}",
-   "watching": "門  Falta {remaining}",
+   "watching": "門  Faltam {remaining}",
    "gray": "門  Falta {remaining} · já em cinza",
    "countdown": "閃  {remaining}",
    "extension": "間  Tempo emprestado: {remaining}",
@@ -736,7 +736,7 @@
     "Hoje fecho mais cedo: você deve {debt} min de ontem à noite."
    ],
    "weekend": [
-    "{weekday}. Duas horas a mais. Está escrito; a ideia não é minha.",
+    "{weekday}. Mais {extra}. Está escrito; não é ideia minha.",
     "Hoje fecho tarde. Não tome como carinho."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Estou aqui. Sempre estou.",
     "Às {cutoff}. Você já sabe.",
     "Faça o que tiver que fazer enquanto houver luz."
+   ],
+   "after_late": [
+    "Ontem à noite você chegou tarde à porta. Hoje te espero no horário.",
+    "Atrasado por {late}. A sequência voltou a zero.",
+    "Ontem à noite você não fechou a tempo. Hoje começamos de novo."
    ]
   }
  },

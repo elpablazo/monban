@@ -293,7 +293,7 @@
    "Stängt för underhåll. Underhållet är du.",
    "Det är inte straff. Det är schema.",
    "Varje minut du ser mig betalar du i morgon med ränta.",
-   "I morgon vid {wake}. Ta med utvilade ögon.",
+   "Klockan {wake} ska du vara utvilad.",
    "Ljuset från den här skärmen är det enda som håller dig vaken. Och det är mitt.",
    "Jag har redan stängt. Det som fortfarande lyser är bara eko."
   ],
@@ -475,9 +475,9 @@
    "Tre försök. Porten är ingen disk."
   ],
   "no_ai": [
-   "Sin juez no hay trato. Si quieres negociar, configura una IA de día, desde 門.",
-   "No tengo con quién deliberar. De día, en 門, elige un juez. Esta noche, no.",
-   "Hablas solo. Nadie te escucha para dar minutos. Configura un juez de día."
+   "Utan domare ingen handel. Vill du förhandla, ställ in en AI på dagtid, från 門.",
+   "Jag har ingen att överlägga med. På dagen, i 門, välj en domare. Inte i natt.",
+   "Du talar för döva öron. Ingen här delar ut minuter. Ställ in en domare på dagtid."
   ]
  },
  "defeat": {
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Du höll det. Jag tar en halvtimme tidigare. Idag stänger jag {new_cutoff}.",
+   "Du höll ditt ord. Jag tar {step} minuter från kvällen. Idag stänger jag klockan {new_cutoff}.",
    "I natt ja. Idag rör sig dörren: {new_cutoff}. Så går man till {target_cutoff}.",
-   "En halvtimme mindre natt. Du kommer inte sakna den. Du gjorde aldrig något med den.",
+   "{step} minutos menos de noche. No los vas a extrañar. Nunca hiciste nada con ellos.",
    "Idag {new_cutoff}. Igår var det {old_cutoff}. Det är {steps_left} steg kvar till den riktiga tiden.",
-   "Jag tar trettio minuter tidigare. Din kropp märker det knappt. Du gör det. Håll ut.",
+   "Jag går igenom dig {step} minuter. Din kropp kommer knappt att märka det. Du märker det. Stå emot.",
    "{new_cutoff}. Lite i taget. Till dörrarna går man.",
-   "Trettio minuter närmare. Det är ingen belöning. Det är priset för att du höll det.",
-   "Jag tar 30 min tidigare. Om det känns orättvist fungerar det."
+   "{step} minuter närmare. Det är ingen belöning. Det är priset för att ha fullgjort.",
+   "Jag tar fram dig {step} min i förväg. Om det känns orättvist, så är det för att det fungerar."
   ],
   "hold": [
    "I natt nej. Dörren står kvar på {cutoff}. Du går inte framåt. Inte heller bakåt. För nu.",
@@ -736,7 +736,7 @@
     "Idag stänger jag tidigare: du är skyldig {debt} min från i natt."
    ],
    "weekend": [
-    "{weekday}. Två timmar mer. Det står skrivet; det är inte min idé.",
+    "{weekday}. {extra} till. Det är skrivet; det är inte min idé.",
     "Idag stänger jag sent. Ta det inte som ömhet."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Jag är här. Alltid här.",
     "{cutoff}. Du vet.",
     "Gör det du måste medan det är ljust."
+   ],
+   "after_late": [
+    "Igår kväll kom du för sent till porten. Idag väntar jag dig i tid.",
+    "För sent med {late}. Din rad är nollställd.",
+    "Igår kväll stängde du inte i tid. Idag börjar vi om."
    ]
   }
  },

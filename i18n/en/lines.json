@@ -293,7 +293,7 @@
    "Closed for maintenance. The maintenance is you.",
    "This is not punishment. It is the schedule.",
    "Every minute you look at me, you repay tomorrow with interest.",
-   "Tomorrow at {wake}. Bring rested eyes.",
+   "At {wake}. Bring rested eyes.",
    "The light of this screen is all that keeps you awake. And it belongs to me.",
    "I have already severed it. What remains lit is merely an echo."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "You complied. I move it back thirty minutes. Tonight I shut at {new_cutoff}.",
+   "You kept your word. I move the gate forward {step} minutes. Tonight I close at {new_cutoff}.",
    "Last night, yes. Tonight the gate moves: {new_cutoff}. This is how one walks toward {target_cutoff}.",
-   "Thirty minutes less of night. You will not miss it. You never did anything with it anyway.",
+   "{step} minutes less of night. You won't miss them. You never did anything with them.",
    "Tonight at {new_cutoff}. Yesterday was {old_cutoff}. {steps_left} steps remain to the true hour.",
-   "Thirty minutes earlier. Your body will barely notice. You will. Endure it.",
+   "I'm moving you {step} minutes. Your body will barely notice. You will. Resist.",
    "{new_cutoff}. Step by step. Gates are reached by walking.",
-   "Thirty minutes closer. No reward. Simply the price of having obeyed.",
-   "I move it forward 30 min. If it feels unfair, it is working."
+   "{step} minutes closer. It is not a reward. It is the price of having kept your word.",
+   "I'm moving it up {step} min. If it feels unfair, it's working."
   ],
   "hold": [
    "Last night, no. The gate stays at {cutoff}. You do not advance. You do not retreat either. For now.",
@@ -736,7 +736,7 @@
     "Shutting early tonight: you owe {debt} min from last night."
    ],
    "weekend": [
-    "{weekday}. Two hours more. Written down; not my idea.",
+    "{weekday}. {extra} more. It is written; not my idea.",
     "I shut late tonight. Do not mistake it for kindness."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "I am here. Always here.",
     "At {cutoff}. You know already.",
     "Do what you must while light remains."
+   ],
+   "after_late": [
+    "You reached the gate late last night. Tonight, I expect you on time.",
+    "Late by {late}. The streak is back to zero.",
+    "You did not close on time last night. We begin again today."
    ]
   }
  },

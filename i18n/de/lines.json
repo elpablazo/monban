@@ -293,7 +293,7 @@
    "Wegen Wartung geschlossen. Die Wartung bist du.",
    "Keine Strafe. Öffnungszeiten.",
    "Jede Minute, die du mich ansiehst, zahlst du morgen mit Zinsen.",
-   "Morgen um {wake}. Bring ausgeruhte Augen mit.",
+   "Um {wake}. Komm mit ausgeruhten Augen.",
    "Das Licht dieses Bildschirms hält dich allein wach. Und es ist meines.",
    "Ich habe geschnitten. Was noch leuchtet, ist nur Echo."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Erfüllt. Ich rücke dich eine halbe Stunde vor. Heute schließe ich um {new_cutoff}.",
+   "Du hast dich daran gehalten. Ich rücke dir die Zeit um {step} Minuten vor. Heute schließe ich um {new_cutoff}.",
    "Gestern Nacht ja. Heute rückt das Tor: {new_cutoff}. So geht man Schritt für Schritt bis {target_cutoff}.",
-   "Eine halbe Stunde weniger Nacht. Du wirst sie nicht vermissen. Du hast nie etwas mit ihr angefangen.",
+   "{step} Minuten weniger Nacht. Du wirst sie nicht vermissen. Du hast nie etwas mit ihnen angefangen.",
    "Heute um {new_cutoff}. Gestern war es {old_cutoff}. Noch {steps_left} Schritte bis zur wahren Uhrzeit.",
-   "Ich verschiebe dich um dreißig Minuten. Dein Körper merkt es kaum. Du schon. Halte durch.",
+   "Ich rücke dich um {step} Minuten vor. Dein Körper wird es kaum bemerken. Du aber. Halte stand.",
    "{new_cutoff}. Schritt für Schritt. Zu Toren gelangt man zu Fuß.",
-   "Dreißig Minuten näher. Keine Belohnung. Der Preis dafür, dass du es eingehalten hast.",
-   "Ich ziehe dich 30 Min. vor. Kommt dir das ungerecht vor, wirkt es."
+   "{step} minutos más cerca. No es premio. Es el precio de haber cumplido.",
+   "Ich rücke dir {step} Min. vor. Wenn dir das unfair vorkommt, heißt das, dass es wirkt."
   ],
   "hold": [
    "Gestern Nacht nicht. Das Tor bleibt bei {cutoff}. Kein Vorrücken. Auch kein Rückschritt. Vorerst.",
@@ -736,7 +736,7 @@
     "Heute schließe ich früher: Du schuldest {debt} Min. von gestern."
    ],
    "weekend": [
-    "{weekday}. Zwei Stunden mehr. Es steht geschrieben; nicht mein Einfall.",
+    "{weekday}. Noch {extra}. Es steht geschrieben; es ist nicht meine Idee.",
     "Heute schließe ich spät. Halte es nicht für Zuneigung."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Ich bin da. Immer.",
     "Um {cutoff}. Du weißt Bescheid.",
     "Tu, was du tun musst, solange es hell ist."
+   ],
+   "after_late": [
+    "Letzte Nacht bist du zu spät an der Tür erschienen. Heute erwarte ich dich rechtzeitig.",
+    "Zu spät wegen {late}. Deine Serie steht wieder auf null.",
+    "Letzte Nacht hast du nicht rechtzeitig abgeschlossen. Heute fangen wir von vorn an."
    ]
   }
  },

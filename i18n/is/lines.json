@@ -293,7 +293,7 @@
    "Lokað vegna viðhalds. Viðhaldið er þú.",
    "Þetta er ekki refsing. Þetta er stundaskrá.",
    "Hver mínúta sem þú sérð mig, borgarðu á morgun með vöxtum.",
-   "Á morgun kl. {wake}. Komdu með hvíld augu.",
+   "Í {wake} skaltu mæta. Mættu með hvíld í augunum.",
    "Ljósið á þessum skjá er það eina sem heldur þér vakandi. Og það er mitt.",
    "Ég hef þegar lokað. Það sem er enn kveikt er bara bergmál."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Þú stóðst þig. Ég færi lokunina um hálftíma. Í dag loka ég klukkan {new_cutoff}.",
+   "Þú stóðst við það. Ég færi þig fram um {step} mínútur. Í dag loka ég klukkan {new_cutoff}.",
    "Í nótt já. Í dag færist hliðið: {new_cutoff}. Þannig gengur maður til {target_cutoff}.",
-   "Hálftíma minni nótt. Þú munt ekki sakna hennar. Þú gerðir aldrei neitt með hana.",
+   "{step} دقیقه کمتر از شب. دلتنگشان نمیشی. هیچ‌وقت کاری با آنها نکردی.",
    "Í dag klukkan {new_cutoff}. Í gær var klukkan {old_cutoff}. {steps_left} skref að réttu klukkunni.",
-   "Ég færi lokunina um þrjátíu mínútur. Líkami þinn tekur það varla eftir. Þú gerir það. Standaðu.",
+   "Ég færi þig um {step} mínútur. Líkaminn tekur varla eftir því. Þú gerir það. Haltu út.",
    "{new_cutoff}. Smám saman. Að hliði kemur maður gangandi.",
-   "Þrjátíu mínútum nær. Það er ekki verðlaun. Það er verðið fyrir að hafa staðið þig.",
-   "Ég færi þig um 30 mín. Ef þér finnst það ósanngjarnt, þá virkar það."
+   "{step} mínútum nær. Þetta er ekki verðlaun. Þetta er verðið fyrir að hafa staðið við það.",
+   "Ég færi þig fram um {step} mín. Finnist þér það ósanngjarnt, þá er það að virka."
   ],
   "hold": [
    "Í nótt nei. Hliðið helst á {cutoff}. Þú færist ekki áfram. Þú ferð ekki aftur. Að svo stöddu.",
@@ -736,7 +736,7 @@
     "Í dag loka ég fyrr: þú skuldar {debt} mín frá í nótt."
    ],
    "weekend": [
-    "{weekday}. Tvær klukkustundir meira. Það er skrifað; það er ekki mín hugmynd.",
+    "{weekday}. {extra} í viðbót. Það stendur skrifað; þetta er ekki mín hugmynd.",
     "Í dag loka ég seint. Ekki taka því sem hlýju."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Ég er hér. Ég er alltaf hér.",
     "Klukkan {cutoff}. Þú veist það.",
     "Gerðu það sem þú þarft að gera meðan ljós er."
+   ],
+   "after_late": [
+    "Í gærkvöldi komst þú seint að hliðinu. Í kvöld bíð ég þín á réttum tíma.",
+    "Seinn vegna {late}. Röðin er aftur komin í núll.",
+    "Í gærkvöldi lokaðir þú ekki á réttum tíma. Í dag byrjum við upp á nýtt."
    ]
   }
  },

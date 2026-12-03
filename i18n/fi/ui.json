@@ -1,6 +1,6 @@
 {
  "ob.intro.title": "門番  MONBAN",
- "ob.intro.body": "Olen Monban, yösi portinvartija. Tehtäväni on saada sinut nukkumaan ajallaan.\n\nNÄIN TOIMIN\n1. Kerro tänään, milloin yleensä lopetat tietokoneen käytön ja milloin haluat olla unessa.\n2. Joka ilta varoitan sinua: tuntia ennen, puoli tuntia ennen (haalistan näytöstäsi värin) ja kymmentä minuuttia ennen.\n3. Sovittuna aikana suljen ikkunasi ja lukitsen näytön, kunnes heräät.\n4. Joka yö, jonka pysyt mukana, suljen hieman aiemmin, kunnes saavutat tavoitteesi.\n\nTARVITSETKO LISÄAIKAA?\nPyydä minulta ja kerro syy. Vakuuta minut, niin saat muutaman minuutin. Valehtele, niin huomaan sen.\nHätätilanteita varten on oma ulospääsy. Se sattuu: menetät putkesi.\n\nSINÄ ASETAT SÄ�NNÖT\nAsetukset vievät 2 minuuttia. Myöhemmin voit muuttaa niitä 門:stä baarista päivisin. Yöllä vastuu on minulla.",
+ "ob.intro.body": "Olen Monban, yösi portinvartija. Tehtäväni on saada sinut nukkumaan ajallaan.\n\nNÄIN TOIMIN\n1. Kerro tänään, milloin yleensä lopetat tietokoneen käytön ja milloin haluat olla unessa.\n2. Joka ilta varoitan sinua: tuntia ennen, puoli tuntia ennen (haalistan näytöstäsi värin) ja kymmentä minuuttia ennen.\n3. Sovittuna aikana suljen ikkunasi ja lukitsen näytön, kunnes heräät.\n4. Joka yö, jonka pysyt mukana, suljen hieman aiemmin, kunnes saavutat tavoitteesi.\n\nTARVITSETKO LISÄAIKAA?\nPyydä minulta ja kerro syy. Vakuuta minut, niin saat muutaman minuutin. Valehtele, niin huomaan sen.\nHätätilanteita varten on oma ulospääsy. Se sattuu: menetät putkesi.\n\nSINÄ ASETAT SÄÄNNÖT\nAsetukset vievät 2 minuuttia. Myöhemmin voit muuttaa niitä 門:stä baarista päivisin. Yöllä vastuu on minulla.",
  "ob.name.title": "Mitä sinun pitäisi kutsua?",
  "ob.name.body": "Näin puhun sinulle. Haluatko pysyä anonyymina? Jätä kenttä tyhjäksi. Löydän sinut silti.",
  "ob.start.title": "Milloin yleensä lopetat tietokoneen käytön?",
@@ -190,5 +190,6 @@
  "bar.demo.try": "Kokeile demoa (ei seurauksia)",
  "bar.demo.closed": "Demo sulkeutuu tuntia ennen nukkumaanmenoaikaasi. Palaa huomenna.",
  "bar.demo.start": "Kokeile demoa (vain päivisin, ilman seurauksia)",
- "ob.keys.resume": "Pidä Enter (tai painike) pohjassa jatkaaksesi     Esc  takaisin"
+ "ob.keys.resume": "Pidä Enter (tai painike) pohjassa jatkaaksesi     Esc  takaisin",
+ "bar.earlierPlan": "Aikaista suunnitelmaani 15 min"
 }

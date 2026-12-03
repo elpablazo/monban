@@ -293,7 +293,7 @@
    "Cerrado por mantenimiento. El mantenimiento eres tú.",
    "No es castigo. Es horario.",
    "Cada minuto que me ves, mañana lo pagas con intereses.",
-   "Mañana a las {wake}. Tráete los ojos descansados.",
+   "A las {wake}. Tráete los ojos descansados.",
    "La luz de esta pantalla es lo único que te tiene despierto. Y es mía.",
    "Ya corté. Lo que sigue encendido es solo eco."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Cumpliste. Te adelanto media hora. Hoy cierro a las {new_cutoff}.",
+   "Cumpliste. Te adelanto {step} minutos. Hoy cierro a las {new_cutoff}.",
    "Anoche sí. Hoy la puerta se mueve: {new_cutoff}. Así se camina hasta las {target_cutoff}.",
-   "Media hora menos de noche. No la vas a extrañar. Nunca hiciste nada con ella.",
+   "{step} minutos menos de noche. No los vas a extrañar. Nunca hiciste nada con ellos.",
    "Hoy a las {new_cutoff}. Ayer era a las {old_cutoff}. Faltan {steps_left} pasos para la hora de verdad.",
-   "Te recorro treinta minutos. Tu cuerpo apenas lo notará. Tú sí. Resiste.",
+   "Te recorro {step} minutos. Tu cuerpo apenas lo notará. Tú sí. Resiste.",
    "{new_cutoff}. Poco a poco. A las puertas se llega caminando.",
-   "Treinta minutos más cerca. No es premio. Es el precio de haber cumplido.",
-   "Te adelanto 30 min. Si te parece injusto, es que está funcionando."
+   "{step} minutos más cerca. No es premio. Es el precio de haber cumplido.",
+   "Te adelanto {step} min. Si te parece injusto, es que está funcionando."
   ],
   "hold": [
    "Anoche no. La puerta se queda en {cutoff}. No avanzas. Tampoco retrocedes. Por ahora.",
@@ -736,7 +736,7 @@
     "Hoy cierro antes: debes {debt} min de anoche."
    ],
    "weekend": [
-    "{weekday}. Dos horas más. Está escrito; no es idea mía.",
+    "{weekday}. {extra} más. Está escrito; no es idea mía.",
     "Hoy cierro tarde. No lo tomes como cariño."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Estoy. Siempre estoy.",
     "A las {cutoff}. Ya sabes.",
     "Haz lo que tengas que hacer mientras haya luz."
+   ],
+   "after_late": [
+    "Anoche llegaste tarde a la puerta. Hoy te espero a tiempo.",
+    "Tarde por {late}. La racha volvió a cero.",
+    "Anoche no cerraste a tiempo. Hoy empezamos de nuevo."
    ]
   }
  },

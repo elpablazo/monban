@@ -124,6 +124,9 @@ Environment=$(esc "MONBAN_SHARE=$RUNTIME")
 Environment=$(esc "MONBAN_PLUGIN_DIR=$HERE")
 Environment=$(esc "MONBAN_PLUGIN_ID=$ID")
 Environment=$(esc "PATH=$PATH")
+# the guard reads the system clock and zone, never ones set into the session (set-environment)
+Environment=TZ=:/etc/localtime
+UnsetEnvironment=MONBAN_NOW MONBAN_DRY MONBAN_RUN_DIR MONBAN_CONFIG MONBAN_STATE_DIR
 Restart=always
 RestartSec=3
 Nice=5

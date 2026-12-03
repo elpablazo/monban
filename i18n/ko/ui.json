@@ -190,5 +190,6 @@
  "bar.demo.try": "시험해 보라 (대가는 없다)",
  "bar.demo.closed": "시연은 취침 한 시간 전에 닫힌다. 내일 다시 오라.",
  "bar.demo.start": "데모 해보기(낮에만, 결과 없음)",
- "ob.keys.resume": "Enter 길게 누르기(또는 버튼)로 재개     Esc  뒤로"
+ "ob.keys.resume": "Enter 길게 누르기(또는 버튼)로 재개     Esc  뒤로",
+ "bar.earlierPlan": "계획을 15분 앞당겨"
 }

@@ -293,7 +293,7 @@
    "Karbantartás miatt zárva. A karbantartás te vagy.",
    "Nem büntetés. Menetrend.",
    "Minden perc, amit engem nézel, holnap kamatostul fizeted.",
-   "Holnap {wake}-kor. Hozd a kipihent szemedet.",
+   "{wake}-kor. Pihent szemmel gyere.",
    "A képernyő fénye az egyetlen, ami ébren tart. És az enyém.",
    "Már elvágtam. Ami tovább ég, az csak visszhang."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Teljesítetted. Fél órával előrehozom. Ma {new_cutoff}-kor zárok.",
+   "Teljesítetted. Előreengedlek {step} perccel. Ma {new_cutoff}-kor zárok.",
    "Tegnap éjjel igen. Ma mozdul a kapu: {new_cutoff}. Így jutunk el {target_cutoff}-ig.",
-   "Fél órával rövidebb éjjel. Nem fog hiányozni. Soha nem kezdtél vele semmit.",
+   "{step} perccel kevesebb éjszaka. Nem fogod hiányolni őket. Soha nem tettél velük semmit.",
    "Ma {new_cutoff}. Tegnap {old_cutoff} volt. {steps_left} lépés az igazi óráig.",
-   "Harminc perccel előre tolom. A tested alig veszi észre. Te igen. Bírd ki.",
+   "{step} percen át végigjárlak. A ttested alig veszi majd észre. Te igen. Bírd ki.",
    "{new_cutoff}. Apránként. A kapuhoz gyalog jut el az ember.",
-   "Harminc perccel közelebb. Nem jutalom. Az ára, hogy teljesítettél.",
-   "30 perccel előrehozom. Ha igazságtalannak tűnik, akkor működik."
+   "{step} perccel közelebb. Ez nem jutalom. Ez annak az ára, hogy betartottad, amit ígértél.",
+   "Ezt a {step} perc előrehozást igazságtalannak találhatod. Ha az, az azt jelenti, hogy működik."
   ],
   "hold": [
    "Tegnap éjjel nem. A kapu marad: {cutoff}. Nem haladsz. Nem is hátrálsz. Egyelőre.",
@@ -736,7 +736,7 @@
     "Ma korábban zárok: {debt} perccel tartozol tegnapról."
    ],
    "weekend": [
-    "{weekday}. Két órával több. Írva van; nem az én ötletem.",
+    "{weekday}. Még {extra}. Le van írva; nem az én ötletem.",
     "Ma későn zárok. Ne vedd szeretetnek."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Itt vagyok. Mindig itt vagyok.",
     "{cutoff}. Tudod.",
     "Tedd, amit kell, míg világos van."
+   ],
+   "after_late": [
+    "Tegnap este elkéstél a kapuhoz. Ma időben várlak.",
+    "Tarde por {late}. A racha visszaállt nullára.",
+    "Anoche nem zártál időben. Ma újra kezdjük."
    ]
   }
  },

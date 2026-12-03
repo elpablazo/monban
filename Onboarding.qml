@@ -67,10 +67,12 @@ Item {
     if (!ob.resume) return
     var t = String(oldConfig.text() || "")
     var m = /^motor\s*=\s*"(\w+)"/m.exec(t)
-    if (m && ["agente", "openrouter", "ninguno"].indexOf(m[1]) >= 0) { ob.ai = m[1]; ob.aiChosen = true; ob.keyOnFile = m[1] === "openrouter" }
+    if (m && ["agente", "openrouter", "ninguno"].indexOf(m[1]) >= 0) { ob.ai = m[1]; ob.aiChosen = true; if (m[1] === "openrouter") keyProbe.running = true }
     var tt = /^titulos\s*=\s*(true|false)/m.exec(t)
     if (tt) ob.sendTitles = tt[1] === "true"
   }
+  // only an existing key file counts (its contents never come into the shell)
+  Process { id: keyProbe; command: ["test", "-s", ob.configHome + "/monban/openrouter.key"]; onExited: function(code) { ob.keyOnFile = code === 0 } }
   readonly property var pages: ob.resume ? ["intro", "resume", "ai", "seal", "done"]
                                          : ["intro", "name", "start", "goal", "relax", "weekend", "step", "ai", "seal", "done"]
   readonly property string pageId: pages[page]

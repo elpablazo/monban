@@ -293,7 +293,7 @@
    "Zatvoreno zbog održavanja. Održavanje si ti.",
    "Nije kazna. Nego raspored.",
    "Svaku minutu koju me gledaš, sutra plaćaš s kamatama.",
-   "Sutra u {wake}. Dovedi odmorne oči.",
+   "U {wake}. Dođi s odmorenim očima.",
    "Svjetlo ovog zaslona jedino te drži budnim. A ono je moje.",
    "Već sam rezao. Što je još upaljeno, samo je jeka."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Ispunjeno. Pomičem te pola sata. Danas zatvaram u {new_cutoff}.",
+   "Ispunio si uvjet. Pomičem ti granicu za {step} minuta. Danas zatvaram u {new_cutoff}.",
    "Sinoć jest. Danas se vrata pomiču: {new_cutoff}. Tako se hoda do {target_cutoff}.",
-   "Pola sata manje noći. Neće ti nedostajati. Nikad ništa nisi radio s njom.",
+   "{step} minuta manje noći. Nećeš ih propustiti. Nikad ništa nisi s njima napravio.",
    "Danas u {new_cutoff}. Jučer je bilo u {old_cutoff}. Koraka do prave ure: {steps_left}.",
-   "Pomičem te trideset minuta. Tvoje tijelo će jedva primijetiti. Ti hoćeš. Izdrži.",
+   "Pomaknut ću te {step} minuta unatrag. Tvoje tijelo to jedva da će primijetiti. Ti hoćeš. Izdrži.",
    "{new_cutoff}. Malo po malo. Do vrata se stiže hodajući.",
-   "Trideset minuta bliže. Nije nagrada. To je cijena ispunjenog.",
-   "Pomičem te 30 min. Ako ti se čini nepravedno, znači da radi."
+   "{step} minuta bliže. Nije nagrada. Cijena je ispunjenog dogovora.",
+   "Pomaknem te {step} min unaprijed. Ako ti se čini nepravedno, znači da radi."
   ],
   "hold": [
    "Sinoć nije. Vrata ostaju na {cutoff}. Ne napreduješ. Ne nazaduješ. Zasad.",
@@ -736,7 +736,7 @@
     "Danas zatvaram ranije: duguješ {debt} min od sinoć."
    ],
    "weekend": [
-    "{weekday}. Dva sata kasnije. Tako piše; nije moja zamisao.",
+    "{weekday}. Još {extra}. Zapisano je; nije to moja zamisao.",
     "Danas zatvaram kasno. Ne shvaćaj to kao nježnost."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Tu sam. Uvijek sam tu.",
     "U {cutoff}. Znaš.",
     "Radi što moraš dok ima svjetla."
+   ],
+   "after_late": [
+    "Sinoć si kasnio do vrata. Danas te čekam na vrijeme.",
+    "Kasniš zbog {late}. Niz je opet na nuli.",
+    "Sinoć nisi zatvorio na vrijeme. Danas počinjemo ispočetka."
    ]
   }
  },

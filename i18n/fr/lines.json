@@ -293,7 +293,7 @@
    "Fermé pour maintenance. La maintenance, c'est toi.",
    "Ce n'est pas un châtiment. C'est l'horaire.",
    "Chaque minute passée à me regarder, tu la paieras demain avec intérêts.",
-   "Demain à {wake}. Reviens les yeux reposés.",
+   "À {wake}. Viens avec les yeux reposés.",
    "La lumière de cet écran est la seule chose qui te tient éveillé. Et elle m'appartient.",
    "J'ai tranché. Ce qui reste allumé n'est qu'un écho."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Tu as tenu parole. J'avance d'une demi-heure. Ce soir je ferme à {new_cutoff}.",
+   "Tu as tenu parole. J'avance ta fermeture de {step} minutes. Aujourd'hui, je ferme à {new_cutoff}.",
    "Hier soir, oui. Aujourd'hui la porte avance : {new_cutoff}. C'est ainsi qu'on progresse vers {target_cutoff}.",
-   "Une demi-heure de nuit en moins. Tu ne la regretteras pas. Tu n'en faisais rien de toute façon.",
+   "{step} minutes de nuit en moins. Tu ne les regretteras pas. Tu n'en as jamais rien fait.",
    "Aujourd'hui à {new_cutoff}. Hier c'était {old_cutoff}. Encore {steps_left} pas jusqu'à l'heure promise.",
-   "J'avance de trente minutes. Ton corps le remarquera à peine. Toi, oui. Tiens bon.",
+   "Je te décale de {step} minutes. Ton corps le remarquera à peine. Toi, si. Résiste.",
    "{new_cutoff}. Pas à pas. On n'atteint la porte qu'en marchant.",
-   "Trente minutes de plus vers le but. Ce n'est pas une récompense. C'est la suite logique.",
-   "J'avance de 30 min. Si cela te semble injuste, c'est que la méthode porte ses fruits."
+   "{step} minutes de plus près. Ce n'est pas une récompense. C'est le prix de ta parole tenue.",
+   "Je t'avance de {step} min. Si ça te paraît injuste, c'est que ça marche."
   ],
   "hold": [
    "Hier soir, non. La porte reste à {cutoff}. Tu n'avances pas. Tu ne recules pas non plus. Pour l'instant.",
@@ -736,7 +736,7 @@
     "Je ferme plus tôt : tu dois {debt} min d'hier soir."
    ],
    "weekend": [
-    "{weekday}. Deux heures de plus. C'est écrit ; ce n'est pas mon choix.",
+    "{weekday}. {extra} de plus. C'est écrit ; ce n'est pas mon idée.",
     "Ce soir je ferme tard. N'y vois aucune indulgence."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Je suis là. Toujours là.",
     "À {cutoff}. Tu sais déjà.",
     "Fais ce que tu as à faire tant qu'il y a du jour."
+   ],
+   "after_late": [
+    "Hier soir, tu es arrivé en retard à la porte. Ce soir, je t'attends à l'heure.",
+    "En retard de {late}. La série est retombée à zéro.",
+    "Hier soir, tu n'as pas fermé à temps. Aujourd'hui, on recommence."
    ]
   }
  },

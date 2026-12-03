@@ -190,5 +190,6 @@
  "bar.demo.try": "Izmēģini demo versiju (bez sekām)",
  "bar.demo.closed": "Demo versija aizveras stundu pirms tava gulētiešanas laika. Atgriezies rīt.",
  "bar.demo.start": "Izmēģināt demo (tikai dienā, bez sekām)",
- "ob.keys.resume": "Turiet Enter (vai pogu), lai atsāktu     Esc  atpakaļ"
+ "ob.keys.resume": "Turiet Enter (vai pogu), lai atsāktu     Esc  atpakaļ",
+ "bar.earlierPlan": "Pagaidi plānu par 15 min agrāk"
 }

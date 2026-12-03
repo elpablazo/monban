@@ -91,7 +91,7 @@ Panel {
     L.push(head)
     L.push("────────────────────────────────────────────")
     var meta = d.mode === "transicion" && d.offsetMin > 0 ? "   " + lines.t("bar.tip.goal", { goal: d.goalCutoffHM }) : ""
-    if (d.debtMin) meta = "   " + lines.t("bar.tip.debt", { debt: d.debtMin })
+    if (d.debtMin) meta = "   " + lines.t("bar.tip.debt", { debt: root.mins(d.debtMin) })
     L.push(pad(lines.t("bar.tip.today"), 16) + d.cutoffHM + meta)
     L.push(pad(lines.t("bar.tip.streak"), 16) + lines.t(d.streak === 1 ? "bar.tip.streakValue.one" : "bar.tip.streakValue.other", { n: d.streak, best: d.bestStreak || d.streak }))
     L.push(pad(lines.t("bar.tip.week"), 16) + lines.t("bar.tip.weekValue", { used: d.budgetUsed, total: d.budget }))
@@ -117,9 +117,12 @@ Panel {
   function computeFlavor() {
     var d = st.d, ln = d.lastNight
     var f = ""
-    if (ln && ln.complied === false) f = lines.pick("tooltip.flavor.after_red", { streak: d.streak })
+    // a surrender and being late are different nights; the weekend line only with an extra, on the night's weekday
+    if (ln && ln.complied === false && (ln.panic || ln.deserter)) f = lines.pick("tooltip.flavor.after_red", { streak: d.streak })
+    else if (ln && ln.complied === false) f = lines.pick("tooltip.flavor.after_late", { late: root.mins(ln.lateMin || 0) }) || lines.pick("tooltip.flavor.after_unknown", {})
     else if (d.debtMin) f = lines.pick("tooltip.flavor.debt_today", { debt: d.debtMin })
-    else if (d.weekend) f = lines.pick("tooltip.flavor.weekend", { weekday: lines.date(new Date(), "dddd") })
+    else if (d.weekend && Number((d.settings || {}).finde || 0) > 0)
+      f = lines.pick("tooltip.flavor.weekend", { weekday: d.night ? lines.date(new Date(d.night + "T12:00:00"), "dddd") : "", extra: root.dur(Number(d.settings.finde)) })
     else if (ln && ln.complied) f = lines.pick("tooltip.flavor.after_compliant", { streak: d.streak })
     else if (ln) f = lines.pick("tooltip.flavor.after_unknown", {})
     flavorText = f
@@ -162,8 +165,13 @@ Panel {
     active: root.look[2] !== null
     dimmed: st.alive && root.phase === "dia" && !root.panicking
     tooltipText: root.opened ? "" : root.tooltip()
-    // the bar keeps a copy of the text it shows: refresh it so the countdown doesn't freeze
-    onTooltipTextChanged: if (root.bar && root.bar.tooltipTarget === button && tooltipText !== "") root.bar.tooltipText = tooltipText
+    // the bar keeps a copy of the text it shows: show it again (at most every 5 s, to avoid flicker)
+    property real tipShownAt: 0
+    onTooltipTextChanged: {
+      if (!root.bar || !button.tooltipHovered || tooltipText === "" || Date.now() - tipShownAt < 5000) return
+      tipShownAt = Date.now()
+      root.bar.showTooltip(button, tooltipText)
+    }
     // every way in goes through clickMain: not running yet → the first-run questions
     onPressed: function(b) { root.clickMain() }
     Text {
@@ -376,7 +384,8 @@ Panel {
   Process {
     id: setKey
     onExited: function(code) {
-      if (code === 0) { root.keyMsg = lines.t("bar.key.saved"); keyField.text = ""; root.setJudge("openrouter") }
+      // the key exists now (the state saying otherwise is a second old): switch and test
+      if (code === 0) { root.keyMsg = lines.t("bar.key.saved"); keyField.text = ""; st.cmd(["judge", "openrouter"]); judgeTestT.restart() }
       else root.keyMsg = lines.t("bar.key.failed")
     }
   }
@@ -408,6 +417,8 @@ Panel {
 
   // ------------------------------------------------------------ uninstall (by day)
   // the same rule bin/monban-uninstall applies: the guard says edits are allowed, and no demo is running
+  // after 08:00 with the gate still down (a weekend wake, a late wake): "come back at 08:00" would be false
+  readonly property bool closedByDay: { st.nowSec; var h = new Date().getHours(); return h >= 8 && h < 20 && (root.phase === "cerrado" || root.phase === "tregua") }
   readonly property bool canLeave: !st.alive || (st.d.canEdit === true && st.d.demo !== true)
   property bool uninstallArmed: false
   property string uninstallMsg: ""
@@ -541,8 +552,9 @@ Panel {
           }
           PButton {
             id: earlierBtn
-            text: lines.t("bar.earlier15")
-            visible: root.editable; enabled: root.editable
+            // it moves the plan itself (tonight and every night after): nothing to move once at the goal
+            text: lines.hasKey("bar.earlierPlan") ? lines.t("bar.earlierPlan") : lines.t("bar.earlier15")
+            visible: root.editable && Number(st.d.offsetMin || 0) > 0; enabled: visible
             onClicked: root.set("earlier", 15)
           }
 
@@ -554,6 +566,7 @@ Panel {
             // say WHY nothing can change: the night, or a contract restored from its copy
             text: root.editable ? lines.t("bar.rules.day")
                 : st.d.contractRestored === true ? lines.t("bar.rules.restored")
+                : root.closedByDay ? lines.t("bar.tip.cerrado", { wake: st.d.wakeHM })
                 : lines.t("bar.rules.night")
             color: root.editable ? root.pmuted : root.vermilionText
             font.pixelSize: root.noteSize
@@ -803,7 +816,7 @@ Panel {
           PanelSeparator { width: parent.width; foreground: root.pfg }
           PlainText {
             width: parent.width; wrapMode: Text.WordWrap
-            text: lines.t(root.canLeave ? "bar.uninstall.note" : "bar.uninstall.nightNote")
+            text: root.canLeave ? lines.t("bar.uninstall.note") : root.closedByDay ? lines.t("bar.tip.cerrado", { wake: st.d.wakeHM }) : lines.t("bar.uninstall.nightNote")
             color: root.pmuted; font.pixelSize: root.noteSize
           }
           PButton {

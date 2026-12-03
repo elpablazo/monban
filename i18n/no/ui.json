@@ -190,5 +190,6 @@
  "bar.demo.try": "Prøv demoen (uten konsekvenser)",
  "bar.demo.closed": "Demoen stenger en time før leggetid. Kom tilbake i morgen.",
  "bar.demo.start": "Prøv demoen (kun på dagtid, uten konsekvenser)",
- "ob.keys.resume": "Hold Enter (eller knappen) for å gjenoppta     Esc  tilbake"
+ "ob.keys.resume": "Hold Enter (eller knappen) for å gjenoppta     Esc  tilbake",
+ "bar.earlierPlan": "Flytt planen min 15 min tidligere"
 }

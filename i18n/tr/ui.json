@@ -190,5 +190,6 @@
  "bar.demo.try": "Demoyu dene (sonuçsuz)",
  "bar.demo.closed": "Demo, yatma saatinden bir saat önce kapanır. Yarın tekrar gel.",
  "bar.demo.start": "Demoyu dene (yalnızca gündüz, sonuçsuz)",
- "ob.keys.resume": "Enter tuşunu (ya da düğmeyi) basılı tutarak devam et     Esc  geri"
+ "ob.keys.resume": "Enter tuşunu (ya da düğmeyi) basılı tutarak devam et     Esc  geri",
+ "bar.earlierPlan": "Planımı 15 dk öne al"
 }

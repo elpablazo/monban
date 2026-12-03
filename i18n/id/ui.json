@@ -190,5 +190,6 @@
  "bar.demo.try": "Coba demo (tanpa konsekuensi)",
  "bar.demo.closed": "Demo ditutup satu jam sebelum jam tidurmu. Kembalilah besok.",
  "bar.demo.start": "Coba demo (hanya pada siang hari, tanpa konsekuensi)",
- "ob.keys.resume": "Tahan Enter (atau tombol) untuk melanjutkan     Esc  kembali"
+ "ob.keys.resume": "Tahan Enter (atau tombol) untuk melanjutkan     Esc  kembali",
+ "bar.earlierPlan": "Majukan rencanaku 15 menit"
 }

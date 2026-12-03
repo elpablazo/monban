@@ -190,5 +190,6 @@
  "bar.demo.try": "Demoni sinab ko'ring (oqibatlarsiz)",
  "bar.demo.closed": "Demo yotish vaqtingizdan bir soat oldin yopiladi. Ertaga qaytib keling.",
  "bar.demo.start": "Demoni sinash (faqat kunduzi, oqibatsiz)",
- "ob.keys.resume": "Davom etish uchun Enter (yoki tugma) tugmasini bosib turing     Esc  orqaga"
+ "ob.keys.resume": "Davom etish uchun Enter (yoki tugma) tugmasini bosib turing     Esc  orqaga",
+ "bar.earlierPlan": "Rejamni 15 daqiqa erta qil"
 }

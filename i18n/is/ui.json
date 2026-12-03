@@ -190,5 +190,6 @@
  "bar.demo.try": "Prófaðu kynninguna (án afleiðinga)",
  "bar.demo.closed": "Kynningin lokar klukkustund fyrir háttatíma. Komdu aftur á morgun.",
  "bar.demo.start": "Prófa kynninguna (aðeins á daginn, án afleiðinga)",
- "ob.keys.resume": "Haltu inni Enter (eða hnappnum) til að halda áfram     Esc  til baka"
+ "ob.keys.resume": "Haltu inni Enter (eða hnappnum) til að halda áfram     Esc  til baka",
+ "bar.earlierPlan": "Færa áætlunina mína fram um 15 mín."
 }

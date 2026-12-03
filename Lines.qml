@@ -36,6 +36,7 @@ Item {
   FileView { id: uiEnFile; path: root.dir + "en/ui.json"; blockLoading: false; printErrors: false
     onLoaded: { try { root.uiEn = JSON.parse(uiEnFile.text()) } catch (e) {} } }
 
+  function hasKey(key) { return typeof root.ui[key] === "string" && root.ui[key] !== "" || typeof root.uiEn[key] === "string" && root.uiEn[key] !== "" }
   // interface string; {name} holes filled from vars (left as-is when missing)
   function t(key, vars) {
     var s = root.ui[key]

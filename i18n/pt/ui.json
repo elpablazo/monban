@@ -190,5 +190,6 @@
  "bar.demo.try": "Experimentar a demonstração (sem consequências)",
  "bar.demo.closed": "A demonstração fecha uma hora antes da tua hora de deitar. Volta amanhã.",
  "bar.demo.start": "Experimentar a demonstração (só de dia, sem consequências)",
- "ob.keys.resume": "Mantenha Enter premido (ou o botão) para retomar     Esc  voltar"
+ "ob.keys.resume": "Mantenha Enter premido (ou o botão) para retomar     Esc  voltar",
+ "bar.earlierPlan": "Adianta o meu plano 15 min"
 }

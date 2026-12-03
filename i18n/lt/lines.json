@@ -293,7 +293,7 @@
    "Uždaryta priežiūrai. Priežiūra — tu.",
    "Tai ne bausmė. Tai tvarkaraštis.",
    "Kiekvieną minutę, kurią matai, rytoj moki su palūkanomis.",
-   "Rytoj {wake}. Atsinešk pailsėjusias akis.",
+   "{wake} val. Atsinešk pailsėjusias akis.",
    "Šios ekrano šviesos vienintelė tave žadina. Ir ji mano.",
    "Jau užvėriau. Kas dar šviečia — tik aidas."
   ],
@@ -558,7 +558,7 @@
    },
    {
     "at": 20,
-    "text": "Gali atsiimti. Paspausk Esc, ir čia nieko nenutiko. Racha gyva."
+    "text": "Gali atsiimti. Paspausk Esc, ir čia nieko nenutiko. Serija gyva."
    },
    {
     "at": 60,
@@ -599,14 +599,14 @@
   ],
   "done": [
    "Eik. Nieko nesakyk.",
-   "Sulaužyta. Racha: nulis. Matysimės rytoj, neišmiegotas.",
+   "Sulaužyta. Serija: nulis. Matysimės rytoj, neišmiegotas.",
    "Štai ir tavo naktis. Kainavo {streak}.",
    "Durys sulaužytos. Eik. Rytoj pats jas taisysi.",
    "Padaryta. Pirmas šios dienos įtrūkimas kaukėje. Lieka ten."
   ],
   "cancel": [
    "Gerai.",
-   "Taip. Racha išlieka. Apie tai nebekalbėsiu.",
+   "Taip. Serija išlieka. Apie tai nebekalbėsiu.",
    "Pasitraukei laiku. Tai irgi skaičiuojasi. Nedaug.",
    "Išmintingas sprendimas, priimtas vėlai ir nenoriai. Geriausi tokie.",
    "Nieko nenutiko. Miegoti."
@@ -652,7 +652,7 @@
    "Šešiasdešimt šeši. Pasiekei. Antrą kartą nesakysiu."
   ],
   "broken": [
-   "Racha: nulis. Vėl tampi neišmiegotas. Pradedame.",
+   "Serija: nulis. Vėl tampi neišmiegotas. Pradedame.",
    "Nutrūko ties {streak}. Užsirašiau. Šiandien – pirma naktis.",
    "Nulis. Serijų neverkiama. Jos skaičiuojamos iš naujo.",
    "Vėl nuo pradžių. Aš niekur nedingau."
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Įvykdei. Pridedu pusvalandį. Šiandien uždarysiu {new_cutoff}.",
+   "Įvykdei. Pridedu tau {step} min. Šiandien vartus užverčiu {new_cutoff}.",
    "Praėjusią naktį taip. Šiandien durys pajuda: {new_cutoff}. Taip einama iki {target_cutoff}.",
-   "Pusvalandis mažiau nakties. Nepasigesi. Su ja niekada nieko nedarei.",
+   "{step} minučių mažiau nakties. Jų nepasiilgsi. Niekada su jais nieko nedarei.",
    "Šiandien {new_cutoff}. Vakar buvo {old_cutoff}. Liko {steps_left} žingsnių iki tikrosios valandos.",
-   "Pridedu trisdešimt minučių. Kūnas to beveik nepastebės. Tu – pastebėsi. Atlaikyk.",
+   "Atimu {step} minučių. Tavo kūnas to vos pajus. Tu – pajausi. Ištverk.",
    "{new_cutoff}. Lėtai. Prie durų prieinama pėsčiomis.",
-   "Trisdešimt minučių arčiau. Tai ne apdovanojimas. Tai įvykdytos sutarties kaina.",
-   "Pridedu 30 min. Jei atrodo nesąžininga – vadinasi, veikia."
+   "{step} minutų arčiau. Tai ne apdovanojimas. Tai kaina už tai, kad įvykdei.",
+   "Atimu iš tavo laiko {step} min. Jei tau atrodo neteisinga, vadinasi, veikia."
   ],
   "hold": [
    "Praėjusią naktį ne. Durys lieka {cutoff}. Neeini į priekį. Ir atgal neeini. Kol kas.",
@@ -736,7 +736,7 @@
     "Šiandien uždarysiu anksčiau: praėjusios nakties skola – {debt} min."
    ],
    "weekend": [
-    "{weekday}. Dvi valandos daugiau. Parašyta; ne mano idėja.",
+    "{weekday}. {extra} daugiau. Parašyta; tai ne mano mintis.",
     "Šiandien uždarysiu vėlai. Nelaikyk to meile."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Esu. Visada esu.",
     "{cutoff}. Žinai.",
     "Daryk, ką turi daryti, kol šviesu."
+   ],
+   "after_late": [
+    "Praeitą naktį pavėlavai prie vartų. Šiandien tavęs laukiu laiku.",
+    "Pavėlavai dėl {late}. Nakčių serija grįžo į nulį.",
+    "Praeitą naktį nespėjai užsidaryti laiku. Šiandien pradedame iš naujo."
    ]
   }
  },

@@ -293,7 +293,7 @@
    "Zaprto zaradi vzdrževanja. Vzdrževanje si ti.",
    "To ni kazen. To je urnik.",
    "Vsako minuto, ko me vidiš, jo jutri plačaš z obrestmi.",
-   "Jutri ob {wake}. Pridi z odpočitimi očmi.",
+   "Ob {wake}. Pridi z odpočitimi očmi.",
    "Luč tega zaslona je edino, kar te drži buden. In je moja.",
    "Že sem zaprl. Kar še sveti, je samo odmev."
   ],
@@ -475,9 +475,9 @@
    "Tri poskusi. Vrata niso pult."
   ],
   "no_ai": [
-   "Sin juez no hay trato. Si quieres negociar, configura una IA de día, desde 門.",
-   "No tengo con quién deliberar. De día, en 門, elige un juez. Esta noche, no.",
-   "Hablas solo. Nadie te escucha para dar minutos. Configura un juez de día."
+   "Brez sodnika ni pogajanj. Če se hočeš pogajati, podnevi nastavi UI v 門.",
+   "Nimam s kom razsojati. Podnevi si v 門 izberi sodnika. Nocoj ne.",
+   "Govoriš sam s seboj. Nihče te ne posluša, da bi ti dal minute. Podnevi nastavi sodnika."
   ]
  },
  "defeat": {
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Izpolnil si. Pol ure te prehitim. Danes zaprem ob {new_cutoff}.",
+   "Opravil si. Zaklepam ti {step} minut prej. Danes zapiram ob {new_cutoff}.",
    "Sinoči da. Danes se vrata premaknejo: {new_cutoff}. Tako se hodi do {target_cutoff}.",
-   "Pol ure manj noči. Ne boš pogrešal. Nikoli ničesar nisi z njo naredil.",
+   "{step} minutos menos de noche. No los vas a extrañar. Nunca hiciste nada con ellos.",
    "Danes ob {new_cutoff}. Včeraj je bilo ob {old_cutoff}. Do prave ure je še {steps_left} korakov.",
-   "Premaknem te za trideset minut. Telo tega komaj opazi. Ti pa. Zdrži.",
+   "Premaknem te za {step} minut. Tvoje telo tega komaj opazi. Ti pa ja. Vzdrži.",
    "{new_cutoff}. Počasi. Do vrat se pride peš.",
-   "Trideset minut bližje. Ni nagrada. Cena za izpolnjeno.",
-   "Prehitim te za 30 min. Če se ti zdi krivično, pomeni, da deluje."
+   "{step} minutos más cerca. No es un premio. Es el precio de haber cumplido.",
+   "Vrata zapiram {step} min prej. Se ti zdi krivično? Potem deluje."
   ],
   "hold": [
    "Sinoči ne. Vrata ostanejo ob {cutoff}. Ne greš naprej. Tudi nazaj ne. Za zdaj.",
@@ -736,7 +736,7 @@
     "Danes zaprem prej: dolguješ {debt} min od sinoči."
    ],
    "weekend": [
-    "{weekday}. Dve uri več. Tako piše; ni moja ideja.",
+    "{weekday}. {extra} več. Zapisano je; ni moja zamisel.",
     "Danes zaprem pozno. Ne jemlji tega kot ljubezen."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Tu sem. Vedno sem.",
     "Ob {cutoff}. Že veš.",
     "Delaj, kar moraš, dokler je svetlobe."
+   ],
+   "after_late": [
+    "Sinoć si stigao prekasno na vrata. Danas te čekam na vrijeme.",
+    "Kasno zbog {late}. Racha se vratila na nulu.",
+    "Sinoć nisi zatvorio na vrijeme. Danas počinjemo ispočetka."
    ]
   }
  },

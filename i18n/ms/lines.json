@@ -293,7 +293,7 @@
    "Ditutup untuk penyelenggaraan. Penyelenggaraan itu ialah kau.",
    "Ini bukan hukuman. Ini waktu.",
    "Setiap minit kau memandang, esok kau bayar dengan faedah.",
-   "Esok pada {wake}. Bawa mata yang sudah berehat.",
+   "Pada {wake}. Datang dengan mata yang sudah berehat.",
    "Cahaya skrin ini satu-satunya yang membuatmu terjaga. Dan ia milikku.",
    "Aku sudah tutup. Apa yang masih menyala hanyalah gema."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Kau dah tunaikan. Aku majukan setengah jam. Malam ini aku tutup pada {new_cutoff}.",
+   "Kau memenuhinya. Aku majukan {step} minit. Hari ini pintu ditutup pada {new_cutoff}.",
    "Malam tadi, ya. Hari ini pintu bergerak: {new_cutoff}. Begitulah cara berjalan hingga {target_cutoff}.",
-   "Setengah jam kurang malam. Kau takkan rindukannya. Kau tak pernah buat apa-apa dengannya.",
+   "{step} minit kurang malam. Kau takkan merinduinya. Kau tak pernah buat apa-apa dengannya.",
    "Hari ini pada {new_cutoff}. Semalam {old_cutoff}. Tinggal {steps_left} langkah lagi ke waktu yang sebenar.",
-   "Aku kurangkan tiga puluh minit. Badan kau nyaris tak perasan. Kau perasan. Tahan.",
+   "Aku anjakkan kau {step} minit. Badan kau hampir tak perasan. Kau sedar. Bertahan.",
    "{new_cutoff}. Perlahan-lahan. Ke pintu, orang sampai dengan berjalan.",
-   "Tiga puluh minit lebih dekat. Ini bukan hadiah. Ini harga kerana kau patuh.",
-   "Aku majukan 30 minit. Kalau kau rasa tidak adil, itu tandanya ia berkesan."
+   "{step} minit lebih dekat. Ini bukan ganjaran. Ini harga kerana kau telah menunaikan kewajipan.",
+   "Aku majukan waktu tidurmu {step} minit. Jika kau rasa itu tidak adil, itu tandanya ia berkesan."
   ],
   "hold": [
    "Malam tadi tidak. Pintu kekal pada {cutoff}. Kau tak maju. Kau juga tak undur. Buat masa ini.",
@@ -736,7 +736,7 @@
     "Hari ini aku tutup lebih awal: kau berhutang {debt} min dari malam tadi."
    ],
    "weekend": [
-    "{weekday}. Dua jam lagi. Ini tertulis; bukan idea aku.",
+    "{weekday}. {extra} lagi. Sudah tertulis; bukan idea aku.",
     "Hari ini aku tutup lewat. Jangan anggap ini kasih sayang."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Aku di sini. Aku sentiasa di sini.",
     "Pukul {cutoff}. Kau dah tahu.",
     "Buat apa yang perlu selagi masih ada cahaya."
+   ],
+   "after_late": [
+    "Semalam kau sampai lewat ke pintu. Hari ini aku tunggu kau tepat pada masanya.",
+    "Lewat kerana {late}. Rentetan malam kembali ke sifar.",
+    "Semalam kau tidak menutup tepat pada masanya. Hari ini kita mulakan semula."
    ]
   }
  },
@@ -1418,28 +1423,28 @@
   }
  ],
  "watch_words": [
-  "trabaj",
-  "chamba",
-  "solo ",
-  "nada más",
-  "porfa",
-  "por favor",
-  "juego",
-  "jugar",
-  "serie",
+  "kerja",
+  "kerja",
+  "sikit je ",
+  "tu je",
+  "tolong",
+  "tolong",
+  "main",
+  "main",
+  "siri",
   "video",
-  "ya casi",
-  "un rato",
-  "ratito",
-  "te lo juro",
-  "prometo",
-  "urgente",
-  "importante",
-  "pendiente",
-  "último",
-  "ultimo",
-  "entrega",
-  "examen",
-  "tarea"
+  "dah nak siap",
+  "sekejap",
+  "sekejap je",
+  "sumpah",
+  "janji",
+  "urgent",
+  "penting",
+  "belum siap",
+  "terakhir",
+  "terakhir",
+  "hantar",
+  "peperiksaan",
+  "kerja rumah"
  ]
 }

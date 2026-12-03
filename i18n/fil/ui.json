@@ -190,5 +190,6 @@
  "bar.demo.try": "Subukan ang demo (walang kahihinatnan)",
  "bar.demo.closed": "Magsasara ang demo isang oras bago ang oras ng iyong pagtulog. Bumalik ka bukas.",
  "bar.demo.start": "Subukan ang demo (sa araw lang, walang kahihinatnan)",
- "ob.keys.resume": "Pindutin nang matagal ang Enter (o ang button) para magpatuloy     Esc  bumalik"
+ "ob.keys.resume": "Pindutin nang matagal ang Enter (o ang button) para magpatuloy     Esc  bumalik",
+ "bar.earlierPlan": "Ilipat nang 15 min na mas maaga ang plano ko"
 }

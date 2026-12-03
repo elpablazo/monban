@@ -190,5 +190,6 @@
  "bar.demo.try": "Jaribu onyesho (bila madhara)",
  "bar.demo.closed": "Onyesho hufungwa saa moja kabla ya muda wako wa kulala. Rudi kesho.",
  "bar.demo.start": "Jaribu onyesho (mchana tu, bila madhara)",
- "ob.keys.resume": "Shikilia Enter (au kitufe) ili kuendelea     Esc  rudi nyuma"
+ "ob.keys.resume": "Shikilia Enter (au kitufe) ili kuendelea     Esc  rudi nyuma",
+ "bar.earlierPlan": "Sogeza ratiba yangu mapema dakika 15"
 }

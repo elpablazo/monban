@@ -293,7 +293,7 @@
    "Slēgts apkopes dēļ. Apkope esi tu.",
    "Tas nav sods. Tas ir grafiks.",
    "Katru minūti, ko pavadi ar mani, rīt samaksā ar procentiem.",
-   "Rīt plkst. {wake}. Atnes atpūtinātas acis.",
+   "Pulksten {wake}. Atnes acis atpūtītas.",
    "Šā ekrāna gaisma ir vienīgais, kas tevi tur nomodā. Un tā ir mana.",
    "Jau nogriezu. Kas vēl deg, ir tikai atbalss."
   ],
@@ -475,9 +475,9 @@
    "Trīs mēģinājumi. Vārti nav lete."
   ],
   "no_ai": [
-   "Sin juez no hay trato. Si quieres negociar, configura una IA de día, desde 門.",
-   "No tengo con quién deliberar. De día, en 門, elige un juez. Esta noche, no.",
-   "Hablas solo. Nadie te escucha para dar minutos. Configura un juez de día."
+   "Bez soģa darījuma nav. Ja gribi kaulēties, dienā no 門 uzstādi MI.",
+   "Man nav ar ko apspriesties. Dienā, 門 izvēlnē, izvēlies soģi. Šonakt ne.",
+   "Runā pats ar sevi. Neviens tevi neklausa, lai piešķirtu minūtes. Dienā uzstādi soģi."
   ]
  },
  "defeat": {
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Izpildīji. Pārceļu par pusstundu agrāk. Šodien aizveru plkst. {new_cutoff}.",
+   "Izpildīts. Es tev piešķiru {step} minūtes. Šodien slēdzu plkst. {new_cutoff}.",
    "Vakar jā. Šodien vārti pārvietojas: {new_cutoff}. Tā tiek līdz plkst. {target_cutoff}.",
-   "Pusstunda mazāk nakts. Neilgosies. Tu ar to nekad neko neesi darījis.",
+   "{step} minūtes mazāk nakts. Tās nepalaidīsi garām. Tu nekad neko ar tām nebiji iesācis.",
    "Šodien plkst. {new_cutoff}. Vakar bija plkst. {old_cutoff}. Līdz īstajam laikam paliek {steps_left} soļi.",
-   "Pārceļu tevi par trīsdesmit minūtēm. Tavs ķermenis gandrīz nemanīs. Tu gan. Izturi.",
+   "Es tevi šķērsošu {step} minūtes. Tavs ķermenis to gandrīz nepamanīs. Tu gan. Izturi.",
    "{new_cutoff}. Pakāpeniski. Pie vārtiem iet soļojot.",
-   "Par trīsdesmit minūtēm tuvāk. Tā nav balva. Tā ir izpildījuma cena.",
-   "Pārceļu par 30 min. Ja tas šķiet netaisnīgi, tad tas strādā."
+   "{step} minūtēs tuvāk. Tā nav balva. Tā ir cena par to, ka izpildīji solījumu.",
+   "Pabīdu tev laiku uz priekšu par {step} min. Ja tev šķiet netaisnīgi, tas nozīmē, ka darbojas."
   ],
   "hold": [
    "Vakar nē. Vārti paliek plkst. {cutoff}. Tu neej uz priekšu. Arī atpakaļ ne. Pagaidām.",
@@ -736,7 +736,7 @@
     "Šodien aizveru agrāk: vakar parādā {debt} min."
    ],
    "weekend": [
-    "{weekday}. Divas stundas vairāk. Tas rakstīts; tā nav mana ideja.",
+    "{weekday}. {extra} vairāk. Tas ir uzrakstīts; tā nav mana ideja.",
     "Šodien aizveru vēlu. Neuztver to kā mīlestību."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Esmu. Vienmēr esmu.",
     "Plkst. {cutoff}. Tu zini.",
     "Dari, kas jādara, kamēr ir gaisma."
+   ],
+   "after_late": [
+    "Vakar pie vārtiem ieradies novēloti. Šodien gaidīšu tevi laikā.",
+    "Novēloti par {late}. Sērija atkal ir nulle.",
+    "Vakar neaizvēri laikā. Šodien sākam no jauna."
    ]
   }
  },

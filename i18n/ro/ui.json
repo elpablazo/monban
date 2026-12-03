@@ -190,5 +190,6 @@
  "bar.demo.try": "Încearcă demo-ul (fără consecințe)",
  "bar.demo.closed": "Demo-ul se închide cu o oră înainte de ora ta de culcare. Revino mâine.",
  "bar.demo.start": "Încearcă demo-ul (doar ziua, fără consecințe)",
- "ob.keys.resume": "Ține apăsat Enter (sau butonul) pentru a relua     Esc  înapoi"
+ "ob.keys.resume": "Ține apăsat Enter (sau butonul) pentru a relua     Esc  înapoi",
+ "bar.earlierPlan": "Mută-mi planul cu 15 min mai devreme"
 }

@@ -293,7 +293,7 @@
    "Ditutup untuk perawatan. Yang dirawat itu kau.",
    "Ini bukan hukuman. Ini jadwal.",
    "Setiap menit kau menatapku, besok kau bayar dengan bunga.",
-   "Besok pada {wake}. Bawa mata yang sudah istirahat.",
+   "Pukul {wake} nanti. Jaga matamu tetap segar.",
    "Cahaya layar ini satu-satunya yang membuatmu terjaga. Dan itu milikku.",
    "Sudah kupotong. Yang masih menyala hanya gema."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Selesai. Aku majukan setengah jam. Mulai hari ini aku tutup pukul {new_cutoff}.",
+   "Kamu menepatinya. Aku majukan {step} menit. Hari ini gerbang ditutup pukul {new_cutoff}.",
    "Tadi malam bisa. Hari ini pintunya bergeser: {new_cutoff}. Begitulah caranya sampai pukul {target_cutoff}.",
-   "Setengah jam lebih sedikit malam. Kau tidak akan merindukannya. Kau tidak pernah memakainya untuk apa-apa.",
+   "{step} menit malam dikurangi. Kau tidak akan merindukannya. Kau tidak pernah berbuat apa pun dengan mereka.",
    "Hari ini pukul {new_cutoff}. Kemarin pukul {old_cutoff}. Masih {steps_left} langkah menuju jam yang sebenarnya.",
-   "Aku geser jamnya tiga puluh menit. Tubuhmu hampir tidak akan menyadarinya. Kau akan. Tahan.",
+   "Aku ambil {step} menit darimu. Tubuhmu hampir tak menyadarinya. Kamu, iya. Bertahanlah.",
    "{new_cutoff}. Pelan-pelan. Ke pintu orang sampai dengan berjalan.",
-   "Tiga puluh menit lebih dekat. Ini bukan hadiah. Ini harga dari sudah menepati.",
-   "Aku majukan 30 menit. Kalau kau merasa ini tidak adil, berarti ini berhasil."
+   "{step} minutos más cerca. No es premio. Es el precio de haber cumplido.",
+   "Kumajukan jamnya {step} menit. Kalau kamu merasa itu tidak adil, berarti ini sudah berjalan."
   ],
   "hold": [
    "Tadi malam tidak. Pintunya tetap di {cutoff}. Kau tidak maju. Kau juga tidak mundur. Untuk sekarang.",
@@ -736,7 +736,7 @@
     "Hari ini aku tutup lebih awal: kau berutang {debt} menit dari semalam."
    ],
    "weekend": [
-    "{weekday}. Dua jam lebih. Sudah tertulis; ini bukan ideku.",
+    "{weekday}. {extra} lagi. Sudah tertulis; ini bukan gagasanku.",
     "Hari ini aku tutup lebih lambat. Jangan anggap ini kasih sayang."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Aku di sini. Aku selalu di sini.",
     "Pukul {cutoff}. Kau sudah tahu.",
     "Kerjakan apa pun yang harus kau kerjakan selama masih ada cahaya."
+   ],
+   "after_late": [
+    "Semalam kamu terlambat sampai di gerbang. Hari ini aku menunggumu tepat waktu.",
+    "Terlambat karena {late}. Rentetan malammu kembali ke nol.",
+    "Semalam kamu tidak menutup tepat waktu. Hari ini kita mulai dari awal."
    ]
   }
  },

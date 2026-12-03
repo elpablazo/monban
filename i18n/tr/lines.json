@@ -293,7 +293,7 @@
    "Bakım nedeniyle kapalı. Bakım sensin.",
    "Ceza değil. Tarife.",
    "Bana baktığın her dakikayı yarın faiziyle ödersin.",
-   "Yarın {wake} vaktinde. Dinlenmiş gözlerle gel.",
+   "{wake}'te uyanmış ol. Gözlerini dinlendirerek gel.",
    "Seni uyanık tutan tek şey bu ekranın ışığı. Ve o ışık benim.",
    "Kestim bile. Hâlâ yanan sadece bir yankı."
   ],
@@ -475,9 +475,9 @@
    "Üç deneme. Kapı tezgâh değildir."
   ],
   "no_ai": [
-   "Judge yoksa pazarlık yok. Pazarlık etmek istiyorsan, 門'dan bir gündüz yapay zekâsı yapılandır.",
-   "Kiminle müzakere edeceğim yok. Gündüz, 門'da bir juez seç. Bu gece olmaz.",
-   "Kendi kendine konuşuyorsun. Dakika vermek için seni dinleyen yok. Bir gündüz juezi yapılandır."
+   "Hakem yoksa pazarlık da yok. Pazarlık etmek istiyorsan gündüz, 門 üzerinden bir yapay zekâ ayarla.",
+   "Müzakere edecek kimsem yok. Gündüz, 門 içinden bir hakem seç. Bu gece olmaz.",
+   "Kendi kendine konuşuyorsun. Dakika verecek kimse seni dinlemiyor. Gündüz bir hakem ayarla."
   ]
  },
  "defeat": {
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Sözünü tuttun. Yarım saat öne çekiyorum. Bugün {new_cutoff} vaktinde kapatırım.",
+   "Başardın. Sana {step} dakika öne alıyorum. Bugün {new_cutoff}'de kapatıyorum.",
    "Dün gece oldu. Bugün kapı ilerliyor: {new_cutoff}. {target_cutoff} hedefine böyle yürünür.",
-   "Geceden yarım saat eksildi. Özlemeyeceksin. Zaten onunla hiçbir şey yapmıyordun.",
+   "{step} dakika daha az gece. Onları özlemeyeceksin. Onlarla hiçbir şey yapmadın zaten.",
    "Bugün {new_cutoff}. Dün {old_cutoff} idi. Hakikat vaktine {steps_left} adım kaldı.",
-   "Otuz dakika öne çekiyorum. Bedenin güçlükle fark eder. Sen edersin. Dayan.",
+   "Seni {step} dakika geri çekiyorum. Bedenin bunu zar zor fark edecek. Ama sen edeceksin. Dayan.",
    "{new_cutoff}. Adım adım. Kapılara yürünerek varılır.",
-   "Otuz dakika daha yakın. Ödül değil. Sözünü tutmanın bedeli.",
-   "30 dakika öne alıyorum. Haksızlık gibi geliyorsa, işe yarıyor demektir."
+   "{step} dakika daha yaklaştın. Bu bir ödül değil. Uymanın bedeli bu.",
+   "{step} dakika öne aldım. Haksız geliyorsa, işliyor demektir."
   ],
   "hold": [
    "Dün gece olmadı. Kapı {cutoff} vaktinde kalıyor. İlerlemedin. Gerilemedin de. Şimdilik.",
@@ -736,7 +736,7 @@
     "Bugün erken kapatıyorum: dün geceden {debt} dk borcun var."
    ],
    "weekend": [
-    "{weekday}. İki saat daha. Yazılmış olan bu; benim kararım değil.",
+    "{weekday}. {extra} gece daha. Yazılmış; benim fikrim değil.",
     "Bugün geç kapatıyorum. Bunu şefkat zannetme."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Buradayım. Her zaman buradayım.",
     "{cutoff} vaktinde. Biliyorsun.",
     "Hava aydınlıkken yapman gerekeni yap."
+   ],
+   "after_late": [
+    "Dün gece kapıya geç geldin. Bugün seni vaktinde bekliyorum.",
+    "{late} yüzünden geciktin. Serin sıfırlandı.",
+    "Dün gece zamanında kapatmadın. Bugün baştan başlıyoruz."
    ]
   }
  },

@@ -190,5 +190,6 @@
  "bar.demo.try": "Proovi demot (ilma tagajärgedeta)",
  "bar.demo.closed": "Demo sulgub tund enne sinu magamaminekut. Tule tagasi homme.",
  "bar.demo.start": "Proovi demo (ainult päeval, ilma tagajärgedeta)",
- "ob.keys.resume": "Hoia Enter-klahvi all (või nuppu), et jätkata     Esc  tagasi"
+ "ob.keys.resume": "Hoia Enter-klahvi all (või nuppu), et jätkata     Esc  tagasi",
+ "bar.earlierPlan": "Nihuta mu plaani 15 min varasemaks"
 }

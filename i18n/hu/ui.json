@@ -190,5 +190,6 @@
  "bar.demo.try": "Próbáld ki a demót (következmények nélkül)",
  "bar.demo.closed": "A demó lefekvésed előtt egy órával bezár. Holnap térj vissza.",
  "bar.demo.start": "Próbáld ki a demót (csak nappal, következmények nélkül)",
- "ob.keys.resume": "Tartsd lenyomva az Entert (vagy a gombot) a folytatáshoz     Esc  vissza"
+ "ob.keys.resume": "Tartsd lenyomva az Entert (vagy a gombot) a folytatáshoz     Esc  vissza",
+ "bar.earlierPlan": "Tervem előrehozása 15 perccel"
 }

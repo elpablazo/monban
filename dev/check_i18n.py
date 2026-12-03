@@ -110,9 +110,13 @@ def main():
                 if a != b and not p.endswith("watch_words"):
                     problems.append(f"lines placeholders {p}")
         if lang != "es":
-            left = [s for s in strings(lines) if s in es_strings]
-            if len(left) > 3:
-                problems.append(f"lines: {len(left)} strings still in Spanish")
+            # strings that are genuinely the same words in a close language (checked by hand)
+            same_ok = {"pt": {"Commit. Push. Cama.", "semana {budget_left}/{budget_total} min"},
+                       "pt-BR": {"Commit. Push. Cama.", "semana {budget_left}/{budget_total} min"},
+                       "ca": {"Una hora, {rank_title}"}}.get(lang, set())
+            left = [s for s in strings(lines) if s in es_strings and s not in same_ok]
+            if left:     # even one: a whole message ("No AI" replies) can be a single untranslated line
+                problems.append(f"lines: {len(left)} strings still in Spanish: {left[0][:50]!r}")
         if any("‘" in s or "’" in s for s in strings(lines.get("panic", {}))):
             problems.append("panic sentences use typographic quotes")
         if problems:

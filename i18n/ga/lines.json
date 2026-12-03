@@ -293,7 +293,7 @@
    "Dúnta le haghaidh cothabhála. Is tusa an chothabháil.",
    "Ní pionós é. Am atá ann.",
    "Gach nóiméad a fheiceann tú mé, íocfaidh tú as amárach le hús.",
-   "Amárach ag {wake}. Tabhair leat do shúile scíthe.",
+   "Ag {wake}. Tar anseo le do shúile scíthe.",
    "Is é solas an scáileáin seo an t-aon rud a choinníonn ina dhúiseacht thú. Agus is liomsa é.",
    "Dhún mé cheana. Is macalla amháin atá fós ar lasadh."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Críochnaithe. Bronnaim leath uair an chloig ort. Inniu dúnaim ag {new_cutoff}.",
+   "Chomhlíon tú é. Bogaim an cúlú {step} nóiméad chugat. Inniu dúnaim an geata ag {new_cutoff}.",
    "Aréir, bhuel, bhí. Inniu bogann an doras: {new_cutoff}. Mar sin siúlann tú go dtí {target_cutoff}.",
-   "Leath uair níos lú den oíche. Ní chaillfidh tú é. Ní dhearna tú aon rud leis riamh.",
+   "{step} nóiméad níos lú den oíche. Ní chaillfidh tú iad. Níor dhein tú aon rud leo riamh.",
    "Inniu ag {new_cutoff}. Inné bhí sé ag {old_cutoff}. Tá {steps_left} céim fágtha go dtí an t-am ceart.",
-   "Cuirim leath uair an chloig ar gcúl. Ní bheidh do chorp ag tabhairt faoi deara. Tusa, sea. Fan láidir.",
+   "Recorfaidh mé thú {step} nóiméad. Ní bheidh do chorp ach ag cur de dhíth air. Tusa, ámh, beidh a fhios agat. Seas amach.",
    "{new_cutoff}. Céim ar chéim. Chuig na doirse siúltar.",
-   "Leath uair níos gaire. Ní duais é. Is é praghas an chomhlíonta é.",
-   "Bogaim 30 nóiméad chugat. Má mheasann tú go bhfuil sé éagórach, is ciall go bhfuil sé ag obair."
+   "{step} nóiméad níos gaire. Ní duais é. Is é praghas an chomhlíonta é.",
+   "Bogaim do ham codlata chun tosaigh {step} nóiméad. Mura dóigh leat go bhfuil sé cothrom, is ciall leis go bhfuil sé ag obair."
   ],
   "hold": [
    "Aréir, ní hea. Fanann an doras ag {cutoff}. Ní théann tú ar aghaidh. Ní théann tú ar gcúl ach an oiread. Faoi láthair.",
@@ -736,7 +736,7 @@
     "Inniu dúnaim níos luaithe: tá {debt} nóiméad fiach ort ó aréir."
    ],
    "weekend": [
-    "{weekday}. Dhá uair an chloig breise. Tá sé scríofa; ní mo smaoineamh féin é.",
+    "{weekday}. {extra} eile. Tá sé scríofa; ní mo smaoineamh é.",
     "Inniu dúnaim déanach. Ná tóg mar ghrá é."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Táim. Bím i gcónaí.",
     "Ag {cutoff}. Tá a fhios agat cheana féin.",
     "Déan an rud atá le déanamh agat fad is atá solas ann."
+   ],
+   "after_late": [
+    "Aréir tháinig tú mall chuig an ngeata. Inniu beidh mé ag fanacht ort in am.",
+    "Mall de bharr {late}. Chuaigh an tsraith ar ais go nialas.",
+    "Aréir níor dhún tú in am. Inniu tosaímid arís."
    ]
   }
  },

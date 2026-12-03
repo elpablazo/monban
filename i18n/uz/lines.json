@@ -293,7 +293,7 @@
    "Texnik xizmat uchun yopiq. Texnik xizmat — sen.",
    "Bu jazo emas. Bu jadval.",
    "Meni ko'rgan har daqiqangni ertaga foizi bilan to'laysan.",
-   "Ertaga {wake} da. Ko'zlaringni dam olgan holda olib kel.",
+   "Soat {wake}da. Ko'zingni dam oldirib kel.",
    "Bu ekranning nuri seni uyg'oq tutayotgan yagona narsa. Va u meniki.",
    "Men allaqachon to'xtatdim. Yonib turgani faqat aks-sado."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Bajarding. Yarim soat oldinga surdim. Bugun {new_cutoff} da yopaman.",
+   "Vaʼdangni bajardíng. {step} daqiqa erta yopaman. Bugun darvoza {new_cutoff} da yopiladi.",
    "Kecha ha. Bugun eshik siljiydi: {new_cutoff}. {target_cutoff} gacha shunday yuriladi.",
-   "Tunda yarim soat kam. Sog'inmaysan. U bilan hech qachon hech narsa qilmagansan.",
+   "{step} daqiqa kamroq tun. Ularni sog'inmaysan. Ular bilan hech narsa qilmading.",
    "Bugun {new_cutoff} da. Kecha {old_cutoff} edi. Haqiqiy soatgacha {steps_left} qadam qoldi.",
-   "Seni o'ttiz daqiqa oldinga suraman. Tanang sezmaydi. Sen sezasan. Chidagin.",
+   "Seni {step} daqiqaga orqaga suraman. Tanang buni zo'rg'a sezadi. Sen esa sezasan. Bardosh ber.",
    "{new_cutoff}. Asta-sekin. Eshiklarga yurib boriladi.",
-   "O'ttiz daqiqa yaqinroq. Bu mukofot emas. Bu bajarganingning narxi.",
-   "Seni 30 daqiqa oldinga suraman. Adolatsiz tuyulsa, ishlayapti degani."
+   "{step} daqiqaga yaqinlashding. Bu mukofot emas. Bu — bajarganingning bahosi.",
+   "Uyqu vaqtingni {step} daqiqa oldinga suraman. Adolatsiz tuyulsa, demak, ishlayapti."
   ],
   "hold": [
    "Kecha yo'q. Eshik {cutoff} da qoladi. Oldinga chiqmaysan. Orqaga ham qaytmaysan. Hozircha.",
@@ -736,7 +736,7 @@
     "Bugun oldin yopaman: kechadan {debt} daq qarzing bor."
    ],
    "weekend": [
-    "{weekday}. Yana ikki soat. Yozilgan; mening fikrim emas.",
+    "{weekday}. Yana {extra}. Yozilgan; bu mening fikrim emas.",
     "Bugun kech yopaman. Buni mehribonlik deb tushunma."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Borman. Doim borman.",
     "{cutoff} da. O'zing bilasan.",
     "Yorug'lik bor ekan, qilishing kerak bo'lganini qil."
+   ],
+   "after_late": [
+    "Kecha darvozaga kech kelding. Bugun vaqtida kutaman.",
+    "{late} sababli kechikding. Ketma-ketlik nolga tushdi.",
+    "Kecha vaqtida yotmading. Bugun noldan boshlaymiz."
    ]
   }
  },

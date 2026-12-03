@@ -293,7 +293,7 @@
    "Închis pentru mentenanță. Mentenanța ești tu.",
    "Nu e pedeapsă. E program.",
    "Fiecare minut în care mă vezi îl plătești mâine cu dobândă.",
-   "Mâine la {wake}. Adu-ți ochii odihniți.",
+   "La {wake}. Vino cu ochii odihniți.",
    "Lumina acestui ecran e singurul lucru care te ține treaz. Și e a mea.",
    "Am închis deja. Ce mai e aprins e doar ecou."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Ai respectat. Îți aduc ora mai aproape cu o jumătate de oră. Azi închid la {new_cutoff}.",
+   "Ai reușit. Îți reduc cu {step} minute. Azi închid la {new_cutoff}.",
    "Aseară da. Azi poarta se mută: {new_cutoff}. Așa se ajunge la {target_cutoff}.",
-   "O jumătate de oră mai puțină noapte. N-o să-i duci dorul. Oricum nu făceai nimic cu ea.",
+   "{step} minute mai puțin de noapte. Nu le vei duce lipsa. Nu ai făcut nimic cu ele.",
    "Azi la {new_cutoff}. Ieri era la {old_cutoff}. Mai sunt {steps_left} pași până la ora adevărată.",
-   "Te mut cu treizeci de minute. Trupul abia o să le simtă. Tu, da. Rezistă.",
+   "Te străbat {step} minute. Trupul tău abia le va băga de seamă. Tu, da. Rezistă.",
    "{new_cutoff}. Încet. La porți se ajunge mergând.",
-   "Treizeci de minute mai aproape. Nu e premiu. E prețul de a fi respectat.",
-   "Te mut cu 30 min. Dacă ți se pare nedrept, înseamnă că funcționează."
+   "{step} minute mai aproape. Nu e o recompensă. Este prețul de a fi împlinit legământul.",
+   "Îți mut ora cu {step} min mai devreme. Dacă ți se pare nedrept, înseamnă că funcționează."
   ],
   "hold": [
    "Aseară nu. Poarta rămâne la {cutoff}. Nu avansezi. Nici nu dai înapoi. Deocamdată.",
@@ -736,7 +736,7 @@
     "Azi închid mai devreme: datorezi {debt} min de aseară."
    ],
    "weekend": [
-    "{weekday}. Încă două ore. Așa scrie; nu e ideea mea.",
+    "{weekday}. Încă {extra}. E scris; nu e ideea mea.",
     "Azi închid târziu. Nu lua asta drept afecțiune."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Sunt aici. Mereu sunt.",
     "La {cutoff}. Știi deja.",
     "Fă ce ai de făcut cât mai e lumină."
+   ],
+   "after_late": [
+    "Aseară ai ajuns târziu la poartă. Mâine te aștept la timp.",
+    "Întârziere din cauza {late}. Racha a revenit la zero.",
+    "Aseară nu ai închis la timp. Mâine începem de la capăt."
    ]
   }
  },

@@ -36,7 +36,10 @@ For objects with a "match" list: those are words the USER might type in
 {english} to trigger that reply (greetings, insults, tricks); write the
 natural equivalents a speaker of {english} would type, lowercase, without
 accents if the language uses them optionally. For "at" numbers, keep them.
-Short lines must stay short. Sound like a person, not a translation."""
+Short lines must stay short. Sound like a person, not a translation.
+Address the user informally, always (French "tu", German "du", Hindi "तुम", Spanish "tú"...).
+"The bar" always means the desktop's top status bar (panel) where 門 sits, never a pub or a counter.
+"Streak" (racha) is the run of nights kept: translate it, never leave the English or Spanish word."""
 
 
 CLAUDE = os.environ.get("MONBAN_TRANSLATE_WITH") == "claude"   # use the local Claude Code CLI instead

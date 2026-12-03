@@ -51,7 +51,7 @@
  "bar.tip.idle": "Monban · zatvaram u {cutoff}",
  "bar.tip.panicking": "Razbijanje vrata: {left}",
  "bar.tip.goal": "(cilj {goal})",
- "bar.tip.debt": "(dugujеš {debt})",
+ "bar.tip.debt": "(duguješ {debt})",
  "bar.tip.today": "večeras zatvaram",
  "bar.tip.streak": "niz",
  "bar.tip.streakValue.one": "{n} noć · najbolji {best}",
@@ -190,5 +190,6 @@
  "bar.demo.try": "Isprobaj demo (bez posljedica)",
  "bar.demo.closed": "Demo se zatvara sat vremena prije tvog vremena za spavanje. Vrati se sutra.",
  "bar.demo.start": "Isprobaj demo (samo danju, bez posljedica)",
- "ob.keys.resume": "Držite Enter (ili gumb) za nastavak     Esc  natrag"
+ "ob.keys.resume": "Držite Enter (ili gumb) za nastavak     Esc  natrag",
+ "bar.earlierPlan": "Pomakni moj plan 15 min ranije"
 }

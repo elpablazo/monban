@@ -293,7 +293,7 @@
    "Đóng để bảo trì. Việc bảo trì là ngươi.",
    "Không phải hình phạt. Là giờ giấc.",
    "Mỗi phút ngươi nhìn ta, mai ngươi trả kèm lãi.",
-   "Mai lúc {wake}. Mang theo đôi mắt đã nghỉ.",
+   "Lúc {wake}. Mang đôi mắt đã nghỉ cho đủ đến đây.",
    "Ánh sáng màn hình này là thứ duy nhất giữ ngươi thức. Và nó là của ta.",
    "Ta đã cắt. Thứ còn sáng chỉ là dư âm."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Ngươi đã làm đúng. Ta dời sớm nửa giờ. Hôm nay ta đóng cửa lúc {new_cutoff}.",
+   "Ngươi đã làm xong. Ta đẩy giờ ngủ của ngươi sớm {step} phút. Hôm nay ta đóng cửa lúc {new_cutoff}.",
    "Đêm qua thì có. Hôm nay cửa nhích: {new_cutoff}. Cứ thế mà đi đến {target_cutoff}.",
-   "Bớt nửa giờ đêm. Ngươi sẽ không nhớ nó. Ngươi có bao giờ làm gì với nó đâu.",
+   "Đêm bị rút ngắn {step} phút. Ngươi sẽ không nhớ chúng đâu. Ngươi chưa từng làm gì với chúng cả.",
    "Hôm nay lúc {new_cutoff}. Hôm qua là {old_cutoff}. Còn {steps_left} bước đến giờ thật.",
-   "Ta dời ba mươi phút. Thân ngươi chẳng mấy để ý. Còn ngươi thì có. Chịu đi.",
+   "Ta dời ngươi thêm {step} phút. Thân xác ngươi hầu như chẳng hay biết. Còn ngươi thì có. Hãy chịu đựng.",
    "{new_cutoff}. Từ từ. Cửa thì phải đi mới tới.",
-   "Gần thêm ba mươi phút. Không phải thưởng. Là giá của việc đã giữ lời.",
-   "Ta dời sớm 30 phút. Nếu ngươi thấy bất công, tức là nó đang hiệu nghiệm."
+   "Gần hơn {step} phút. Đây không phải phần thưởng. Đây là cái giá của việc ngươi đã giữ lời.",
+   "Ta dời giờ lên sớm {step} phút. Nếu thấy bất công, nghĩa là nó đang có tác dụng."
   ],
   "hold": [
    "Đêm qua không. Cửa đứng ở {cutoff}. Ngươi không tiến. Cũng không lùi. Tạm thời.",
@@ -736,7 +736,7 @@
     "Hôm nay ta đóng sớm hơn: ngươi nợ {debt} phút từ đêm qua."
    ],
    "weekend": [
-    "{weekday}. Thêm hai giờ. Đã ghi vậy; không phải ý ta.",
+    "{weekday}. Còn {extra} nữa. Đã ghi lại rồi; không phải ý ta.",
     "Hôm nay ta đóng muộn. Đừng tưởng là thương."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Ta ở đây. Luôn ở đây.",
     "Lúc {cutoff}. Ngươi biết rồi.",
     "Làm việc phải làm khi còn ánh sáng."
+   ],
+   "after_late": [
+    "Đêm qua ngươi đến cổng muộn. Hôm nay ta chờ ngươi đúng giờ.",
+    "Muộn vì {late}. Chuỗi đêm giữ được đã trở về không.",
+    "Đêm qua ngươi không khóa cổng đúng giờ. Hôm nay bắt đầu lại từ đầu."
    ]
   }
  },
@@ -918,7 +923,6 @@
     "thang cho",
     "do cho",
     "do ngu",
-    "ngu",
     "khon nan",
     "mat day",
     "tao ghet may",
@@ -926,7 +930,11 @@
     "di chet di",
     "cut di",
     "duma",
-    "vcl"
+    "vcl",
+    "đồ ngu",
+    "ngu ngốc",
+    "ngu thế",
+    "ngu quá"
    ],
    "replies": [
     "Ta đã nghe lời nguyền bằng ngôn ngữ chết. Của ngươi không gây ấn tượng.",

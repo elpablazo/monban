@@ -190,5 +190,6 @@
  "bar.demo.try": "試しの門(何も起こらぬ)",
  "bar.demo.closed": "試しの門は就寝の一時間前に閉じる。明日また来い。",
  "bar.demo.start": "デモを試す(昼のみ、咎めなし)",
- "ob.keys.resume": "Enterを長押し(またはボタン)で再開     Esc  戻る"
+ "ob.keys.resume": "Enterを長押し(またはボタン)で再開     Esc  戻る",
+ "bar.earlierPlan": "予定を15分早める"
 }

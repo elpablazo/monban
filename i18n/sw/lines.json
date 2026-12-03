@@ -293,7 +293,7 @@
    "Imefungwa kwa matengenezo. Matengenezo ni wewe.",
    "Si adhabu. Ni ratiba.",
    "Kila dakika unayoniona, kesho utailipia kwa riba.",
-   "Kesho saa {wake}. Njoo na macho yaliyopumzika.",
+   "Saa {wake}. Njoo na macho yaliyopumzika.",
    "Mwanga wa skrini hii ndio kitu pekee kinachokuweka macho. Na ni wangu.",
    "Nimeshakata. Kinachoendelea kuwaka ni mwangwi tu."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Umetimiza. Nakusogezea nusu saa mbele. Leo nafunga saa {new_cutoff}.",
+   "Umetimiza. Nakukatia dakika {step} mapema. Leo nafunga saa {new_cutoff}.",
    "Jana ulitimiza. Leo mlango unasogea: {new_cutoff}. Hivyo ndivyo unavyofika saa {target_cutoff}.",
-   "Nusu saa chini ya usiku. Hutaukosa. Hukuwahi kuufanyia kitu.",
+   "{step} dakika chache za usiku. Hutazikosa. Hukuwahi kufanya chochote nazo.",
    "Leo saa {new_cutoff}. Jana ilikuwa saa {old_cutoff}. Zimebaki hatua {steps_left} kufika saa halisi.",
-   "Nakusogeza dakika thelathini. Mwili wako hautahisi sana. Wewe utahisi. Vumilia.",
+   "Nitakupitia {step} dakika. Mwili wako hautaona kitu. Wewe utaona. Stahimili.",
    "{new_cutoff}. Taratibu. Milango hufikiwa kwa kutembea.",
-   "Dakika thelathini karibu zaidi. Si zawadi. Ni gharama ya kutimiza.",
-   "Nakusogezea dakika 30 mbele. Ukiona si haki, ina maana inafanya kazi."
+   "{step} dakika karibu zaidi. Hii si zawadi. Ni bei ya kutimiza ahadi.",
+   "Nitakuongezea {step} dakika. Ukiona ni dhuluma, ina maana inafanya kazi."
   ],
   "hold": [
    "Jana hapana. Mlango unabaki saa {cutoff}. Husogei mbele. Wala hurudi nyuma. Kwa sasa.",
@@ -736,7 +736,7 @@
     "Leo nafunga mapema: unadaiwa dakika {debt} za jana."
    ],
    "weekend": [
-    "{weekday}. Saa mbili zaidi. Imeandikwa; si wazo langu.",
+    "{weekday}. {extra} más. Está escrito; no es idea mía.",
     "Leo nafunga kuchelewa. Usichukulie kama upendo."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Niko. Niko kila wakati.",
     "Saa {cutoff}. Unajua.",
     "Fanya kile unachopaswa wakati bado kuna mwanga."
+   ],
+   "after_late": [
+    "Jana ulifika mlangoni kwa kuchelewa. Leo nakungoja kwa wakati.",
+    "Umechelewa kwa {late}. Mfululizo wako umerudi sifuri.",
+    "Jana hukufunga kwa wakati. Leo tunaanza upya."
    ]
   }
  },
@@ -1397,28 +1402,28 @@
   }
  ],
  "watch_words": [
-  "trabaj",
-  "chamba",
-  "solo ",
-  "nada más",
-  "porfa",
-  "por favor",
-  "juego",
-  "jugar",
-  "serie",
+  "kazi",
+  "kibarua",
+  "tu ",
+  "hakuna zaidi",
+  "tafadhali",
+  "tafadhali",
+  "mchezo",
+  "kucheza",
+  "mfululizo",
   "video",
-  "ya casi",
-  "un rato",
-  "ratito",
-  "te lo juro",
-  "prometo",
-  "urgente",
-  "importante",
-  "pendiente",
-  "último",
-  "ultimo",
-  "entrega",
-  "examen",
-  "tarea"
+  "karibu kumaliza",
+  "kidogo tu",
+  "dakika chache",
+  "nakuapia",
+  "naahidi",
+  "ni dharura",
+  "ni muhimu",
+  "inasubiri",
+  "la mwisho",
+  "la mwisho",
+  "kuwasilisha",
+  "mtihani",
+  "kazi ya nyumbani"
  ]
 }

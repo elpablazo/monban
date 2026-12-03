@@ -190,5 +190,6 @@
  "bar.demo.try": "试用演示版（无后果）",
  "bar.demo.closed": "演示版将于就寝前一小时关闭。明日再来。",
  "bar.demo.start": "试试演示（仅限白天，无后果）",
- "ob.keys.resume": "按住回车键（或按钮）以恢复     Esc  返回"
+ "ob.keys.resume": "按住回车键（或按钮）以恢复     Esc  返回",
+ "bar.earlierPlan": "把计划提前 15 分钟"
 }

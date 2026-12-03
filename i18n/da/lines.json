@@ -293,7 +293,7 @@
    "Lukket for vedligeholdelse. Vedligeholdelsen er dig.",
    "Det er ikke straf. Det er tidsplan.",
    "Hvert minut, du ser mig, betaler du for i morgen med renter.",
-   "I morgen kl. {wake}. Tag udhvilede øjne med.",
+   "Klokken {wake}. Mød op med udhvilede øjne.",
    "Lyset fra denne skærm er det eneste, der holder dig vågen. Og det er mit.",
    "Jeg har allerede lukket. Det, der stadig er tændt, er kun ekko."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Du holdt. Jeg rykker dig en halv time frem. I dag lukker jeg kl. {new_cutoff}.",
+   "Du holdt dit ord. Jeg lader dig gå {step} minutter tidligere. I dag lukker jeg porten kl. {new_cutoff}.",
    "I nat: ja. I dag flytter døren sig: {new_cutoff}. Sådan går man til {target_cutoff}.",
-   "En halv time mindre nat. Du kommer ikke til at savne den. Du gjorde aldrig noget med den.",
+   "{step} minutter mindre nat. Du vil ikke savne dem. Du gjorde aldrig noget med dem.",
    "I dag kl. {new_cutoff}. I går var det kl. {old_cutoff}. Der mangler {steps_left} skridt til den rigtige tid.",
-   "Jeg rykker dig tredive minutter. Din krop mærker det næppe. Du gør. Hold ud.",
+   "Jeg rykker dig {step} minutter tilbage. Din krop vil knap nok mærke det. Det gør du. Stå fast.",
    "{new_cutoff}. Lidt efter lidt. Man kommer til dørene ved at gå.",
-   "Tredive minutter tættere på. Det er ikke en belønning. Det er prisen for at have holdt.",
-   "Jeg rykker dig 30 min. frem. Synes du, det er urimeligt, virker det."
+   "{step} minutter nærmere. Det er ikke en præmie. Det er prisen for at have opfyldt kravet.",
+   "Jeg rykker dig {step} min. frem. Hvis det virker uretfærdigt, er det fordi det virker."
   ],
   "hold": [
    "I nat: nej. Døren bliver på {cutoff}. Du rykker ikke frem. Du rykker heller ikke tilbage. Foreløbig.",
@@ -736,7 +736,7 @@
     "I dag lukker jeg tidligere: du skylder {debt} min. fra i nat."
    ],
    "weekend": [
-    "{weekday}. To timer mere. Det er skrevet; det er ikke min idé.",
+    "{weekday}. {extra} mere. Det står skrevet; det er ikke min idé.",
     "I dag lukker jeg sent. Tag det ikke som kærlighed."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Jeg er her. Altid her.",
     "Kl. {cutoff}. Det ved du.",
     "Gør, hvad du skal, mens der er lys."
+   ],
+   "after_late": [
+    "I går kom du for sent til porten. I dag venter jeg på dig i rette tid.",
+    "Du kom for sent: {late}. Rækken er nulstillet.",
+    "I nat lukkede du ikke porten i tide. I dag begynder vi forfra."
    ]
   }
  },
@@ -1401,28 +1406,28 @@
   }
  ],
  "watch_words": [
-  "trabaj",
-  "chamba",
-  "solo ",
-  "nada más",
-  "porfa",
-  "por favor",
-  "juego",
-  "jugar",
+  "arbejd",
+  "job",
+  "bare ",
+  "ikke mere",
+  "please",
+  "vær sød",
+  "spil",
+  "spille",
   "serie",
   "video",
-  "ya casi",
-  "un rato",
-  "ratito",
-  "te lo juro",
-  "prometo",
-  "urgente",
-  "importante",
-  "pendiente",
-  "último",
-  "ultimo",
-  "entrega",
-  "examen",
-  "tarea"
+  "næsten færdig",
+  "lidt endnu",
+  "lige et øjeblik",
+  "jeg sværger",
+  "jeg lover",
+  "haster",
+  "vigtigt",
+  "udestående",
+  "sidste",
+  "sidste",
+  "aflevering",
+  "eksamen",
+  "opgave"
  ]
 }

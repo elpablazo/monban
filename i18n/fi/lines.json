@@ -293,7 +293,7 @@
    "Suljettu huollon vuoksi. Huolto olet sinä.",
    "Se ei ole rangaistus. Se on aikataulu.",
    "Jokaisen minuutin, jonka näet minut, maksat huomenna korkoineen.",
-   "Huomenna kello {wake}. Tuo levänneet silmät.",
+   "Kello {wake}. Tuo silmäsi levänneinä.",
    "Tämän näytön valo on ainoa, joka pitää sinut hereillä. Ja se on minun.",
    "Katkaisin jo. Se, mikä on yhä päällä, on vain kaiku."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Noudatit. Siirrän puoli tuntia. Tänään suljen klo {new_cutoff}.",
+   "Täytit tehtäväsi. Aikaistan sinua {step} minuutilla. Tänään suljen portin klo {new_cutoff}.",
    "Viime yönä kyllä. Tänään portti liikkuu: {new_cutoff}. Näin kävellään klo {target_cutoff} asti.",
-   "Puoli tuntia vähemmän yötä. Et jää kaipaamaan sitä. Et tehnyt sillä koskaan mitään.",
+   "{step} minuuttia vähemmän yötä. Et tule kaipaamaan niitä. Et koskaan tehnyt niillä mitään.",
    "Tänään klo {new_cutoff}. Eilen klo {old_cutoff}. {steps_left} askelta oikeaan kellonaikaan.",
-   "Siirrän sinua kolmekymmentä minuuttia. Kehosi tuskin huomaa sitä. Sinä huomaat. Kestä.",
+   "Siirrän sinua {step} minuuttia. Kehosi tuskin huomaa sitä. Sinä kyllä. Kestä.",
    "{new_cutoff}. Vähitellen. Porteille päästään kävellen.",
-   "Kolmekymmentä minuuttia lähempänä. Se ei ole palkinto. Se on hinta siitä, että noudatit.",
-   "Siirrän 30 min. Jos se tuntuu epäreilulta, se toimii."
+   "{step} minuuttia lähempänä. Tämä ei ole palkinto. Se on hinta siitä, että olet täyttänyt velvollisuutesi.",
+   "Nukkumaanmenosi aikaistuu {step} min. Jos tämä tuntuu epäreilulta, se tarkoittaa, että se toimii."
   ],
   "hold": [
    "Viime yönä ei. Portti pysyy klo {cutoff}. Et etene. Et myöskään mene taaksepäin. Toistaiseksi.",
@@ -736,7 +736,7 @@
     "Tänään suljen aikaisemmin: sinulla on {debt} min velkaa viime yöltä."
    ],
    "weekend": [
-    "{weekday}. Kaksi tuntia lisää. Se on kirjoitettu; ei ole minun idea.",
+    "{weekday}. Vielä {extra}. Se on kirjoitettu; en minä sitä keksinyt.",
     "Tänään suljen myöhään. Älä luule sitä hellyydeksi."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Olen täällä. Aina olen.",
     "Klo {cutoff}. Tiedäthän.",
     "Tee, mitä sinun täytyy tehdä, kun vielä on valoa."
+   ],
+   "after_late": [
+    "Eilen saavuit ovelle myöhään. Tänään odotan sinua ajoissa.",
+    "Myöhästyit {late} takia. Putki nollautui.",
+    "Eilen et sulkenut ajoissa. Tänään aloitamme alusta."
    ]
   }
  },

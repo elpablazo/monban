@@ -190,5 +190,6 @@
  "bar.demo.try": "Prova la demo (sense conseqüències)",
  "bar.demo.closed": "La demo es tanca una hora abans de l'hora de dormir. Torna demà.",
  "bar.demo.start": "Prova la demo (només de dia, sense conseqüències)",
- "ob.keys.resume": "Mantén premut Enter (o el botó) per reprendre     Esc  enrere"
+ "ob.keys.resume": "Mantén premut Enter (o el botó) per reprendre     Esc  enrere",
+ "bar.earlierPlan": "Avança el pla 15 min"
 }

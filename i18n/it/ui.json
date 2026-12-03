@@ -190,5 +190,6 @@
  "bar.demo.try": "Prova la demo (nessuna conseguenza)",
  "bar.demo.closed": "La demo chiude un'ora prima di andare a dormire. Torna domani.",
  "bar.demo.start": "Prova la demo (solo di giorno, senza conseguenze)",
- "ob.keys.resume": "Tieni premuto Invio (o il pulsante) per riprendere     Esc  indietro"
+ "ob.keys.resume": "Tieni premuto Invio (o il pulsante) per riprendere     Esc  indietro",
+ "bar.earlierPlan": "Anticipa il mio piano di 15 min"
 }

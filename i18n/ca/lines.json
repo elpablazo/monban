@@ -293,7 +293,7 @@
    "Tancat per manteniment. El manteniment ets tu.",
    "No és un càstig. És un horari.",
    "Cada minut que em veus, demà el pagues amb interessos.",
-   "Demà a les {wake}. Porta els ulls reposats.",
+   "A les {wake}. Vine amb els ulls descansats.",
    "La llum d'aquesta pantalla és l'única cosa que et manté despert. I és meva.",
    "Ja he tallat. El que segueix encès només és eco."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Has complert. T'avanço mitja hora. Avui tanco a les {new_cutoff}.",
+   "Has complert. T'avanço {step} minuts. Avui tanco a les {new_cutoff}.",
    "Ahir a la nit sí. Avui la porta es mou: {new_cutoff}. Així es camina fins a les {target_cutoff}.",
-   "Mitja hora menys de nit. No l'enyoraràs. Mai no hi vas fer res.",
+   "{step} minuts menys de nit. No els trobaràs a faltar. Mai no n'has fet res.",
    "Avui a les {new_cutoff}. Ahir era a les {old_cutoff}. Falten {steps_left} passos per a l'hora de debò.",
-   "Et desplaço trenta minuts. El teu cos amb prou feines ho notarà. Tu sí. Resisteix.",
+   "Et recorro {step} minuts. El teu cos gairebé no ho notarà. Tu sí. Resisteix.",
    "{new_cutoff}. A poc a poc. A les portes s'hi arriba caminant.",
-   "Trenta minuts més a prop. No és un premi. És el preu d'haver complert.",
-   "T'avanço 30 min. Si et sembla injust, és que funciona."
+   "{step} minuts més a prop. No és un premi. És el preu d'haver complert.",
+   "T'avanço {step} min. Si et sembla injust, és que funciona."
   ],
   "hold": [
    "Ahir a la nit no. La porta es queda a {cutoff}. No avances. Tampoc retrocedeixes. De moment.",
@@ -697,7 +697,7 @@
   "_layout": "Vegeu screens.md §7. Cos = dades fixes + UNA línia de `flavor` segons l'estat. Màx. 5 línies, 44 columnes.",
   "header": {
    "day": "門  Monban · tanco a les {cutoff}",
-   "watching": "門  Falta {remaining}",
+   "watching": "門  Queda {remaining}",
    "gray": "門  Falta {remaining} · ja en gris",
    "countdown": "閃  {remaining}",
    "extension": "間  Temps prestat: {remaining}",
@@ -736,7 +736,7 @@
     "Avui tanco abans: deus {debt} min d'ahir a la nit."
    ],
    "weekend": [
-    "{weekday}. Dues hores més. Està escrit; no és idea meva.",
+    "{weekday}. {extra} més. Està escrit; no és idea meva.",
     "Avui tanco tard. No ho prenguis com a afecte."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Hi sóc. Sempre hi sóc.",
     "A les {cutoff}. Ja ho saps.",
     "Fes el que hagis de fer mentre hi hagi llum."
+   ],
+   "after_late": [
+    "Ahir a la nit vas arribar tard a la porta. Avui t'espero a temps.",
+    "Tard per {late}. La ratxa tornà a zero.",
+    "Ahir a la nit no vas tancar a temps. Avui comencem de nou."
    ]
   }
  },

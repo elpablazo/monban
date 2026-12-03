@@ -293,7 +293,7 @@
    "Stengt for vedlikehold. Vedlikeholdet er deg.",
    "Det er ikke straff. Det er en tidsplan.",
    "Hvert minutt du ser meg, betaler du for i morgen med renter.",
-   "I morgen klokka {wake}. Ta med deg uthvilte øyne.",
+   "Klokken {wake}. Kom med uthvilte øyne.",
    "Lyset fra denne skjermen er det eneste som holder deg våken. Og det er mitt.",
    "Jeg har allerede kuttet. Det som fortsatt er tent, er bare gjenlyd."
   ],
@@ -660,14 +660,14 @@
  },
  "transition": {
   "advance": [
-   "Gjort. Jeg flytter deg en halvtime. I dag stenger jeg klokka {new_cutoff}.",
+   "Klaret det. Jeg flytter {step} minutter tidligere. I dag stenger jeg kl. {new_cutoff}.",
    "I går kveld, ja. I dag beveger døra seg: {new_cutoff}. Slik går man frem til {target_cutoff}.",
-   "En halvtime mindre natt. Du kommer ikke til å savne den. Du gjorde jo aldri noe med den.",
+   "{step} minutter mindre natt. Du kommer ikke til å savne dem. Du gjorde aldri noe med dem.",
    "I dag klokka {new_cutoff}. I går var det {old_cutoff}. Det er {steps_left} steg igjen til den ekte timen.",
-   "Jeg tar deg tretti minutter. Kroppen din merker det knapt. Du gjør. Hold ut.",
+   "Jeg går over deg {step} minutter. Kroppen din merker knapt det. Du gjør. Stå imot.",
    "{new_cutoff}. Litt etter litt. Til en dør kommer man gående.",
-   "Tretti minutter nærmere. Ikke en premie. Prisen for å ha gjort det du skulle.",
-   "Jeg flytter 30 min frem. Hvis det virker urettferdig, da virker det."
+   "{step} minutter nærmere. Det er ikke en belønning. Det er prisen for å ha holdt løftet.",
+   "Jeg rykker deg fram {step} min. Hvis det virker urettferdig, betyr det at det fungerer."
   ],
   "hold": [
    "I går kveld nei. Døra står på {cutoff}. Du går ikke frem. Du går heller ikke tilbake. Foreløpig.",
@@ -736,7 +736,7 @@
     "I dag stenger jeg tidligere: du skylder {debt} min fra i går."
    ],
    "weekend": [
-    "{weekday}. To timer mer. Det står skrevet; det er ikke min idé.",
+    "{weekday}. {extra} til. Det står skrevet; det er ikke min idé.",
     "I dag stenger jeg sent. Ikke ta det som kjærlighet."
    ],
    "budget_low": [
@@ -748,6 +748,11 @@
     "Jeg er her. Alltid.",
     "Klokka {cutoff}. Du vet hvordan det er.",
     "Gjør det du må mens det er lys."
+   ],
+   "after_late": [
+    "I går kveld kom du for sent til porten. I dag venter jeg på deg i tide.",
+    "For sent på grunn av {late}. Rekken er tilbake på null.",
+    "I går kveld stengte du ikke i tide. I dag begynner vi på nytt."
    ]
   }
  },

@@ -31,7 +31,8 @@ case "${1:-status}" in
     if [[ $1 != restart ]] && alive && ! jq -e '.canEdit == true and .demo != true' "$RUN/state.json" >/dev/null 2>&1; then
       echo "monban: de noche no se apaga. De 08:00 a 20:00."; exit 1
     fi
-    [[ $1 == restart ]] && touch "$RUN/restart-ok"        # planned: not a desertion
+    # planned: not a desertion (only for a guard that is running now; it expires in 30 s)
+    if [[ $1 == restart ]] && systemctl --user is-active -q monban.service; then mkdir -p "$RUN"; touch "$RUN/restart-ok"; fi
     if [[ $1 == disable ]]; then systemctl --user disable --now monban.service; else systemctl --user "$1" monban.service; fi ;;
   logs)    journalctl --user -u monban.service -n "${2:-50}" --no-pager ;;
   config)  "${EDITOR:-nvim}" "$HOME/.config/monban/config.toml" ;;
