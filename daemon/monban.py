@@ -1643,9 +1643,9 @@ class Daemon:
             os.replace(SHARE, old)
             os.replace(tmp, SHARE)
             shutil.rmtree(old, ignore_errors=True)
-            # the shell keeps the old panel in memory: reload it so old code never meets new texts
-            run(["omarchy-shell", "shell", "setPluginEnabled", PLUGIN_ID, "false"])
-            run(["omarchy-shell", "shell", "setPluginEnabled", PLUGIN_ID, "true"])
+            # the shell's plugin reload keeps the old panel code cached: restart the shell so the
+            # update applies at once (only by day; in its own unit so our restart doesn't kill it)
+            run(["systemd-run", "--user", "--collect", "--quiet", "omarchy-restart-shell"])
             self.stopping = True
             return True
         return False

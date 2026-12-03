@@ -189,5 +189,6 @@
  "panic.tabNative": "Tab: vissza a mondatra a saját nyelveden",
  "panic.demoWait": "DEMO: itt a várakozás {minutes} percig tart, hogy ne veszíts időt. Valóságban {real} percig.",
  "bar.demo.try": "Próbáld ki a demót (következmények nélkül)",
- "bar.demo.closed": "A demó lefekvésed előtt egy órával bezár. Holnap térj vissza."
+ "bar.demo.closed": "A demó lefekvésed előtt egy órával bezár. Holnap térj vissza.",
+ "bar.demo.start": "Próbáld ki a demót (csak nappal, következmények nélkül)"
 }

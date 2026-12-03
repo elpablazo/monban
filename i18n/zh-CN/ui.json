@@ -189,5 +189,6 @@
  "panic.tabNative": "Tab:回到母语的那句话",
  "panic.demoWait": "演示:此处只需等待 {minutes} 分钟,免得你浪费时间。正式时为 {real} 分钟。",
  "bar.demo.try": "试用演示版（无后果）",
- "bar.demo.closed": "演示版将于就寝前一小时关闭。明日再来。"
+ "bar.demo.closed": "演示版将于就寝前一小时关闭。明日再来。",
+ "bar.demo.start": "试试演示（仅限白天，无后果）"
 }

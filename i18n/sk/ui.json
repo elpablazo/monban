@@ -189,5 +189,6 @@
  "panic.tabNative": "Tab: späť na vetu vo tvojom jazyku",
  "panic.demoWait": "DEMO: tu čakanie trvá {minutes} minútu, aby ste nestratili čas. Naostro je to {real} minút.",
  "bar.demo.try": "Vyskúšať demo (bez následkov)",
- "bar.demo.closed": "Demo sa zatvára hodinu pred tvojím spánkom. Vráť sa zajtra."
+ "bar.demo.closed": "Demo sa zatvára hodinu pred tvojím spánkom. Vráť sa zajtra.",
+ "bar.demo.start": "Vyskúšať demo (len cez deň, bez dôsledkov)"
 }

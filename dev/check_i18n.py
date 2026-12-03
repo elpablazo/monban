@@ -33,6 +33,27 @@ def strings(node):
                 yield from strings(x)
 
 
+def t_keys(src):
+    """Whole keys passed to lines.t(...): every dotted literal in the first
+    argument (both sides of a ternary), unless the key is glued together with +."""
+    out = set()
+    for m in re.finditer(r"lines\.t\(", src):
+        i, depth, arg = m.end(), 0, []
+        while i < len(src):
+            ch = src[i]
+            if ch in "([{": depth += 1
+            elif ch in ")]}":
+                if depth == 0: break
+                depth -= 1
+            elif ch == "," and depth == 0: break
+            arg.append(ch); i += 1
+        a = "".join(arg)
+        if "+" in a:          # built from pieces: the per-language check covers the whole catalog
+            continue
+        out |= set(re.findall(r'"([A-Za-z0-9_]+\.[A-Za-z0-9_.]+)"', a))
+    return out
+
+
 def main():
     verbose = "-v" in sys.argv
     langs = json.loads((I18N / "index.json").read_text())
@@ -42,6 +63,26 @@ def main():
     es_strings = {s for s in strings(es_lines) if len(s) > 14 and " " in s and not s.startswith("{")}
     src_paths = dict(walk(es_lines))
     bad = 0
+    # every key the QML asks for must exist in English (the fallback of every language)
+    root = I18N.parent
+    used = set()
+    for q in root.glob("*.qml"):
+        used |= t_keys(q.read_text())
+    for k in sorted(used - set(en_ui)):
+        print(f"en: QML uses missing key {k}"); bad += 1
+    # keys are never removed: an updated shell can keep running the previous panel until it restarts
+    try:
+        import subprocess
+        revs = subprocess.run(["git", "-C", str(root), "log", "--format=%H", "--", "i18n/en/ui.json"], capture_output=True, text=True).stdout.split()
+        ever = set()
+        for r in revs[:200]:
+            out = subprocess.run(["git", "-C", str(root), "show", f"{r}:i18n/en/ui.json"], capture_output=True, text=True).stdout
+            try: ever |= set(json.loads(out))
+            except ValueError: pass
+        for k in sorted(ever - set(en_ui)):
+            print(f"en: key removed {k} (keep it: older panels still ask for it)"); bad += 1
+    except OSError:
+        pass
     for lang in langs:
         problems = []
         try:

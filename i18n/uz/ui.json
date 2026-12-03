@@ -189,5 +189,6 @@
  "panic.tabNative": "Tab: jumlani o'z tilingizga qaytarish",
  "panic.demoWait": "DEMO: bu yerda kutish {minutes} daqiqa davom etadi, shunda vaqtingizni yo‘qotmaysiz. Haqiqatda esa {real} daqiqa.",
  "bar.demo.try": "Demoni sinab ko'ring (oqibatlarsiz)",
- "bar.demo.closed": "Demo yotish vaqtingizdan bir soat oldin yopiladi. Ertaga qaytib keling."
+ "bar.demo.closed": "Demo yotish vaqtingizdan bir soat oldin yopiladi. Ertaga qaytib keling.",
+ "bar.demo.start": "Demoni sinash (faqat kunduzi, oqibatsiz)"
 }

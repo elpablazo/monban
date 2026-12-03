@@ -189,5 +189,6 @@
  "panic.tabNative": "Tab: tillbaka till meningen på ditt språk",
  "panic.demoWait": "DEMO: här varar väntan {minutes} minut så att du inte förlorar tid. På riktigt är det {real} minuter.",
  "bar.demo.try": "Prova demon (utan konsekvenser)",
- "bar.demo.closed": "Demon stänger en timme före din läggningstid. Kom tillbaka i morgon."
+ "bar.demo.closed": "Demon stänger en timme före din läggningstid. Kom tillbaka i morgon.",
+ "bar.demo.start": "Prova demon (endast på dagen, utan konsekvenser)"
 }

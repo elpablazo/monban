@@ -189,5 +189,6 @@
  "panic.tabNative": "Tab: terug naar de zin in jouw taal",
  "panic.demoWait": "DEMO: hier duurt de wachttijd {minutes} minuut, zodat je geen tijd verliest. In het echt is het {real} minuten.",
  "bar.demo.try": "Probeer de demo (zonder gevolgen)",
- "bar.demo.closed": "De demo sluit een uur voor je bedtijd. Kom morgen terug."
+ "bar.demo.closed": "De demo sluit een uur voor je bedtijd. Kom morgen terug.",
+ "bar.demo.start": "Probeer de demo (alleen overdag, zonder gevolgen)"
 }

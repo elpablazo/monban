@@ -189,5 +189,6 @@
  "panic.tabNative": "Tab: grįžti prie sakinio tavo kalba",
  "panic.demoWait": "DEMO: čia laukimas trunka {minutes} min., kad nepraleistum laiko. Tikrai – {real} min.",
  "bar.demo.try": "Išbandyk demonstraciją (be pasekmių)",
- "bar.demo.closed": "Demonstracija užsidaro valandą prieš tavo miegą. Grįžk rytoj."
+ "bar.demo.closed": "Demonstracija užsidaro valandą prieš tavo miegą. Grįžk rytoj.",
+ "bar.demo.start": "Išbandyti demo (tik dieną, be pasekmių)"
 }

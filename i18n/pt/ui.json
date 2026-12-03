@@ -189,5 +189,6 @@
  "panic.tabNative": "Tab: voltar à frase na tua língua",
  "panic.demoWait": "DEMO: aqui a espera dura {minutes} minuto para não perderes tempo. A sério são {real} minutos.",
  "bar.demo.try": "Experimentar a demonstração (sem consequências)",
- "bar.demo.closed": "A demonstração fecha uma hora antes da tua hora de deitar. Volta amanhã."
+ "bar.demo.closed": "A demonstração fecha uma hora antes da tua hora de deitar. Volta amanhã.",
+ "bar.demo.start": "Experimentar a demonstração (só de dia, sem consequências)"
 }

@@ -189,5 +189,6 @@
  "panic.tabNative": "Tab: atpakaļ pie teikuma tavā valodā",
  "panic.demoWait": "DEMO: šeit gaidīšana ilgst {minutes} minūti, lai tu nezaudētu laiku. Patiesībā tas ir {real} minūtes.",
  "bar.demo.try": "Izmēģini demo versiju (bez sekām)",
- "bar.demo.closed": "Demo versija aizveras stundu pirms tava gulētiešanas laika. Atgriezies rīt."
+ "bar.demo.closed": "Demo versija aizveras stundu pirms tava gulētiešanas laika. Atgriezies rīt.",
+ "bar.demo.start": "Izmēģināt demo (tikai dienā, bez sekām)"
 }

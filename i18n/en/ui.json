@@ -189,5 +189,6 @@
  "panic.tabNative": "Tab: back to the sentence in your language",
  "panic.demoWait": "DEMO: here the wait lasts {minutes} minute so you don't lose time. For real it's {real} minutes.",
  "bar.demo.try": "Try the demo (no consequences)",
- "bar.demo.closed": "The demo closes an hour before your bedtime. Come back tomorrow."
+ "bar.demo.closed": "The demo closes an hour before your bedtime. Come back tomorrow.",
+ "bar.demo.start": "Try the demo (by day only, no consequences)"
 }

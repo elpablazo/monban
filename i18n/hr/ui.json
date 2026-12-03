@@ -189,5 +189,6 @@
  "panic.tabNative": "Tab: natrag na rečenicu na tvom jeziku",
  "panic.demoWait": "DEMO: ovdje čekanje traje {minutes} minutu da ne izgubiš vrijeme. Za pravo je {real} minuta.",
  "bar.demo.try": "Isprobaj demo (bez posljedica)",
- "bar.demo.closed": "Demo se zatvara sat vremena prije tvog vremena za spavanje. Vrati se sutra."
+ "bar.demo.closed": "Demo se zatvara sat vremena prije tvog vremena za spavanje. Vrati se sutra.",
+ "bar.demo.start": "Isprobaj demo (samo danju, bez posljedica)"
 }

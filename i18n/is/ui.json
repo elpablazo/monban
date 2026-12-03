@@ -189,5 +189,6 @@
  "panic.tabNative": "Tab: aftur í setninguna á þínu máli",
  "panic.demoWait": "DEMO: hér varir biðin í {minutes} mínútu svo þú týnir ekki tíma. Í alvöru eru það {real} mínútur.",
  "bar.demo.try": "Prófaðu kynninguna (án afleiðinga)",
- "bar.demo.closed": "Kynningin lokar klukkustund fyrir háttatíma. Komdu aftur á morgun."
+ "bar.demo.closed": "Kynningin lokar klukkustund fyrir háttatíma. Komdu aftur á morgun.",
+ "bar.demo.start": "Prófa kynninguna (aðeins á daginn, án afleiðinga)"
 }

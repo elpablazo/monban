@@ -189,5 +189,6 @@
  "panic.tabNative": "Tab: takaisin lauseeseen omalla kielelläsi",
  "panic.demoWait": "DEMO: tässä odotus kestää {minutes} minuutin, ettet menetä aikaa. Oikeasti se on {real} minuuttia.",
  "bar.demo.try": "Kokeile demoa (ei seurauksia)",
- "bar.demo.closed": "Demo sulkeutuu tuntia ennen nukkumaanmenoaikaasi. Palaa huomenna."
+ "bar.demo.closed": "Demo sulkeutuu tuntia ennen nukkumaanmenoaikaasi. Palaa huomenna.",
+ "bar.demo.start": "Kokeile demoa (vain päivisin, ilman seurauksia)"
 }
