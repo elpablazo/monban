@@ -440,6 +440,25 @@ class AntiCheat(Commands):
         d.cfg["horario"]["despertar"] = "09:00"
         self.assertEqual(d.upcoming_key(M.dt.datetime(2026, 12, 3, 8, 30)), "2026-12-03")
 
+    def test_opening_the_laptop_late_doesnt_make_tonight_late(self):
+        def at(when):
+            os.environ["MONBAN_NOW"] = when; M._T0 = __import__("time").monotonic()
+        d = self.daemon_at("2026-12-08T18:00")
+        d.handle("setup 23:50")
+        for when in ("2026-12-08T21:00", "2026-12-08T22:00"):
+            at(when); d.tick()
+        for when in ("2026-12-09T23:30", "2026-12-09T23:31", "2026-12-10T08:10"):   # off all day, opened late
+            at(when); d.tick()
+        self.assertNotEqual(M.night_record(d.h, "2026-12-09").get("complied"), False)
+
+    def test_minutes_won_move_the_cut_the_night_is_graded_against(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        rec = M.night_record(d.h, "2026-12-02")
+        c = M.cutoff(d.cfg, d.h, "2026-12-02")
+        rec["cutoff_seen"] = M.iso(c)
+        d.grant(75, M.now())
+        self.assertEqual(rec["cutoff_seen"], M.iso(c + M.dt.timedelta(minutes=75)))
+
     def test_night_is_graded_at_wake_not_at_15h(self):
         d = self.daemon_at("2026-12-02T20:45")
         before = M.cutoff(d.cfg, d.h, "2026-12-03")

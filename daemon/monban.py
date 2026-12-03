@@ -1379,7 +1379,7 @@ class Daemon:
         mins = (c - t).total_seconds() / 60
         if ph in ("cerrado", "tregua"):
             return "after", 15, c
-        if t.hour < 20 and t.hour >= 8:
+        if ph == "dia" and 8 <= t.hour < 20:
             return "early", 60, c
         if mins > 60:
             return "evening", 45, c
@@ -1581,6 +1581,8 @@ class Daemon:
             base = max(t, parse(rec.get("tregua_until")) or t)
             rec["tregua_until"] = iso(base + dt.timedelta(minutes=mins))
         rec["extension_min"] += mins
+        if rec.get("cutoff_seen"):          # graded against the cut it has now, minutes included
+            rec["cutoff_seen"] = iso(cutoff(self.cfg, self.h, key))
         # the T-10 / T-1 warnings re-arm against the new cutoff
         rec["fired"] = [f for f in rec["fired"] if f not in ("ultimos", "t1")]
         add_event(self.h, "extension", night=key, minutes=mins)
@@ -1727,7 +1729,8 @@ class Daemon:
         elif cmd == "panic-confirm":
             ps = parse(rec.get("panic_started"))
             wait = self.panic_wait_s()
-            if ps and (t - ps).total_seconds() >= wait - 2 and rec.get("panic", 0) == 0:
+            if (ps and (t - ps).total_seconds() >= wait - 2 and rec.get("panic", 0) == 0
+                    and phase_at(self.cfg, self.h, t)[0] == "cerrado" and not rec.get("evaluated")):
                 rec["panic"] += 1
                 rec["tregua_until"] = iso(t + dt.timedelta(minutes=self.cfg["panico"]["tregua_min"]))
                 rec.pop("panic_started", None)
@@ -1901,6 +1904,7 @@ class Daemon:
                 h["ia_day"] = day_ia
                 self.dirty = True
 
+        graded = False
         # close the books on a night as soon as it's over, at its wake time (or at the first
         # tick after, if the machine was off), not at the 15:00 day boundary: you wake up
         # and the panel already shows tonight's earlier cut
@@ -1911,12 +1915,20 @@ class Daemon:
                 else:
                     evaluate_night(cfg, h, k)
                 self.dirty = True
+                graded = True
+        if graded:
+            # grading moved tonight's cut (an advance, a debt): never record or show the old one
+            ph, key, c, w = phase_at(cfg, h, t)
+            presealed = not self.demo and (not h["setup"] or key < h.get("first_night", ""))
+            if presealed:
+                ph = "dia"
+            rec = night_record(h, key)
 
         # last time the machine was usable (not behind the gate)
         # (only during the night itself: morning use after wake doesn't count)
         if ph != "cerrado" and t < w and not presealed:
             rec["last_seen"] = iso(t)
-        if ph != "dia" and rec.get("cutoff_seen") != iso(c):
+        if (ph != "dia" or rec.get("cutoff_seen")) and t < w and rec.get("cutoff_seen") != iso(c):
             rec["cutoff_seen"] = iso(c)       # graded against this, not tomorrow's settings
             self.dirty = True
         if ph != "dia" and not rec.get("wake_seen"):
