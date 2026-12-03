@@ -502,9 +502,9 @@ Panel {
             width: parent.width
             spacing: Style.space(6)
             // in minutes from the goal: weekend extras and tonight's debt don't move the road
-            readonly property int left: Math.max(0, Number(st.d.offsetMin || 0))
-            readonly property int total: Math.max(left, Number(st.d.baselineOffsetMin || 0))
-            readonly property real frac: total <= 0 ? 1 : Math.max(0, Math.min(1, (total - left) / total))
+            readonly property int minsLeft: Math.max(0, Number(st.d.offsetMin || 0))
+            readonly property int minsTotal: Math.max(minsLeft, Number(st.d.baselineOffsetMin || 0))
+            readonly property real frac: minsTotal <= 0 ? 1 : Math.max(0, Math.min(1, (minsTotal - minsLeft) / minsTotal))
             Item {
               width: parent.width; height: Style.space(18)
               Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 2; color: root.pmuted }
@@ -523,8 +523,8 @@ Panel {
             }
             PlainText {
               width: parent.width; wrapMode: Text.WordWrap
-              text: parent.left <= 0 ? lines.t("bar.road.reached") :
-                    lines.t("bar.road.left", { left: root.dur(parent.left), step: root.cfg.paso || 20 })
+              text: parent.minsLeft <= 0 ? lines.t("bar.road.reached") :
+                    lines.t("bar.road.left", { left: root.dur(parent.minsLeft), step: root.cfg.paso || 20 })
               color: root.pmuted; font.pixelSize: root.noteSize
             }
           }
