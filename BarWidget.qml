@@ -144,6 +144,9 @@ Panel {
     anchors.right: parent.right; anchors.rightMargin: Style.space(10)
     width: implicitWidth
     bar: root.bar
+    // 門 isn't in the bar font: the kit centers glyphs by measuring them in fontFamily,
+    // so measure and draw with the font that has it (noto-fonts-cjk ships with Omarchy)
+    fontFamily: "Noto Sans CJK JP"
     text: root.look[0]
     labelText: ""
     // reserve real room for the countdown so it never overlaps the neighbour
@@ -196,8 +199,10 @@ Panel {
     Accessible.onPressAction: if (pb.enabled) pb.clicked()
   }
 
-  // one setting: label · value · [−] [+]; the hint says which side waits a day
-  component Stepper: Column {
+  // one setting per row: name (and which side waits a day) on the left, a fixed
+  // [−] value [+] block on the right so every value sits in the same column.
+  // At night nothing changes: the buttons go away and the values stay put.
+  component Stepper: Item {
     id: stp
     property string name: ""
     property string label: ""
@@ -207,32 +212,47 @@ Panel {
     property string slowSide: ""   // "minus" | "plus" | "both": the side(s) that wait a day
     property alias minusButton: minusB
     property alias plusButton: plusB
-    // label on its own line, controls under it: no language can make them overlap
+    readonly property real btnW: Style.space(40)
+    readonly property real valW: Style.space(92)
     width: parent ? parent.width : 0
-    spacing: Style.space(4)
-    PlainText {
-      width: parent.width; wrapMode: Text.WordWrap
-      text: stp.label
-      color: root.pmuted
+    height: Math.max(names.implicitHeight, cluster.height)
+    Column {
+      id: names
+      anchors.left: parent.left; anchors.right: cluster.left; anchors.rightMargin: Style.space(12)
+      anchors.verticalCenter: parent.verticalCenter
+      spacing: Style.space(2)
+      PlainText { width: parent.width; wrapMode: Text.WordWrap; text: stp.label }
+      PlainText {
+        visible: root.editable && stp.slowSide !== ""
+        width: parent.width; wrapMode: Text.WordWrap
+        text: (stp.slowSide === "both" ? "− +" : stp.slowSide === "minus" ? "−" : "+") + "  " + lines.t("bar.tomorrow")
+        color: root.pmuted; font.pixelSize: root.noteSize * 0.92
+      }
     }
-    Row {
-      spacing: Style.space(8)
+    Item {
+      id: cluster
+      anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+      width: stp.btnW * 2 + stp.valW; height: minusB.implicitHeight
       PButton {
         id: minusB
+        x: 0; width: stp.btnW
+        visible: root.editable
+        text: "−"
         readonly property bool slow: stp.slowSide === "minus" || stp.slowSide === "both"
-        text: slow ? "−  " + lines.t("bar.tomorrow") : "−"
         Accessible.name: stp.label + ": −" + (slow ? "  " + lines.t("bar.tomorrow") : "")
         enabled: root.editable && stp.minusFn !== null; onClicked: stp.minusFn()
       }
       PlainText {
-        anchors.verticalCenter: parent.verticalCenter
-        width: Style.space(90); horizontalAlignment: Text.AlignHCenter
-        text: stp.shown; font.pixelSize: Style.font.body * 1.25
+        x: stp.btnW; width: stp.valW; anchors.verticalCenter: parent.verticalCenter
+        horizontalAlignment: Text.AlignHCenter
+        text: stp.shown; font.pixelSize: Style.font.body * 1.2
       }
       PButton {
         id: plusB
+        x: stp.btnW + stp.valW; width: stp.btnW
+        visible: root.editable
+        text: "+"
         readonly property bool slow: stp.slowSide === "plus" || stp.slowSide === "both"
-        text: slow ? "+  " + lines.t("bar.tomorrow") : "+"
         Accessible.name: stp.label + ": +" + (slow ? "  " + lines.t("bar.tomorrow") : "")
         enabled: root.editable && stp.plusFn !== null; onClicked: stp.plusFn()
       }
@@ -250,7 +270,7 @@ Panel {
              stRelax.minusButton, stRelax.plusButton, stFinde.minusButton, stFinde.plusButton,
              stPaso.minusButton, stPaso.plusButton]
     for (var i = 0; i < pendingRep.count; i++) { var it = pendingRep.itemAt(i); if (it) L.push(it.cancelButton) }
-    L = L.concat([testBtn, judgeAgent, judgeOr, judgeNone, keyField, keySave, titlesToggle,
+    L = L.concat([judgeAgent, judgeOr, judgeNone, testBtn, keyField, keySave, titlesToggle,
                   nameField, nameSave, motionToggle, demoBtn, uninstallBtn])
     return L.filter(function(x) { return x && x.visible && x.enabled })
   }
@@ -459,7 +479,7 @@ Panel {
           PButton {
             id: earlierBtn
             text: lines.t("bar.earlier15")
-            enabled: root.editable
+            visible: root.editable; enabled: root.editable
             onClicked: root.set("start", root.addMin(st.d.cutoffHM, -15))
           }
 
@@ -544,18 +564,43 @@ Panel {
           // ---- the judge: who reads your pleas
           PanelSeparator { width: parent.width; foreground: root.pfg }
           PlainText { width: parent.width; wrapMode: Text.WordWrap; text: lines.t("bar.judge.title"); color: root.pmuted; font.letterSpacing: 2; font.pixelSize: root.noteSize }
-          PlainText { width: parent.width; wrapMode: Text.WordWrap; text: root.judgeLabel(root.judge); font.pixelSize: Style.font.body * 1.15 }
+          Flow {
+            width: parent.width
+            spacing: Style.space(8)
+            PButton {
+              id: judgeAgent
+              visible: root.agentAvailable || root.judgeSetting === "agente"
+              text: root.judgeLabel("agente")
+              selected: root.judgeSetting === "agente"; enabled: root.editable   // the daemon refuses judge changes at night
+              Accessible.checkable: true; Accessible.checked: selected
+              onClicked: root.setJudge("agente")
+            }
+            PButton {
+              id: judgeOr
+              text: root.judgeLabel("openrouter")
+              selected: root.judgeSetting === "openrouter"; enabled: root.editable   // the daemon refuses judge changes at night
+              Accessible.checkable: true; Accessible.checked: selected
+              onClicked: root.setJudge("openrouter")
+            }
+            PButton {
+              id: judgeNone
+              text: root.judgeLabel("ninguno")
+              selected: root.judgeSetting === "ninguno"; enabled: root.editable   // the daemon refuses judge changes at night
+              Accessible.checkable: true; Accessible.checked: selected
+              onClicked: root.setJudge("ninguno")
+            }
+          }
           PlainText {
             width: parent.width; wrapMode: Text.WordWrap
             visible: root.judgeSetting !== root.judge
-            text: lines.t("bar.judge.fallback", { chosen: root.judgeLabel(root.judgeSetting) })
+            text: lines.t("bar.judge.fallback", { chosen: root.judgeLabel(root.judgeSetting) }) + "\n→  " + root.judgeLabel(root.judge)
             color: root.vermilionText; font.pixelSize: root.noteSize
           }
           Item {
             width: parent.width; height: Math.max(judgeState.implicitHeight, testBtn.implicitHeight)
             PlainText {
               id: judgeState
-              anchors.left: parent.left; anchors.right: testBtn.left; anchors.rightMargin: Style.space(10)
+              anchors.left: parent.left; anchors.right: testBtn.visible ? testBtn.left : parent.right; anchors.rightMargin: testBtn.visible ? Style.space(10) : 0
               anchors.verticalCenter: parent.verticalCenter
               wrapMode: Text.WordWrap
               text: root.judgeStatusText()
@@ -566,38 +611,14 @@ Panel {
               id: testBtn
               anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
               text: lines.t("bar.judge.test")
+              visible: root.judge !== "ninguno"
               enabled: st.alive && root.judge !== "ninguno" && !root.judgeTesting
               onClicked: st.cmd(["judge-test"])
             }
           }
-          Flow {
-            width: parent.width
-            spacing: Style.space(8)
-            PButton {
-              id: judgeAgent
-              visible: root.agentAvailable || root.judgeSetting === "agente"
-              text: root.judgeLabel("agente")
-              selected: root.judgeSetting === "agente"; enabled: st.alive
-              Accessible.checkable: true; Accessible.checked: selected
-              onClicked: root.setJudge("agente")
-            }
-            PButton {
-              id: judgeOr
-              text: root.judgeLabel("openrouter")
-              selected: root.judgeSetting === "openrouter"; enabled: st.alive
-              Accessible.checkable: true; Accessible.checked: selected
-              onClicked: root.setJudge("openrouter")
-            }
-            PButton {
-              id: judgeNone
-              text: root.judgeLabel("ninguno")
-              selected: root.judgeSetting === "ninguno"; enabled: st.alive
-              Accessible.checkable: true; Accessible.checked: selected
-              onClicked: root.setJudge("ninguno")
-            }
-          }
-          PlainText { width: parent.width; wrapMode: Text.WordWrap; text: lines.t("bar.key.label"); color: root.pmuted; font.pixelSize: root.noteSize }
+          PlainText { visible: root.judgeSetting === "openrouter"; width: parent.width; wrapMode: Text.WordWrap; text: lines.t("bar.key.label"); color: root.pmuted; font.pixelSize: root.noteSize }
           Row {
+            visible: root.judgeSetting === "openrouter"
             width: parent.width
             spacing: Style.space(8)
             Kit.TextField {
@@ -622,7 +643,7 @@ Panel {
               onClicked: root.saveKey()
             }
           }
-          PlainText { visible: root.keyMsg !== ""; width: parent.width; wrapMode: Text.WordWrap; text: root.keyMsg; color: root.pmuted; font.pixelSize: root.noteSize }
+          PlainText { visible: root.keyMsg !== "" && root.judgeSetting === "openrouter"; width: parent.width; wrapMode: Text.WordWrap; text: root.keyMsg; color: root.pmuted; font.pixelSize: root.noteSize }
           Kit.Toggle {
             id: titlesToggle
             width: parent.width
@@ -631,6 +652,7 @@ Panel {
             descriptionSize: root.noteSize
             checked: st.d.sendTitles === true
             foreground: root.pfg
+            visible: root.judgeSetting !== "ninguno"
             enabled: st.alive
             hasCursor: root.cursor === titlesToggle
             Accessible.role: Accessible.CheckBox
