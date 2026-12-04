@@ -1,0 +1,2 @@
+module Harness
+singleton Fake 1.0 Fake.qml

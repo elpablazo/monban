@@ -500,10 +500,12 @@ def sane_night(r: dict, sealed: dict | None) -> dict:
     """One night record with every field of the type the guard expects. A broken value takes the
     seal's copy of that night when it has a good one, else the strict default."""
     sealed = sealed if isinstance(sealed, dict) else {}
+    # minutes and counts of one night: never negative, never more than a day (a huge one overflowed the cut)
+    count = lambda v: _int(v) and 0 <= v <= 24 * 60                          # noqa: E731
     for f in NIGHT_COUNTS:
-        if f in r and not (_int(r[f]) and r[f] >= 0):
+        if f in r and not count(r[f]):
             good = sealed.get(f)
-            if _int(good) and good >= 0:
+            if count(good):
                 r[f] = good
             else:
                 r.pop(f)
@@ -526,7 +528,6 @@ def sane_night(r: dict, sealed: dict | None) -> dict:
         # the seal holds this night as of the last save: minutes won and truces come from it,
         # what was owed or lost only grows (a hand edit of the history can't open the gate).
         # A broken value in the seal itself is no evidence: the history's (already repaired) stays.
-        count = lambda v: _int(v) and v >= 0                                   # noqa: E731
         for f, good in (("extension_min", count), ("setup_grace_min", count),
                         ("tregua_until", lambda v: parse(v) is not None),
                         ("tregua_end_s", lambda v: isinstance(v, (int, float)) and not isinstance(v, bool))):
@@ -583,16 +584,59 @@ def sane_night(r: dict, sealed: dict | None) -> dict:
     return r
 
 
-def sane_history(h: dict) -> dict:
+_ABSENT = object()
+
+
+def _vote(copies: list):
+    """What most copies of the contract say, key by key (dicts are voted inside). A value one copy
+    changes, adds or drops on its own is outvoted; with no majority the first copy (the newest
+    seal) stands."""
+    dicts = [c for c in copies if isinstance(c, dict)]
+    if dicts and len(dicts) * 2 > len(copies):
+        out = {}
+        for k in dict.fromkeys(k for c in dicts for k in c):
+            v = _vote([c.get(k, _ABSENT) if isinstance(c, dict) else _ABSENT for c in copies])
+            if v is not _ABSENT:
+                out[k] = v
+        return out
+    tally: dict = {}
+    for c in copies:
+        j = None if c is _ABSENT else json.dumps(c, sort_keys=True, default=str)
+        tally.setdefault(j, [0, c])[0] += 1
+    n, v = max(tally.values(), key=lambda x: x[0])
+    return v if n * 2 > len(copies) else copies[0]
+
+
+def read_seal(h: dict | None = None) -> dict:
+    """The sealed contract as its copies agree on it: both seal files and, when given, the history
+    (all three are written in the same save). Editing one file alone can't loosen anything."""
+    seals = [x for x in (_read_json(q) for q in SEAL_PATHS) if isinstance(x, dict) and x.get("setup")]
+    if not seals:
+        return {}
+    seals.sort(key=lambda x: str(x.get("saved_at", "")), reverse=True)
+    copies: list = [{k: v for k, v in x.items() if k != "saved_at"} for x in seals]
+    if isinstance(h, dict):
+        view = {k: h[k] for k in SEAL_KEYS if k in h}
+        nights = h.get("nights") if isinstance(h.get("nights"), dict) else {}
+        keys = {k for x in seals if isinstance(x.get("nights"), dict) for k in x["nights"]}
+        view["nights"] = {k: nights[k] for k in keys if k in nights}
+        if "running" in h:
+            view["running"] = h["running"]
+        copies.append(view)
+    if len(copies) == 1:
+        return copies[0]
+    return _vote(copies)
+
+
+def sane_history(h: dict, history_votes: bool = True) -> dict:
     """Types repaired field by field (a wrong one would fail every tick and drop the gate),
-    and, against the newest seal, the stricter of each contract value."""
+    and, against the sealed copy, the stricter of each contract value."""
     d = empty_history()
     for k, v in list(h.items()):
         if k in d and d[k] is not None and not isinstance(v, type(d[k])) and not (isinstance(d[k], int) and isinstance(v, int)):
             log("historial: campo inválido, lo repongo:", k)
             h[k] = d[k]
-    seals = [x for x in (_read_json(q) for q in SEAL_PATHS) if isinstance(x, dict) and x.get("setup")]
-    seal = max(seals, key=lambda x: str(x.get("saved_at", ""))) if seals else {}
+    seal = read_seal(h if history_votes else None)
     sealed_nights = seal.get("nights") if isinstance(seal.get("nights"), dict) else {}
     if h["mode"] not in ("transicion", "mantenimiento"):
         h["mode"] = seal.get("mode") if seal.get("mode") in ("transicion", "mantenimiento") else "transicion"
@@ -679,7 +723,7 @@ def sane_history(h: dict) -> dict:
         if not h.get("setup"):                        # "never sealed" while a seal says otherwise: edited
             log("historial sin contrato pero hay sello: lo restauro")
             h.update({k: seal[k] for k in SEAL_KEYS if k in seal})
-            return sane_history(h)
+            return sane_history(h, history_votes=False)
         if _int(seal.get("offset_min")) and 0 <= seal["offset_min"] < h["offset_min"]:
             h["offset_min"] = seal["offset_min"]      # later than the seal says: never looser
         if _day(seal.get("first_night")) and seal["first_night"] < h.get("first_night", "~"):
@@ -703,16 +747,15 @@ def load_history() -> dict:
         if p.exists():
             log("historial dañado:", p)
             p.rename(p.with_suffix(".corrupt.%d" % time.time()))
-    seals = [s for s in (_read_json(p) for p in SEAL_PATHS) if isinstance(s, dict) and s.get("setup")]
+    seal = read_seal()
     base = empty_history()
-    if seals:
-        seal = max(seals, key=lambda s: s.get("saved_at", ""))
+    if seal:
         base.update({k: seal[k] for k in SEAL_KEYS if k in seal})
         if isinstance(seal.get("nights"), dict):
             base["nights"] = seal["nights"]
         base["contract_restored"] = dt.date.today().isoformat()
         log("historial borrado: restauro el contrato sellado; sin cambios hasta mañana")
-        return sane_history(base)
+        return sane_history(base, history_votes=False)     # rebuilt from the seals: it has no vote of its own
     return base
 
 

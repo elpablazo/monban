@@ -680,6 +680,69 @@ class AntiCheat(Commands):
         self.assertEqual(d.cfg["horario"]["relajacion_min"], 40)
 
 
+class SealVote(unittest.TestCase):
+    """The contract lives in three copies (two seals and the history): one edited file is outvoted."""
+    setUp = Commands.setUp
+    tearDown = Commands.tearDown
+
+    def sealed(self):
+        import json
+        os.environ["MONBAN_NOW"] = "2026-12-07T18:00"
+        self.addCleanup(os.environ.pop, "MONBAN_NOW", None)
+        d = M.Daemon()
+        self.addCleanup(d.sock.close)
+        d.handle("setup 01:00")
+        d.h.setdefault("settings", {})["relajacion_min"] = 40
+        M.night_record(d.h, "2026-12-07")["extension_min"] = 10
+        M.save_history(d.h)
+        self.json = json
+        return d
+
+    def edit(self, path, fn):
+        o = self.json.loads(path.read_text()); fn(o); path.write_text(self.json.dumps(o))
+
+    def test_one_seal_cannot_loosen(self):
+        self.sealed()
+        def loosen(o):
+            o["settings"]["relajacion_min"] = 0
+            o["nights"]["2026-12-07"]["extension_min"] = 240
+            o["pending"] = [{"name": "dormir", "value": "03:00", "applyOn": "2026-12-08"}]
+            o["rules"]["transicion"].pop("paso_min", None)
+            o["saved_at"] = "2099-01-01T00:00:00"          # and claims to be the newest
+        for seal in M.SEAL_PATHS:
+            with self.subTest(seal=seal.name):
+                snap = seal.read_text()
+                self.edit(seal, loosen)
+                h = M.load_history()
+                self.assertEqual(h["settings"]["relajacion_min"], 40)
+                self.assertEqual(h["nights"]["2026-12-07"]["extension_min"], 10)
+                self.assertEqual(h.get("pending", []), [])
+                self.assertIn("paso_min", h["rules"]["transicion"])
+                seal.write_text(snap)
+
+    def test_edited_history_outvoted(self):
+        self.sealed()
+        self.edit(M.HISTORY_PATH, lambda o: o["settings"].update(relajacion_min=0))
+        self.assertEqual(M.load_history()["settings"]["relajacion_min"], 40)
+
+    def test_history_gone_seals_rebuild(self):
+        self.sealed()
+        M.HISTORY_PATH.unlink()
+        M.HISTORY_PATH.with_suffix(".json.1").unlink(missing_ok=True)
+        h = M.load_history()
+        self.assertTrue(h["setup"])
+        self.assertEqual(h["settings"]["relajacion_min"], 40)
+
+    def test_huge_minutes_dont_crash_the_cut(self):
+        self.sealed()
+        for f in ("debt_min", "extension_min", "setup_grace_min"):
+            with self.subTest(field=f):
+                for p in [M.HISTORY_PATH, *M.SEAL_PATHS]:
+                    self.edit(p, lambda o: o["nights"]["2026-12-07"].update({f: 10 ** 12}))
+                h = M.load_history()
+                M.cutoff(CFG, h, "2026-12-07")          # must not overflow
+
+
 class Plurals(unittest.TestCase):
     def test_a_line_takes_the_form_for_its_count(self):
         old = M.language

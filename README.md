@@ -195,6 +195,7 @@ dev/            how every asset was made
 ```
 
 - Tests: `cd daemon && MONBAN_DRY=1 python3 -m unittest test_schedule`
+- Gate scenes (the cut, a plea at the cut, the surrender): `dev/gate-tests/run.sh` (Qt's `qmltestrunner`, offscreen; nothing runs for real)
 - Translations: `python3 dev/check_i18n.py`, `python3 dev/translate.py <lang>`
 - Judge persona: edit `dev/system_prompt.md`, then `python3 dev/build_prompt.py`
 - Art: `dev/icon.sh`, `dev/readme_art.sh`, `dev/render_mask.py`, `dev/sounds/synth.py`, `dev/voice/gen.py`
