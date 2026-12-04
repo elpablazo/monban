@@ -30,6 +30,8 @@
  "ob.seal.body": "Lis-le bien. Si quelque chose cloche, reviens avec Échap. Une fois confirmé, je commence ce soir.",
  "ob.seal.tonight": "CE SOIR JE FERME L'ORDINATEUR À {start}",
  "ob.seal.road": "Ton objectif : fermer à {goal}, endormi à {sleep}, réveillé à {wake}.\nEn avançant de {step} min par nuit tenue, nous y serons en environ {nights} nuits.",
+ "ob.seal.road.one": "Ton objectif : fermer à {goal}, endormi à {sleep}, réveillé à {wake}.\nEn avançant de {step} min par nuit tenue, nous y serons en environ {nights} nuit.",
+ "ob.seal.road.other": "Ton objectif : fermer à {goal}, endormi à {sleep}, réveillé à {wake}.\nEn avançant de {step} min par nuit tenue, nous y serons en environ {nights} nuits.",
  "ob.seal.rules": "Tu pourras modifier tes règles plus tard depuis 門 dans la barre :\n· Plus strictes, elles s'appliquent tout de suite.\n· Plus souples, elles s'appliquent le lendemain.\n· De 20:00 à 08:00, rien ne change.\nAinsi, c'est ton moi reposé qui décide, pas ton moi d'une heure du matin.",
  "ob.seal.hold": "MAINTIENS ENTRÉE POUR SCELLER LE CONTRAT",
  "ob.seal.busy": "Scellement…",

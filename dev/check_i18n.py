@@ -9,6 +9,9 @@ Exit code 1 when anything is wrong.  python3 dev/check_i18n.py [-v]
 import json, re, sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import plural  # noqa: E402  (the same CLDR rules as Plural.js)
+
 I18N = Path(__file__).resolve().parent.parent / "i18n"
 PH = re.compile(r"\{\w+\}")
 
@@ -70,6 +73,13 @@ def main():
         used |= t_keys(q.read_text())
     for k in sorted(used - set(en_ui)):
         print(f"en: QML uses missing key {k}"); bad += 1
+    # counted strings (lines.tn("key", n, …)) need key.<form> for every form a language's counts reach
+    counted = set()
+    for q in root.glob("*.qml"):
+        counted |= set(re.findall(r'lines\.tn\(\s*"([A-Za-z0-9_.]+)"', q.read_text()))
+    for k in sorted(counted):
+        if k + ".other" not in en_ui:
+            print(f"en: QML counts with missing key {k}.other"); bad += 1
     # keys of a released version (tag v*) are never removed: an updated shell can keep
     # running the previous panel, which still asks for them, until it restarts
     try:
@@ -96,6 +106,12 @@ def main():
                 problems.append(f"ui missing {k}")
             elif set(PH.findall(v)) != set(PH.findall(str(ui[k]))):
                 problems.append(f"ui placeholders {k}")
+        for k in sorted(counted):
+            for c in plural.categories(lang):
+                if f"{k}.{c}" not in ui:
+                    problems.append(f"ui missing plural form {k}.{c}")
+                elif set(PH.findall(en_ui.get(k + ".other", ""))) != set(PH.findall(str(ui[f"{k}.{c}"]))):
+                    problems.append(f"ui placeholders {k}.{c}")
         paths = dict(walk(lines))
         for p, v in src_paths.items():
             if p.endswith("_meta") or "._meta" in p:

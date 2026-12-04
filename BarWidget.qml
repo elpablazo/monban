@@ -69,7 +69,8 @@ Panel {
   }
 
   function hm(isoStr) { return isoStr ? String(isoStr).substr(11, 5) : "—" }
-  function pad(s, n) { s = String(s); while (s.length < n) s += " "; return s }
+  // a label as long as the column (German, Russian, Polish…) still gets a gap before its value
+  function pad(s, n) { s = String(s) + "  "; while (s.length < n) s += " "; return s }
 
   // installed but silent (crashed, stopped) is not the same as never installed
   readonly property string unitPath: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/systemd/user/monban.service"
@@ -93,7 +94,7 @@ Panel {
     var meta = d.mode === "transicion" && d.offsetMin > 0 ? "   " + lines.t("bar.tip.goal", { goal: d.goalCutoffHM }) : ""
     if (d.debtMin) meta = "   " + lines.t("bar.tip.debt", { debt: root.mins(d.debtMin) })
     L.push(pad(lines.t("bar.tip.today"), 16) + d.cutoffHM + meta)
-    L.push(pad(lines.t("bar.tip.streak"), 16) + lines.t(d.streak === 1 ? "bar.tip.streakValue.one" : "bar.tip.streakValue.other", { n: d.streak, best: d.bestStreak || d.streak }))
+    L.push(pad(lines.t("bar.tip.streak"), 16) + lines.tn("bar.tip.streakValue", d.streak, { n: d.streak, best: d.bestStreak || d.streak }))
     L.push(pad(lines.t("bar.tip.week"), 16) + lines.t("bar.tip.weekValue", { used: d.budgetUsed, total: d.budget }))
     var ln = d.lastNight
     if (ln) {
@@ -118,17 +119,19 @@ Panel {
     var d = st.d, ln = d.lastNight
     var f = ""
     // a surrender and being late are different nights; the weekend line only with an extra, on the night's weekday
-    if (ln && ln.complied === false && (ln.panic || ln.deserter)) f = lines.pick("tooltip.flavor.after_red", { streak: d.streak })
+    // a surrender tonight counts as red already (the streak is gone): never "you complied last night"
+    if ((ln && ln.complied === false && (ln.panic || ln.deserter)) || d.panicUsed === true) f = lines.pick("tooltip.flavor.after_red", { streak: d.streak })
     else if (ln && ln.complied === false) f = lines.pick("tooltip.flavor.after_late", { late: root.mins(ln.lateMin || 0) }) || lines.pick("tooltip.flavor.after_unknown", {})
     else if (d.debtMin) f = lines.pick("tooltip.flavor.debt_today", { debt: d.debtMin })
     else if (d.weekend && Number((d.settings || {}).finde || 0) > 0)
       f = lines.pick("tooltip.flavor.weekend", { weekday: d.night ? lines.date(new Date(d.night + "T12:00:00"), "dddd") : "", extra: root.dur(Number(d.settings.finde)) })
-    else if (ln && ln.complied) f = lines.pick("tooltip.flavor.after_compliant", { streak: d.streak })
+    else if (ln && ln.complied) f = lines.pick("tooltip.flavor.after_compliant", { streak: d.streak > 0 ? d.streak : "" })   // "0 in a row" is dropped
     else if (ln) f = lines.pick("tooltip.flavor.after_unknown", {})
     flavorText = f
   }
   Connections { target: lines; function onDataChanged() { root.computeFlavor() } }
   Connections { target: st; function onAliveChanged() { if (st.alive) root.computeFlavor() } }
+  onPhaseChanged: root.computeFlavor()
   Timer { interval: 600000; repeat: true; running: true; triggeredOnStart: true; onTriggered: root.computeFlavor() }
 
   // the countdown, drawn by us (the button's own label doesn't reserve its width)
@@ -441,7 +444,11 @@ Panel {
   // the same rule bin/monban-uninstall applies: the guard says edits are allowed, and no demo is running
   // after 08:00 with the gate still down (a weekend wake, a late wake): "come back at 08:00" would be false
   readonly property bool closedByDay: { st.nowSec; var h = new Date().getHours(); return h >= 8 && h < 20 && (root.phase === "cerrado" || root.phase === "tregua") }
-  readonly property bool canLeave: !st.alive || (st.d.canEdit === true && st.d.demo !== true)
+  // a silent guard is no proof of daytime (its folder can be swapped for a file at 1 a.m.): the clock decides
+  readonly property bool canLeave: {
+    if (st.alive) return st.d.canEdit === true && st.d.demo !== true
+    st.nowSec; var h = new Date().getHours(); return h >= 8 && h < 20
+  }
   property bool uninstallArmed: false
   property string uninstallMsg: ""
   property bool uninstallOk: false
@@ -587,6 +594,7 @@ Panel {
             width: parent.width; wrapMode: Text.WordWrap
             // say WHY nothing can change: the night, or a contract restored from its copy
             text: root.editable ? lines.t("bar.rules.day")
+                : st.d.demo === true ? lines.t("demo.badge")
                 : st.d.contractRestored === true ? lines.t("bar.rules.restored")
                 : root.closedByDay ? lines.t("bar.tip.cerrado", { wake: st.d.wakeHM })
                 : lines.t("bar.rules.night")
@@ -628,7 +636,7 @@ Panel {
             label: root.labels.paso_min; shown: root.mins(root.cfg.paso || 0); slowSide: "minus"
             readonly property int base: Number(root.pendingOf("paso_min", root.cfg.paso || 20))
             minusFn: base - 5 >= 5 ? function() { root.set("paso_min", base - 5) } : null
-            plusFn: base + 5 <= 60 ? function() { root.set("paso_min", base + 5) } : null
+            plusFn: base + 5 <= 90 ? function() { root.set("paso_min", base + 5) } : null
           }
 
           // ---- waiting loosening requests
@@ -658,6 +666,7 @@ Panel {
                   anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                   text: lines.t("bar.cancel")
                   Accessible.name: lines.t("bar.cancel") + ": " + pendingText.text
+                  enabled: st.d.demo !== true          // the demo runs on a copy: a cancel there would come back
                   onClicked: root.set("cancel", modelData.name)
                 }
               }
@@ -838,7 +847,7 @@ Panel {
           PanelSeparator { width: parent.width; foreground: root.pfg }
           PlainText {
             width: parent.width; wrapMode: Text.WordWrap
-            text: root.canLeave ? lines.t("bar.uninstall.note") : root.closedByDay ? lines.t("bar.tip.cerrado", { wake: st.d.wakeHM }) : lines.t("bar.uninstall.nightNote")
+            text: root.canLeave ? lines.t("bar.uninstall.note") : st.d.demo === true ? lines.t("demo.badge") : root.closedByDay ? lines.t("bar.tip.cerrado", { wake: st.d.wakeHM }) : lines.t("bar.uninstall.nightNote")
             color: root.pmuted; font.pixelSize: root.noteSize
           }
           PButton {

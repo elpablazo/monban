@@ -30,6 +30,8 @@
  "ob.seal.body": "Lees het goed. Als iets niet klopt, ga terug met Esc. Zodra je bevestigt, begin ik vannacht met werken.",
  "ob.seal.tonight": "VANNACHT SLUIT IK DE COMPUTER OM {start}",
  "ob.seal.road": "Je doel: sluiten om {goal}, slapen om {sleep}, wakker om {wake}.\nIk schuif {step} min eerder per volgehouden avond, dan bereiken we het in ongeveer {nights} nachten.",
+ "ob.seal.road.one": "Je doel: sluiten om {goal}, slapen om {sleep}, wakker om {wake}.\nIk schuif {step} min eerder per volgehouden avond, dan bereiken we het in ongeveer {nights} nacht.",
+ "ob.seal.road.other": "Je doel: sluiten om {goal}, slapen om {sleep}, wakker om {wake}.\nIk schuif {step} min eerder per volgehouden avond, dan bereiken we het in ongeveer {nights} nachten.",
  "ob.seal.rules": "Je kunt je regels later aanpassen via 門 in de balk:\n· Maak ze strenger, dan geldt het meteen.\n· Maak ze soepeler, dan geldt het de volgende dag.\n· Van 20:00 tot 08:00 verandert er niets.\nZo beslist je uitgeruste zelf, en niet je ik van 1 uur 's nachts.",
  "ob.seal.hold": "HOUD ENTER INGEDRUKT OM HET CONTRACT TE BEZEGELEN",
  "ob.seal.busy": "Bezegelen…",

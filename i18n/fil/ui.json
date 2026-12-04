@@ -30,6 +30,8 @@
  "ob.seal.body": "Basahin mong mabuti. Kung may hindi tama, bumalik gamit ang Esc. Kapag kinumpirma mo, magsisimula na akong magtrabaho ngayong gabi.",
  "ob.seal.tonight": "NGAYONG GABI ISASARA KO ANG COMPUTER NANG {start}",
  "ob.seal.road": "Ang iyong layunin: magsara nang {goal}, tulog nang {sleep}, gising nang {wake}.\nKung lilipat ng {step} min nang mas maaga bawat gabing tinupad, makakarating tayo roon sa humigit-kumulang {nights} gabi.",
+ "ob.seal.road.one": "Ang iyong layunin: magsara nang {goal}, tulog nang {sleep}, gising nang {wake}.\nKung lilipat ng {step} min nang mas maaga bawat gabing tinupad, makakarating tayo roon sa humigit-kumulang {nights} gabi.",
+ "ob.seal.road.other": "Ang iyong layunin: magsara nang {goal}, tulog nang {sleep}, gising nang {wake}.\nKung lilipat ng {step} min nang mas maaga bawat gabing tinupad, makakarating tayo roon sa humigit-kumulang {nights} gabi.",
  "ob.seal.rules": "Maaari mong baguhin ang iyong mga patakaran mamaya mula sa 門 sa bar:\n· Gawing mas mahigpit, at agad itong maipapatupad.\n· Gawing mas maluwag, at sa susunod na araw ito maipapatupad.\n· Mula 20:00 hanggang 08:00, walang magbabago.\nSa ganoon, ang iyong pahingang sarili ang magpapasya, hindi ang iyong sarili nang 1 a.m.",
  "ob.seal.hold": "PINDUTIN NANG MATAGAL ANG ENTER PARA SELYUHAN ANG KONTRATA",
  "ob.seal.busy": "Sinisellyuhan…",

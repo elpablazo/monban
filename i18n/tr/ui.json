@@ -30,6 +30,8 @@
  "ob.seal.body": "İyice oku. Bir şey yanlış gelirse Esc ile geri dön. Onayladığında bu gece çalışmaya başlarım.",
  "ob.seal.tonight": "BU GECE BİLGİSAYARI {start} SAATİNDE KAPATIRIM",
  "ob.seal.road": "Hedefin: {goal} saatinde kapat, {sleep} saatine kadar uyu, {wake} saatinde uyan.\nTutulan her gece için {step} dakika erkene çekersek, yaklaşık {nights} gecede varırız.",
+ "ob.seal.road.one": "Hedefin: {goal} saatinde kapat, {sleep} saatine kadar uyu, {wake} saatinde uyan.\nTutulan her gece için {step} dakika erkene çekersek, yaklaşık {nights} gecede varırız.",
+ "ob.seal.road.other": "Hedefin: {goal} saatinde kapat, {sleep} saatine kadar uyu, {wake} saatinde uyan.\nTutulan her gece için {step} dakika erkene çekersek, yaklaşık {nights} gecede varırız.",
  "ob.seal.rules": "Kurallarını daha sonra çubukta 門 üzerinden değiştirebilirsin:\n· Daha sıkı yaparsan hemen uygulanır.\n· Daha gevşek yaparsan ertesi gün uygulanır.\n· 20:00 ile 08:00 arasında hiçbir şey değişmez.\nBöylece gece 1'deki benliğin değil, dinlenmiş benliğin karar verir.",
  "ob.seal.hold": "SÖZLEŞMEYİ MÜHÜRLEMEK İÇİN ENTER'I BASILI TUT",
  "ob.seal.busy": "Mühürleniyor…",

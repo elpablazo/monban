@@ -30,6 +30,8 @@
  "ob.seal.body": "잘 읽어라. 마음에 걸리면 Esc로 돌아가라. 확인하는 순간, 오늘 밤부터 일을 시작한다.",
  "ob.seal.tonight": "오늘 밤 {start}에 컴퓨터를 닫는다",
  "ob.seal.road": "네 목표: {goal}에 닫고, {sleep}에 잠들고, {wake}에 일어난다.\n지켜낸 밤마다 {step}분씩 당기면 약 {nights}일 밤이면 도착한다.",
+ "ob.seal.road.one": "네 목표: {goal}에 닫고, {sleep}에 잠들고, {wake}에 일어난다.\n지켜낸 밤마다 {step}분씩 당기면 약 {nights}일 밤이면 도착한다.",
+ "ob.seal.road.other": "네 목표: {goal}에 닫고, {sleep}에 잠들고, {wake}에 일어난다.\n지켜낸 밤마다 {step}분씩 당기면 약 {nights}일 밤이면 도착한다.",
  "ob.seal.rules": "나중에 막대의 門에서 규칙을 바꿀 수 있다.\n· 더 엄격하게 바꾸면 즉시 적용된다.\n· 더 느슨하게 바꾸면 다음 날부터 적용된다.\n· 20:00부터 08:00까지는 아무것도 바뀌지 않는다.\n그래야 새벽 1시의 네가 아니라 쉬고 난 네가 결정한다.",
  "ob.seal.hold": "ENTER를 길게 눌러 계약을 봉인하라",
  "ob.seal.busy": "봉인 중…",

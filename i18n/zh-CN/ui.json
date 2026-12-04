@@ -30,6 +30,8 @@
  "ob.seal.body": "仔细读。若有不妥，按 Esc 返回。一旦确认，今晚我就开始当值。",
  "ob.seal.tonight": "今晚 {start} 我关闭电脑",
  "ob.seal.road": "你的目标：{goal} 关门，{sleep} 入睡，{wake} 起床。\n每守住一夜提早 {step} 分钟，大约 {nights} 夜后抵达。",
+ "ob.seal.road.one": "你的目标：{goal} 关门，{sleep} 入睡，{wake} 起床。\n每守住一夜提早 {step} 分钟，大约 {nights} 夜后抵达。",
+ "ob.seal.road.other": "你的目标：{goal} 关门，{sleep} 入睡，{wake} 起床。\n每守住一夜提早 {step} 分钟，大约 {nights} 夜后抵达。",
  "ob.seal.rules": "之后你可以在状态栏的 門 里修改规则：\n· 改严，立即生效。\n· 改松，次日生效。\n· 20:00 至 08:00 之间，什么都改不了。\n这样做决定的，是休息好的你，而不是凌晨一点的你。",
  "ob.seal.hold": "按住回车键，封印契约",
  "ob.seal.busy": "封印中…",

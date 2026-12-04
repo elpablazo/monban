@@ -30,6 +30,8 @@
  "ob.seal.body": "よく読め。気に入らぬ点があれば Esc で戻れ。確定すれば、今夜から務めを始める。",
  "ob.seal.tonight": "今夜 {start} にパソコンを閉じる",
  "ob.seal.road": "目標:{goal} に閉門、{sleep} に就寝、{wake} に起床。\n守った夜ごとに {step} 分ずつ早めれば、約 {nights} 夜で届く。",
+ "ob.seal.road.one": "目標:{goal} に閉門、{sleep} に就寝、{wake} に起床。\n守った夜ごとに {step} 分ずつ早めれば、約 {nights} 夜で届く。",
+ "ob.seal.road.other": "目標:{goal} に閉門、{sleep} に就寝、{wake} に起床。\n守った夜ごとに {step} 分ずつ早めれば、約 {nights} 夜で届く。",
  "ob.seal.rules": "規則は後からバーの 門 で変えられる:\n· 厳しくするなら、すぐ有効。\n· 緩めるなら、翌日から有効。\n· 20:00 から 08:00 までは何も変えられぬ。\nこうして決めるのは休んだ朝のおぬしだ。午前1時のおぬしではない。",
  "ob.seal.hold": "ENTER を長押しして契約に封をせよ",
  "ob.seal.busy": "封をしている…",

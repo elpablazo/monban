@@ -30,6 +30,8 @@
  "ob.seal.body": "Usome vizuri. Ikiwa kuna kitu kisichokaa sawa, rudi nyuma kwa Esc. Ukishathibitisha, ninaanza kazi usiku wa leo.",
  "ob.seal.tonight": "USIKU WA LEO NAFUNGA KOMPYUTA SAA {start}",
  "ob.seal.road": "Lengo lako: funga saa {goal}, ulale kufikia {sleep}, uamke saa {wake}.\nKwa kusogeza dakika {step} mapema kila usiku utakaotimizwa, tutafika ndani ya usiku {nights} hivi.",
+ "ob.seal.road.one": "Lengo lako: funga saa {goal}, ulale kufikia {sleep}, uamke saa {wake}.\nKwa kusogeza dakika {step} mapema kila usiku utakaotimizwa, tutafika ndani ya usiku {nights} hivi.",
+ "ob.seal.road.other": "Lengo lako: funga saa {goal}, ulale kufikia {sleep}, uamke saa {wake}.\nKwa kusogeza dakika {step} mapema kila usiku utakaotimizwa, tutafika ndani ya usiku {nights} hivi.",
  "ob.seal.rules": "Unaweza kubadilisha sheria zako baadaye kutoka 門 kwenye upau:\n· Ukizifanya kali zaidi, zinaanza mara moja.\n· Ukizifanya laini zaidi, zinaanza siku inayofuata.\n· Kuanzia saa 20:00 hadi 08:00 hakuna kitakachobadilika.\nHivyo ndivyo nafsi yako iliyopumzika itakavyoamua, si nafsi yako ya usiku wa manane.",
  "ob.seal.hold": "SHIKILIA ENTER ILI KUTHIBITISHA MKATABA",
  "ob.seal.busy": "Inathibitisha…",

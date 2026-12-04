@@ -30,6 +30,8 @@
  "ob.seal.body": "Loe hoolikalt. Kui midagi tundub valesti, mine tagasi Esc-ga. Kui kinnitad, alustan tööd täna õhtul.",
  "ob.seal.tonight": "TÄNA SULGEN ARVUTI KELL {start}",
  "ob.seal.road": "Su eesmärk: sulgeda kell {goal}, magama kell {sleep}, ärgata kell {wake}.\nNihutades {step} min võrra varem iga peetud õhtu kohta, jõuame sinna umbes {nights} öö pärast.",
+ "ob.seal.road.one": "Su eesmärk: sulgeda kell {goal}, magama kell {sleep}, ärgata kell {wake}.\nNihutades {step} min võrra varem iga peetud õhtu kohta, jõuame sinna umbes {nights} öö pärast.",
+ "ob.seal.road.other": "Su eesmärk: sulgeda kell {goal}, magama kell {sleep}, ärgata kell {wake}.\nNihutades {step} min võrra varem iga peetud õhtu kohta, jõuame sinna umbes {nights} öö pärast.",
  "ob.seal.rules": "Oma reegleid saad hiljem muuta 門-st baarist:\n· Muuda need rangemaks, ja see rakendub kohe.\n· Muuda need leebemaks, ja see rakendub järgmisel päeval.\n· Kell 20:00 kuni 08:00 ei muutu mitte midagi.\nNii otsustab puhanud sina, mitte öine sina kell 1.",
  "ob.seal.hold": "HOIA ENTER ALLA, ET LEPING KINNITADA",
  "ob.seal.busy": "Kinnitan…",

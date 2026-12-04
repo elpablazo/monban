@@ -117,6 +117,7 @@ Your daytime self decides. Your 1 a.m. self complies.
 - Tonight's time can only move **earlier**. Later is negotiated, not configured.
 - Once sealed, editing the config file loosens nothing, and reinstalling keeps your contract.
 - Removing or disabling the plugin at night does nothing: the guard puts it back and finishes the night.
+- A new time zone counts by day only: travelling east applies at once, travelling west the next day.
 
 ## The judge (optional)
 

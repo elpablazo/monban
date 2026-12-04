@@ -30,6 +30,8 @@
  "ob.seal.body": "Llegeix-lo bé. Si alguna cosa no et quadra, torna enrere amb Esc. Quan confirmis, començo a treballar aquesta nit.",
  "ob.seal.tonight": "AQUESTA NIT TANCO L'ORDINADOR A LES {start}",
  "ob.seal.road": "La teva meta: tancar a les {goal}, dormint a les {sleep}, desperta't a les {wake}.\nAvançant {step} min per nit complerta, hi arribem en unes {nights} nits.",
+ "ob.seal.road.one": "La teva meta: tancar a les {goal}, dormint a les {sleep}, desperta't a les {wake}.\nAvançant {step} min per nit complerta, hi arribem en aproximadament {nights} nit.",
+ "ob.seal.road.other": "La teva meta: tancar a les {goal}, dormint a les {sleep}, desperta't a les {wake}.\nAvançant {step} min per nit complerta, hi arribem en unes {nights} nits.",
  "ob.seal.rules": "Pots canviar les teves normes més endavant des de 門 a la barra:\n· Si les fas més estrictes, s'apliquen a l'instant.\n· Si les fas més laxes, s'apliquen l'endemà.\n· De 20:00 a 08:00 res no canvia.\nAixí decideix el teu jo descansat, no el teu jo d'la 1 de la matinada.",
  "ob.seal.hold": "MANTÉN ENTER PER SEL·LAR EL CONTRACTE",
  "ob.seal.busy": "Sel·lant…",

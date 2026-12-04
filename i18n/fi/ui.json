@@ -30,6 +30,8 @@
  "ob.seal.body": "Lue se huolella. Jos jokin tuntuu vinolta, palaa Esc-näppäimellä. Kun vahvistat, aloitan työni tänä iltana.",
  "ob.seal.tonight": "TÄNÄ ILTANA SULJEN TIETOKONEEN KELLO {start}",
  "ob.seal.road": "Tavoitteesi: sulkeutuu kello {goal}, unessa kello {sleep}, hereillä kello {wake}.\nKun siirryn {step} min aiemmin joka pysytyn yön jälkeen, pääsemme perille noin {nights} yössä.",
+ "ob.seal.road.one": "Tavoitteesi: sulkeutuu kello {goal}, unessa kello {sleep}, hereillä kello {wake}.\nKun siirryn {step} min aiemmin joka pysytyn yön jälkeen, pääsemme perille noin {nights} yössä.",
+ "ob.seal.road.other": "Tavoitteesi: sulkeutuu kello {goal}, unessa kello {sleep}, hereillä kello {wake}.\nKun siirryn {step} min aiemmin joka pysytyn yön jälkeen, pääsemme perille noin {nights} yössä.",
  "ob.seal.rules": "Voit muuttaa sääntöjäsi myöhemmin 門:stä baarissa:\n· Tiukennat niitä, ja muutos on voimassa heti.\n· Löysäät niitä, ja muutos on voimassa seuraavana päivänä.\n· Kello 20:00–08:00 mitään ei muuta.\nNäin päätöksen tekee levännyt minäsi, ei kello 1 yöllä oleva minäsi.",
  "ob.seal.hold": "PIDÄ ENTER-NÄPPÄINTÄ POHJASSA SINETÖIDÄKSESI SOPIMUKSEN",
  "ob.seal.busy": "Sinetöidään…",

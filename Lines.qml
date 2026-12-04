@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "Plural.js" as Plural
 
 // Monban's words, in the Omarchy display language (~/.config/omarchy/language):
 //  - pick(path): a variant of the character's lines (i18n/<lang>/lines.json),
@@ -36,6 +37,14 @@ Item {
   FileView { id: uiEnFile; path: root.dir + "en/ui.json"; blockLoading: false; printErrors: false
     onLoaded: { try { root.uiEn = JSON.parse(uiEnFile.text()) } catch (e) {} } }
 
+  // a count's form (CLDR: one, few, many…) of an interface string: key.<category>, else key.other
+  // in this language, else English by its own rule ("2 noce", "5 nocy", "21 ніч")
+  function tn(key, n, vars) {
+    var k = key + "." + Plural.category(root.code, n)
+    if (typeof root.ui[k] === "string" && root.ui[k] !== "") return root.t(k, vars)
+    if (typeof root.ui[key + ".other"] === "string" && root.ui[key + ".other"] !== "") return root.t(key + ".other", vars)
+    return root.t(key + "." + Plural.category("en", n), vars)
+  }
   function hasKey(key) { return typeof root.ui[key] === "string" && root.ui[key] !== "" || typeof root.uiEn[key] === "string" && root.uiEn[key] !== "" }
   // interface string; {name} holes filled from vars (left as-is when missing)
   function t(key, vars) {

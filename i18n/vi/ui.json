@@ -30,6 +30,8 @@
  "ob.seal.body": "Đọc kỹ vào. Nếu có điều gì không ổn, nhấn Esc để quay lại. Khi bạn xác nhận, đêm nay ta bắt đầu làm việc.",
  "ob.seal.tonight": "ĐÊM NAY TA ĐÓNG MÁY TÍNH LÚC {start}",
  "ob.seal.road": "Mục tiêu của bạn: đóng lúc {goal}, ngủ trước {sleep}, thức lúc {wake}.\nMỗi đêm giữ được, dời sớm {step} phút, ta sẽ tới nơi sau khoảng {nights} đêm.",
+ "ob.seal.road.one": "Mục tiêu của bạn: đóng lúc {goal}, ngủ trước {sleep}, thức lúc {wake}.\nMỗi đêm giữ được, dời sớm {step} phút, ta sẽ tới nơi sau khoảng {nights} đêm.",
+ "ob.seal.road.other": "Mục tiêu của bạn: đóng lúc {goal}, ngủ trước {sleep}, thức lúc {wake}.\nMỗi đêm giữ được, dời sớm {step} phút, ta sẽ tới nơi sau khoảng {nights} đêm.",
  "ob.seal.rules": "Sau này bạn có thể đổi luật từ 門 ở thanh trên:\n· Siết chặt hơn thì áp dụng ngay.\n· Nới lỏng thì áp dụng vào ngày hôm sau.\n· Từ 20:00 đến 08:00 thì không đổi gì.\nNhờ vậy, người bạn đã nghỉ ngơi quyết định, chứ không phải bạn lúc 1 giờ sáng.",
  "ob.seal.hold": "GIỮ ENTER ĐỂ ĐÓNG DẤU HỢP ĐỒNG",
  "ob.seal.busy": "Đang đóng dấu…",

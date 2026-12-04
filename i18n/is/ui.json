@@ -30,6 +30,8 @@
  "ob.seal.body": "Lestu vel. Ef eitthvað finnst rangt, farðu til baka með Esc. Þegar þú staðfestir byrja ég að vinna í kvöld.",
  "ob.seal.tonight": "Í KVÖLD LOKA ÉG TÖLVUNNI KLUKKAN {start}",
  "ob.seal.road": "Markmið þitt: loka klukkan {goal}, sofnaður klukkan {sleep}, vakandi klukkan {wake}.\nMeð því að færa {step} mín. fyrr fyrir hvert kvöld sem þú stenst, komumst við þangað á um {nights} kvöldum.",
+ "ob.seal.road.one": "Markmið þitt: loka klukkan {goal}, sofnaður klukkan {sleep}, vakandi klukkan {wake}.\nMeð því að færa {step} mín. fyrr fyrir hvert kvöld sem þú stenst, komumst við þangað á um {nights} kvöldi.",
+ "ob.seal.road.other": "Markmið þitt: loka klukkan {goal}, sofnaður klukkan {sleep}, vakandi klukkan {wake}.\nMeð því að færa {step} mín. fyrr fyrir hvert kvöld sem þú stenst, komumst við þangað á um {nights} kvöldum.",
  "ob.seal.rules": "Þú getur breytt reglunum síðar úr 門 á barnum:\n· Herðir þær, og það gildir strax.\n· Slakar á þeim, og það gildir næsta dag.\n· Frá 20:00 til 08:00 breytist ekkert.\nÞannig ræður úthvílda þú, ekki þú klukkan eitt um nótt.",
  "ob.seal.hold": "HALDU ENTER TIL AÐ INNSIGLA SAMNINGINN",
  "ob.seal.busy": "Innsigla…",

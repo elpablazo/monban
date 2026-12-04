@@ -30,6 +30,8 @@
  "ob.seal.body": "Olvasd el figyelmesen. Ha valami nem stimmel, Esc-kel térj vissza. Ha megerősíted, ma este megkezdem a munkát.",
  "ob.seal.tonight": "MA ESTE {start}-KOR ZÁROM A GÉPET",
  "ob.seal.road": "A célod: {goal}-kor zárás, {sleep}-ig alvás, {wake}-kor ébredés.\nMinden megtartott estén {step} perccel korábbra lépve nagyjából {nights} estén belül odaérünk.",
+ "ob.seal.road.one": "A célod: {goal}-kor zárás, {sleep}-ig alvás, {wake}-kor ébredés.\nMinden megtartott estén {step} perccel korábbra lépve nagyjából {nights} estén belül odaérünk.",
+ "ob.seal.road.other": "A célod: {goal}-kor zárás, {sleep}-ig alvás, {wake}-kor ébredés.\nMinden megtartott estén {step} perccel korábbra lépve nagyjából {nights} estén belül odaérünk.",
  "ob.seal.rules": "A szabályaidat később a 門 sávból módosíthatod:\n· Szigorítsd őket, és azonnal érvényes.\n· Lazítsd őket, és a következő napon lép érvénybe.\n· 20:00 és 08:00 között semmi sem változik.\nÍgy a kipihent éned dönt, nem az éjjel egy órás.",
  "ob.seal.hold": "TARTSD LENYOMVA AZ ENTER-T A SZERZŐDÉS LEZÁRÁSÁHOZ",
  "ob.seal.busy": "Lezárás…",

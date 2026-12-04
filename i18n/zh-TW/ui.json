@@ -30,6 +30,8 @@
  "ob.seal.body": "仔細讀。若有不妥，按 Esc 退回。一旦確認，今晚我就開始運作。",
  "ob.seal.tonight": "今晚我會在 {start} 關閉電腦",
  "ob.seal.road": "你的目標：在 {goal} 關閉，{sleep} 前入睡，{wake} 醒來。\n每守住一晚，就提早 {step} 分鐘，約 {nights} 晚即可到達。",
+ "ob.seal.road.one": "你的目標：在 {goal} 關閉，{sleep} 前入睡，{wake} 醒來。\n每守住一晚，就提早 {step} 分鐘，約 {nights} 晚即可到達。",
+ "ob.seal.road.other": "你的目標：在 {goal} 關閉，{sleep} 前入睡，{wake} 醒來。\n每守住一晚，就提早 {step} 分鐘，約 {nights} 晚即可到達。",
  "ob.seal.rules": "之後你可以從狀態列上的 門 更改規則：\n· 改得更嚴格，立即生效。\n· 改得更寬鬆，隔天生效。\n· 20:00 至 08:00 之間，一切不變。\n這樣做決定的，是休息充足的你，而不是凌晨一點的你。",
  "ob.seal.hold": "按住 Enter 以蓋印契約",
  "ob.seal.busy": "蓋印中…",

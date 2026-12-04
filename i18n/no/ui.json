@@ -30,6 +30,8 @@
  "ob.seal.body": "Les den nøye. Hvis noe virker feil, gå tilbake med Esc. Når du bekrefter, begynner jeg å jobbe i kveld.",
  "ob.seal.tonight": "I KVELD LUKKER JEG DATAMASKINEN KLOKKEN {start}",
  "ob.seal.road": "Ditt mål: lukk klokken {goal}, sov innen {sleep}, våkn klokken {wake}.\nFlytter vi {step} min tidligere per holdt natt, er vi der på rundt {nights} netter.",
+ "ob.seal.road.one": "Ditt mål: lukk klokken {goal}, sov innen {sleep}, våkn klokken {wake}.\nFlytter vi {step} min tidligere per holdt natt, er vi der på rundt {nights} natt.",
+ "ob.seal.road.other": "Ditt mål: lukk klokken {goal}, sov innen {sleep}, våkn klokken {wake}.\nFlytter vi {step} min tidligere per holdt natt, er vi der på rundt {nights} netter.",
  "ob.seal.rules": "Du kan endre reglene senere fra 門 i linjen:\n· Gjør dem strengere, og det gjelder med én gang.\n· Gjør dem mildere, og det gjelder neste dag.\n· Fra 20:00 til 08:00 endres ingenting.\nSlik bestemmer ditt uthvilte jeg, ikke ditt jeg klokken 01:00.",
  "ob.seal.hold": "HOLD ENTER FOR Å FORSEGLE KONTRAKTEN",
  "ob.seal.busy": "Forsegler…",

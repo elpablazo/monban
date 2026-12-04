@@ -30,6 +30,8 @@
  "ob.seal.body": "Baca dengan teliti. Jika ada yang tidak kena, kembali dengan Esc. Sebaik anda sahkan, saya mula bekerja malam ini.",
  "ob.seal.tonight": "MALAM INI SAYA TUTUP KOMPUTER PADA {start}",
  "ob.seal.road": "Matlamat anda: tutup pada {goal}, tidur pada {sleep}, bangun pada {wake}.\nDengan mengalihkan {step} minit lebih awal setiap malam yang ditempuhi, kita sampai dalam lebih kurang {nights} malam.",
+ "ob.seal.road.one": "Matlamat anda: tutup pada {goal}, tidur pada {sleep}, bangun pada {wake}.\nDengan mengalihkan {step} minit lebih awal setiap malam yang ditempuhi, kita sampai dalam lebih kurang {nights} malam.",
+ "ob.seal.road.other": "Matlamat anda: tutup pada {goal}, tidur pada {sleep}, bangun pada {wake}.\nDengan mengalihkan {step} minit lebih awal setiap malam yang ditempuhi, kita sampai dalam lebih kurang {nights} malam.",
  "ob.seal.rules": "Anda boleh menukar peraturan kemudian dari 門 di bar:\n· Jadikannya lebih ketat, dan ia berkuat kuasa serta-merta.\n· Jadikannya lebih longgar, dan ia berkuat kuasa esok.\n· Dari 20:00 hingga 08:00 tiada apa berubah.\nDengan begitu, diri anda yang sudah berehat yang memutuskan, bukan diri anda pada jam 1 pagi.",
  "ob.seal.hold": "TEKAN DAN TAHAN ENTER UNTUK MENGESAHKAN KONTRAK",
  "ob.seal.busy": "Mengesahkan…",

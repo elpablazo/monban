@@ -30,6 +30,8 @@
  "ob.seal.body": "Read it well. If something feels off, go back with Esc. Once you confirm, I start working tonight.",
  "ob.seal.tonight": "TONIGHT I CLOSE THE COMPUTER AT {start}",
  "ob.seal.road": "Your goal: close at {goal}, asleep by {sleep}, awake at {wake}.\nMoving {step} min earlier per night kept, we get there in about {nights} nights.",
+ "ob.seal.road.one": "Your goal: close at {goal}, asleep by {sleep}, awake at {wake}.\nMoving {step} min earlier per night kept, we get there in about {nights} night.",
+ "ob.seal.road.other": "Your goal: close at {goal}, asleep by {sleep}, awake at {wake}.\nMoving {step} min earlier per night kept, we get there in about {nights} nights.",
  "ob.seal.rules": "You can change your rules later from 門 in the bar:\n· Make them stricter, and it applies right away.\n· Make them looser, and it applies the next day.\n· From 20:00 to 08:00 nothing changes.\nThat way your rested self decides, not your 1 a.m. self.",
  "ob.seal.hold": "HOLD ENTER TO SEAL THE CONTRACT",
  "ob.seal.busy": "Sealing…",

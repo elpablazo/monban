@@ -30,6 +30,8 @@
  "ob.seal.body": "Läs noga. Om något känns fel, gå tillbaka med Esc. När du bekräftar börjar jag arbeta ikväll.",
  "ob.seal.tonight": "IKVÄLL STÄNGER JAG DATORN KL. {start}",
  "ob.seal.road": "Ditt mål: stänga kl. {goal}, sova senast kl. {sleep}, vaken kl. {wake}.\nFlyttar vi {step} min tidigare per hållen kväll, är vi framme på ungefär {nights} nätter.",
+ "ob.seal.road.one": "Ditt mål: stänga kl. {goal}, sova senast kl. {sleep}, vaken kl. {wake}.\nFlyttar vi {step} min tidigare per hållen kväll, är vi framme på ungefär {nights} natt.",
+ "ob.seal.road.other": "Ditt mål: stänga kl. {goal}, sova senast kl. {sleep}, vaken kl. {wake}.\nFlyttar vi {step} min tidigare per hållen kväll, är vi framme på ungefär {nights} nätter.",
  "ob.seal.rules": "Du kan ändra dina regler senare från 門 i menyraden:\n· Skärper du dem, gäller det direkt.\n· Mjukar du upp dem, gäller det nästa dag.\n· Från 20:00 till 08:00 ändras inget.\nPå så sätt bestämmer din utvilade dig, inte din klockan-ett-på-natten-dig.",
  "ob.seal.hold": "FÖRSEGLA KONTRAKTET: HÅLL ENTER",
  "ob.seal.busy": "Förseglar…",

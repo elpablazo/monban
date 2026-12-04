@@ -20,6 +20,18 @@ Item {
     if (s.phase === "aviso" || s.phase === "gris" || s.phase === "ultimos") return cutEpoch > 0 && nowSec >= cutEpoch
     return false
   }
+  // the gate, in ONE binding of s and the clock: alive, phase and lockedStale change apart, and a
+  // guard back after a silence made the gate blink down and up (windows hidden and shown, the cut replayed)
+  readonly property bool gateDown: {
+    if (s === null) return false
+    if ((nowSec - Number(s.t || 0)) < 15 || nowSec < graceUntil) return s.phase === "cerrado"
+    if (s.demo || nowSec >= Number(s.wakeEpoch || 0)) return false
+    if (s.phase === "cerrado") return true
+    if (s.phase === "tregua") return nowSec >= Number(s.t || 0) + Number(s.treguaLeft || 0)
+    if (s.phase === "aviso" || s.phase === "gris" || s.phase === "ultimos")
+      return !!s.cutoff && nowSec >= new Date(s.cutoff).getTime() / 1000
+    return false
+  }
   readonly property var d: alive && s ? s : ({})
   readonly property string phase: alive ? String(s.phase || "dia") : "off"
   readonly property string path: (Quickshell.env("XDG_RUNTIME_DIR") || "/nonexistent") + "/monban/state.json"

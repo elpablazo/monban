@@ -30,6 +30,8 @@
  "ob.seal.body": "Leggilo bene. Se qualcosa non torna, torna indietro con Esc. Appena confermi, comincio a lavorare stanotte.",
  "ob.seal.tonight": "STANOTTE CHIUDO IL COMPUTER ALLE {start}",
  "ob.seal.road": "Il tuo obiettivo: chiudere alle {goal}, addormentato entro le {sleep}, sveglio alle {wake}.\nAnticipando di {step} min per ogni notte rispettata, ci arriviamo in circa {nights} notti.",
+ "ob.seal.road.one": "Il tuo obiettivo: chiudere alle {goal}, addormentato entro le {sleep}, sveglio alle {wake}.\nAnticipando di {step} min per ogni notte rispettata, ci arriviamo in circa {nights} notte.",
+ "ob.seal.road.other": "Il tuo obiettivo: chiudere alle {goal}, addormentato entro le {sleep}, sveglio alle {wake}.\nAnticipando di {step} min per ogni notte rispettata, ci arriviamo in circa {nights} notti.",
  "ob.seal.rules": "Potrai cambiare le regole più tardi da 門 nella barra:\n· Se le rendi più severe, valgono subito.\n· Se le allenti, valgono dal giorno dopo.\n· Dalle 20:00 alle 08:00 non cambia nulla.\nCosì decide il te riposato, non il te delle 1 di notte.",
  "ob.seal.hold": "TIENI PREMUTO INVIO PER SIGILLARE IL CONTRATTO",
  "ob.seal.busy": "Sigillo in corso…",

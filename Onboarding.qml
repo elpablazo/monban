@@ -86,8 +86,12 @@ Item {
   // the page's explanation; with no name, the goodbye must not read "…tonight, ."
   function bodyText() {
     var key = (ob.resume && ob.pageId === "seal" ? "ob.resume.seal" : "ob." + ob.pageId) + ".body"
+    // the step example walks the real road: from the habit (or the goal, if the habit is already
+    // earlier), never past the goal (the daemon holds it there)
+    var from = ob.night(ob.start) > ob.night(ob.goalOff) ? ob.start : ob.goalOff
     var v = { name: ob.name.trim(), agent: ob.agentName, sleep: ob.sleep, relax: ob.relax,
-              off: ob.goalOff, start: ob.start, next: ob.add(ob.start, -ob.step) }
+              off: ob.goalOff, start: from,
+              next: ob.night(from) - ob.step > ob.night(ob.goalOff) ? ob.add(from, -ob.step) : ob.goalOff }
     if (ob.pageId === "done" && v.name === "") {
       if (ob.hasLine("ob.done.bodyAnon")) return lines.t("ob.done.bodyAnon")
       // a language without that line yet: drop the empty name and the comma before it
@@ -106,7 +110,8 @@ Item {
   // the daemon never cuts before 21:00: show the cut it will really make
   readonly property string goalOff: { var g = add(sleep, -relax); return night(g) < night("21:00") ? "21:00" : g }
   function clampSleep(hhmm) { return hm(Math.max(480, Math.min(960, night(hhmm))) - 720) }   // 20:00–04:00
-  readonly property real sleepHours: Math.round(((mins(wake) - mins(sleep) + 1440) % 1440) / 6) / 10
+  // on the 15:00-based day, like sleepOk: 04:00 → 03:00 is no sleep at all, not 23 hours
+  readonly property real sleepHours: Math.max(0, Math.round((((mins(wake) - 900 + 1440) % 1440) - ((mins(sleep) - 900 + 1440) % 1440)) / 6) / 10)
   readonly property int gap: Math.max(0, night(start) - night(goalOff))
   readonly property int nights: step > 0 ? Math.ceil(gap / step) : 0
   // on a 15:00-based day bedtime comes before wake (the daemon checks the same, without a wrap)
@@ -134,8 +139,13 @@ Item {
   // Everything on the night axis (minutes from the evening's noon; the morning before it is negative).
   // The road starts from the habit on any day; on a Friday or Saturday tonight gets the weekend
   // extra on top, and never later than an hour before waking (the daemon does the same).
-  readonly property int nowN: (nowMin >= 360 && nowMin < 720) ? nowMin - 720 : night(hm(nowMin))
-  readonly property bool weekendTonight: { var d = new Date(ob.nowMs); if (d.getHours() < 6) d.setDate(d.getDate() - 1); return d.getDay() === 5 || d.getDay() === 6 }
+  // before 06:00 the running night is tonight only if an hour from now still fits before its last cut
+  // (wake - 1 h); otherwise the contract starts with the next night (the daemon does the same)
+  readonly property bool nightOver: { var d = new Date(ob.nowMs); if (d.getHours() >= 6) return false
+    d.setDate(d.getDate() - 1); var wk = d.getDay() === 5 || d.getDay() === 6
+    return Math.ceil((nowMin + 60) / 5) * 5 > Math.min(870, mins(wake) + (wk ? weekendWake : 0)) - 60 }
+  readonly property int nowN: ((nowMin >= 360 && nowMin < 720) || nightOver) ? nowMin - 720 : night(hm(nowMin))
+  readonly property bool weekendTonight: { var d = new Date(ob.nowMs); if (d.getHours() < 6 && !ob.nightOver) d.setDate(d.getDate() - 1); return d.getDay() === 5 || d.getDay() === 6 }
   readonly property string goalTonight: add(goalOff, weekendTonight ? weekend : 0)
   readonly property int ceilTonightN: Math.min(870, mins(wake) + (weekendTonight ? weekendWake : 0)) + 720 - 60
   readonly property int plannedTonightN: Math.min(ceilTonightN, Math.max(night(start) + (weekendTonight ? weekend : 0), night(goalTonight)))
@@ -439,8 +449,8 @@ Item {
           // without that line keeps only the first sentence, the goal)
           text: {
             var v = { goal: ob.goalOff, sleep: ob.sleep, wake: ob.wake, step: ob.step, nights: ob.nights }
-            if (ob.nights > 0) return lines.t("ob.seal.road", v)
-            return ob.hasLine("ob.seal.roadReached") ? lines.t("ob.seal.roadReached", v) : lines.t("ob.seal.road", v).split("\n")[0]
+            if (ob.nights > 0) return lines.tn("ob.seal.road", ob.nights, v)
+            return ob.hasLine("ob.seal.roadReached") ? lines.t("ob.seal.roadReached", v) : lines.tn("ob.seal.road", 2, v).split("\n")[0]
           }
           font.family: ob.mono; font.pixelSize: Style.font.body * 1.1; color: ob.fg
         }

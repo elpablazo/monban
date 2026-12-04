@@ -30,6 +30,8 @@
  "ob.seal.body": "Lies ihn gut. Wenn etwas nicht stimmt, geh mit Esc zurück. Sobald du bestätigst, beginne ich heute Nacht mit der Arbeit.",
  "ob.seal.tonight": "HEUTE NACHT SCHLIESSE ICH DEN COMPUTER UM {start}",
  "ob.seal.road": "Dein Ziel: schließen um {goal}, einschlafen um {sleep}, aufwachen um {wake}.\nBei {step} min früher pro eingehaltener Nacht sind wir in etwa {nights} Nächten da.",
+ "ob.seal.road.one": "Dein Ziel: schließen um {goal}, einschlafen um {sleep}, aufwachen um {wake}.\nBei {step} min früher pro eingehaltener Nacht sind wir in etwa {nights} Nacht da.",
+ "ob.seal.road.other": "Dein Ziel: schließen um {goal}, einschlafen um {sleep}, aufwachen um {wake}.\nBei {step} min früher pro eingehaltener Nacht sind wir in etwa {nights} Nächten da.",
  "ob.seal.rules": "Du kannst deine Regeln später über 門 in der Leiste ändern:\n· Machst du sie strenger, gilt es sofort.\n· Machst du sie lockerer, gilt es ab dem nächsten Tag.\n· Von 20:00 bis 08:00 ändert sich nichts.\nSo entscheidet dein ausgeruhtes Ich, nicht dein Ich von ein Uhr nachts.",
  "ob.seal.hold": "ENTER GEDRÜCKT HALTEN, UM DEN VERTRAG ZU SIEGELN",
  "ob.seal.busy": "Siegle…",

@@ -290,6 +290,7 @@ Item {
     root.lastSeenNego = Number(n.id || 0) - (n.status === "pending" ? 1 : 0)
     root.reaction = ""
     root.lastLen = 0
+    root.lastTrigAt = -1            // a new plea: the excuse words can make him react again
     root.pickGreeting()
     root.vo(root.anger >= 6 ? "growl" : "hmm")
     greetT.restart()
@@ -624,7 +625,8 @@ Item {
             maximumLength: 600
             Accessible.role: Accessible.EditableText
             Accessible.name: lines.t("nego.placeholder")
-            enabled: !root.negoPending && root.revealed >= String(root.nego.reply || "").length
+            // hidden (no attempts or minutes left) means no keys either: blind pleas would only anger him
+            enabled: nv.cap > 0 && nv.attempts < nv.maxAttempts && !root.negoPending && root.revealed >= String(root.nego.reply || "").length
             focus: true
             Text {
               anchors.verticalCenter: parent.verticalCenter
@@ -637,9 +639,11 @@ Item {
             Keys.onPressed: function(ev) {
               if (root.demoKey(ev)) return
               if (ev.key === Qt.Key_Escape) { ev.accepted = true; root.closeNego() }
+              // the N that opened this, held a little long, must not type "nnn"
+              else if (ev.isAutoRepeat && input.length === 0) ev.accepted = true
             }
             onTextChanged: root.watchTyping(text)
-            onAccepted: { if (text.trim() !== "") { st.cmd(["plea"].concat(text.trim().split(/\s+/))); text = ""; root.startThinking() } }
+            onAccepted: { if (text.trim() !== "") { st.cmd(["plea"].concat(text.trim().split(/\s+/))); text = ""; root.lastTrigAt = -1; root.startThinking() } }
           }
         }
         Text {
@@ -673,7 +677,7 @@ Item {
   }
 
   // ================================================================ gate
-  readonly property bool gateUp: (st.alive && st.phase === "cerrado") || st.lockedStale
+  readonly property bool gateUp: st.gateDown
   // A grant inside the gate opens it at once (phase → tregua), before his
   // reply and the seal are on screen: hold the gate until they have been seen.
   property bool holdGate: false
@@ -731,6 +735,10 @@ Item {
   Connections { target: st
     function onAliveChanged() { if (!st.alive && root.negotiating && !root.gateUp) { root.negotiating = false; root.hushNego() } } }
   onStaleChanged: {
+    // the guard is back behind a gate that never went up: a surrender wait it still counts comes back
+    if (!stale && gateUp && st.alive && panicStage === "" && st.d.panicWaitLeft !== null && st.d.panicWaitLeft !== undefined) {
+      panicStage = "wait"; waitScreen.enter(); return
+    }
     if (!stale || !gateUp) return
     negotiating = false; hushNego()
     toWait.stop(); finalLaugh.stop()
@@ -1150,6 +1158,8 @@ Item {
           x: cracked.x + cracked.width + parent.width * 0.05
           y: parent.height * (confess.compact ? 0.2 : 0.24)
           width: parent.width - x - parent.width * 0.06
+          // never over the sentence to type (short screens, tall scripts): the oldest nights go first
+          height: Math.max(0, sentenceBlock.y - y - Style.space(12)); clip: true
           spacing: Style.space(confess.compact ? 10 : 18)
           readonly property real progress: surface.sentence.length ? surface.typed.length / surface.sentence.length : 0
           readonly property int streak: Number(st.d.streak || 0)
@@ -1171,12 +1181,11 @@ Item {
             id: roadCol
             width: parent.width
             spacing: Style.space(6)
-            function night(hhmm) { if (!hhmm) return 0; var p = String(hhmm).split(":"); return (Number(p[0]) * 60 + Number(p[1]) + 720) % 1440 }
-            readonly property int start: night(st.d.baselineCutoff || st.d.cutoffHM)
-            readonly property int today: night(st.d.cutoffHM)
-            readonly property int goal: night(st.d.goalCutoffHM)
-            readonly property int walked: Math.max(0, start - today)
-            readonly property int total: Math.max(1, start - goal)
+            // the road in plan minutes, like the panel: tonight's clock time also carries the weekend
+            // extra and the minutes won or owed, which are not steps walked
+            readonly property int minsLeft: Math.max(0, Number(st.d.offsetMin || 0))      // ("left" is a FINAL Item property)
+            readonly property int total: Math.max(1, minsLeft, Number(st.d.baselineOffsetMin || 0))
+            readonly property int walked: total - minsLeft
             readonly property real frac: Math.max(0, Math.min(1, walked / total))
             Text {
               width: parent.width; wrapMode: Text.WordWrap
@@ -1235,7 +1244,7 @@ Item {
             Text {
               width: parent.width; wrapMode: Text.WordWrap
               textFormat: Text.PlainText
-              text: loss.streak > 0 ? lines.t(loss.streak === 1 ? "panic.streak.one" : "panic.streak.other", { n: loss.streak })
+              text: loss.streak > 0 ? lines.tn("panic.streak", loss.streak, { n: loss.streak })
                                     : lines.t("panic.streak.none")
               font.family: root.mono; font.pixelSize: Style.font.body; color: root.fg
             }
@@ -1251,19 +1260,6 @@ Item {
               text: lines.t("panic.nights.title")
               font.family: root.mono; font.pixelSize: Style.font.body; font.letterSpacing: root.trackLS(text, 3); color: root.muted
             }
-            Repeater {
-              model: (st.d.history || []).slice(-7)
-              Text {
-                width: parent.width; elide: Text.ElideRight
-                textFormat: Text.PlainText
-                readonly property var n: modelData
-                readonly property string day: lines.date(new Date(n.night + "T12:00:00"), "ddd dd")
-                text: lines.t("panic.nights.row", { day: day, cutoff: n.cutoff || "—", seen: n.lastSeen || "—",
-                      status: n.complied === null ? lines.t("panic.nights.none") : n.panic ? "✕ " + lines.t("panic.nights.broken") : n.complied ? "✓" : "✕ " + lines.t("panic.nights.late", { min: n.lateMin }) })
-                font.family: root.mono; font.pixelSize: Style.font.body
-                color: n.complied === false ? root.vermilionText : root.fg
-              }
-            }
             Text {
               width: parent.width; wrapMode: Text.WordWrap
               textFormat: Text.PlainText
@@ -1272,10 +1268,24 @@ Item {
               color: root.vermilionText
               opacity: 0.75 + 0.25 * loss.progress
             }
+            Repeater {
+              model: (st.d.history || []).slice(-7).reverse()      // newest first, under tonight
+              Text {
+                width: parent.width; elide: Text.ElideRight
+                textFormat: Text.PlainText
+                readonly property var n: modelData
+                readonly property string day: lines.date(new Date(n.night + "T12:00:00"), "ddd dd")
+                text: lines.t("panic.nights.row", { day: day, cutoff: n.cutoff || "—", seen: n.lastSeen || "—",
+                      status: n.complied === null ? lines.t("panic.nights.none") : (n.panic || n.deserter) ? "✕ " + lines.t("panic.nights.broken") : n.complied ? "✓" : "✕ " + lines.t("panic.nights.late", { min: n.lateMin }) })
+                font.family: root.mono; font.pixelSize: Style.font.body
+                color: n.complied === false ? root.vermilionText : root.fg
+              }
+            }
           }
         }
 
         Column {
+          id: sentenceBlock
           x: parent.width * 0.06
           anchors.bottom: parent.bottom; anchors.bottomMargin: parent.height * 0.08
           width: parent.width * 0.88
@@ -1301,6 +1311,7 @@ Item {
             wrapMode: TextInput.Wrap
             font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.accent
             cursorVisible: false
+            cursorDelegate: Item {}         // focus turns the stock cursor back on: the "_" below is the cursor
             selectByMouse: false
             persistentSelection: false
             readOnly: surface.typed === surface.sentence && surface.sentence !== ""
@@ -1311,6 +1322,8 @@ Item {
             Keys.onPressed: function(ev) {
               if (root.demoKey(ev)) return
               if (ev.key === Qt.Key_Escape) { ev.accepted = true; root.cancelPanic(); return }
+              // letter by letter: a held key (the P that opened this, held 0.3 s) is not typing
+              if (ev.isAutoRepeat && ev.key !== Qt.Key_Backspace) { ev.accepted = true; return }
               // Tab: the same sentence in English, for a keyboard without this script
               if ((ev.key === Qt.Key_Tab || ev.key === Qt.Key_Backtab) && confess.canSwitch && !confessInput.readOnly) {
                 ev.accepted = true; confess.switchLanguage(); return
@@ -1324,9 +1337,11 @@ Item {
               if (surface.typo) ev.accepted = true
             }
             // where the typed text ends, for the wrong letter and the cursor
-            readonly property rect endRect: { confessInput.text; confessInput.width; return confessInput.positionToRectangle(confessInput.length) }
+            // (the cursor's own rectangle: it follows the layout, positionToRectangle ran before it)
+            readonly property rect endRect: confessInput.cursorRectangle
             Row {
-              x: confessInput.endRect.x; y: confessInput.endRect.y
+              x: confessInput.effectiveHorizontalAlignment === TextInput.AlignRight ? confessInput.endRect.x - width : confessInput.endRect.x
+              y: confessInput.endRect.y
               Text {
                 id: badChar
                 textFormat: Text.PlainText; text: ""

@@ -5,16 +5,26 @@ set -euo pipefail
 RUN="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/monban"
 # the guard's word, while it's alive (a state file older than 30 s belongs to a dead guard).
 # Never during a demo: it runs until an hour before the cut, so "demo" is no proof of daytime.
+# With no word from a live guard (no file, unreadable, stale: a folder swapped for a file at
+# 1 a.m.), the clock decides: 08:00–20:00 only.
 st="$RUN/state.json"
 # (python3, which the guard itself needs: without jq a fresh state read as "stale" and let it through)
-if [[ -f $st ]] && ! python3 -I - "$st" <<'PY'
+if ! python3 -I - "$st" <<'PY'
 import json, sys, time
 try:
     s = json.load(open(sys.argv[1]))
+    if not isinstance(s, dict):
+        s = {}
 except (OSError, ValueError):
-    sys.exit(0)                                  # unreadable: no guard's word to go by
-fresh = time.time() - float(s.get("t") or 0) < 30
-sys.exit(1 if fresh and not (s.get("canEdit") is True and s.get("demo") is not True) else 0)
+    s = {}
+try:
+    fresh = time.time() - float(s.get("t") or 0) < 30
+except (TypeError, ValueError):
+    fresh = False
+if not fresh:
+    h = time.localtime().tm_hour
+    sys.exit(0 if 8 <= h < 20 else 1)
+sys.exit(0 if s.get("canEdit") is True and s.get("demo") is not True else 1)
 PY
 then
   echo "monban-uninstall: only by day (08:00–20:00), and not during the demo" >&2; exit 1

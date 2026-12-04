@@ -30,6 +30,8 @@
  "ob.seal.body": "Læs den godt. Hvis noget virker forkert, gå tilbage med Esc. Når du bekræfter, begynder jeg at arbejde i nat.",
  "ob.seal.tonight": "I NAT LUKKER JEG COMPUTEREN KL. {start}",
  "ob.seal.road": "Dit mål: luk kl. {goal}, sov senest kl. {sleep}, vågn kl. {wake}.\nNår vi flytter {step} min tidligere for hver nat, du holder, er vi der om cirka {nights} nætter.",
+ "ob.seal.road.one": "Dit mål: luk kl. {goal}, sov senest kl. {sleep}, vågn kl. {wake}.\nNår vi flytter {step} min tidligere for hver nat, du holder, er vi der om cirka {nights} nat.",
+ "ob.seal.road.other": "Dit mål: luk kl. {goal}, sov senest kl. {sleep}, vågn kl. {wake}.\nNår vi flytter {step} min tidligere for hver nat, du holder, er vi der om cirka {nights} nætter.",
  "ob.seal.rules": "Du kan ændre dine regler senere fra 門 i baren:\n· Gør dem strengere, og det gælder med det samme.\n· Gør dem mildere, og det gælder næste dag.\n· Fra 20:00 til 08:00 ændrer intet sig.\nSådan bestemmer din udhvilede side, ikke dit selv kl. 1 om natten.",
  "ob.seal.hold": "HOLD ENTER NED FOR AT UNDERSKRIVE KONTRAKTEN",
  "ob.seal.busy": "Underskriver…",

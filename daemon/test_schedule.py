@@ -129,6 +129,9 @@ class Commands(unittest.TestCase):
         M.SOCK_PATH = M.RUN_DIR / "ctl.sock"
         M.SEAL_PATHS = [base / "seal-a.json", base / "seal-b.json"]
         M.RESTART_MARK = M.RUN_DIR / "restart-ok"
+        M.UNIT_PATH = base / "monban.service"
+        M.SETUP_LOCK = base / "setup.lock"
+        M.LOCALTIME = str(base / "localtime")       # no zone: the guard keeps the process's own
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -241,6 +244,56 @@ class AntiCheat(Commands):
         self.assertEqual(d.h["pending"][0]["value"], "07:30")
         d.handle("set despertar 06:30")                 # would leave < 7 h: refused
         self.assertEqual(d.h["pending"][0]["value"], "07:30")
+
+    def test_cancelling_a_wake_drops_the_weekend_it_allowed(self):
+        d = self.daemon_at("2026-12-02T18:00")         # Fri/Sat 02:00–09:00: exactly 7 h
+        d.handle("set despertar 08:30")                 # queued: weekend 02:00–09:30
+        d.handle("set fin_de_semana_extra_min 135")     # 02:15–09:30, 7 h 15: queued too
+        self.assertEqual(len(d.h["pending"]), 2)
+        d.handle("set cancel despertar")                # without the later wake: 02:15–09:00, 6 h 45
+        self.assertEqual(d.h["pending"], [])
+
+    def test_an_hour_typed_without_its_zero_is_kept(self):
+        d = self.daemon_at("2026-12-02T18:00")
+        d.handle("set fin_de_semana_extra_min 60")      # (so the weekend keeps 7 h with a later bedtime)
+        d.handle("set dormir 0:30")                     # later: queued, written as 00:30
+        self.assertEqual(d.h["pending"][0]["value"], "00:30")
+        M.save_history(d.h)
+        self.assertEqual(M.load_history()["pending"][0]["value"], "00:30")   # a restart keeps it
+
+    def test_a_hand_edited_history_follows_the_seal(self):
+        d = self.daemon_at("2026-12-03T01:00")         # Wednesday night, behind the T-30
+        key = "2026-12-02"
+        M.night_record(d.h, key)
+        M.save_history(d.h)
+        raw = M.json.loads(M.HISTORY_PATH.read_text())
+        raw["settings"]["dormir"] = "04:00"             # looser, and valid
+        raw.pop("rules", None); raw.pop("running", None)
+        raw["nights"][key]["extension_min"] = 400
+        raw["nights"][key]["tregua_until"] = "2026-12-03T07:00:00"
+        M.HISTORY_PATH.write_text(M.json.dumps(raw))
+        h = M.load_history()
+        self.assertEqual(h["settings"]["dormir"], "00:00")
+        self.assertEqual(h["nights"][key]["extension_min"], 0)
+        self.assertNotIn("tregua_until", h["nights"][key])
+
+    def test_a_night_from_before_the_contract_is_day(self):
+        # sealed on a Sunday at 08:30, before Saturday night's wake (08:00 + 60): nothing is closed
+        d = self.daemon_at("2026-12-06T08:30")
+        t = M.now()
+        self.assertEqual(M.phase_at(d.cfg, d.h, t)[0], "dia")
+        self.assertTrue(d.can_edit(t))
+        self.assertEqual(d.upcoming_key(t), "2026-12-06")
+
+    def test_a_later_wake_applied_in_the_morning_keeps_the_night_open(self):
+        d = self.daemon_at("2026-12-08T10:05")         # Tuesday by day
+        d.handle("set fin_de_semana_extra_min 60")
+        d.handle("set despertar 09:00")                 # for Wednesday on
+        os.environ["MONBAN_NOW"] = "2026-12-09T08:05"   # the lid was closed all night; opened at 08:05
+        M._T0 = __import__("time").monotonic()
+        d.tick()
+        self.assertEqual(d.cfg["horario"]["despertar"], "09:00")
+        self.assertEqual(M.phase_at(d.cfg, d.h, M.now())[0], "dia")
 
     def test_sealing_on_a_friday_starts_the_road_from_the_habit(self):
         d = self.daemon_at("2026-12-04T18:00")         # Friday: "lately I shut down at 01:30"

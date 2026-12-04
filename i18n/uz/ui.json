@@ -30,6 +30,8 @@
  "ob.seal.body": "Yaxshilab o'qing. Biror narsa yoqmasa, Esc bilan orqaga qayting. Tasdiqlaganingizdan so'ng, bu kechadan ishlay boshlayman.",
  "ob.seal.tonight": "BU KECHA KOMPYUTERNI {start} DA YOPAMAN",
  "ob.seal.road": "Maqsadingiz: {goal} da yopish, {sleep} da uxlash, {wake} da uyg'onish.\nHar bir saqlagan kecha uchun {step} daqiqa erta siljib, taxminan {nights} kechada yetamiz.",
+ "ob.seal.road.one": "Maqsadingiz: {goal} da yopish, {sleep} da uxlash, {wake} da uyg'onish.\nHar bir saqlagan kecha uchun {step} daqiqa erta siljib, taxminan {nights} kechada yetamiz.",
+ "ob.seal.road.other": "Maqsadingiz: {goal} da yopish, {sleep} da uxlash, {wake} da uyg'onish.\nHar bir saqlagan kecha uchun {step} daqiqa erta siljib, taxminan {nights} kechada yetamiz.",
  "ob.seal.rules": "Qoidalaringizni keyinroq 門 bo'limidan o'zgartirishingiz mumkin:\n· Qattiqroq qilsangiz, darhol kuchga kiradi.\n· Yumshoqroq qilsangiz, ertasi kuni kuchga kiradi.\n· 20:00 dan 08:00 gacha hech narsa o'zgarmaydi.\nShunday qilib qaror dam olgan o'zingiz bilan bo'ladi, tungi 1 dagi o'zingiz emas.",
  "ob.seal.hold": "SHARTNOMANI MUHRLASH UCHUN ENTERNI BOSIB TURING",
  "ob.seal.busy": "Muhrlanmoqda…",

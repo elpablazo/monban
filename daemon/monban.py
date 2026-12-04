@@ -58,6 +58,8 @@ PLUGIN_DIR = Path(os.environ.get("MONBAN_PLUGIN_DIR", SHARE))
 PLUGIN_ID = os.environ.get("MONBAN_PLUGIN_ID", "")
 # redundant copies of the sealed contract: deleting the history doesn't unseal it
 SEAL_PATHS = [CONFIG_PATH.parent / ".seal.json", XDG_DATA / "monban/seal.json"]
+UNIT_PATH = XDG_CONFIG / "systemd/user/monban.service"
+SETUP_LOCK = RUN_DIR.with_name(RUN_DIR.name + ".setup.lock")     # monban-setup holds it while it works
 SHADER = SHARE / "assets/shaders/grayscale.frag"
 DRY = os.environ.get("MONBAN_DRY") == "1"          # log actions instead of doing them
 
@@ -116,7 +118,8 @@ def real_now() -> dt.datetime:
 
 
 def now() -> dt.datetime:
-    return real_now() + DEMO_SHIFT[0]
+    # adding even a zero shift drops `fold` (which 01:30 of a fall-back night this is)
+    return real_now() + DEMO_SHIFT[0] if DEMO_SHIFT[0] else real_now()
 
 
 # Interactive demo: the clock is shifted so tonight's cut happens in front of
@@ -190,6 +193,44 @@ def parse(s: str | None) -> dt.datetime | None:
     except ValueError:
         return None
     return t if t.tzinfo is None else None
+
+
+def tregua_left(rec: dict, t: dt.datetime) -> int:
+    """Seconds of truce left, in real time when we have it (a wall clock set back must not add any)."""
+    end_s = rec.get("tregua_end_s")
+    if isinstance(end_s, (int, float)) and not isinstance(end_s, bool):
+        return max(0, int(end_s - t.timestamp()))
+    tu = parse(rec.get("tregua_until"))
+    return int((tu - t).total_seconds()) if tu and tu > t else 0
+
+
+def booted_after(t: dt.datetime) -> bool:
+    """The kernel booted after local time t (from /proc/stat's btime)."""
+    try:
+        with open("/proc/stat") as f:
+            btime = next(int(line.split()[1]) for line in f if line.startswith("btime "))
+        return btime > t.timestamp()
+    except (OSError, StopIteration, ValueError, IndexError):
+        return False
+
+
+LOCALTIME = os.environ.get("MONBAN_LOCALTIME") if DRY and os.environ.get("MONBAN_LOCALTIME") else "/etc/localtime"
+ZONEINFO = "/usr/share/zoneinfo/"
+
+
+def system_zone() -> str | None:
+    """The zone /etc/localtime names right now: timedatectl swaps that link, and libc never re-reads it."""
+    p = os.path.realpath(LOCALTIME)
+    return p.split("/zoneinfo/", 1)[1] if "/zoneinfo/" in p and os.path.isfile(p) else None
+
+
+ZONE_NAME = re.compile(r"[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+){0,2}")
+
+
+def use_zone(name: str | None):
+    if isinstance(name, str) and ZONE_NAME.fullmatch(name) and os.path.isfile(ZONEINFO + name):
+        os.environ["TZ"] = ":" + ZONEINFO + name     # a different TZ string makes glibc load it
+        time.tzset()
 
 
 def atomic_write(path: Path, data: str):
@@ -277,18 +318,64 @@ def coerce(cfg: dict) -> dict:
 _LAST_GOOD_USER: dict = {}
 
 
+def setup_running() -> bool:
+    """monban-setup is at work (it holds its lock while it swaps the guard's copy)."""
+    import fcntl
+    try:
+        with open(SETUP_LOCK, "rb") as f:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(f, fcntl.LOCK_UN)
+        return False
+    except BlockingIOError:
+        return True
+    except OSError:
+        return False
+
+
+def own_dir(d: Path):
+    """One of our folders, usable again: a file put in its place goes aside, a folder whose
+    permissions were taken away gets them back (a file manager must not stop the guard)."""
+    try:
+        if d.is_symlink() and not d.exists():
+            d.unlink()
+        if d.exists() and not d.is_dir():
+            d.rename(d.with_name(d.name + ".moved.%d" % time.time()))
+        d.mkdir(parents=True, exist_ok=True)
+        if not os.access(d, os.R_OK | os.W_OK | os.X_OK):
+            os.chmod(d, 0o700)
+    except OSError as e:
+        log("carpeta inutilizable:", d, type(e).__name__)
+
+
+# the name and judge sections of the last config that parsed: after a typo and a restart, the
+# defaults ("send window names", judge "auto") must not come back on their own
+def good_config() -> Path:
+    return STATE_DIR / "config.last-good.json"
+
+
+PRIVATE_USER = {"ia": {"titulos": False, "motor": "ninguno"}}
+
+
 def load_config() -> dict:
-    if not CONFIG_PATH.exists():
-        CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
-        CONFIG_PATH.write_text(DEFAULT_CONFIG)
+    own_dir(CONFIG_PATH.parent)
     base = tomllib.loads(DEFAULT_CONFIG)
     try:
+        if not CONFIG_PATH.exists():
+            CONFIG_PATH.write_text(DEFAULT_CONFIG)
         user = tomllib.loads(CONFIG_PATH.read_text())
         _LAST_GOOD_USER.clear(); _LAST_GOOD_USER.update(user)
-    except Exception as e:  # noqa: BLE001 — a typo must not kill the guard
+        keep = json.loads(json.dumps({k: user[k] for k in ("usuario", "ia") if isinstance(user.get(k), dict)}, default=str))
+        if _read_json(good_config()) != keep:
+            try:
+                own_dir(STATE_DIR)
+                atomic_write(good_config(), json.dumps(keep, ensure_ascii=False))
+            except OSError:
+                pass
+    except Exception as e:  # noqa: BLE001 — a typo (or an unreadable file) must not kill the guard
         # keep the last good file: defaults would turn "send window names" back on
         log("config inválida, sigo con la última buena:", type(e).__name__)
-        user = dict(_LAST_GOOD_USER)
+        good = _read_json(good_config())
+        user = dict(_LAST_GOOD_USER) or (good if isinstance(good, dict) and good else json.loads(json.dumps(PRIVATE_USER)))
     for sec, vals in user.items():
         if isinstance(vals, dict):
             base.setdefault(sec, {}).update(vals)
@@ -345,7 +432,7 @@ def empty_history() -> dict:
 
 SEAL_KEYS = ("setup", "rules", "settings", "offset_min", "mode", "at_target", "baseline_cutoff",
              "baseline_sleep", "streak", "best_streak", "nights_kept", "pending", "strict", "first_night",
-             "baseline_offset", "goal_floor")
+             "baseline_offset", "goal_floor", "zone")
 
 
 def _read_json(p: Path):
@@ -405,6 +492,30 @@ def sane_night(r: dict, sealed: dict | None) -> dict:
                 r[f] = None
             else:
                 r.pop(f)
+    if sealed:
+        # the seal holds this night as of the last save: minutes won and truces come from it,
+        # what was owed or lost only grows (a hand edit of the history can't open the gate).
+        # A broken value in the seal itself is no evidence: the history's (already repaired) stays.
+        count = lambda v: _int(v) and v >= 0                                   # noqa: E731
+        for f, good in (("extension_min", count), ("setup_grace_min", count),
+                        ("tregua_until", lambda v: parse(v) is not None),
+                        ("tregua_end_s", lambda v: isinstance(v, (int, float)) and not isinstance(v, bool))):
+            if f not in sealed:
+                r.pop(f, None)
+            elif good(sealed[f]):
+                r[f] = sealed[f]
+        for f in ("debt_min", "panic"):
+            if count(sealed.get(f)) and sealed[f] > (r.get(f) if count(r.get(f)) else 0):
+                r[f] = sealed[f]
+        for f in ("cut_at", "panic_started"):
+            if parse(sealed.get(f)) is not None and not r.get(f):
+                r[f] = sealed[f]
+        if sealed.get("deserter") is True:
+            r["deserter"] = True
+    if "tregua_end_s" in r:                  # a hand edit can't stretch a truce: it must match tregua_until
+        tu, e = parse(r.get("tregua_until")), r["tregua_end_s"]
+        if not (isinstance(e, (int, float)) and not isinstance(e, bool) and tu and abs(e - tu.timestamp()) <= 3600):
+            r.pop("tregua_end_s")
     for f in ("fired", "kept"):
         if f in r:
             r[f] = [x for x in r[f] if isinstance(x, str)] if isinstance(r[f], list) else []
@@ -458,6 +569,12 @@ def sane_history(h: dict) -> dict:
             h.pop(k)
     if "ia_day" in h and not (isinstance(h["ia_day"], dict) and all(isinstance(v, str) for v in h["ia_day"].values())):
         h.pop("ia_day")
+    if "zone" in h and not (isinstance(h["zone"], str) and ZONE_NAME.fullmatch(h["zone"])):
+        h.pop("zone")
+    zp = h.get("zone_pending")
+    if "zone_pending" in h and not (isinstance(zp, dict) and isinstance(zp.get("name"), str)
+                                    and ZONE_NAME.fullmatch(zp["name"]) and _day(zp.get("applyOn"))):
+        h.pop("zone_pending")
     if "news" in h:
         h["news"] = [x for x in h["news"] if isinstance(x, str)] if isinstance(h["news"], list) else []
     if "news_vars" in h:
@@ -466,6 +583,17 @@ def sane_history(h: dict) -> dict:
                           for p, d in nv.items() if isinstance(d, dict)}
     h["events"] = [e for e in h["events"] if isinstance(e, dict) and isinstance(e.get("kind"), str)]
     # the contract: rules by section, settings by name, each value checked like the panel checks it
+    # the contract's own sections: the seal, written in the same save, is the copy to trust (a key
+    # deleted or loosened in the history file by hand comes back as sealed)
+    for k, typ in (("rules", dict), ("pending", list)):
+        if isinstance(seal.get(k), typ):
+            h[k] = json.loads(json.dumps(seal[k]))
+    if isinstance(seal.get("strict"), bool):
+        h["strict"] = seal["strict"]
+    if isinstance(seal.get("settings"), dict) and "settings" not in h:
+        h["settings"] = {}
+    if "running" not in h and isinstance(seal.get("running"), dict):
+        h["running"] = json.loads(json.dumps(seal["running"]))
     if "rules" in h:
         h["rules"] = {sec: v for sec, v in h["rules"].items() if sec in RULE_SECTIONS and isinstance(v, dict)} \
             if isinstance(h["rules"], dict) else seal.get("rules") if isinstance(seal.get("rules"), dict) else {}
@@ -480,7 +608,7 @@ def sane_history(h: dict) -> dict:
         theirs = seal.get("settings") if isinstance(seal.get("settings"), dict) else {}
         h["settings"] = {}
         for name in Daemon.SEALED:
-            for v in (raw.get(name), theirs.get(name)):
+            for v in (theirs.get(name), raw.get(name)):
                 if v is not None and ok(name, v):
                     h["settings"][name] = v
                     break
@@ -514,6 +642,8 @@ def sane_history(h: dict) -> dict:
             h["offset_min"] = seal["offset_min"]      # later than the seal says: never looser
         if _day(seal.get("first_night")) and seal["first_night"] < h.get("first_night", "~"):
             h["first_night"] = seal["first_night"]
+        if isinstance(seal.get("zone"), str) and ZONE_NAME.fullmatch(seal["zone"]):
+            h["zone"] = seal["zone"]                  # the zone the guard keeps changes only through follow_zone
     return h
 
 
@@ -549,19 +679,24 @@ def save_history(h: dict):
     nights = dict(sorted(h["nights"].items())[-120:])
     h["nights"] = nights
     h["events"] = h["events"][-200:]
-    if HISTORY_PATH.exists():
-        os.replace(HISTORY_PATH, HISTORY_PATH.with_suffix(".json.1"))
-    atomic_write(HISTORY_PATH, json.dumps(h, indent=1, ensure_ascii=False))
+    # the seals first, each on its own: a history that can't be written must not leave them behind
     if h.get("setup"):
         seal = {k: h[k] for k in SEAL_KEYS if k in h}
         # this week's nights too: deleting the history must not erase debt, minutes used, a surrender
         seal["nights"] = dict(sorted(h["nights"].items())[-8:])
+        if isinstance(h.get("running"), dict):
+            seal["running"] = h["running"]      # deleting it from the history must not hide a desertion
         seal["saved_at"] = dt.datetime.now().isoformat(timespec="seconds")
         for p in SEAL_PATHS:
             try:
+                own_dir(p.parent)
                 atomic_write(p, json.dumps(seal, ensure_ascii=False))
             except OSError:
                 pass
+    own_dir(STATE_DIR)
+    if HISTORY_PATH.exists():
+        os.replace(HISTORY_PATH, HISTORY_PATH.with_suffix(".json.1"))
+    atomic_write(HISTORY_PATH, json.dumps(h, indent=1, ensure_ascii=False))
 
 
 def add_event(h: dict, kind: str, **kw):
@@ -635,13 +770,14 @@ def phase_at(cfg: dict, h: dict, t: dt.datetime) -> tuple[str, str, dt.datetime,
     # the wake this night was announced with: a "wake later" that applies at 08:00 belongs
     # to the next night, not to the one ending (it would close the gate again until then)
     w = parse(rec.get("wake_seen")) or wake_time(cfg, key)
-    if t >= w or t < c - dt.timedelta(minutes=60):
+    left = c.timestamp() - t.timestamp()     # real seconds: a DST jump must not swallow the warnings
+    if t >= w or left > 3600:
         ph = "dia"
-    elif t < c - dt.timedelta(minutes=30):
+    elif left > 1800:
         ph = "aviso"
-    elif t < c - dt.timedelta(minutes=10):
+    elif left > 600:
         ph = "gris"
-    elif t < c:
+    elif left > 0:
         ph = "ultimos"
     else:
         ph = "cerrado"
@@ -652,7 +788,10 @@ def phase_at(cfg: dict, h: dict, t: dt.datetime) -> tuple[str, str, dt.datetime,
         ph = "cerrado"
     if ph == "cerrado":
         tu = parse(rec.get("tregua_until"))
-        ph = "tregua" if tu and t < tu else "cerrado"
+        end_s = rec.get("tregua_end_s")           # real seconds: a wall clock set back (DST) doesn't replay it
+        ph = "tregua" if (t.timestamp() < end_s if isinstance(end_s, (int, float)) else (tu and t < tu)) else "cerrado"
+    if h.get("setup") and key < h.get("first_night", ""):
+        ph = "dia"           # a night before the contract enforces nothing (sealed by day before its wake)
     return ph, key, c, w
 
 
@@ -1223,8 +1362,24 @@ class Daemon:
     def __init__(self):
         RESTART_MARK.unlink(missing_ok=True)   # a mark is for the guard being stopped, never for a later one
         self.cfg = load_config()
-        self.cfg_mtime = CONFIG_PATH.stat().st_mtime
+        try:
+            self.cfg_mtime = CONFIG_PATH.stat().st_mtime
+        except OSError:
+            self.cfg_mtime = 0
         self.h = load_history()
+        # what a reboot needs to bring the guard back: its own code and its service file
+        try:
+            self.own_src = Path(__file__).read_bytes()
+        except OSError:
+            self.own_src = b""
+        try:
+            self.unit_text = UNIT_PATH.read_text() if UNIT_PATH.is_file() else ""
+        except OSError:
+            self.unit_text = ""
+        # the zone the guard keeps: a restart (log out, reboot) at night must not pick up a new one
+        if not isinstance(self.h.get("zone"), str) and system_zone():
+            self.h["zone"] = system_zone()
+        use_zone(self.h.get("zone"))
         self.seal_settings()
         self.cfg = self.effective_cfg(self.cfg)
         if self.h.get("setup") and not self.h.get("goal_floor"):
@@ -1264,6 +1419,10 @@ class Daemon:
         info = self.h.get("running")
         if info and info.get("phase") not in (None, "dia") and (not info.get("clean_stop") or info.get("planned")):
             gap = (now() - parse(info["t"])).total_seconds()
+            # the whole machine went down after our last tick (battery died, frozen laptop, power cut):
+            # nobody stopped the guard, and a reboot brings the gate straight back
+            if not info.get("clean_stop") and booted_after(parse(info["t"])):
+                gap = 0
             if gap > (60 if info.get("clean_stop") else 180):
                 # could be a suspend/shutdown; we only call it desertion if the
                 # gate was up and we come back within the same night still in it
@@ -1280,6 +1439,9 @@ class Daemon:
         try:
             m = CONFIG_PATH.stat().st_mtime
         except FileNotFoundError:
+            return
+        except OSError:
+            own_dir(CONFIG_PATH.parent)
             return
         if m != self.cfg_mtime:
             self.cfg, self.cfg_mtime = self.effective_cfg(load_config()), m
@@ -1310,6 +1472,9 @@ class Daemon:
         if self.demo:
             return                              # the real T-60 tells it; the demo would tell it twice
         news = self.h.pop("news", [])
+        # nights with no T-60 (the lid closed early) pile news up: tell each once, and only the newest streak
+        last_streak = next((p for p in reversed(news) if p.startswith("streak.")), None)
+        news = list(dict.fromkeys(p for p in news if not p.startswith("streak.") or p == last_streak))
         told = self.h.pop("news_vars", {})
         delay = 4
         for path in news:
@@ -1424,6 +1589,31 @@ class Daemon:
             return False
         return ph == "dia" and not (20 <= t.hour or t.hour < 8)
 
+    def follow_zone(self, z: str, t: dt.datetime):
+        """A new system zone, seen by day. East (the clock jumps ahead) is stricter: at once, if it's day
+        there too. West (the clock goes back, a later night) is looser: from tomorrow, like any loosening."""
+        old = self.h.get("zone")
+        if not old:
+            self.h["zone"] = z
+            self.dirty = True
+            return
+        use_zone(z)
+        t2 = now()
+        west = t2 < t - dt.timedelta(minutes=1)
+        pend = self.h.get("zone_pending") if isinstance(self.h.get("zone_pending"), dict) else {}
+        due = pend.get("name") == z and pend.get("applyOn", "~") <= t2.date().isoformat()
+        if self.can_edit(t2) and (not west or due):
+            self.h["zone"] = z
+            self.h.pop("zone_pending", None)
+            add_event(self.h, "zona", zone=z)
+            log("zona horaria:", old, "→", z)
+            self.dirty = True
+        else:
+            use_zone(old)
+            if west and pend.get("name") != z:
+                self.h["zone_pending"] = {"name": z, "applyOn": (t.date() + dt.timedelta(days=1)).isoformat()}
+                self.dirty = True
+
     def night_at(self, t):
         """Like phase_at, but by day it means the night that comes, not the one gone."""
         ph, key, c, w = phase_at(self.cfg, self.h, t)
@@ -1436,7 +1626,7 @@ class Daemon:
         k = night_key(t)
         # after midnight the night is still running until wake; after wake, tonight is the next one
         w = parse(self.h["nights"].get(k, {}).get("wake_seen")) or wake_time(self.cfg, k)
-        if t.hour < NIGHT_BOUNDARY_HOUR and t >= w:
+        if t.hour < NIGHT_BOUNDARY_HOUR and (t >= w or k < self.h.get("first_night", "")):
             k = (dt.date.fromisoformat(k) + dt.timedelta(days=1)).isoformat()
         return k
 
@@ -1508,13 +1698,27 @@ class Daemon:
         log("ajuste:", name, "=", value)
 
     def set_option(self, name: str, value: str, t):
+        if isinstance(value, str) and HHMM.match(value.strip()):
+            try:
+                value = "%02d:%02d" % hm(value)
+            except ValueError:
+                pass
         if name == "cancel":      # dropping a queued loosening only makes things stricter: any hour
+            if self.demo:
+                return            # the demo runs on a copy: a cancel there would come back at Ctrl+Q
             self.h["pending"] = [p for p in self.h.get("pending", []) if p["name"] != value]
-            # a queued bedtime may have been allowed only because of the queued wake just dropped
-            if value in ("dormir", "despertar") and not self.sleep_window_ok("dormir", self.pending_or_set("dormir"), strict=True):
-                other = "despertar" if value == "dormir" else "dormir"
-                self.h["pending"] = [p for p in self.h["pending"] if p["name"] != other]
-                log("cancelado también:", other, "(sin él quedaban menos de", self.MIN_SLEEP_H, "h)")
+            # what is still queued may have been allowed only because of what was just dropped (a later
+            # wake let a later bedtime or a longer weekend through): drop those too, newest first
+            q, self.h["pending"] = self.h["pending"], []
+            sealed = self.sleep_windows()                    # the contract as it stands, nothing queued
+            self.h["pending"] = q
+            need = self.MIN_SLEEP_H * 60
+            while not all(x >= need or x >= o for x, o in zip(self.sleep_windows(), sealed)):
+                sleepy = [p for p in self.h["pending"] if p["name"] in self.SLEEP_NAMES]
+                if not sleepy:
+                    break
+                self.h["pending"].remove(sleepy[-1])
+                log("cancelado también:", sleepy[-1]["name"], "(sin él quedaban menos de", self.MIN_SLEEP_H, "h)")
             return
         if not self.can_edit(t) and self.h["setup"]:
             self.h["last_refusal"] = iso(t)
@@ -1523,6 +1727,12 @@ class Daemon:
         if name == "start":
             # the first seal happens before any wake time exists: from 06:00 on, "tonight" is today's
             key = self.upcoming_key(t) if self.h["setup"] else (t - dt.timedelta(hours=6)).date().isoformat()
+            soon = t + dt.timedelta(minutes=60)
+            soon = soon.replace(second=0, microsecond=0) + dt.timedelta(minutes=(5 - soon.minute % 5) % 5)
+            if not self.h["setup"] and soon > wake_time(self.cfg, key) - dt.timedelta(hours=1):
+                # before 06:00 the running night is tonight only if an hour from now still fits before its
+                # last possible cut (wake - 1 h): otherwise the gate would fall at once. Start with the next.
+                key = (dt.date.fromisoformat(key) + dt.timedelta(days=1)).isoformat()
             # tonight's planned time, without minutes won or owed
             cur = (target_cutoff(self.cfg, key) + dt.timedelta(minutes=self.h["offset_min"])).strftime("%H:%M")
             # tonight's cutoff can only move EARLIER (later is negotiated, not configured)
@@ -1590,6 +1800,12 @@ class Daemon:
         if not self.can_edit(t):
             return
         due = [p for p in self.h.get("pending", []) if p["applyOn"] <= t.date().isoformat()]
+        if due and t.hour < NIGHT_BOUNDARY_HOUR:
+            # the night that just ended keeps the wake it had, even if the guard never saw it start
+            # (lid closed before T-60): a later wake applied now must not close its gate again
+            rec = night_record(self.h, night_key(t))
+            if not rec.get("wake_seen"):
+                rec["wake_seen"] = iso(phase_at(self.cfg, self.h, t)[3])
         for p in due:
             self.apply_setting(p["name"], p["value"], t)
         if due:
@@ -1811,6 +2027,8 @@ class Daemon:
         rec = night_record(self.h, key)
         if ph in ("cerrado", "tregua"):
             base = max(t, parse(rec.get("tregua_until")) or t)
+            end_s = max(t.timestamp(), rec.get("tregua_end_s") or 0) + mins * 60
+            rec["tregua_end_s"] = end_s
             rec["tregua_until"] = iso(base + dt.timedelta(minutes=mins))
         rec["extension_min"] += mins
         # minutes won end a surrender in progress: when they run out, he asks again or he doesn't
@@ -1971,6 +2189,7 @@ class Daemon:
             if (ps and (t - ps).total_seconds() >= wait - 2 and rec.get("panic", 0) == 0
                     and phase_at(self.cfg, self.h, t)[0] == "cerrado" and not rec.get("evaluated")):
                 rec["panic"] += 1
+                rec["tregua_end_s"] = t.timestamp() + self.cfg["panico"]["tregua_min"] * 60
                 rec["tregua_until"] = iso(t + dt.timedelta(minutes=self.cfg["panico"]["tregua_min"]))
                 rec.pop("panic_started", None)
                 if self.h["streak"] >= 3:          # grading sees 0 afterwards and wouldn't tell
@@ -1989,11 +2208,42 @@ class Daemon:
     def panic_wait_s(self) -> int:
         return 60 if self.demo else int(self.cfg["panico"]["espera_min"] * 60)
 
+    def guard_runtime(self):
+        """At night, the copy the guard runs from and its service file are put back if they went
+        missing (a file manager, then a reboot, must not leave the machine without a guard)."""
+        if setup_running():
+            return                          # monban-setup is swapping the copy right now
+        try:
+            if not (SHARE / "daemon/monban.py").is_file() and self.own_src:
+                log("la copia del guardián desapareció: la regreso")
+                add_event(self.h, "runtime_restaurado", night=night_key(now()))
+                if SHARE.is_symlink() or (SHARE.exists() and not SHARE.is_dir()):
+                    SHARE.rename(SHARE.with_name(SHARE.name + ".moved.%d" % time.time()))
+                same = (PLUGIN_DIR / "daemon/monban.py").is_file() and (PLUGIN_DIR / "daemon/monban.py").read_bytes() == self.own_src
+                if same:                    # the plugin folder holds this very version: the whole copy
+                    shutil.copytree(PLUGIN_DIR, SHARE, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git", "dev", "__pycache__"))
+                else:                       # at least the guard itself, from memory
+                    (SHARE / "daemon").mkdir(parents=True, exist_ok=True)
+                    tmp = SHARE / "daemon/monban.py.tmp"
+                    tmp.write_bytes(self.own_src)
+                    os.replace(tmp, SHARE / "daemon/monban.py")
+                self.dirty = True
+            if self.unit_text and (not UNIT_PATH.is_file() or UNIT_PATH.read_text() != self.unit_text):
+                log("el servicio del guardián cambió de noche: lo regreso")
+                add_event(self.h, "servicio_restaurado", night=night_key(now()))
+                own_dir(UNIT_PATH.parent)
+                atomic_write(UNIT_PATH, self.unit_text)
+                run(["systemctl", "--user", "daemon-reload"])
+                run(["systemctl", "--user", "enable", "monban.service"])
+                self.dirty = True
+        except OSError as e:
+            log("no pude regresar la copia del guardián:", type(e).__name__)
+
     def plugin_tampered(self) -> bool:
         """The plugin's screens (QML/JS) or catalogs differ from the copy the guard runs from."""
         try:
             for f in SHARE.rglob("*"):
-                if f.is_file() and f.suffix in (".qml", ".js") and "dev" not in f.relative_to(SHARE).parts:
+                if f.is_file() and f.suffix in (".qml", ".js", ".json") and "dev" not in f.relative_to(SHARE).parts:
                     if (PLUGIN_DIR / f.relative_to(SHARE)).read_bytes() != f.read_bytes():
                         return True
         except OSError:
@@ -2012,18 +2262,25 @@ class Daemon:
         self.guarded_at = time.monotonic()
         # "night" for the guard = whenever settings are locked (20:00–08:00 or a night phase)
         night = not self.can_edit(now())
+        if night:
+            self.guard_runtime()
         if not (PLUGIN_DIR / "manifest.json").exists():
             if not night:
                 log("el plugin fue quitado de día: me desinstalo")
                 run(["systemctl", "--user", "disable", "monban.service"])
-                (XDG_CONFIG / "systemd/user/monban.service").unlink(missing_ok=True)
+                UNIT_PATH.unlink(missing_ok=True)
                 run(["systemctl", "--user", "daemon-reload"])
                 run(["systemctl", "--user", "stop", "--no-block", "monban.service"])
                 self.stopping = True
                 return True
             log("el plugin desapareció de noche: lo regreso")
             add_event(self.h, "plugin_restaurado", night=night_key(now()))
-            shutil.copytree(SHARE, PLUGIN_DIR, dirs_exist_ok=True)
+            try:
+                if PLUGIN_DIR.is_symlink() or (PLUGIN_DIR.exists() and not PLUGIN_DIR.is_dir()):
+                    PLUGIN_DIR.rename(PLUGIN_DIR.with_name(PLUGIN_DIR.name + ".moved.%d" % time.time()))
+                shutil.copytree(SHARE, PLUGIN_DIR, dirs_exist_ok=True)
+            except OSError as e:
+                log("no pude regresar el plugin:", type(e).__name__)
             run(["omarchy-shell", "shell", "rescanPlugins"])
             self.dirty = True
         real_night = ph != "dia" or not (8 <= now().hour < 20)
@@ -2112,7 +2369,13 @@ class Daemon:
         return False
 
     def tick(self):
-        self.reload_config()
+        try:
+            self.reload_config()
+        except Exception as e:  # noqa: BLE001 — a config problem must never stop the gate
+            log("config:", type(e).__name__)
+        # the history or a seal deleted while we run: write them again at once
+        if self.h.get("setup") and not all(p.exists() for p in (HISTORY_PATH, *SEAL_PATHS)):
+            self.dirty = True
         if self.demo and self.demo_left(self.demo["saved"], real_now()) <= 0:
             log("demo: se acaba, se acerca la noche de verdad")
             self.demo_end()
@@ -2142,6 +2405,9 @@ class Daemon:
             if h.get("ia_day") != day_ia:
                 h["ia_day"] = day_ia
                 self.dirty = True
+            z = system_zone()
+            if z and z != h.get("zone"):
+                self.follow_zone(z, t)
 
         graded = False
         # close the books on a night as soon as it's over, at its wake time (or at the first
@@ -2237,7 +2503,8 @@ class Daemon:
             self.dirty = True
         h["running"] = {"t": iso(t), "phase": ph, "night": key, "clean_stop": False}
         self.write_live(t, ph, key, c, w, rec)
-        if not self.demo and (self.dirty or time.monotonic() - self.saved_at > 300):
+        # at night the last tick on disk must stay well inside check_desertion's 180 s crash grace
+        if not self.demo and (self.dirty or time.monotonic() - self.saved_at > (300 if ph == "dia" else 60)):
             save_history(h)
             self.saved_at = time.monotonic()
             self.dirty = False
@@ -2247,10 +2514,9 @@ class Daemon:
         h, cfg = self.h, self.cfg
         last_key = max((k for k, r in h["nights"].items() if r.get("evaluated")), default=None)
         last = h["nights"].get(last_key) if last_key else None
-        tu = parse(rec.get("tregua_until"))
         ps = parse(rec.get("panic_started"))
-        if t >= w:
-            # morning after: talk about tonight, not last night
+        if t >= w or (h.get("setup") and key < h.get("first_night", "")):
+            # morning after (or a night from before the contract): talk about tonight, not last night
             key = (dt.date.fromisoformat(key) + dt.timedelta(days=1)).isoformat()
             c, w = cutoff(cfg, h, key), wake_time(cfg, key)
         live = {
@@ -2263,9 +2529,9 @@ class Daemon:
             "targetCutoffHM": target_cutoff(cfg, key).strftime("%H:%M"),
             "wake": iso(w),
             "wakeHM": w.strftime("%H:%M"),
-            "secsToCutoff": int((c - t).total_seconds()),
-            "secsToWake": int((w - t).total_seconds()),
-            "treguaLeft": int((tu - t).total_seconds()) if tu and tu > t else 0,
+            "secsToCutoff": int(c.timestamp() - t.timestamp()),
+            "secsToWake": int(w.timestamp() - t.timestamp()),
+            "treguaLeft": tregua_left(rec, t),
             "cutAt": iso(parse(rec.get("cut_at")) - DEMO_SHIFT[0]) if rec.get("cut_at") else None,
             "demo": bool(self.demo),
             "demoLeft": self.demo_left(self.demo["saved"] if self.demo else self.h, real_now()),
@@ -2308,7 +2574,7 @@ class Daemon:
             "bestStreak": h.get("best_streak", h["streak"]),
             "nightsKept": h.get("nights_kept", 0),
             "name": cfg.get("usuario", {}).get("nombre", ""),
-            "treguaKind": ("panic" if rec.get("panic") else "extension") if tu and tu > t else "",
+            "treguaKind": ("panic" if rec.get("panic") else "extension") if tregua_left(rec, t) > 0 else "",
             "week": self.week_marks(key),
             "history": self.history_rows(key),
             "canEdit": self.can_edit(t) or not h["setup"],
@@ -2351,6 +2617,7 @@ class Daemon:
                 "lateMin": r.get("late_min", 0),
                 "complied": r.get("complied"),
                 "panic": bool(r.get("panic")),
+                "deserter": bool(r.get("deserter")),      # graded red with "0 min late" otherwise
             })
         return rows[-n:]
 
