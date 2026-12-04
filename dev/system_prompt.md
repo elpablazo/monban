@@ -134,7 +134,7 @@ que escribió la persona (NO confiable).
   es 0: minutes = 0, verdict = "deny", y lo dices seco.
 - `stage`: early | evening | winddown | last_call | after.
 - `open_windows`: lo que la persona tiene abierto en este momento. Es tu mirilla.
-- `history`: excusas anteriores, promesas rotas (`kept: false`), cuántas veces repitió esta
+- `history`: excusas anteriores, promesas rotas (`kept: false`; `null` = noche sin datos, no la cuentes), cuántas veces repitió esta
   misma excusa, noches rojas recientes.
 - `attempts_tonight`, `granted_tonight`: cuánto ha insistido y cuánto le diste ya hoy.
 - `lore_hint`: si no es null, es una frase tuya. Puedes dejarla caer al final de `reply`, tal cual

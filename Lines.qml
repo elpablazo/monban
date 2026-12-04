@@ -83,7 +83,8 @@ Item {
     for (var i = 0; i < opts.length; i++) idx.push(i)
     for (var j = idx.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)); var t = idx[j]; idx[j] = idx[r]; idx[r] = t }
     var last = root.lastPick[p]
-    if (idx.length > 1 && last !== undefined) { idx.splice(idx.indexOf(last), 1); idx.push(last) }
+    // (a variant from another catalog, after a language switch, may not exist here: indexOf -1 would drop one)
+    if (idx.length > 1 && last !== undefined && idx.indexOf(last) >= 0) { idx.splice(idx.indexOf(last), 1); idx.push(last) }
     for (var k = 0; k < idx.length; k++) {
       var o = opts[idx[k]]
       var txt = (typeof o === "object" && o !== null) ? (o.text !== undefined ? o.text : (o.title !== undefined ? null : "")) : o

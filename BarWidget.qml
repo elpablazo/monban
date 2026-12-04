@@ -211,10 +211,20 @@ Panel {
   function inClock(v, a, b) { var m = clockMin(v), A = clockMin(a), B = clockMin(b); return A <= B ? (m >= A && m <= B) : (m >= A || m <= B) }
   // on a 15:00-based day bedtime comes before wake: no wrap, so "wake before bed" is never 23 h
   function dayMin(v) { return (root.clockMin(v) - 900 + 1440) % 1440 }
-  function sleepOk(dormir, despertar) { return root.dayMin(despertar) - root.dayMin(dormir) >= 420 }
-  // the other side as it will be tomorrow (queued values count, like in the daemon)
-  function okDormir(v) { return root.inClock(v, "20:00", "04:00") && root.sleepOk(v, root.pendingOf("despertar", root.cfg.despertar || "08:00")) }
-  function okDespertar(v) { return root.inClock(v, "03:00", "14:00") && root.sleepOk(root.pendingOf("dormir", root.cfg.dormir || "00:00"), v) }
+  // minutes in bed on a weeknight and on a Friday/Saturday, as it will be tomorrow (queued values
+  // count, like in the daemon), with one change applied
+  function sleepWins(ch) {
+    var c = { dormir: root.pendingOf("dormir", root.cfg.dormir || "00:00"), despertar: root.pendingOf("despertar", root.cfg.despertar || "08:00"),
+              finde: Number(root.pendingOf("fin_de_semana_extra_min", root.cfg.finde || 0)),
+              findeW: Number(root.pendingOf("fin_de_semana_despertar_extra_min", root.cfg.findeDespertar || 0)) }
+    for (var k in ch) c[k] = ch[k]
+    var bed = root.dayMin(c.dormir), wake = root.dayMin(c.despertar)
+    return [wake - bed, Math.min(wake + c.findeW, root.dayMin("14:30")) - (bed + c.finde)]
+  }
+  // at least 7 h, weekends too; a contract already under it may still move toward it
+  function sleepFine(ch) { var n = root.sleepWins(ch), o = root.sleepWins({}); for (var i = 0; i < 2; i++) if (n[i] < 420 && n[i] < o[i]) return false; return true }
+  function okDormir(v) { return root.inClock(v, "20:00", "04:00") && root.sleepFine({ dormir: v }) }
+  function okDespertar(v) { return root.inClock(v, "03:00", "14:00") && root.sleepFine({ despertar: v }) }
   function mins(n) { return lines.t("unit.min", { n: n }) }
   function dur(min) { min = Math.max(0, Math.round(min)); var h = Math.floor(min / 60), m = min % 60; return h ? (m ? lines.t("unit.hmin", { h: h, m: m }) : lines.t("unit.h", { h: h })) : root.mins(m) }
   readonly property var labels: ({
@@ -403,11 +413,23 @@ Panel {
 
   property string nameMsg: ""
   // the guard keeps only letters, digits, marks and " ._-'": show what it really saved
-  Timer { id: nameEcho; interval: 1500; onTriggered: if (!nameField.activeFocus) nameField.text = st.d.name || "" }
+  // (as soon as the guard has written it: its next state can take a couple of seconds, not a fixed 1.5)
+  property string nameBefore: ""
+  property int nameTries: 0
+  Timer { id: nameEcho; interval: 400; repeat: true
+    onTriggered: {
+      root.nameTries++
+      var now = st.d.name || ""
+      if (now === root.nameBefore && root.nameTries < 15) return
+      stop()
+      if (!nameField.activeFocus) nameField.text = now
+    } }
   // an empty field forgets the name (the daemon takes a bare ["name"])
   function saveName() {
     if (!st.alive) return
     var n = nameField.text.trim()
+    root.nameBefore = st.d.name || ""
+    root.nameTries = 0
     st.cmd(["name"].concat(n === "" ? [] : n.split(/\s+/)))
     root.nameMsg = lines.t("bar.name.saved")
     nameEcho.restart()
@@ -599,7 +621,7 @@ Panel {
             label: root.labels.fin_de_semana_extra_min; shown: root.mins(root.cfg.finde || 0); slowSide: "plus"
             readonly property int base: Number(root.pendingOf("fin_de_semana_extra_min", root.cfg.finde || 0))
             minusFn: base - 15 >= 0 ? function() { root.set("fin_de_semana_extra_min", base - 15) } : null
-            plusFn: base + 15 <= 360 ? function() { root.set("fin_de_semana_extra_min", base + 15) } : null
+            plusFn: base + 15 <= 360 && root.sleepFine({ finde: base + 15 }) ? function() { root.set("fin_de_semana_extra_min", base + 15) } : null
           }
           Stepper {
             id: stPaso

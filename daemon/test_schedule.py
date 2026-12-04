@@ -26,6 +26,14 @@ class Schedule(unittest.TestCase):
         self.assertEqual(M.night_key(T("2026-12-03T02:00")), "2026-12-02")
         self.assertEqual(M.night_key(T("2026-12-03T15:00")), "2026-12-03")
 
+    def test_the_last_advance_says_the_real_minutes(self):
+        h = self.h(offset_min=10)
+        r = M.night_record(h, "2026-12-02")
+        r["last_seen"] = "2026-12-02T23:00:00"
+        M.evaluate_night(CFG, h, "2026-12-02")
+        self.assertEqual(h["offset_min"], 0)
+        self.assertEqual(h["news_vars"]["transition.advance"]["step"], 10)
+
     def test_weekday_cutoff(self):  # Wed 2026-12-02
         self.assertEqual(M.cutoff(CFG, self.h(), "2026-12-02"), T("2026-12-02T23:20"))
         self.assertEqual(M.wake_time(CFG, "2026-12-02"), T("2026-12-03T08:00"))
@@ -207,15 +215,25 @@ class AntiCheat(Commands):
 
     def test_loosening_waits_a_day(self):
         d = self.daemon_at("2026-12-02T18:00")
-        d.handle("set fin_de_semana_extra_min 240")
-        self.assertEqual(d.cfg["horario"]["fin_de_semana_extra_min"], 120)
-        self.assertEqual(d.h["pending"][0]["applyOn"], "2026-12-03")
-        d.handle("set fin_de_semana_extra_min 60")      # stricter: immediate, drops the request
+        d.handle("set fin_de_semana_extra_min 60")      # stricter: at once
         self.assertEqual(d.cfg["horario"]["fin_de_semana_extra_min"], 60)
+        d.handle("set fin_de_semana_extra_min 120")     # looser: tomorrow
+        self.assertEqual(d.cfg["horario"]["fin_de_semana_extra_min"], 60)
+        self.assertEqual(d.h["pending"][0]["applyOn"], "2026-12-03")
+        d.handle("set fin_de_semana_extra_min 30")      # stricter: immediate, drops the request
+        self.assertEqual(d.cfg["horario"]["fin_de_semana_extra_min"], 30)
         self.assertEqual(d.h["pending"], [])
+
+    def test_the_weekend_keeps_seven_hours_too(self):
+        d = self.daemon_at("2026-12-02T18:00")         # 00:00–08:00; Fri/Sat 02:00–09:00
+        d.handle("set fin_de_semana_extra_min 240")     # Fri/Sat 04:00–09:00: refused
+        self.assertEqual(d.h.get("pending", []), [])
+        d.handle("set fin_de_semana_despertar_extra_min 180")   # 02:00–11:00: fine, queued
+        self.assertEqual(d.h["pending"][0]["value"], 180)
 
     def test_wake_changes_always_wait_a_day(self):
         d = self.daemon_at("2026-12-02T18:00")
+        d.handle("set fin_de_semana_extra_min 60")      # (so the weekend keeps 7 h with an earlier wake)
         d.handle("set despertar 09:00")                 # sleeping in: waits
         self.assertEqual(d.cfg["horario"]["despertar"], "08:00")
         d.handle("set despertar 07:30")                 # earlier would lift the gate sooner: waits too
@@ -224,10 +242,32 @@ class AntiCheat(Commands):
         d.handle("set despertar 06:30")                 # would leave < 7 h: refused
         self.assertEqual(d.h["pending"][0]["value"], "07:30")
 
-    def test_weekend_start_counts_extra_once(self):
-        d = self.daemon_at("2026-12-04T18:00")         # Friday: setup 01:30, target Fri = 01:20
-        self.assertEqual(d.h["offset_min"], 10)         # not 130 (the extra counted twice)
-        self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-07").strftime("%H:%M"), "23:30")   # Monday
+    def test_sealing_on_a_friday_starts_the_road_from_the_habit(self):
+        d = self.daemon_at("2026-12-04T18:00")         # Friday: "lately I shut down at 01:30"
+        self.assertEqual(d.h["offset_min"], 130)        # from the weekday goal 23:20, as on any other day
+        self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-07").strftime("%H:%M"), "01:30")   # Monday: the habit
+        self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-04").strftime("%H:%M"), "03:30")   # Friday: + the extra
+
+    def test_sealing_late_gives_tonight_an_hour_not_the_whole_road(self):
+        d = self.daemon_at("2026-12-03T01:30")         # Wednesday night, sealing "01:30" at 01:30
+        self.assertEqual(d.h["offset_min"], 130)        # 23:20 → 01:30, not → 02:30
+        self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-02").strftime("%H:%M"), "02:30")   # tonight: an hour
+        self.assertEqual(M.cutoff(d.cfg, d.h, "2026-12-03").strftime("%H:%M"), "01:30")   # tomorrow: the road
+
+    def test_a_second_onboarding_seals_its_own_answers(self):
+        os.environ["MONBAN_NOW"] = "2026-12-02T18:00"
+        M._T0 = __import__("time").monotonic()
+        M.Daemon()                                      # the guard ran once before any seal
+        M.CONFIG_PATH.write_text(M.CONFIG_PATH.read_text().replace('dormir = "00:00"', 'dormir = "23:00"'))
+        d = M.Daemon()
+        d.handle("setup 01:30")
+        self.assertEqual(d.h["settings"]["dormir"], "23:00")
+        self.assertEqual(d.cfg["horario"]["dormir"], "23:00")
+
+    def test_a_goal_before_21_is_measured_from_21(self):
+        cfg = M.coerce({**CFG, "horario": {**CFG["horario"], "dormir": "21:30", "relajacion_min": 90}})
+        self.assertEqual(M.target_cutoff(cfg, "2026-12-02").strftime("%H:%M"), "21:00")
+        self.assertEqual(M.target_cutoff(cfg, "2026-12-04").strftime("%H:%M"), "23:00")   # Friday: 21:00 + 120
 
     def test_won_minutes_dont_become_offset(self):
         d = self.daemon_at("2026-12-02T18:00")         # tonight 01:30
@@ -308,6 +348,28 @@ class AntiCheat(Commands):
         self.assertEqual(h["settings"]["dormir"], "23:30")
         d2 = M.Daemon()
         self.assertFalse(d2.can_edit(M.dt.datetime.combine(M.dt.date.today(), M.dt.time(10, 0))))
+
+    def test_a_mangled_history_still_guards_and_stays_strict(self):
+        d = self.daemon_at("2026-12-03T01:00")
+        rec = M.night_record(d.h, "2026-12-02")
+        rec.update(panic=1, extension_min=30, pleas=[{"t": "2026-12-03T00:50:00", "text": "a", "reply": "b",
+                                                      "minutes": 30, "verdict": "partial", "kind": "llm"}])
+        M.save_history(d.h)
+        raw = M.json.loads(M.HISTORY_PATH.read_text())
+        n = raw["nights"]["2026-12-02"]
+        n.update(panic="x", extension_min=None, evaluated="yes", cut_at="2026-13-45T99:00:00",
+                 last_seen=5, fired={"a": 1}, pleas=True)
+        raw.update(streak="7", first_night=True, settings={"dormir": "99:99"}, rules="x", events=[1, {"kind": 2}])
+        M.HISTORY_PATH.write_text(M.json.dumps(raw))
+        d2 = M.Daemon()
+        r2 = d2.h["nights"]["2026-12-02"]
+        self.assertEqual((r2["panic"], r2["extension_min"]), (1, 30))     # the seal's copy, not a fresh night
+        self.assertEqual(len(r2["pleas"]), 1)                               # still one plea asked
+        self.assertIs(r2["evaluated"], False)                                # as sealed (the night is still on)
+        self.assertEqual(d2.h["settings"]["dormir"], "00:00")
+        d2.tick()
+        d2.handle("plea necesito diez minutos para guardar")
+        self.assertEqual(d2.cfg["horario"]["dormir"], "00:00")
 
     def test_one_panic_a_night(self):
         d = self.daemon_at("2026-12-03T01:00")
@@ -427,6 +489,7 @@ class AntiCheat(Commands):
 
     def test_cancelling_the_queued_wake_drops_the_bedtime_it_allowed(self):
         d = self.daemon_at("2026-12-02T10:00")
+        d.handle("set fin_de_semana_extra_min 60")                   # (so the weekend keeps 7 h too)
         d.handle("set despertar 09:00")
         d.handle("set dormir 01:30")                                 # 7.5 h only with the queued 09:00
         names = [p["name"] for p in d.h["pending"]]

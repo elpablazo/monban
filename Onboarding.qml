@@ -111,6 +111,9 @@ Item {
   readonly property int nights: step > 0 ? Math.ceil(gap / step) : 0
   // on a 15:00-based day bedtime comes before wake (the daemon checks the same, without a wrap)
   readonly property bool sleepOk: ((mins(wake) - 900 + 1440) % 1440) - ((mins(sleep) - 900 + 1440) % 1440) >= 7 * 60
+  // and on Friday and Saturday, with both extras (the night ends at 15:00: no wake past 14:30)
+  readonly property bool weekendOk: Math.min(((mins(wake) - 900 + 1440) % 1440) + weekendWake, 870 - 900 + 1440)
+      - (((mins(sleep) - 900 + 1440) % 1440) + weekend) >= 7 * 60
 
   // ---------------------------------------------------------------- limits
   // wake: 03:00–14:00. Tonight's start: 18:00–06:00 (night axis 360–1080)
@@ -128,20 +131,23 @@ Item {
   property real nowMs: Date.now()
   Timer { interval: 15000; repeat: true; running: ob.pageId === "seal"; triggeredOnStart: true; onTriggered: ob.nowMs = Date.now() }
   readonly property int nowMin: { var d = new Date(ob.nowMs); return d.getHours() * 60 + d.getMinutes() }
-  readonly property int minsToStart: (nowMin >= 360 && nowMin < 720)
-      ? (mins(start) - nowMin + 1440) % 1440            // morning: tonight is still ahead
-      : night(start) - night(hm(nowMin))                // afternoon or night: may be past
-  readonly property bool lateTonight: minsToStart < 60
-  readonly property string lateStart: hm(Math.ceil((nowMin + 60) / 5) * 5)
+  // Everything on the night axis (minutes from the evening's noon; the morning before it is negative).
+  // The road starts from the habit on any day; on a Friday or Saturday tonight gets the weekend
+  // extra on top, and never later than an hour before waking (the daemon does the same).
+  readonly property int nowN: (nowMin >= 360 && nowMin < 720) ? nowMin - 720 : night(hm(nowMin))
   readonly property bool weekendTonight: { var d = new Date(ob.nowMs); if (d.getHours() < 6) d.setDate(d.getDate() - 1); return d.getDay() === 5 || d.getDay() === 6 }
   readonly property string goalTonight: add(goalOff, weekendTonight ? weekend : 0)
-  function later(a, b) { return night(a) >= night(b) ? a : b }
-  readonly property string tonightStart: later(lateTonight ? lateStart : start, goalTonight)
+  readonly property int ceilTonightN: Math.min(870, mins(wake) + (weekendTonight ? weekendWake : 0)) + 720 - 60
+  readonly property int plannedTonightN: Math.min(ceilTonightN, Math.max(night(start) + (weekendTonight ? weekend : 0), night(goalTonight)))
+  readonly property bool lateTonight: plannedTonightN - nowN < 60
+  readonly property string lateStart: hm(Math.min(ceilTonightN, Math.ceil((nowN + 60) / 5) * 5) - 720)
+  readonly property string tonightStart: lateTonight ? lateStart : hm(plannedTonightN - 720)
 
   // which agent Omarchy has
   Process {
     id: agentProbe
-    command: ["omarchy-default-agent"]
+    // the agent Omarchy names, only if it's actually installed
+    command: ["sh", "-c", "a=$(omarchy-default-agent 2>/dev/null) && command -v \"$a\" >/dev/null 2>&1 && printf %s \"$a\""]
     running: true
     stdout: StdioCollector { onStreamFinished: { ob.agentName = String(text).trim(); if (ob.agentName === "claude" && !ob.aiChosen) ob.ai = "agente" } }
   }
@@ -150,7 +156,9 @@ Item {
   function next() {
     if (busy) return
     if (pageId === "goal" && !sleepOk) { error = lines.t("ob.goal.tooShort"); vo("tch"); return }
-    if (pageId === "ai" && ai === "openrouter" && orKey.trim().length < 20 && !keyOnFile) { error = lines.t("ob.ai.needKey"); vo("tch"); return }
+    if (pageId === "weekend" && !(sleepOk && weekendOk)) { error = lines.t("ob.goal.tooShort"); vo("tch"); return }
+    // a key typed here must look like one, even with one on file (setup would refuse it anyway)
+    if (pageId === "ai" && ai === "openrouter" && (orKey.trim() !== "" || !keyOnFile) && !/^[A-Za-z0-9_.-]{20,200}$/.test(orKey.trim())) { error = lines.t("ob.ai.needKey"); vo("tch"); return }
     error = ""
     if (pageId === "seal") { sealIt(); return }
     if (pageId === "done") { ob.finished(); return }
@@ -198,6 +206,8 @@ Item {
   property bool sealed: false
   function sealIt() {
     if (busy || sealed) return          // one contract, one run (Enter and the button can both fire)
+    // the goal changed after the weekend page: still 7 h every night, or the guard would refuse it later
+    if (!(sleepOk && weekendOk)) { error = lines.t("ob.goal.tooShort"); vo("tch"); return }
     busy = true
     // the key travels in the environment of the setup script, which writes it 0600
     setup.environment = ob.ai === "openrouter" ? ({ "MONBAN_OPENROUTER_KEY": ob.orKey.trim() }) : ({})

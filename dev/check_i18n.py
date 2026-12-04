@@ -10,7 +10,7 @@ import json, re, sys
 from pathlib import Path
 
 I18N = Path(__file__).resolve().parent.parent / "i18n"
-PH = re.compile(r"\{[a-z_]+\}")
+PH = re.compile(r"\{\w+\}")
 
 
 def walk(node, path=""):

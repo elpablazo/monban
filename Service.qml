@@ -121,7 +121,7 @@ Item {
       cap: Number(x.negoCap || 0) > 0 ? x.negoCap : "",
       wake: x.wakeHM, cutoff: x.cutoffHM,
       time: Qt.formatTime(d, "HH:mm"),
-      budget_left: (x.budget || 0) - (x.budgetUsed || 0), budget_total: x.budget
+      budget_left: Math.max(0, (x.budget || 0) - (x.budgetUsed || 0)), budget_total: x.budget   // a budget cut mid-week: 0 left, not -10
     }
   }
   function addMin(hhmm, delta) {
@@ -141,6 +141,8 @@ Item {
       .replace(/[\u201C\u201D\u201E\u201F\u2033\u00AB\u00BB]/g, "\"")
       .replace(/[\u00A0\u2007\u2009\u202F]/g, " ")
       .replace(/\u3002/g, ".").replace(/\u3001/g, ",")
+      // letters with a stroke have no decomposition: the bare one is forgiven like an accent
+      .replace(/[\u0111\u0110\u0142\u0141\u00F8\u00D8]/g, function(m) { return ({ "\u0111": "d", "\u0110": "D", "\u0142": "l", "\u0141": "L", "\u00F8": "o", "\u00D8": "O" })[m] })
       .replace(/[\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\u09E6-\u09EF\u0A66-\u0A6F\u0AE6-\u0AEF\u0B66-\u0B6F\u0BE6-\u0BEF\u0C66-\u0C6F\u0CE6-\u0CEF\u0D66-\u0D6F\u0DE6-\u0DEF\u0E50-\u0E59\u0ED0-\u0ED9\u1040-\u1049]/g,
                function(d) { var c = d.charCodeAt(0); for (var i = 0; i < root.digitBases.length; i++) if (c >= root.digitBases[i] && c <= root.digitBases[i] + 9) return String(c - root.digitBases[i]); return d })
   }
@@ -279,16 +281,26 @@ Item {
   }
   function openNego() {
     if (!st.alive) return
+    root.hushNego()                 // nothing of an earlier window carries into this one
     root.negotiating = true
     if (root.gateUp) root.panicStage = "nego"
     st.cmd(["nego-close"])          // clear the previous verdict
-    root.lastSeenNego = Number((st.d.nego || {}).id || 0)
-    root.revealed = 100000
+    // a plea still with the judge (closed while he thought): its answer is news when it lands
+    var n = st.d.nego || {}
+    root.lastSeenNego = Number(n.id || 0) - (n.status === "pending" ? 1 : 0)
     root.reaction = ""
     root.lastLen = 0
     root.pickGreeting()
     root.vo(root.anger >= 6 ? "growl" : "hmm")
     greetT.restart()
+    if (n.status === "pending") root.startThinking()
+  }
+  // his voice, his reactions, the reply being written out: all of it stops with the window
+  function hushNego() {
+    revealT.stop(); greetT.stop(); thinkT.stop(); furyT.stop(); unFury.stop(); laughT.stop()
+    babbler.stop(); root.babbleLeft = 0
+    root.maskOverride = ""
+    root.revealed = 100000
   }
   // his opening line, picked fresh each time for the current stage of the night
   property string negoGreeting: ""
@@ -306,7 +318,7 @@ Item {
   Timer { id: greetT; interval: 700; onTriggered: root.babble(8) }
   function closeNego() {
     root.negotiating = false
-    thinkT.stop()
+    root.hushNego()
     st.cmd(["nego-close"])          // a finished verdict must not replay later (a pending plea stays)
     // the gate already went (a grant): close everything now
     if (root.holdGate) { root.releaseGate(); return }
@@ -343,6 +355,8 @@ Item {
   Timer {
     id: revealT; interval: 32; repeat: true
     onTriggered: {
+      // the verdict went (window closed, the daemon cleared it): no reaction to nothing
+      if (root.nego.status !== "done" || !root.negotiating) { stop(); return }
       var r = String(root.nego.reply || "")
       if (root.revealed < r.length) root.revealed += 1
       else { stop(); root.verdictReaction(root.nego) }
@@ -528,7 +542,7 @@ Item {
         Text {
           width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
           text: nv.cap > 0
-            ? lines.t("nego.cap", { cap: nv.cap, left: (st.d.budget || 0) - (st.d.budgetUsed || 0), attempt: Math.min(nv.attempts + 1, nv.maxAttempts), max: nv.maxAttempts })
+            ? lines.t("nego.cap", { cap: nv.cap, left: Math.max(0, (st.d.budget || 0) - (st.d.budgetUsed || 0)), attempt: Math.min(nv.attempts + 1, nv.maxAttempts), max: nv.maxAttempts })
             : lines.t("nego.noMinutes")
           font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted
         }
@@ -683,7 +697,7 @@ Item {
     }
     holdGate = false; gateRelease.stop(); gateSafety.stop()
     // a negotiation window open at the cut is gone with it: keys must reach the lock (P, N)
-    negotiating = false; thinkT.stop()
+    negotiating = false; hushNego()
     // the cut happens once a night, only when the gate has just come down
     var cutAt = st.d.cutAt ? new Date(st.d.cutAt).getTime() : 0
     panicStage = (st.d.panicWaitLeft !== null && st.d.panicWaitLeft !== undefined) ? "wait" : ""
@@ -698,7 +712,7 @@ Item {
     panicStage = ""; cutting = false; negotiating = false
     // nothing of the night keeps playing over the desktop
     cutAnim.stop(); soundTimer.stop(); defeatTimer.stop(); laughAfter.stop()
-    thinkT.stop(); furyT.stop(); laughT.stop(); toWait.stop(); finalLaugh.stop()
+    hushNego(); toWait.stop(); finalLaugh.stop()
   }
   // after the reply has been written out and sealed: 3.5 s, then the gate goes
   Timer { id: gateRelease; interval: 3500
@@ -712,9 +726,13 @@ Item {
 
   // The daemon stopped answering behind the closed gate: nothing it would
   // have to answer (surrender, negotiation) can go on. Back to the lock.
+  // the guard went quiet with the window open (not behind the gate): close it, or it would come
+  // back by itself, with the keyboard, whenever the guard answers again
+  Connections { target: st
+    function onAliveChanged() { if (!st.alive && root.negotiating && !root.gateUp) { root.negotiating = false; root.hushNego() } } }
   onStaleChanged: {
     if (!stale || !gateUp) return
-    negotiating = false
+    negotiating = false; hushNego()
     toWait.stop(); finalLaugh.stop()
     if (panicStage !== "") { panicStage = ""; lockScreen.enter() }
   }
@@ -1037,7 +1055,8 @@ Item {
         }
         // an input method commits whole words: only when typing the sentence in
         // its own (CJK) script, not the English one
-        readonly property bool canSwitch: surface.sentenceEn !== "" && surface.sentenceEn !== surface.sentenceNative && root.nonLatin(surface.sentenceNative)
+        // (any letter past Latin Extended-B: other scripts, and Vietnamese's stacked tones)
+        readonly property bool canSwitch: surface.sentenceEn !== "" && surface.sentenceEn !== surface.sentenceNative && /[^\u0000-\u024F]/.test(surface.sentenceNative)
         function switchLanguage() {
           typoTimer.stop()
           surface.useEn = !surface.useEn
@@ -1046,7 +1065,9 @@ Item {
           confess.sync()
           root.vo("hmm")
         }
-        readonly property bool cjk: ["ja", "zh-CN", "zh-TW", "ko"].indexOf(lines.code) >= 0 && !surface.useEn
+        // languages typed through an input method that commits whole words (CJK, Vietnamese
+        // Telex/VNI, Indic phonetic): a long commit there is a word, not a paste
+        readonly property bool cjk: ["ja", "zh-CN", "zh-TW", "ko", "vi", "hi", "bn", "si", "ta"].indexOf(lines.code) >= 0 && !surface.useEn
         // committed text from the keyboard or an input method (Japanese,
         // Chinese, Korean…), compared against the sentence letter by letter
         // the P that opened this screen can still arrive as text: nobody types the first
@@ -1072,6 +1093,9 @@ Item {
               want = surface.sentence.charAt(surface.typed.length)
             }
             if (want === "") break
+            // a layout that types the tone after its vowel (Vietnamese XKB): the vowel already
+            // counted as the toned letter, so the separate mark is no mistake
+            if (/^[\u0300-\u036f]$/.test(c) && c !== want && surface.typed.length > 0) continue
             // dead keys may arrive bare: accept the bare letter for an accented
             // one; typographic quotes and odd spaces match the plain ones
             if (root.sameChar(c, want)) {

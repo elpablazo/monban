@@ -40,9 +40,11 @@ umask 077
 mkdir -p "$CONF" "$STATE"
 chmod 700 "$CONF" "$STATE"
 # the OpenRouter key arrives in the environment, never on a command line
+# (the same check as monban-setkey: a stray character must not replace a working key)
 if [[ -n ${MONBAN_OPENROUTER_KEY:-} ]]; then
-  printf '%s\n' "$MONBAN_OPENROUTER_KEY" > "$CONF/openrouter.key"
-  chmod 600 "$CONF/openrouter.key"
+  [[ $MONBAN_OPENROUTER_KEY =~ ^[A-Za-z0-9_.-]{20,200}$ ]] || { echo "monban-setup: that doesn't look like an OpenRouter key" >&2; exit 2; }
+  printf '%s\n' "$MONBAN_OPENROUTER_KEY" > "$CONF/openrouter.key.tmp"
+  mv "$CONF/openrouter.key.tmp" "$CONF/openrouter.key"
 fi
 sealed=0
 for f in "$STATE/history.json" "$STATE/history.json.1" "$CONF/.seal.json" "${XDG_DATA_HOME:-$HOME/.local/share}/monban/seal.json"; do
@@ -107,7 +109,7 @@ cp -a "$HERE/." "$RUNTIME.new"
 rm -rf "$RUNTIME.new/.git" "$RUNTIME.new/dev"
 git -C "$HERE" rev-parse HEAD > "$RUNTIME.new/.rev" 2>/dev/null || rm -f "$RUNTIME.new/.rev"
 rm -rf "$RUNTIME.old"; [[ -d $RUNTIME ]] && mv "$RUNTIME" "$RUNTIME.old"
-mv "$RUNTIME.new" "$RUNTIME"; rm -rf "$RUNTIME.old"
+mv "$RUNTIME.new" "$RUNTIME"      # the old copy stays until the new guard is seen running
 
 mkdir -p "$(dirname "$UNIT")"
 umask 022
@@ -142,11 +144,19 @@ systemctl --user restart monban.service
 
 # wait for the NEW daemon (a fresh state file), not a socket left by the old one
 since=$(date +%s)
-for _ in $(seq 100); do
-  [[ -S $RUN/ctl.sock && -f $RUN/state.json && $(stat -c %Y "$RUN/state.json") -ge $since ]] && break
-  sleep 0.1
-done
+up() { [[ -S $RUN/ctl.sock && -f $RUN/state.json && $(stat -c %Y "$RUN/state.json") -ge $since ]]; }
+for _ in $(seq 100); do up && break; sleep 0.1; done
 rm -f "$RUN/restart-ok"
+if ! up; then
+  # the new copy doesn't run: put the one that did back, and say so (never "sealed" with no guard)
+  if [[ -d $RUNTIME.old ]]; then
+    rm -rf "$RUNTIME"; mv "$RUNTIME.old" "$RUNTIME"
+    touch "$RUN/restart-ok"; systemctl --user restart monban.service; sleep 1; rm -f "$RUN/restart-ok"
+  fi
+  echo "monban-setup: the guard did not start (journalctl --user -u monban)" >&2
+  exit 5
+fi
+rm -rf "$RUNTIME.old"
 if (( ! sealed )) && [[ -n ${v[start]} ]]; then
   "$HERE/bin/monban-send" setup "${v[start]}"
   # the send is a datagram: make sure the guard really sealed before saying so

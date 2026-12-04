@@ -128,7 +128,7 @@ Your daytime self decides. Your 1 a.m. self complies.
 
 ### Privacy
 
-**Nothing leaves your computer unless you negotiate with an AI.** When you do, the judge receives your plea, the time, your name, your streak, your last few excuses and, if *Send the AI the names of your windows* is on, the class and title of up to 15 open windows. Windows that look private (incognito tabs, password managers) are sent as "(private)". OpenRouter requests ask providers not to store your data (`data_collection: deny`). There is no telemetry and no account.
+**Nothing leaves your computer unless you negotiate with an AI.** When you do, the judge receives your plea, the time, your name, your streak, your last few excuses and, if *Send the AI the names of your windows* is on, the class and title of up to 15 open windows. Windows that look private (incognito tabs, password managers) are left out entirely. OpenRouter requests ask providers not to store your data (`data_collection: deny`). There is no telemetry and no account.
 
 ## What it needs
 

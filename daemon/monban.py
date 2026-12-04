@@ -162,12 +162,34 @@ def plugin_rev(d: Path) -> str:
     return ""
 
 
+def fetched_update(d: Path, have: str) -> bool:
+    """d holds a newer commit that `omarchy plugin update` fetched (HEAD == FETCH_HEAD, no local
+    edits): new screens waiting for the daytime swap, not tampering. Restoring our copy over it
+    would leave the clone dirty, and every later update would refuse to fast-forward."""
+    git = [sys_tool("git"), "-C", str(d)]
+    try:
+        out = [subprocess.run(git + a, capture_output=True, text=True, timeout=5)
+               for a in (["rev-parse", "HEAD"], ["rev-parse", "--verify", "-q", "FETCH_HEAD"],
+                         ["status", "--porcelain", "--untracked-files=no"])]
+    except (OSError, subprocess.SubprocessError):
+        return False
+    head, fetched, status = (o.stdout.strip() for o in out)
+    return bool(head) and head != have and head == fetched and out[2].returncode == 0 and not status
+
+
 def iso(t: dt.datetime | None) -> str | None:
     return t.isoformat(timespec="seconds") if t else None
 
 
 def parse(s: str | None) -> dt.datetime | None:
-    return dt.datetime.fromisoformat(s) if s else None
+    """A local time we wrote, or None (also for anything a hand edit could leave behind)."""
+    if not isinstance(s, str) or not s:
+        return None
+    try:
+        t = dt.datetime.fromisoformat(s)
+    except ValueError:
+        return None
+    return t if t.tzinfo is None else None
 
 
 def atomic_write(path: Path, data: str):
@@ -323,7 +345,7 @@ def empty_history() -> dict:
 
 SEAL_KEYS = ("setup", "rules", "settings", "offset_min", "mode", "at_target", "baseline_cutoff",
              "baseline_sleep", "streak", "best_streak", "nights_kept", "pending", "strict", "first_night",
-             "baseline_offset")
+             "baseline_offset", "goal_floor")
 
 
 def _read_json(p: Path):
@@ -331,6 +353,82 @@ def _read_json(p: Path):
         return json.loads(p.read_text())
     except Exception:  # noqa: BLE001
         return None
+
+
+def _int(v) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _day(v) -> bool:
+    try:
+        return isinstance(v, str) and dt.date.fromisoformat(v).isoformat() == v
+    except ValueError:
+        return False
+
+
+def _hhmm(v) -> bool:
+    try:
+        return isinstance(v, str) and len(v) == 5 and hm(v) is not None
+    except ValueError:
+        return False
+
+
+NIGHT_TIMES = ("cut_at", "tregua_until", "panic_started", "last_seen", "cutoff_seen", "wake_seen", "final_cutoff", "sleep_est")
+# a mangled flag reads the strict way: graded (never graded twice), deserted, the offline grace spent
+NIGHT_FLAGS = {"evaluated": True, "deserter": True, "offline_used": True}
+NIGHT_COUNTS = ("extension_min", "debt_min", "panic", "late_min", "offset_at", "setup_grace_min")
+
+
+def sane_night(r: dict, sealed: dict | None) -> dict:
+    """One night record with every field of the type the guard expects. A broken value takes the
+    seal's copy of that night when it has a good one, else the strict default."""
+    sealed = sealed if isinstance(sealed, dict) else {}
+    for f in NIGHT_COUNTS:
+        if f in r and not (_int(r[f]) and r[f] >= 0):
+            good = sealed.get(f)
+            if _int(good) and good >= 0:
+                r[f] = good
+            else:
+                r.pop(f)
+    for f, strict in NIGHT_FLAGS.items():
+        if f in r and not isinstance(r[f], bool):
+            r[f] = sealed[f] if isinstance(sealed.get(f), bool) else strict
+    if "complied" in r and r["complied"] not in (True, False, None):
+        r["complied"] = sealed.get("complied") if sealed.get("complied") in (True, False) else None
+    if "anger" in r and (isinstance(r["anger"], bool) or not isinstance(r["anger"], (int, float))):
+        r["anger"] = 10
+    for f in NIGHT_TIMES:
+        if f in r and r[f] is not None and parse(r[f]) is None:
+            if parse(sealed.get(f)) is not None:
+                r[f] = sealed[f]
+            elif f == "last_seen":
+                r[f] = None
+            else:
+                r.pop(f)
+    for f in ("fired", "kept"):
+        if f in r:
+            r[f] = [x for x in r[f] if isinstance(x, str)] if isinstance(r[f], list) else []
+    if "pleas" in r:
+        pleas = r["pleas"] if isinstance(r["pleas"], list) else \
+            sealed["pleas"] if isinstance(sealed.get("pleas"), list) and sealed["pleas"] else [None]
+        fixed = []
+        for q in pleas:
+            # a plea that can't be read still counts as one asked
+            q = dict(q) if isinstance(q, dict) else {}
+            for f, d in (("text", ""), ("reply", ""), ("verdict", "deny"), ("kind", "llm")):
+                if not isinstance(q.get(f), str):
+                    q[f] = d
+            if not (_int(q.get("minutes")) and q["minutes"] >= 0):
+                q["minutes"] = 0
+            if "anger" in q and (isinstance(q["anger"], bool) or not isinstance(q["anger"], (int, float))):
+                q["anger"] = 0
+            if "keyword" in q and not isinstance(q["keyword"], str):
+                q.pop("keyword")
+            if "t" in q and parse(q["t"]) is None:
+                q["t"] = None
+            fixed.append(q)
+        r["pleas"] = fixed
+    return r
 
 
 def sane_history(h: dict) -> dict:
@@ -341,23 +439,80 @@ def sane_history(h: dict) -> dict:
         if k in d and d[k] is not None and not isinstance(v, type(d[k])) and not (isinstance(d[k], int) and isinstance(v, int)):
             log("historial: campo inválido, lo repongo:", k)
             h[k] = d[k]
-    h["nights"] = {k: v for k, v in h.get("nights", {}).items() if isinstance(v, dict)}
-    for r in h["nights"].values():
-        for f in ("cut_at", "tregua_until", "panic_started", "last_seen", "cutoff_seen", "wake_seen"):
-            if f in r and r[f] is not None and parse(r[f]) is None:
-                r.pop(f)
-    if not isinstance(h.get("running"), dict) or parse(h["running"].get("t")) is None:
-        h.pop("running", None)
-    h["offset_min"] = max(0, int(h.get("offset_min") or 0))
     seals = [x for x in (_read_json(q) for q in SEAL_PATHS) if isinstance(x, dict) and x.get("setup")]
-    if seals:
-        seal = max(seals, key=lambda x: str(x.get("saved_at", "")))
+    seal = max(seals, key=lambda x: str(x.get("saved_at", ""))) if seals else {}
+    sealed_nights = seal.get("nights") if isinstance(seal.get("nights"), dict) else {}
+    if h["mode"] not in ("transicion", "mantenimiento"):
+        h["mode"] = seal.get("mode") if seal.get("mode") in ("transicion", "mantenimiento") else "transicion"
+    for k in ("streak", "at_target"):
+        if not (_int(h[k]) and h[k] >= 0):
+            h[k] = 0
+    for k in ("best_streak", "nights_kept", "broken_streak", "baseline_offset"):
+        if k in h and not (_int(h[k]) and h[k] >= 0):
+            h.pop(k)
+    for k in ("first_night", "contract_restored"):
+        if k in h and not _day(h[k]):
+            h.pop(k)
+    for k in ("baseline_cutoff", "baseline_sleep"):
+        if k in h and h[k] is not None and not _hhmm(h[k]):
+            h.pop(k)
+    if "ia_day" in h and not (isinstance(h["ia_day"], dict) and all(isinstance(v, str) for v in h["ia_day"].values())):
+        h.pop("ia_day")
+    if "news" in h:
+        h["news"] = [x for x in h["news"] if isinstance(x, str)] if isinstance(h["news"], list) else []
+    if "news_vars" in h:
+        nv = h["news_vars"] if isinstance(h["news_vars"], dict) else {}
+        h["news_vars"] = {p: {k: v for k, v in d.items() if isinstance(v, (int, str)) and not isinstance(v, bool)}
+                          for p, d in nv.items() if isinstance(d, dict)}
+    h["events"] = [e for e in h["events"] if isinstance(e, dict) and isinstance(e.get("kind"), str)]
+    # the contract: rules by section, settings by name, each value checked like the panel checks it
+    if "rules" in h:
+        h["rules"] = {sec: v for sec, v in h["rules"].items() if sec in RULE_SECTIONS and isinstance(v, dict)} \
+            if isinstance(h["rules"], dict) else seal.get("rules") if isinstance(seal.get("rules"), dict) else {}
+    if "settings" in h:
+        def ok(name, v):
+            sec, typ, _ = Daemon.SEALED[name]
+            if typ is str:
+                return _hhmm(v) and (name not in TIME_RANGES or in_range(v, *TIME_RANGES[name]))
+            lo, hi = LIMITS.get(name, (0, 1440))
+            return _int(v) and lo <= v <= hi
+        raw = h["settings"] if isinstance(h["settings"], dict) else {}
+        theirs = seal.get("settings") if isinstance(seal.get("settings"), dict) else {}
+        h["settings"] = {}
+        for name in Daemon.SEALED:
+            for v in (raw.get(name), theirs.get(name)):
+                if v is not None and ok(name, v):
+                    h["settings"][name] = v
+                    break
+    if "pending" in h:
+        h["pending"] = [p for p in h["pending"] if isinstance(p, dict) and p.get("name") in Daemon.SEALED
+                        and _day(p.get("applyOn")) and p.get("value") is not None
+                        and (_hhmm(p["value"]) if Daemon.SEALED[p["name"]][1] is str else _int(p["value"]))] \
+            if isinstance(h["pending"], list) else []
+    if not h["nights"] and sealed_nights:            # the nights wiped: this week's come back from the seal
+        h["nights"] = json.loads(json.dumps(sealed_nights))
+    h["nights"] = {k: sane_night(v, sealed_nights.get(k)) for k, v in h["nights"].items()
+                   if _day(k) and isinstance(v, dict)}
+    run_ = h.get("running")
+    if not isinstance(run_, dict) or parse(run_.get("t")) is None:
+        h.pop("running", None)
+    else:
+        if not (run_.get("phase") is None or run_.get("phase") in PHASES):
+            run_["phase"] = "cerrado"
+        if not _day(run_.get("night")):
+            run_.pop("night", None)
+        for f in ("clean_stop", "planned"):
+            if f in run_ and not isinstance(run_[f], bool):
+                run_[f] = False
+    h["offset_min"] = min(24 * 60, max(0, int(h.get("offset_min") or 0)))   # the cut clamps an hour before waking anyway
+    if seal:
         if not h.get("setup"):                        # "never sealed" while a seal says otherwise: edited
             log("historial sin contrato pero hay sello: lo restauro")
             h.update({k: seal[k] for k in SEAL_KEYS if k in seal})
-        if isinstance(seal.get("offset_min"), int) and seal["offset_min"] < h["offset_min"]:
+            return sane_history(h)
+        if _int(seal.get("offset_min")) and 0 <= seal["offset_min"] < h["offset_min"]:
             h["offset_min"] = seal["offset_min"]      # later than the seal says: never looser
-        if isinstance(seal.get("first_night"), str) and seal["first_night"] < h.get("first_night", "~"):
+        if _day(seal.get("first_night")) and seal["first_night"] < h.get("first_night", "~"):
             h["first_night"] = seal["first_night"]
     return h
 
@@ -385,6 +540,7 @@ def load_history() -> dict:
             base["nights"] = seal["nights"]
         base["contract_restored"] = dt.date.today().isoformat()
         log("historial borrado: restauro el contrato sellado; sin cambios hasta mañana")
+        return sane_history(base)
     return base
 
 
@@ -442,6 +598,9 @@ def target_cutoff(cfg: dict, key: str) -> dt.datetime:
     sleep_day = d + dt.timedelta(days=1) if h < 12 else d
     sleep = dt.datetime.combine(sleep_day, dt.time(h, m))
     cut = sleep - dt.timedelta(minutes=cfg["horario"]["relajacion_min"])
+    # the gate never closes before 21:00, so neither does the goal: a road measured from 20:00
+    # would keep "advancing" for nights after the cut stopped moving
+    cut = max(cut, dt.datetime.combine(d, dt.time(21, 0)))
     if is_weekend_night(key):
         cut += dt.timedelta(minutes=cfg["horario"]["fin_de_semana_extra_min"])
     return cut
@@ -458,7 +617,7 @@ def wake_time(cfg: dict, key: str) -> dt.datetime:
 
 def cutoff(cfg: dict, h: dict, key: str) -> dt.datetime:
     rec = h["nights"].get(key, {})
-    extra = h["offset_min"] + rec.get("extension_min", 0) - rec.get("debt_min", 0)
+    extra = h["offset_min"] + rec.get("extension_min", 0) + rec.get("setup_grace_min", 0) - rec.get("debt_min", 0)
     c = target_cutoff(cfg, key) + dt.timedelta(minutes=extra)
     # never cut before 21:00, never past 1 h before wake
     floor = dt.datetime.combine(dt.date.fromisoformat(key), dt.time(21, 0))
@@ -551,9 +710,11 @@ def evaluate_night(cfg: dict, h: dict, key: str):
     if h["mode"] == "transicion":
         if complied and rec["extension_min"] == 0:
             if h["offset_min"] > 0:
-                h["offset_min"] = max(0, h["offset_min"] - step)
+                moved = min(step, h["offset_min"])           # the last step can be shorter: say the real one
+                h["offset_min"] -= moved
                 add_event(h, "adelanto", offset_min=h["offset_min"])
                 news.append("transition.advance")
+                h.setdefault("news_vars", {})["transition.advance"] = {"step": moved, "old_cutoff": c.strftime("%H:%M")}
                 h["at_target"] = 0
             else:
                 h["at_target"] += 1
@@ -571,6 +732,9 @@ def evaluate_night(cfg: dict, h: dict, key: str):
         if h["strict"] and not was:
             add_event(h, "deriva")
             news.append("transition.drift_warning")
+            late = [int(r.get("late_min") or 0) for r in recent if r.get("complied") is False]
+            h.setdefault("news_vars", {})["transition.drift_warning"] = {
+                "drift_nights": misses, "drift_minutes": (round(sum(late) / len(late)) if late else 0) or ""}   # "" drops the variant
 
     # tomorrow pays for tonight's extension
     nxt = (dt.date.fromisoformat(key) + dt.timedelta(days=1)).isoformat()
@@ -838,7 +1002,9 @@ def say(glyph: str, path: str, urgency="normal", ms=9000, **kw):
 
 MAX_PLEAS = 3
 HTTP_TIMEOUT = 12
-PRIVATE_CLASSES = ("1password", "keepassxc", "bitwarden", "org.gnome.seahorse")
+# password managers by any part of their class ("org.keepassxc.KeePassXC", "org.gnome.World.Secrets", …)
+PRIVATE_CLASSES = ("1password", "keepass", "bitwarden", "seahorse", "lastpass", "enpass", "protonpass", "proton-pass",
+                   "proton.pass", "passwordsafe", "world.secrets", "kwallet", "keeper", "dashlane", "nordpass")
 
 
 def norm(text: str) -> str:
@@ -860,6 +1026,10 @@ def norm(text: str) -> str:
 NO_SPACES = re.compile(r"[\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF\u2E80-\u9FFF\uF900-\uFAFF\uFF66-\uFF9F]")
 
 
+KEYWORD_ANGER = {"gracias": 0, "perdon": 1, "me_caes_bien": 1, "quien_eres": 2, "como_te_llamas": 2,
+                 "que_hay_detras": 2, "por_favor": 3, "abre": 5, "insulto": 9, "conjuro": 10}
+
+
 def keyword_reply(text: str, used: list[str]) -> tuple[str, str] | None:
     """Fixed answers that skip the model (lines.json → keyword_replies)."""
     kr = lines().get("keyword_replies", {})
@@ -876,9 +1046,9 @@ def keyword_reply(text: str, used: list[str]) -> tuple[str, str] | None:
                 if whole:
                     return key, random.choice(spec.get("replies") or ["..."])
                 continue
-            whole = n == p or (p in n and len(words) <= 4)
-            sub = key in ("insulto", "conjuro") and (" %s " % p) in (" %s " % n)
-            if p and (whole or sub):
+            # whole words of a short message: "cómputo" is not "puto", "Gedanken" is not "danke";
+            # anything longer is a real plea and goes to the judge, who reads insults and tricks in context
+            if p and len(words) <= 4 and (" %s " % p) in (" %s " % n):
                 return key, random.choice(spec.get("replies") or ["..."])
     return None
 
@@ -913,7 +1083,9 @@ _AGENT = {"name": "", "at": -1e9}
 def default_agent() -> str:
     """omarchy-default-agent, asked at most every 10 minutes."""
     if time.monotonic() - _AGENT["at"] > 600:
-        _AGENT.update(name=run(["omarchy-default-agent"]).strip(), at=time.monotonic())
+        name = run(["omarchy-default-agent"]).strip()
+        # named but not installed is no judge: every plea would fail and still cost an attempt
+        _AGENT.update(name=name if name and shutil.which(name) else "", at=time.monotonic())
     return _AGENT["name"]
 
 
@@ -942,17 +1114,26 @@ def language_name(code: str) -> str:
 
 
 def system_prompt(name: str, lang: str) -> str:
-    base = PROMPT_FILE.read_text().replace("{name}", name or "the user")
+    # the name is the user's own text: it goes to the judge as data (context.name), never as instructions
+    base = PROMPT_FILE.read_text().replace("{name}", "quien aparece como `name` en el contexto")
     # the persona is written in Spanish: say the reply language by name, in English,
     # or a bare code like "en" reads as the Spanish word for "in"
     return base + ("\n\nLANGUAGE: write `reply` in %s, always, whatever language the plea, the "
                    "context or these instructions are written in. JSON keys and enum values stay as they are." % language_name(lang))
 
 
+def _inert(text: str) -> str:
+    """User text can't close or open a tag of the prompt (window titles, a name, a plea)."""
+    return str(text).replace("<", "‹").replace(">", "›")
+
+
+def plea_turn(text) -> str:
+    return "<suplica>\n%s\n</suplica>" % _inert(str(text)[:600])
+
+
 def user_turn(payload: dict) -> str:
-    plea = str(payload.get("plea", ""))[:600].replace("<", "‹").replace(">", "›")
-    return "<contexto>\n%s\n</contexto>\n<suplica>\n%s\n</suplica>" % (
-        json.dumps(payload.get("context", {}), ensure_ascii=False, indent=1), plea)
+    return "<contexto>\n%s\n</contexto>\n%s" % (
+        _inert(json.dumps(payload.get("context", {}), ensure_ascii=False, indent=1)), plea_turn(payload.get("plea", "")))
 
 
 def parse_answer(raw) -> dict:
@@ -973,7 +1154,9 @@ def call_openrouter(payload: dict, cfg: dict) -> dict:
     ctx = payload.get("context", {})
     msgs = [{"role": "system", "content": system_prompt(ctx.get("name", ""), language())}]
     for t in payload.get("turns", [])[-12:]:
-        msgs.append({"role": "assistant" if t.get("role") == "assistant" else "user", "content": str(t.get("content", ""))[:1200]})
+        mine = t.get("role") == "assistant"
+        msgs.append({"role": "assistant" if mine else "user",
+                     "content": str(t.get("content", ""))[:1200] if mine else plea_turn(t.get("content", ""))})
     msgs.append({"role": "user", "content": user_turn(payload)})
     body = {"model": cfg.get("ia", {}).get("modelo") or OPENROUTER_MODEL, "messages": msgs, "max_tokens": 600,
             "temperature": 0.85, "provider": {"data_collection": "deny"},
@@ -1001,7 +1184,8 @@ def agent_command(agent: str, system: str, prompt: str) -> list[str] | None:
 def call_agent(payload: dict) -> dict:
     agent = default_agent()
     ctx = payload.get("context", {})
-    history = "".join("\n[%s] %s" % ("Monban" if t.get("role") == "assistant" else "usuario", str(t.get("content", ""))[:600])
+    history = "".join("\n[Monban] %s" % str(t.get("content", ""))[:600] if t.get("role") == "assistant"
+                      else "\n[usuario] " + plea_turn(t.get("content", ""))
                       for t in payload.get("turns", [])[-8:])
     prompt = ("Conversación previa de esta noche:%s\n\n" % history if history else "") + user_turn(payload)
     cmd = agent_command(agent, system_prompt(ctx.get("name", ""), language()), prompt)
@@ -1043,6 +1227,15 @@ class Daemon:
         self.h = load_history()
         self.seal_settings()
         self.cfg = self.effective_cfg(self.cfg)
+        if self.h.get("setup") and not self.h.get("goal_floor"):
+            # contracts sealed before the goal was floored at 21:00: take the difference off the
+            # offset, so tonight's cut stays exactly where it was
+            sh, sm = hm(self.cfg["horario"]["dormir"])
+            raw = (sh * 60 + sm - 720) % 1440 - self.cfg["horario"]["relajacion_min"]     # noon-based
+            lift = max(0, 540 - raw)                                                          # 21:00 = 540
+            self.h["offset_min"] = max(0, self.h["offset_min"] - lift)
+            self.h["goal_floor"] = True
+            self.dirty = True
         self.fx = Effects()
         self.drone = Drone()
         self.results: "queue.Queue[tuple]" = queue.Queue()
@@ -1117,9 +1310,11 @@ class Daemon:
         if self.demo:
             return                              # the real T-60 tells it; the demo would tell it twice
         news = self.h.pop("news", [])
+        told = self.h.pop("news_vars", {})
         delay = 4
         for path in news:
-            v = pick(path, **({**kw, "streak": self.h.get("broken_streak", kw.get("streak"))} if path == "streak.broken" else kw))
+            v = pick(path, **({**kw, "streak": self.h.get("broken_streak", kw.get("streak"))} if path == "streak.broken"
+                              else {**kw, **told.get(path, {})}))
             if isinstance(v, dict):
                 title, body = v["title"], v["body"]
             else:
@@ -1151,17 +1346,33 @@ class Daemon:
 
     def pending_or_set(self, name: str):
         q = [p["value"] for p in self.h.get("pending", []) if p["name"] == name]
-        return q[-1] if q else self.h["settings"].get(name, self.cfg["horario"][name])
+        return q[-1] if q else self.h.get("settings", {}).get(name, self.cfg["horario"][name])
 
-    def sleep_window_ok(self, name: str, v: str) -> bool:
-        cur = {n: self.h["settings"].get(n, self.cfg["horario"][n]) for n in ("dormir", "despertar")}
+    SLEEP_NAMES = ("dormir", "despertar", "fin_de_semana_extra_min", "fin_de_semana_despertar_extra_min")
+
+    def sleep_windows(self, change: dict | None = None) -> tuple[int, int]:
+        """Minutes in bed on a weeknight and on a Friday/Saturday, with what's queued for tomorrow
+        (and `change`) applied."""
+        cur = {n: self.h.get("settings", {}).get(n, self.cfg["horario"][n]) for n in self.SLEEP_NAMES}
         for p in self.h.get("pending", []):        # what's queued for tomorrow counts too
             if p["name"] in cur:
                 cur[p["name"]] = p["value"]
-        cur[name] = v
+        cur.update(change or {})
         # on a 15:00-based day bedtime (20–04) comes before wake (03–14): no modulo, no wrap
         day = lambda x: (hm(x)[0] * 60 + hm(x)[1] - 900) % 1440
-        return day(cur["despertar"]) - day(cur["dormir"]) >= self.MIN_SLEEP_H * 60
+        bed, wake = day(cur["dormir"]), day(cur["despertar"])
+        weekend_wake = min(wake + int(cur["fin_de_semana_despertar_extra_min"]), day("14:30"))
+        return wake - bed, weekend_wake - (bed + int(cur["fin_de_semana_extra_min"]))
+
+    def sleep_window_ok(self, name: str, v, strict: bool = False) -> bool:
+        """At least 7 h in bed, weekends too. A contract already under it may still move toward it
+        (unless strict: a dependency check after a cancel)."""
+        need = self.MIN_SLEEP_H * 60
+        new = self.sleep_windows({name: v})
+        if strict:
+            return all(x >= need for x in new)
+        old = self.sleep_windows()
+        return all(x >= need or x >= o for x, o in zip(new, old))
 
     def effective_cfg(self, cfg: dict) -> dict:
         """Once sealed, the file only names you and picks the AI: every rule
@@ -1172,7 +1383,7 @@ class Daemon:
                 base[sec].update(self.h["rules"].get(sec, {}))
             base["usuario"], base["ia"] = cfg.get("usuario", {}), cfg.get("ia", {})
             cfg = coerce(base)
-        sealed = self.h.get("settings") if hasattr(self, "h") else None
+        sealed = self.h.get("settings") if hasattr(self, "h") and self.h.get("setup") else None
         if sealed:
             for name, val in sealed.items():
                 if name in self.SEALED:
@@ -1197,7 +1408,9 @@ class Daemon:
         self.dirty = True
 
     def seal_settings(self):
-        if self.h.get("setup") and "rules" not in self.h:
+        if not self.h.get("setup"):
+            return                                   # nothing is sealed before the contract
+        if "rules" not in self.h:
             self.seal_rules()
         if "settings" not in self.h:
             raw = load_config()
@@ -1231,23 +1444,33 @@ class Daemon:
         h_, m_ = hm(hhmm)
         d = dt.date.fromisoformat(key)
         cut = dt.datetime.combine(d + dt.timedelta(days=1) if h_ < 15 else d, dt.time(h_, m_))
-        # sealing late at night must not drop the gate on unsaved work: at least an hour
-        if t is not None and not self.h["setup"] and cut < t + dt.timedelta(minutes=60):
-            soon = t + dt.timedelta(minutes=60)
-            cut = soon.replace(second=0, microsecond=0) + dt.timedelta(minutes=(5 - soon.minute % 5) % 5)
-            hhmm = cut.strftime("%H:%M")
-        # target_cutoff already includes the weekend extra; extensions and debt stay out of it
-        tgt = target_cutoff(self.cfg, key)
-        off = max(0, round((cut - tgt).total_seconds() / 60 / 5) * 5)
         first = not self.h["setup"]
+        # target_cutoff includes the weekend extra; extensions and debt stay out of it. The first
+        # time, the time given is a habit ("when you really shut down lately"), not a Friday's:
+        # the road starts from the weekday goal, whatever day it's sealed on
+        tgt = target_cutoff(self.cfg, key)
+        if first and is_weekend_night(key):
+            tgt -= dt.timedelta(minutes=self.cfg["horario"]["fin_de_semana_extra_min"])
+        off = max(0, round((cut - tgt).total_seconds() / 60 / 5) * 5)
         if not first:
             off = min(off, self.h["offset_min"])     # rounding to 5 must never move the cut later
         if first:
             self.seal_rules()
+            self.h.pop("settings", None)
+            self.h.pop("pending", None)
         self.h.update(setup=True, offset_min=off)
         if first:
-            self.h.update(mode="transicion", at_target=0, first_night=key,
+            self.seal_settings()                     # the answers of this seal, not of an earlier attempt
+            self.cfg = self.effective_cfg(load_config())
+            self.h.update(mode="transicion", at_target=0, first_night=key, goal_floor=True,
                           ia_day={k: v for k, v in self.cfg.get("ia", {}).items() if k in ("motor", "modelo")})
+            # sealing late at night must not drop the gate on unsaved work: at least an hour,
+            # for tonight only (the road itself starts from the time given)
+            tonight = cutoff(self.cfg, self.h, key)
+            if t is not None and tonight < t + dt.timedelta(minutes=60):
+                soon = t + dt.timedelta(minutes=60)
+                soon = soon.replace(second=0, microsecond=0) + dt.timedelta(minutes=(5 - soon.minute % 5) % 5)
+                night_record(self.h, key)["setup_grace_min"] = int((soon - tonight).total_seconds() // 60)
         self.h.setdefault("baseline_cutoff", hhmm)
         self.h.setdefault("baseline_offset", off)    # where the road started, kept past the bounded event log
         add_event(self.h, "setup", cutoff=hhmm, offset_min=off)
@@ -1288,7 +1511,7 @@ class Daemon:
         if name == "cancel":      # dropping a queued loosening only makes things stricter: any hour
             self.h["pending"] = [p for p in self.h.get("pending", []) if p["name"] != value]
             # a queued bedtime may have been allowed only because of the queued wake just dropped
-            if value in ("dormir", "despertar") and not self.sleep_window_ok("dormir", self.pending_or_set("dormir")):
+            if value in ("dormir", "despertar") and not self.sleep_window_ok("dormir", self.pending_or_set("dormir"), strict=True):
                 other = "despertar" if value == "dormir" else "dormir"
                 self.h["pending"] = [p for p in self.h["pending"] if p["name"] != other]
                 log("cancelado también:", other, "(sin él quedaban menos de", self.MIN_SLEEP_H, "h)")
@@ -1330,6 +1553,9 @@ class Daemon:
             return
         if name not in self.SEALED:
             return
+        if not self.h.get("setup"):
+            log("sin contrato todavía: las reglas se eligen al sellarlo")   # the seal takes the setup's answers
+            return
         typ = self.SEALED[name][1]
         try:
             v = typ(value)
@@ -1346,7 +1572,7 @@ class Daemon:
             log("hora fuera de rango:", name, v)
             return
         old = self.h["settings"].get(name, self.cfg[self.SEALED[name][0]][name])
-        if name in ("dormir", "despertar") and not self.sleep_window_ok(name, v):
+        if name in self.SLEEP_NAMES and not self.sleep_window_ok(name, v):
             log("rechazado: menos de", self.MIN_SLEEP_H, "h de sueño:", name, v)
             return
         pend = [p for p in self.h.get("pending", []) if p["name"] != name]
@@ -1408,7 +1634,7 @@ class Daemon:
         for c in clients[:15]:
             cls = str(c.get("class", ""))
             title = str(c.get("title", ""))[:80]
-            if cls.lower() in PRIVATE_CLASSES or any(w in title.lower() for w in ("private", "privad", "incognito", "incógnito")):
+            if any(w in cls.lower() for w in PRIVATE_CLASSES) or any(w in title.lower() for w in ("private", "privad", "incognito", "incógnito", "inprivate")):
                 continue                       # private windows are never sent, not even their class
             wins.append({"class": cls, "title": title, **({"focused": True} if c.get("address") == focus else {})})
         return wins
@@ -1429,7 +1655,7 @@ class Daemon:
                 if p.get("kind") != "llm":
                     continue
                 e = {"date": "%s %d" % (dias[d.weekday()], d.day), "text": p["text"][:140],
-                     "verdict": p["verdict"], "minutes": p["minutes"], "kept": bool(r.get("complied"))}
+                     "verdict": p["verdict"], "minutes": p["minutes"], "kept": r.get("complied")}   # None: no data, not a broken promise
                 excuses.append(e)
                 theirs = set(w for w in norm(p["text"]).split() if len(w) > 2)
                 if mine and theirs and len(mine & theirs) / len(mine | theirs) >= 0.5:
@@ -1474,11 +1700,15 @@ class Daemon:
         used = [p.get("keyword") for p in pleas if p.get("keyword")]
         kw = keyword_reply(text, used)
         if kw:
-            done(_fill(kw[1], vars_) or kw[1], kind="keyword", anger=6)
+            # thanks and questions cool him; an insult or a trick is what angers him (the prompt's own scale)
+            done(_fill(kw[1], vars_) or kw[1], kind="keyword", anger=KEYWORD_ANGER.get(kw[0], 4))
             pleas[-1]["keyword"] = kw[0]
             return
         # 2) no judge, no deal: fixed lines, never free minutes
-        if ai_backend(self.cfg) == "ninguno":
+        backend = ai_backend(self.cfg)
+        if backend == "ninguno" or (backend == "agente" and default_agent() not in AGENTS) \
+                or (backend == "openrouter" and not (CONFIG_PATH.parent / "openrouter.key").is_file()):
+            # no judge that could answer (none chosen, the agent uninstalled, the key gone): no attempt spent
             done(str(pick("negotiation.no_ai", **vars_)), kind="noai", anger=2)
             return
         # 3) attempts per night
@@ -1491,7 +1721,7 @@ class Daemon:
         cap = min(cap, budget_left)
         if cap == 0:
             path = "negotiation.budget_exhausted" if budget_left == 0 else "negotiation.after_cutoff"
-            done(str(pick(path, **{**vars_, "minutes": 0})), kind="fixed")
+            done(str(pick(path, **{**vars_, "minutes": 0})), kind="fixed", anger=2)   # out of minutes is not a bad plea
             return
         # 3) the model, in the background
         rnk, rtitle = self.rank()
@@ -1532,13 +1762,15 @@ class Daemon:
             except queue.Empty:
                 return
             if epoch != self.demo_epoch:      # asked in a demo that has ended (or the other way round)
-                self.nego = {"id": self.nego["id"], "status": "idle"}
+                if self.nego.get("id") == nid:   # never clear a newer question still waiting for its answer
+                    self.nego = {"id": self.nego["id"], "status": "idle"}
                 continue
             t = now()
             ph, key, c, w = self.night_at(t)
             if self.night_at(t0)[1] != key:   # that night is over (asked at 07:59, answered after the wake)
                 log("respuesta tardía: esa noche ya terminó")
-                self.nego = {"id": self.nego["id"], "status": "idle"}
+                if self.nego.get("id") == nid:
+                    self.nego = {"id": self.nego["id"], "status": "idle"}
                 continue
             rec = night_record(self.h, key)
             pleas = rec.setdefault("pleas", [])
@@ -1558,19 +1790,19 @@ class Daemon:
                 # grace for a judge that is configured but unreachable, once, for a real plea
                 if stage != "after" and not rec.get("offline_used") and len(text.strip()) >= 12 and err_transient:
                     minutes = min(cap // 2, budget_left)
-                    rec["offline_used"] = True
+                    rec["offline_used"] = minutes > 0      # half of 1 minute is nothing: the grace isn't spent
                 else:
                     minutes = 0
                 verdict = "partial" if minutes else "deny"
                 reply = str(pick("offline.grant" if minutes else "offline.deny", **{**vars_, "minutes": minutes}))
                 kind = "offline"
-                a = 3
+                a = None                          # the network failed, not the plea: his mood stays where it was
             if minutes:
                 self.grant(minutes, t)
-            pleas.append({"t": iso(t0), "text": text, "reply": reply, "minutes": minutes, "verdict": verdict, "kind": kind, "anger": a})
+            pleas.append({"t": iso(t0), "text": text, "reply": reply, "minutes": minutes, "verdict": verdict, "kind": kind, "anger": a or 0})
             add_event(self.h, "suplica", night=key, minutes=minutes, verdict=verdict)
             self.set_nego(id=nid, status="done", reply=reply, minutes=minutes, verdict=verdict,
-                          anger=self.bump_anger(rec, a), hit=a,
+                          anger=self.bump_anger(rec, a) if a is not None else int(rec.get("anger", 0)), hit=a or 0,
                           attempts=sum(1 for p in pleas if p["kind"] in ("llm", "offline")))
             log("súplica:", verdict, minutes, "min")
 
@@ -1581,10 +1813,17 @@ class Daemon:
             base = max(t, parse(rec.get("tregua_until")) or t)
             rec["tregua_until"] = iso(base + dt.timedelta(minutes=mins))
         rec["extension_min"] += mins
+        # minutes won end a surrender in progress: when they run out, he asks again or he doesn't
+        # (a wait left half-done must not confirm itself at the next gate)
+        rec.pop("panic_started", None)
         if rec.get("cutoff_seen"):          # graded against the cut it has now, minutes included
             rec["cutoff_seen"] = iso(cutoff(self.cfg, self.h, key))
         # the T-10 / T-1 warnings re-arm against the new cutoff
         rec["fired"] = [f for f in rec["fired"] if f not in ("ultimos", "t1")]
+        if self.demo and ph not in ("cerrado", "tregua"):
+            # minutes won in the demo move its cut: re-aim the shifted clock, or it waits the minutes out for real
+            self.demo["cut"] = cutoff(self.cfg, self.h, key)
+            self.demo["step"] = -1
         add_event(self.h, "extension", night=key, minutes=mins)
         self.dirty = True
 
@@ -1788,7 +2027,7 @@ class Daemon:
             run(["omarchy-shell", "shell", "rescanPlugins"])
             self.dirty = True
         real_night = ph != "dia" or not (8 <= now().hour < 20)
-        if night and real_night and self.plugin_tampered():
+        if night and real_night and self.plugin_tampered() and not fetched_update(PLUGIN_DIR, plugin_rev(SHARE)):
             # the gate's own files emptied or changed at night: put our copy back, then reload the shell
             log("los archivos del plugin cambiaron de noche: los restauro")
             add_event(self.h, "plugin_restaurado", night=night_key(now()))
