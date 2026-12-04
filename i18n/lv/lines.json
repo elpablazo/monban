@@ -338,7 +338,12 @@
     "Cik un kāpēc. Taupi savu biogrāfiju.",
     "Klausos. Īsi.",
     "Esi atnācis prasīt. Prasi pareizi.",
-    "Nedēļā tev atlikušas {budget_left} minūtes. Rūpējies, kā tās prasi.",
+    {
+     "count": "budget_left",
+     "zero": "Nedēļā tev atlikušas {budget_left} minūtes. Rūpējies, kā tās prasi.",
+     "one": "Nedēļā tev atlikusi {budget_left} minūte. Rūpējies, kā to prasi.",
+     "other": "Nedēļā tev atlikušas {budget_left} minūtes. Rūpējies, kā tās prasi."
+    },
     "Viens konkrēts iemesls un skaits. Pārējais ir troksnis."
    ],
    "winddown": [
@@ -367,16 +372,41 @@
    ]
   },
   "grant_full": [
-   "{minutes} minūtes. Pilnas. Nepieradi.",
+   {
+    "count": "minutes",
+    "zero": "{minutes} minūtes. Pilnas. Nepieradi.",
+    "one": "{minutes} minūte. Pilna. Nepieradi.",
+    "other": "{minutes} minūtes. Pilnas. Nepieradi."
+   },
    "{minutes}. Pārliecināji mani. Tas notiek reti.",
-   "Labs arguments. {minutes} minūtes. Rīt man tās atdosi: slēdzu plkst. {tomorrow_cutoff}.",
+   {
+    "count": "minutes",
+    "zero": "Labs arguments. {minutes} minūtes. Rīt man tās atdosi: slēdzu plkst. {tomorrow_cutoff}.",
+    "one": "Labs arguments. {minutes} minūte. Rīt man to atdosi: slēdzu plkst. {tomorrow_cutoff}.",
+    "other": "Labs arguments. {minutes} minūtes. Rīt man tās atdosi: slēdzu plkst. {tomorrow_cutoff}."
+   },
    "{minutes}. Izlieto to, par ko runāji. Es redzu.",
-   "Ej. {minutes} minūtes. Ne vienas vairāk.",
+   {
+    "count": "minutes",
+    "zero": "Ej. {minutes} minūtes. Ne vienas vairāk.",
+    "one": "Ej. {minutes} minūte. Ne vienas vairāk.",
+    "other": "Ej. {minutes} minūtes. Ne vienas vairāk."
+   },
    "Piekritu. {minutes}. Esmu ierakstījis.",
    "{minutes}. Lai nesaka, ka neklausos.",
-   "{minutes} minūtes. Nopelnīji godīgi.",
+   {
+    "count": "minutes",
+    "zero": "{minutes} minūtes. Nopelnīji godīgi.",
+    "one": "{minutes} minūte. Nopelnīji godīgi.",
+    "other": "{minutes} minūtes. Nopelnīji godīgi."
+   },
    "Tev taisnība. Cik kaitinoši. {minutes}.",
-   "Pieņemu. {minutes} minūtes. Pēc tam vairs neskaties uz mani.",
+   {
+    "count": "minutes",
+    "zero": "Pieņemu. {minutes} minūtes. Pēc tam vairs neskaties uz mani.",
+    "one": "Pieņemu. {minutes} minūte. Pēc tam vairs neskaties uz mani.",
+    "other": "Pieņemu. {minutes} minūtes. Pēc tam vairs neskaties uz mani."
+   },
    "{minutes}. Konkrēti, īsi un droši. Tā prasa.",
    {
     "text": "{minutes}. Tikai tāpēc, ka jau tevi panesu. Ja atkārtosi, noliegšu.",
@@ -390,11 +420,26 @@
   "grant_partial": [
    "Lūdzi {asked}. Dodu {minutes}. Tā nav kaulēšanās, tas ir spriedums.",
    "{minutes}. Puse no iemesla, puse no laika.",
-   "Ticu pusei. {minutes} minūtes.",
+   {
+    "count": "minutes",
+    "zero": "Ticu pusei. {minutes} minūtes.",
+    "one": "Ticu pusei. {minutes} minūte.",
+    "other": "Ticu pusei. {minutes} minūtes."
+   },
    "{minutes}. Tas pietiks, ja pārstāsi ar mani runāt.",
    "Ne {asked}. {minutes}. Un tas jau ir devīgums.",
-   "{minutes} minūtes. Pārējais arguments bija vājš.",
-   "Kaut kas ir. {minutes}. Rīt slēgšu par {debt} minūtēm agrāk.",
+   {
+    "count": "minutes",
+    "zero": "{minutes} minūtes. Pārējais arguments bija vājš.",
+    "one": "{minutes} minūte. Pārējais arguments bija vājš.",
+    "other": "{minutes} minūtes. Pārējais arguments bija vājš."
+   },
+   {
+    "count": "debt",
+    "zero": "Kaut kas ir. {minutes}. Rīt slēgšu par {debt} minūtēm agrāk.",
+    "one": "Kaut kas ir. {minutes}. Rīt slēgšu par {debt} minūti agrāk.",
+    "other": "Kaut kas ir. {minutes}. Rīt slēgšu par {debt} minūtēm agrāk."
+   },
    "{minutes}. Pabeidz to un nekas vairāk.",
    "Ne tu, ne es. {minutes}.",
    "{minutes}. Kas tur neietilpst, nebija šodienas.",
@@ -435,11 +480,21 @@
   ],
   "repeated_excuse": [
    "To jau teici {last_excuse_date}. Arī toreiz nestrādāja.",
-   "Ar to pašu jau {excuse_count} reizes. Arī attaisnojumam vajag gulēt.",
+   {
+    "count": "excuse_count",
+    "zero": "Ar to pašu jau {excuse_count} reizes. Arī attaisnojumam vajag gulēt.",
+    "one": "Ar to pašu jau {excuse_count} reizi. Arī attaisnojumam vajag gulēt.",
+    "other": "Ar to pašu jau {excuse_count} reizes. Arī attaisnojumam vajag gulēt."
+   },
    "«{excuse}». Atkal. Vismaz pārkārto vārdus.",
    "To jau zinu. Rīt tu pats būsi sliktā noskaņojumā.",
    "Man ir atmiņa. Tas ir vienīgais, kas man ir, bez vārtiem.",
-   "Tas pats stāsts, {excuse_count} naktis. Nē.",
+   {
+    "count": "excuse_count",
+    "zero": "Tas pats stāsts, {excuse_count} naktis. Nē.",
+    "one": "Tas pats stāsts, {excuse_count} nakts. Nē.",
+    "other": "Tas pats stāsts, {excuse_count} naktis. Nē."
+   },
    "Ja tas patiešām būtu steidzami, nebūtu {excuse_count}. reize.",
    "Esmu ierakstījis. Ar datumu. Ar tavu precīzo formulējumu."
   ],
@@ -464,10 +519,20 @@
    "Jau aizvēru. {minutes} lai saglabā un ej. Ne lai turpini.",
    "Pēc griezuma neviens nepārliecina. Ļoti reti sakustina. {minutes}.",
    "Nē. Tehniski jau ir rīts. Rītu neaiztiek.",
-   "Dodu {minutes}, lai aizietu ar godu. Izmanto, tās ir maz.",
+   {
+    "count": "minutes",
+    "zero": "Dodu {minutes}, lai aizietu ar godu. Izmanto, tās ir maz.",
+    "one": "Dodu {minutes}, lai aizietu ar godu. Izmanto, tas ir maz.",
+    "other": "Dodu {minutes}, lai aizietu ar godu. Izmanto, tās ir maz."
+   },
    "Šajā stundā neprasi tu. Tevī runā nogurums. Nē.",
    "Kaulējies ar to, kas ņem maksu stundās. Nē.",
-   "{minutes} minūtes, un rīt slēdzu par {debt} agrāk. Apaļš darījums. Man.",
+   {
+    "count": "minutes",
+    "zero": "{minutes} minūtes, un rīt slēdzu par {debt} agrāk. Apaļš darījums. Man.",
+    "one": "{minutes} minūte, un rīt slēdzu par {debt} agrāk. Apaļš darījums. Man.",
+    "other": "{minutes} minūtes, un rīt slēdzu par {debt} agrāk. Apaļš darījums. Man."
+   },
    "Nē. Kas nesanāca dienas laikā, nesanāks piecpadsmit minūtēs.",
    "{minutes}. Saglabā, izslēdz, ej. Šajā secībā."
   ],
@@ -501,7 +566,12 @@
    "Nekas personisks. Ir laiks.",
    "Tavs attaisnojums atdusas mierā.",
    "Tā izskatās nē.",
-   "Saglabā, ko vari. Palikušas {grace} sekundes.",
+   {
+    "count": "grace",
+    "zero": "Saglabā, ko vari. Palikušas {grace} sekundes.",
+    "one": "Saglabā, ko vari. Palikusi {grace} sekunde.",
+    "other": "Saglabā, ko vari. Palikušas {grace} sekundes."
+   },
    "Bijuši labāki mēģinājumi. Ne šonedēļ.",
    "Aizveras logs. Pēc tam ekrāns. Pēc tam acis.",
    "Tāds ir."
@@ -516,13 +586,28 @@
    }
   ],
   "subtitles": [
-   "{minutes} minūtes. Ķēde pacelta vienreiz.",
+   {
+    "count": "minutes",
+    "zero": "{minutes} minūtes. Ķēde pacelta vienreiz.",
+    "one": "{minutes} minūte. Ķēde pacelta vienreiz.",
+    "other": "{minutes} minūtes. Ķēde pacelta vienreiz."
+   },
    "Šodien tu tiešām biji sarakstā.",
    "Ej. Neko neaiztiec. Atgriezies savā laikā.",
-   "{minutes} minūtes aizdotas naktī. Rīt par tām maksā.",
+   {
+    "count": "minutes",
+    "zero": "{minutes} minūtes aizdotas naktī. Rīt par tām maksā.",
+    "one": "{minutes} minūte aizdota naktī. Rīt par to maksā.",
+    "other": "{minutes} minūtes aizdotas naktī. Rīt par tām maksā."
+   },
    "Neatkārto, it kā tas būtu viegli.",
    "Šodien tev bija taisnība. Baudi; tas ir reti.",
-   "Vārti atveras uz {minutes} minūtēm. Pēc tam jau zini.",
+   {
+    "count": "minutes",
+    "zero": "Vārti atveras uz {minutes} minūtēm. Pēc tam jau zini.",
+    "one": "Vārti atveras uz {minutes} minūti. Pēc tam jau zini.",
+    "other": "Vārti atveras uz {minutes} minūtēm. Pēc tam jau zini."
+   },
    "Ieej ar izejas laiku: {new_cutoff}."
   ]
  },
@@ -533,7 +618,12 @@
    "Ir viena izeja, un tā ir šī. Tā nav skaista. Raksti."
   ],
   "sentences": [
-   "Es, {name}, padodos plkst. {time}. Izmetu {streak} nakšu piepūli, jo nemāku aizvērt ekrānu.",
+   {
+    "count": "streak",
+    "zero": "Es, {name}, padodos plkst. {time}. Izmetu {streak} nakšu piepūli, jo nemāku aizvērt ekrānu.",
+    "one": "Es, {name}, padodos plkst. {time}. Izmetu {streak} nakts piepūli, jo nemāku aizvērt ekrānu.",
+    "other": "Es, {name}, padodos plkst. {time}. Izmetu {streak} nakšu piepūli, jo nemāku aizvērt ekrānu."
+   },
    "Padevos. Zinu, ka rīt būšu neveikls un apdullis, un to izvēlos brīvi.",
    "Pasludinu, ka tas, ko tagad darīšu, nav svarīgi. Vienkārši pietrūka gribas.",
    "Labāk negulēšu, nekā izpildīšu to, ko pats sev apsolīju. Parakstīts: {name}.",
@@ -570,11 +660,21 @@
    },
    {
     "at": 105,
-    "text": "{streak} naktis. Tik ilgi tu tās sakrāji."
+    "text": {
+     "count": "streak",
+     "zero": "{streak} naktis. Tik ilgi tu tās sakrāji.",
+     "one": "{streak} nakts. Tik ilgi tu to sakrāji.",
+     "other": "{streak} naktis. Tik ilgi tu tās sakrāji."
+    }
    },
    {
     "at": 105,
-    "text": "Tas, ko gatavojies salauzt, tapa {streak} naktis."
+    "text": {
+     "count": "streak",
+     "zero": "Tas, ko gatavojies salauzt, tapa {streak} naktis.",
+     "one": "Tas, ko gatavojies salauzt, tapa {streak} nakti.",
+     "other": "Tas, ko gatavojies salauzt, tapa {streak} naktis."
+    }
    },
    {
     "at": 150,
@@ -660,13 +760,38 @@
  },
  "transition": {
   "advance": [
-   "Izpildīts. Es tev piešķiru {step} minūtes. Šodien slēdzu plkst. {new_cutoff}.",
+   {
+    "count": "step",
+    "zero": "Izpildīts. Es tev piešķiru {step} minūtes. Šodien slēdzu plkst. {new_cutoff}.",
+    "one": "Izpildīts. Es tev piešķiru {step} minūti. Šodien slēdzu plkst. {new_cutoff}.",
+    "other": "Izpildīts. Es tev piešķiru {step} minūtes. Šodien slēdzu plkst. {new_cutoff}."
+   },
    "Vakar jā. Šodien vārti pārvietojas: {new_cutoff}. Tā tiek līdz plkst. {target_cutoff}.",
-   "{step} minūtes mazāk nakts. Tās nepalaidīsi garām. Tu nekad neko ar tām nebiji iesācis.",
-   "Šodien plkst. {new_cutoff}. Vakar bija plkst. {old_cutoff}. Līdz īstajam laikam paliek {steps_left} soļi.",
-   "Es tevi šķērsošu {step} minūtes. Tavs ķermenis to gandrīz nepamanīs. Tu gan. Izturi.",
+   {
+    "count": "step",
+    "zero": "{step} minūtes mazāk nakts. Tās nepalaidīsi garām. Tu nekad neko ar tām nebiji iesācis.",
+    "one": "{step} minūte mazāk nakts. To nepalaidīsi garām. Tu nekad neko ar to nebiji iesācis.",
+    "other": "{step} minūtes mazāk nakts. Tās nepalaidīsi garām. Tu nekad neko ar tām nebiji iesācis."
+   },
+   {
+    "count": "steps_left",
+    "zero": "Šodien plkst. {new_cutoff}. Vakar bija plkst. {old_cutoff}. Līdz īstajam laikam paliek {steps_left} soļi.",
+    "one": "Šodien plkst. {new_cutoff}. Vakar bija plkst. {old_cutoff}. Līdz īstajam laikam paliek {steps_left} solis.",
+    "other": "Šodien plkst. {new_cutoff}. Vakar bija plkst. {old_cutoff}. Līdz īstajam laikam paliek {steps_left} soļi."
+   },
+   {
+    "count": "step",
+    "zero": "Es tevi šķērsošu {step} minūtes. Tavs ķermenis to gandrīz nepamanīs. Tu gan. Izturi.",
+    "one": "Es tevi šķērsošu {step} minūti. Tavs ķermenis to gandrīz nepamanīs. Tu gan. Izturi.",
+    "other": "Es tevi šķērsošu {step} minūtes. Tavs ķermenis to gandrīz nepamanīs. Tu gan. Izturi."
+   },
    "{new_cutoff}. Pakāpeniski. Pie vārtiem iet soļojot.",
-   "{step} minūtēs tuvāk. Tā nav balva. Tā ir cena par to, ka izpildīji solījumu.",
+   {
+    "count": "step",
+    "zero": "Par {step} minūtēm tuvāk. Tā nav balva. Tā ir cena par to, ka izpildīji solījumu.",
+    "one": "Par {step} minūti tuvāk. Tā nav balva. Tā ir cena par to, ka izpildīji solījumu.",
+    "other": "Par {step} minūtēm tuvāk. Tā nav balva. Tā ir cena par to, ka izpildīji solījumu."
+   },
    "Pabīdu tev laiku uz priekšu par {step} min. Ja tev šķiet netaisnīgi, tas nozīmē, ka darbojas."
   ],
   "hold": [
@@ -681,14 +806,29 @@
    "Ceļš beidzies. Tagad sākas grūtākais: nekustēties.",
    "Septiņas naktis īstajā laikā. Vairs tevi nespiežu. Tikai uzraugu.",
    "Vārti vairs nesoļo. No šodienas kustas tu, un es to pamanīšu.",
-   "Sargā režīms. Tev ir {budget_total} minūtes nedēļā. Tu tās nopelnīji. Neiztērē visas.",
+   {
+    "count": "budget_total",
+    "zero": "Sargā režīms. Tev ir {budget_total} minūtes nedēļā. Tu tās nopelnīji. Neiztērē visas.",
+    "one": "Sargā režīms. Tev ir {budget_total} minūte nedēļā. Tu to nopelnīji. Neiztērē visu.",
+    "other": "Sargā režīms. Tev ir {budget_total} minūtes nedēļā. Tu tās nopelnīji. Neiztērē visas."
+   },
    "Tu jau esi tur, kur teici, ka gribi būt. Ilgi gāja. Bet tiki."
   ],
   "drift_warning": [
    "Tu {drift_nights} naktis ierodies novēloti. Tikko. Tā vienmēr sākas.",
-   "Tu pārvietojies. {drift_minutes} minūtes vidēji. Es skaitu visu.",
+   {
+    "count": "drift_minutes",
+    "zero": "Tu pārvietojies. {drift_minutes} minūtes vidēji. Es skaitu visu.",
+    "one": "Tu pārvietojies. {drift_minutes} minūte vidēji. Es skaitu visu.",
+    "other": "Tu pārvietojies. {drift_minutes} minūtes vidēji. Es skaitu visu."
+   },
    "Pamanīju. Tāpat arī tu. Labo to, pirms tas jālabo man.",
-   "{drift_minutes} minūtes novirzes. Ja turpināsies, vārtus atgriežu iepriekšējā režīmā. Tas nebūs patīkami.",
+   {
+    "count": "drift_minutes",
+    "zero": "{drift_minutes} minūtes novirzes. Ja turpināsies, vārtus atgriežu iepriekšējā režīmā. Tas nebūs patīkami.",
+    "one": "{drift_minutes} minūte novirzes. Ja turpināsies, vārtus atgriežu iepriekšējā režīmā. Tas nebūs patīkami.",
+    "other": "{drift_minutes} minūtes novirzes. Ja turpināsies, vārtus atgriežu iepriekšējā režīmā. Tas nebūs patīkami."
+   },
    "Neviens neiemieg uzreiz. Iemieg pa desmit minūtēm. Tev ir {drift_minutes}.",
    "Vienreiz ir nejaušība. {drift_nights} reizes ir virziens. Izlīdzini."
   ]
@@ -720,7 +860,12 @@
    ],
    "after_extension": [
     "Vakar lūdzi aizdot. Šodien aizveru {debt} min agrāk.",
-    "Vakara parāds: {debt} minūtes. Šodien atdod.",
+    {
+     "count": "debt",
+     "zero": "Vakara parāds: {debt} minūtes. Šodien atdod.",
+     "one": "Vakara parāds: {debt} minūte. Šodien atdod.",
+     "other": "Vakara parāds: {debt} minūtes. Šodien atdod."
+    },
     "Aizdots laiks, iekasēts laiks. Šodien plkst. {cutoff}."
    ],
    "after_red": [
@@ -740,7 +885,12 @@
     "Šodien aizveru vēlu. Neuztver to kā mīlestību."
    ],
    "budget_low": [
-    "Nedēļā atlikušas {budget_left} minūtes. Izstiep tās.",
+    {
+     "count": "budget_left",
+     "zero": "Nedēļā atlikušas {budget_left} minūtes. Izstiep tās.",
+     "one": "Nedēļā atlikusi {budget_left} minūte. Izstiep to.",
+     "other": "Nedēļā atlikušas {budget_left} minūtes. Izstiep tās."
+    },
     "Gandrīz bez atlikuma. {reset_weekday} būs vairāk."
    ],
    "idle": [
@@ -760,9 +910,19 @@
   "_regla": "Bez LLM: pirms atslēgšanas, ja palicis budžets un šovakar nav izmantota džokera karte, piešķirt floor(cap/2) VIENREIZ; pēc atslēgšanas vai otrā pieprasījuma 0. Skat. README §Decisiones.",
   "grant": [
    "Šovakar slikti dzirdu. Ar pavedienu kaut kas nav kārtībā. Dodu tev {minutes} un nestrīdamies.",
-   "Tiesnesis neatbild. Nama noteikums, kad tā notiek: {minutes} minūtes, tikai vienreiz.",
+   {
+    "count": "minutes",
+    "zero": "Tiesnesis neatbild. Nama noteikums, kad tā notiek: {minutes} minūtes, tikai vienreiz.",
+    "one": "Tiesnesis neatbild. Nama noteikums, kad tā notiek: {minutes} minūte, tikai vienreiz.",
+    "other": "Tiesnesis neatbild. Nama noteikums, kad tā notiek: {minutes} minūtes, tikai vienreiz."
+   },
    "Mana balss ceļo pa kabeli, un šodien kabelis negribēja. {minutes}. Šodien vairs nejautā.",
-   "Esmu kurls. Kurliem lūdz vienreiz. {minutes} minūtes.",
+   {
+    "count": "minutes",
+    "zero": "Esmu kurls. Kurliem lūdz vienreiz. {minutes} minūtes.",
+    "one": "Esmu kurls. Kurliem lūdz vienreiz. {minutes} minūte.",
+    "other": "Esmu kurls. Kurliem lūdz vienreiz. {minutes} minūtes."
+   },
    "Bez tiesneša ir fiksēta tarifa: {minutes}. Ņem."
   ],
   "deny": [
@@ -1179,7 +1339,12 @@
     "min": 30
    },
    "order": 1,
-   "text": "Vārtsargam maksā ar stundām, ko viņa durvis guļ. Man ir {total_hours} tavas stundas. Tas ir lielākais, ko esmu saņēmis gadsimta laikā."
+   "text": {
+    "count": "total_hours",
+    "zero": "Vārtsargam maksā ar stundām, ko viņa durvis guļ. Man ir {total_hours} tavas stundas. Tas ir lielākais, ko esmu saņēmis gadsimta laikā.",
+    "one": "Vārtsargam maksā ar stundām, ko viņa durvis guļ. Man ir {total_hours} tava stunda. Tas ir lielākais, ko esmu saņēmis gadsimta laikā.",
+    "other": "Vārtsargam maksā ar stundām, ko viņa durvis guļ. Man ir {total_hours} tavas stundas. Tas ir lielākais, ko esmu saņēmis gadsimta laikā."
+   }
   },
   {
    "id": "cadena",
@@ -1299,7 +1464,12 @@
     "month": 10,
     "day": 21
    },
-   "text": "21. oktobris. Pirms {years_since_1879} gadiem iedegta spuldze. Šodien man nav noskaņojuma. Neprasi."
+   "text": {
+    "count": "years_since_1879",
+    "zero": "21. oktobris. Pirms {years_since_1879} gadiem iedegta spuldze. Šodien man nav noskaņojuma. Neprasi.",
+    "one": "21. oktobris. Pirms {years_since_1879} gada iedegta spuldze. Šodien man nav noskaņojuma. Neprasi.",
+    "other": "21. oktobris. Pirms {years_since_1879} gadiem iedegta spuldze. Šodien man nav noskaņojuma. Neprasi."
+   }
   },
   {
    "id": "solsticio_inv",
@@ -1353,7 +1523,12 @@
     "metric": "uptime_days",
     "min": 7
    },
-   "text": "Tava mašīna {uptime_days} dienas nav izslēgusies. Arī nesūdzas. Paskaties uz to: lēna, karsta un pilna ar lietām, ko nav aizvērusi. Līdzinās."
+   "text": {
+    "count": "uptime_days",
+    "zero": "Tava mašīna {uptime_days} dienas nav izslēgusies. Arī nesūdzas. Paskaties uz to: lēna, karsta un pilna ar lietām, ko nav aizvērusi. Līdzinās.",
+    "one": "Tava mašīna {uptime_days} dienu nav izslēgusies. Arī nesūdzas. Paskaties uz to: lēna, karsta un pilna ar lietām, ko nav aizvērusi. Līdzinās.",
+    "other": "Tava mašīna {uptime_days} dienas nav izslēgusies. Arī nesūdzas. Paskaties uz to: lēna, karsta un pilna ar lietām, ko nav aizvērusi. Līdzinās."
+   }
   },
   {
    "id": "primera_grieta",

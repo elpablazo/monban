@@ -338,7 +338,11 @@
     "Kuinka paljon ja mihin. Säästä elämäkertasi.",
     "Kuuntelen. Lyhyesti.",
     "Tulet pyytämään. Pyydä kunnolla.",
-    "Sinulla on {budget_left} minuuttia jäljellä tällä viikolla. Varjele, miten ne pyydät.",
+    {
+     "count": "budget_left",
+     "one": "Sinulla on {budget_left} minuutti jäljellä tällä viikolla. Varjele, miten sen pyydät.",
+     "other": "Sinulla on {budget_left} minuuttia jäljellä tällä viikolla. Varjele, miten ne pyydät."
+    },
     "Yksi konkreettinen syy ja yksi määrä. Muu on kohinaa."
    ],
    "winddown": [
@@ -367,16 +371,40 @@
    ]
   },
   "grant_full": [
-   "{minutes} minuuttia. Täydet. Älä totu.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuutti. Täysi. Älä totu.",
+    "other": "{minutes} minuuttia. Täydet. Älä totu."
+   },
    "{minutes}. Vakuutit minut. Sitä ei tapahdu usein.",
-   "Hyvä perustelu. {minutes} minuuttia. Maksat ne huomenna: suljen klo {tomorrow_cutoff}.",
-   "{minutes}. Käytä ne siihen, mitä sanoit. Minä katson.",
-   "Mene. {minutes} minuuttia. Ei yhtään enempää.",
+   {
+    "count": "minutes",
+    "one": "Hyvä perustelu. {minutes} minuutti. Maksat sen huomenna: suljen klo {tomorrow_cutoff}.",
+    "other": "Hyvä perustelu. {minutes} minuuttia. Maksat ne huomenna: suljen klo {tomorrow_cutoff}."
+   },
+   {
+    "count": "minutes",
+    "one": "{minutes}. Käytä se siihen, mitä sanoit. Minä katson.",
+    "other": "{minutes}. Käytä ne siihen, mitä sanoit. Minä katson."
+   },
+   {
+    "count": "minutes",
+    "one": "Mene. {minutes} minuutti. Ei yhtään enempää.",
+    "other": "Mene. {minutes} minuuttia. Ei yhtään enempää."
+   },
    "Myönnetty. {minutes}. Merkitsin sen.",
    "{minutes}. Älköön sanottako, etten kuuntele.",
-   "{minutes} minuuttia. Ansaitsit ne puhtaasti.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuutti. Ansaitsit sen puhtaasti.",
+    "other": "{minutes} minuuttia. Ansaitsit ne puhtaasti."
+   },
    "Olet oikeassa. Kuinka kiusallista. {minutes}.",
-   "Hyväksyn. {minutes} minuuttia. Älä sen jälkeen katso minuun.",
+   {
+    "count": "minutes",
+    "one": "Hyväksyn. {minutes} minuutti. Älä sen jälkeen katso minuun.",
+    "other": "Hyväksyn. {minutes} minuuttia. Älä sen jälkeen katso minuun."
+   },
    "{minutes}. Konkreettista, lyhyttä ja totta. Noin sitä pyydetään.",
    {
     "text": "{minutes}. Vain koska jo siedän sinua. Jos toistat sen, kiellän.",
@@ -390,11 +418,23 @@
   "grant_partial": [
    "Pyysit {asked}. Annan {minutes}. Se ei ole tinkimistä, se on tuomio.",
    "{minutes}. Puolet syystä, puolet ajasta.",
-   "Uskon sinua puoliksi. {minutes} minuuttia.",
+   {
+    "count": "minutes",
+    "one": "Uskon sinua puoliksi. {minutes} minuutti.",
+    "other": "Uskon sinua puoliksi. {minutes} minuuttia."
+   },
    "{minutes}. Sillä pärjää, jos lopetat minulle puhumisen.",
    "Ei {asked}. {minutes}. Ja sekin on jo anteliaisuutta.",
-   "{minutes} minuuttia. Loppu perustelusta oli heikko.",
-   "Jotain on. {minutes}. Huomenna suljen {debt} minuuttia aiemmin.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuutti. Loppu perustelusta oli heikko.",
+    "other": "{minutes} minuuttia. Loppu perustelusta oli heikko."
+   },
+   {
+    "count": "debt",
+    "one": "Jotain on. {minutes}. Huomenna suljen {debt} minuutin aiemmin.",
+    "other": "Jotain on. {minutes}. Huomenna suljen {debt} minuuttia aiemmin."
+   },
    "{minutes}. Lopeta se, ei muuta.",
    "Ei sinua eikä minua. {minutes}.",
    "{minutes}. Se mikä ei mahdu siihen, ei ollut tätä päivää.",
@@ -467,7 +507,11 @@
    "Annan sinulle {minutes} arvokkaaseen lopetukseen. Käytä se, se on vähän.",
    "Tähän aikaan et ole sinä se, joka pyytää. Se on väsymys, joka puhuu puolestasi. Ei.",
    "Tinkit jonkun kanssa, joka laskuttaa tunneissa. Ei.",
-   "{minutes} minuuttia, ja huomenna suljen {debt} aiemmin. Pyöreä kauppa. Minulle.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuutti, ja huomenna suljen {debt} aiemmin. Pyöreä kauppa. Minulle.",
+    "other": "{minutes} minuuttia, ja huomenna suljen {debt} aiemmin. Pyöreä kauppa. Minulle."
+   },
    "Ei. Se mikä ei mahtunut päivään, ei mahdu viiteentoista minuuttiin.",
    "{minutes}. Pakkaa, sammuta, lähde. Siinä järjestyksessä."
   ],
@@ -501,7 +545,11 @@
    "Ei mitään henkilökohtaista. On sen aika.",
    "Tekosyysi lepää rauhassa.",
    "Tältä ei näyttää.",
-   "Tallenna mitä voit. Jäljellä on {grace} sekuntia.",
+   {
+    "count": "grace",
+    "one": "Tallenna mitä voit. Jäljellä on {grace} sekunti.",
+    "other": "Tallenna mitä voit. Jäljellä on {grace} sekuntia."
+   },
    "Oli parempiakin yrityksiä. Ei tällä viikolla.",
    "Ikkuna sulkeutuu. Sitten näyttö. Sitten silmät.",
    "Niin se on."
@@ -516,10 +564,18 @@
    }
   ],
   "subtitles": [
-   "{minutes} minuuttia. Ketju nousee kerran.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuutti. Ketju nousee kerran.",
+    "other": "{minutes} minuuttia. Ketju nousee kerran."
+   },
    "Tänään olit sentään listalla.",
    "Mene. Älä koske mihinkään. Palaa aikanasi.",
-   "{minutes} minuuttia lainattua yötä. Ne peritään huomenna.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuutti lainattua yötä. Se peritään huomenna.",
+    "other": "{minutes} minuuttia lainattua yötä. Ne peritään huomenna."
+   },
    "Älä toista sitä kuin se olisi helppoa.",
    "Tänään olit oikeassa. Nauti siitä; se on harvinaista.",
    "Portti avautuu {minutes} minuutiksi. Sitten tiedät jo.",
@@ -570,11 +626,19 @@
    },
    {
     "at": 105,
-    "text": "{streak} yötä. Niin kauan kesti kerätä ne."
+    "text": {
+     "count": "streak",
+     "one": "{streak} yö. Niin kauan kesti kerätä se.",
+     "other": "{streak} yötä. Niin kauan kesti kerätä ne."
+    }
    },
    {
     "at": 105,
-    "text": "Sen, minkä aiot rikkoa, tekemiseen meni {streak} yötä."
+    "text": {
+     "count": "streak",
+     "one": "Sen, minkä aiot rikkoa, tekemiseen meni {streak} yö.",
+     "other": "Sen, minkä aiot rikkoa, tekemiseen meni {streak} yötä."
+    }
    },
    {
     "at": 150,
@@ -662,11 +726,27 @@
   "advance": [
    "Täytit tehtäväsi. Aikaistan sinua {step} minuutilla. Tänään suljen portin klo {new_cutoff}.",
    "Viime yönä kyllä. Tänään portti liikkuu: {new_cutoff}. Näin kävellään klo {target_cutoff} asti.",
-   "{step} minuuttia vähemmän yötä. Et tule kaipaamaan niitä. Et koskaan tehnyt niillä mitään.",
-   "Tänään klo {new_cutoff}. Eilen klo {old_cutoff}. {steps_left} askelta oikeaan kellonaikaan.",
-   "Siirrän sinua {step} minuuttia. Kehosi tuskin huomaa sitä. Sinä kyllä. Kestä.",
+   {
+    "count": "step",
+    "one": "{step} minuutti vähemmän yötä. Et tule kaipaamaan sitä. Et koskaan tehnyt sillä mitään.",
+    "other": "{step} minuuttia vähemmän yötä. Et tule kaipaamaan niitä. Et koskaan tehnyt niillä mitään."
+   },
+   {
+    "count": "steps_left",
+    "one": "Tänään klo {new_cutoff}. Eilen klo {old_cutoff}. {steps_left} askel oikeaan kellonaikaan.",
+    "other": "Tänään klo {new_cutoff}. Eilen klo {old_cutoff}. {steps_left} askelta oikeaan kellonaikaan."
+   },
+   {
+    "count": "step",
+    "one": "Siirrän sinua {step} minuutin. Kehosi tuskin huomaa sitä. Sinä kyllä. Kestä.",
+    "other": "Siirrän sinua {step} minuuttia. Kehosi tuskin huomaa sitä. Sinä kyllä. Kestä."
+   },
    "{new_cutoff}. Vähitellen. Porteille päästään kävellen.",
-   "{step} minuuttia lähempänä. Tämä ei ole palkinto. Se on hinta siitä, että olet täyttänyt velvollisuutesi.",
+   {
+    "count": "step",
+    "one": "{step} minuutin lähempänä. Tämä ei ole palkinto. Se on hinta siitä, että olet täyttänyt velvollisuutesi.",
+    "other": "{step} minuuttia lähempänä. Tämä ei ole palkinto. Se on hinta siitä, että olet täyttänyt velvollisuutesi."
+   },
    "Nukkumaanmenosi aikaistuu {step} min. Jos tämä tuntuu epäreilulta, se tarkoittaa, että se toimii."
   ],
   "hold": [
@@ -681,14 +761,26 @@
    "Tie on käyty. Nyt tulee vaikea osa: olla liikkumatta.",
    "Seitsemän yötä oikeaan aikaan. En enää työnnä sinua. Vain vahdin.",
    "Portti ei enää kävele. Tästä päivästä lähtien liikkuva olet sinä, ja minä huomaan sen.",
-   "Vartiotila. Sinulla on {budget_total} minuuttia viikossa. Ansaitsit ne. Älä kuluta niitä loppuun.",
+   {
+    "count": "budget_total",
+    "one": "Vartiotila. Sinulla on {budget_total} minuutti viikossa. Ansaitsit sen. Älä kuluta sitä loppuun.",
+    "other": "Vartiotila. Sinulla on {budget_total} minuuttia viikossa. Ansaitsit ne. Älä kuluta niitä loppuun."
+   },
    "Olet nyt siellä, missä sanoit haluavasi olla. Kesti kauan. Mutta saavuit."
   ],
   "drift_warning": [
    "Olet tullut myöhässä {drift_nights} yönä. Hieman. Näin se aina alkaa.",
-   "Olet valumassa. Keskimäärin {drift_minutes} minuuttia. Minä lasken kaiken.",
+   {
+    "count": "drift_minutes",
+    "one": "Olet valumassa. Keskimäärin {drift_minutes} minuutti. Minä lasken kaiken.",
+    "other": "Olet valumassa. Keskimäärin {drift_minutes} minuuttia. Minä lasken kaiken."
+   },
    "Huomasin sen. Sinä myös. Korjaa se ennen kuin minun täytyy.",
-   "{drift_minutes} minuuttia valumaa. Jos jatkuu, palautan portin entiseen tilaan. Eikä se ollut miellyttävää.",
+   {
+    "count": "drift_minutes",
+    "one": "{drift_minutes} minuutti valumaa. Jos jatkuu, palautan portin entiseen tilaan. Eikä se ollut miellyttävää.",
+    "other": "{drift_minutes} minuuttia valumaa. Jos jatkuu, palautan portin entiseen tilaan. Eikä se ollut miellyttävää."
+   },
    "Kukaan ei valvo kerralla. Valvotaan kymmenen minuuttia kerrallaan. Sinä olet {drift_minutes}.",
    "Kerran: vahinko. {drift_nights} kertaa: suunta. Oikaise."
   ]
@@ -720,7 +812,11 @@
    ],
    "after_extension": [
     "Viime yönä pyysit lainaa. Tänään suljen {debt} min aikaisemmin.",
-    "Viime yön velka: {debt} minuuttia. Se maksetaan tänään.",
+    {
+     "count": "debt",
+     "one": "Viime yön velka: {debt} minuutti. Se maksetaan tänään.",
+     "other": "Viime yön velka: {debt} minuuttia. Se maksetaan tänään."
+    },
     "Lainattu aika, peritty aika. Tänään klo {cutoff}."
    ],
    "after_red": [
@@ -740,7 +836,11 @@
     "Tänään suljen myöhään. Älä luule sitä hellyydeksi."
    ],
    "budget_low": [
-    "Sinulla on {budget_left} minuuttia jäljellä viikossa. Venytä niitä.",
+    {
+     "count": "budget_left",
+     "one": "Sinulla on {budget_left} minuutti jäljellä viikossa. Venytä sitä.",
+     "other": "Sinulla on {budget_left} minuuttia jäljellä viikossa. Venytä niitä."
+    },
     "Melkein ilman saldoa. {reset_weekday} on lisää."
    ],
    "idle": [
@@ -751,7 +851,7 @@
    ],
    "after_late": [
     "Eilen saavuit ovelle myöhään. Tänään odotan sinua ajoissa.",
-    "Myöhästyit {late} takia. Putki nollautui.",
+    "Myöhästyit {late}. Putki nollautui.",
     "Eilen et sulkenut ajoissa. Tänään aloitamme alusta."
    ]
   }
@@ -760,9 +860,17 @@
   "_regla": "Ilman LLM:ää: ennen sulkua, jos budjettia on jäljellä eikä jokeria ole käytetty tänä yönä, myönnä floor(cap/2) KERRAN; sulun jälkeen tai toisesta pyynnöstä, 0. Katso README §Päätökset.",
   "grant": [
    "En kuule hyvin tänä yönä. Jotain on vialla johdossa. Annan sinulle {minutes}, emmekä väittele.",
-   "Tuomari ei vastaa. Talon sääntö, kun niin käy: {minutes} minuuttia, vain kerran.",
+   {
+    "count": "minutes",
+    "one": "Tuomari ei vastaa. Talon sääntö, kun niin käy: {minutes} minuutti, vain kerran.",
+    "other": "Tuomari ei vastaa. Talon sääntö, kun niin käy: {minutes} minuuttia, vain kerran."
+   },
    "Ääneni kulkee kaapelia pitkin, eikä kaapeli suostunut tänään. {minutes}. Älä kysy enää tänään.",
-   "Olen kuuro. Kuuroilta pyydetään kerran. {minutes} minuuttia.",
+   {
+    "count": "minutes",
+    "one": "Olen kuuro. Kuuroilta pyydetään kerran. {minutes} minuutti.",
+    "other": "Olen kuuro. Kuuroilta pyydetään kerran. {minutes} minuuttia."
+   },
    "Ilman tuomaria on kiinteä hinta: {minutes}. Ota se."
   ],
   "deny": [
@@ -1193,7 +1301,11 @@
     "min": 30
    },
    "order": 1,
-   "text": "Portinvartijalle maksetaan niillä tunneilla, jotka hänen porttinsa nukkuu. Olen kerännyt {total_hours} tuntia sinulta. Se on eniten, mitä olen veloittanut vuosisadassa."
+   "text": {
+    "count": "total_hours",
+    "one": "Portinvartijalle maksetaan niillä tunneilla, jotka hänen porttinsa nukkuu. Olen kerännyt {total_hours} tunnin sinulta. Se on eniten, mitä olen veloittanut vuosisadassa.",
+    "other": "Portinvartijalle maksetaan niillä tunneilla, jotka hänen porttinsa nukkuu. Olen kerännyt {total_hours} tuntia sinulta. Se on eniten, mitä olen veloittanut vuosisadassa."
+   }
   },
   {
    "id": "cadena",

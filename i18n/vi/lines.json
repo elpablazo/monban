@@ -570,7 +570,7 @@
    },
    {
     "at": 105,
-    "text": "{streak} đêm. Đó là thời gian ngươi gom chúng."
+    "text": "{streak} đêm. Đó là thời gian ngươi cần để gom góp."
    },
    {
     "at": 105,
@@ -662,7 +662,7 @@
   "advance": [
    "Ngươi đã làm xong. Ta đẩy giờ ngủ của ngươi sớm {step} phút. Hôm nay ta đóng cửa lúc {new_cutoff}.",
    "Đêm qua thì có. Hôm nay cửa nhích: {new_cutoff}. Cứ thế mà đi đến {target_cutoff}.",
-   "Đêm bị rút ngắn {step} phút. Ngươi sẽ không nhớ chúng đâu. Ngươi chưa từng làm gì với chúng cả.",
+   "Đêm bị rút ngắn {step} phút. Ngươi sẽ không tiếc đâu. Ngươi chưa từng làm gì với khoảng thời gian đó cả.",
    "Hôm nay lúc {new_cutoff}. Hôm qua là {old_cutoff}. Còn {steps_left} bước đến giờ thật.",
    "Ta dời ngươi thêm {step} phút. Thân xác ngươi hầu như chẳng hay biết. Còn ngươi thì có. Hãy chịu đựng.",
    "{new_cutoff}. Từ từ. Cửa thì phải đi mới tới.",
@@ -740,7 +740,7 @@
     "Hôm nay ta đóng muộn. Đừng tưởng là thương."
    ],
    "budget_low": [
-    "Ngươi còn {budget_left} phút trong tuần. Kéo dài chúng.",
+    "Ngươi còn {budget_left} phút trong tuần. Dùng dè sẻn.",
     "Gần hết số dư. {reset_weekday} sẽ có thêm."
    ],
    "idle": [
@@ -751,7 +751,7 @@
    ],
    "after_late": [
     "Đêm qua ngươi đến cổng muộn. Hôm nay ta chờ ngươi đúng giờ.",
-    "Muộn vì {late}. Chuỗi đêm giữ được đã trở về không.",
+    "Muộn {late}. Chuỗi đêm giữ được đã trở về không.",
     "Đêm qua ngươi không khóa cổng đúng giờ. Hôm nay bắt đầu lại từ đầu."
    ]
   }

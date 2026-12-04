@@ -338,7 +338,11 @@
     "Kiasi gani na kwa ajili ya nini. Jiokoe wasifu wako.",
     "Nakusikiliza. Fupi.",
     "Umekuja kuomba. Omba vizuri.",
-    "Umebaki na dakika {budget_left} wiki hii. Angalia jinsi unavyoziomba.",
+    {
+     "count": "budget_left",
+     "one": "Umebaki na dakika {budget_left} wiki hii. Angalia jinsi unavyoiomba.",
+     "other": "Umebaki na dakika {budget_left} wiki hii. Angalia jinsi unavyoziomba."
+    },
     "Sababu moja mahususi na kiasi. Kingine chote ni kelele."
    ],
    "winddown": [
@@ -370,11 +374,19 @@
    "{minutes} dakika. Kamili. Usizoee.",
    "{minutes}. Nimekushawishi. Hilo halitokei mara nyingi.",
    "Hoja nzuri. {minutes} dakika. Kesho utanilipa: nafunga saa {tomorrow_cutoff}.",
-   "{minutes}. Vitumie kwa ulichosema. Ninaona.",
+   {
+    "count": "minutes",
+    "one": "{minutes}. Itumie kwa ulichosema. Ninaona.",
+    "other": "{minutes}. Vitumie kwa ulichosema. Ninaona."
+   },
    "Pita. {minutes} dakika. Wala si moja zaidi.",
    "Nimekubali. {minutes}. Nimeandika.",
    "{minutes}. Isije ikasemwa kwamba sisikilizi.",
-   "{minutes} dakika. Umeyapata safi.",
+   {
+    "count": "minutes",
+    "one": "{minutes} dakika. Umeipata safi.",
+    "other": "{minutes} dakika. Umeyapata safi."
+   },
    "Uko sawa. Inakera. {minutes}.",
    "Nakubali. {minutes} dakika. Baadaye usirudi kuniangalia.",
    "{minutes}. Mahususi, fupi na ya kweli. Hivyo ndivyo unavyoomba.",
@@ -464,7 +476,11 @@
    "Nimeshafunga. {minutes} ili uhifadhi na uondoke. Si ili uendelee.",
    "Baada ya kufunga hakuna anayeshawishika. Akiwa mwingi, anahurumia tu. {minutes}.",
    "Hapana. Kitaalamu ni kesho tayari. Kesho haiguswi.",
-   "Nakupa {minutes} za kufunga kwa heshima. Itumie, ni chache.",
+   {
+    "count": "minutes",
+    "one": "Nakupa {minutes} ya kufunga kwa heshima. Itumie, ni kidogo.",
+    "other": "Nakupa {minutes} za kufunga kwa heshima. Zitumie, ni chache."
+   },
    "Saa hizi si wewe unayeomba. Ni uchovu unaozungumza kwa niaba yako. Hapana.",
    "Unajadiliana na mtu anayetoza kwa saa. Hapana.",
    "{minutes} dakika, na kesho nafunga dakika {debt} mapema. Biashara iliyonyooka. Kwangu.",
@@ -501,7 +517,11 @@
    "Si jambo la kibinafsi. Ni saa yake.",
    "Udhuru wako upumzike kwa amani.",
    "Hivi ndivyo hapana inavyoonekana.",
-   "Hifadhi uwezavyo. Zimebaki sekunde {grace}.",
+   {
+    "count": "grace",
+    "one": "Hifadhi uwezavyo. Imebaki sekunde {grace}.",
+    "other": "Hifadhi uwezavyo. Zimebaki sekunde {grace}."
+   },
    "Kulikuwa na majaribio bora. Si wiki hii.",
    "Dirisha linafungwa. Kisha skrini. Kisha macho.",
    "Ndivyo ilivyo."
@@ -519,7 +539,11 @@
    "Dakika {minutes}. Kufuli inainuka mara moja.",
    "Leo ulikuwa kwenye orodha.",
    "Pita. Usiguse chochote. Rudi saa yako.",
-   "Dakika {minutes} za usiku uliokopwa. Zitalipwa kesho.",
+   {
+    "count": "minutes",
+    "one": "Dakika {minutes} ya usiku uliokopwa. Italipwa kesho.",
+    "other": "Dakika {minutes} za usiku uliokopwa. Zitalipwa kesho."
+   },
    "Usilirudie kana kwamba ni rahisi.",
    "Leo ulikuwa na haki. Ifurahie; ni nadra.",
    "Mlango unafunguka kwa dakika {minutes}. Kisha unajua.",
@@ -533,7 +557,11 @@
    "Kuna njia ya kutoka na ni hii. Si nzuri. Andika."
   ],
   "sentences": [
-   "Mimi, {name}, najisalimisha saa {time}. Natupa usiku {streak} wa juhudi kwa sababu sijui kufunga skrini.",
+   {
+    "count": "streak",
+    "one": "Mimi, {name}, najisalimisha saa {time}. Natupa usiku {streak} wa juhudi kwa sababu sijui kufunga skrini.",
+    "other": "Mimi, {name}, najisalimisha saa {time}. Natupa usiku {streak} za juhudi kwa sababu sijui kufunga skrini."
+   },
    "Nimejisalimisha. Najua kesho nitakuwa mzito na nimechanganyikiwa, na ninachagua hilo kwa hiari.",
    "Natangaza kwamba ninachokaribia kufanya sasa si muhimu. Nimekosa tu nguvu ya kujizuia.",
    "Afadhali nikeshe kuliko kutimiza nilichojiahidi mwenyewe. Imesainiwa: {name}.",
@@ -570,7 +598,11 @@
    },
    {
     "at": 105,
-    "text": "Usiku {streak}. Hiyo ndiyo ulichochukua kuukusanya."
+    "text": {
+     "count": "streak",
+     "one": "Usiku {streak}. Hiyo ndiyo ulichochukua kuukusanya.",
+     "other": "Usiku {streak}. Hiyo ndiyo ulichochukua kuzikusanya."
+    }
    },
    {
     "at": 105,
@@ -662,8 +694,16 @@
   "advance": [
    "Umetimiza. Nakukatia dakika {step} mapema. Leo nafunga saa {new_cutoff}.",
    "Jana ulitimiza. Leo mlango unasogea: {new_cutoff}. Hivyo ndivyo unavyofika saa {target_cutoff}.",
-   "{step} dakika chache za usiku. Hutazikosa. Hukuwahi kufanya chochote nazo.",
-   "Leo saa {new_cutoff}. Jana ilikuwa saa {old_cutoff}. Zimebaki hatua {steps_left} kufika saa halisi.",
+   {
+    "count": "step",
+    "one": "{step} dakika pungufu ya usiku. Hutaikosa. Hukuwahi kufanya chochote nayo.",
+    "other": "{step} dakika chache za usiku. Hutazikosa. Hukuwahi kufanya chochote nazo."
+   },
+   {
+    "count": "steps_left",
+    "one": "Leo saa {new_cutoff}. Jana ilikuwa saa {old_cutoff}. Imebaki hatua {steps_left} kufika saa halisi.",
+    "other": "Leo saa {new_cutoff}. Jana ilikuwa saa {old_cutoff}. Zimebaki hatua {steps_left} kufika saa halisi."
+   },
    "Nitakupitia {step} dakika. Mwili wako hautaona kitu. Wewe utaona. Stahimili.",
    "{new_cutoff}. Taratibu. Milango hufikiwa kwa kutembea.",
    "{step} dakika karibu zaidi. Hii si zawadi. Ni bei ya kutimiza ahadi.",
@@ -681,14 +721,22 @@
    "Njia imeisha. Sasa linakuja gumu: kutosogea.",
    "Usiku saba kwenye saa njema. Sikusukumi tena. Ninalinda tu.",
    "Mlango hautembei tena. Kuanzia leo anayesogea ni wewe, nami nitaona.",
-   "Hali ya ulinzi. Una dakika {budget_total} kwa wiki. Umezipata. Usizimalize.",
+   {
+    "count": "budget_total",
+    "one": "Hali ya ulinzi. Una dakika {budget_total} kwa wiki. Umeipata. Usiimalize.",
+    "other": "Hali ya ulinzi. Una dakika {budget_total} kwa wiki. Umezipata. Usizimalize."
+   },
    "Sasa uko ulipotaka kuwa. Umechelewa. Lakini umefika."
   ],
   "drift_warning": [
    "Umechelewa kufika kwa usiku {drift_nights} sasa. Kidogo tu. Hivi ndivyo huanza kila mara.",
    "Unajisogeza mwenyewe. Wastani wa dakika {drift_minutes}. Nahesabu kila kitu.",
    "Nimeliona. Wewe pia. Urekebishe kabla sijalazimika kufanya hivyo mimi.",
-   "Dakika {drift_minutes} za kuteleza. Likiendelea, narudisha mlango hali ya zamani. Na haikuwa ya kupendeza.",
+   {
+    "count": "drift_minutes",
+    "one": "Dakika {drift_minutes} ya kuteleza. Likiendelea, narudisha mlango hali ya zamani. Na haikuwa ya kupendeza.",
+    "other": "Dakika {drift_minutes} za kuteleza. Likiendelea, narudisha mlango hali ya zamani. Na haikuwa ya kupendeza."
+   },
    "Hakuna anayeamka ghafla. Hukesha dakika kumi kwa wakati mmoja. Wewe uko kwenye {drift_minutes}.",
    "Likitokea mara moja: ajali. Likitokea mara {drift_nights}: mwelekeo. Nyoosha."
   ]
@@ -733,14 +781,22 @@
     "Nakosa taarifa za jana. Sipendi kukosa taarifa."
    ],
    "debt_today": [
-    "Leo nafunga mapema: unadaiwa dakika {debt} za jana."
+    {
+     "count": "debt",
+     "one": "Leo nafunga mapema: unadaiwa dakika {debt} ya jana.",
+     "other": "Leo nafunga mapema: unadaiwa dakika {debt} za jana."
+    }
    ],
    "weekend": [
-    "{weekday}. {extra} más. Está escrito; no es idea mía.",
+    "{weekday}. {extra} zaidi. Imeandikwa hivyo; si wazo langu.",
     "Leo nafunga kuchelewa. Usichukulie kama upendo."
    ],
    "budget_low": [
-    "Umebaki na dakika {budget_left} kwa wiki. Zinyooshe.",
+    {
+     "count": "budget_left",
+     "one": "Umebaki na dakika {budget_left} kwa wiki. Inyooshe.",
+     "other": "Umebaki na dakika {budget_left} kwa wiki. Zinyooshe."
+    },
     "Karibu hakuna salio. {reset_weekday} kuna zaidi."
    ],
    "idle": [
@@ -1181,7 +1237,11 @@
     "min": 30
    },
    "order": 1,
-   "text": "Mlinzi wa mlango hulipwa kwa saa ambazo mlango wake hulala. Nimekusanya saa {total_hours} zako. Ndiyo malipo makubwa zaidi niliyopata katika karne moja."
+   "text": {
+    "count": "total_hours",
+    "one": "Mlinzi wa mlango hulipwa kwa saa ambazo mlango wake hulala. Nimekusanya saa {total_hours} yako. Ndiyo malipo makubwa zaidi niliyopata katika karne moja.",
+    "other": "Mlinzi wa mlango hulipwa kwa saa ambazo mlango wake hulala. Nimekusanya saa {total_hours} zako. Ndiyo malipo makubwa zaidi niliyopata katika karne moja."
+   }
   },
   {
    "id": "cadena",

@@ -75,7 +75,16 @@ def ask(model, lang, english, payload):
 
 
 def same_shape(a, b, path=""):
-    """Keys and placeholders must survive."""
+    """Keys and placeholders must survive. A line may come back with forms per count
+    ({"count": var, "one": …, "other": …}, see dev/check_i18n.py), in either catalog."""
+    def forms(x):
+        return [v for k, v in x.items() if k != "count"] if isinstance(x, dict) and "count" in x else None
+    if forms(a) is not None or forms(b) is not None:
+        want = set(re.findall(r"\{[a-z_]+\}", " ".join(forms(a) or [a] if isinstance(a, (str, dict)) else [])))
+        for f in forms(b) or [b]:
+            if not isinstance(f, str) or not set(re.findall(r"\{[a-z_]+\}", f)) <= want:
+                raise ValueError("forms differ at " + path)
+        return
     if isinstance(a, dict):
         if not isinstance(b, dict) or set(a) != set(b):
             raise ValueError("keys differ at " + path)

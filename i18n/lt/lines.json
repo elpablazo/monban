@@ -338,7 +338,12 @@
     "Kiek ir kam. Taupyk savo biografiją.",
     "Klausau. Trumpai.",
     "Ateini prašyti. Prašyk gerai.",
-    "Savaitėje tau liko {budget_left} minučių. Rink, kaip jas prašai.",
+    {
+     "count": "budget_left",
+     "one": "Savaitėje tau liko {budget_left} minutė. Rink, kaip ją prašai.",
+     "few": "Savaitėje tau liko {budget_left} minutės. Rink, kaip jas prašai.",
+     "other": "Savaitėje tau liko {budget_left} minučių. Rink, kaip jas prašai."
+    },
     "Viena konkreti priežastis ir kiekis. Viskas kita yra triukšmas."
    ],
    "winddown": [
@@ -367,16 +372,41 @@
    ]
   },
   "grant_full": [
-   "{minutes} minučių. Visos. Nepripranti.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minutė. Visa. Nepripranti.",
+    "few": "{minutes} minutės. Visos. Nepripranti.",
+    "other": "{minutes} minučių. Visos. Nepripranti."
+   },
    "{minutes}. Įtikinai mane. Taip nedažnai nutinka.",
-   "Geras argumentas. {minutes} minučių. Rytoj man jas atsilyginsi: uždarau {tomorrow_cutoff}.",
+   {
+    "count": "minutes",
+    "one": "Geras argumentas. {minutes} minutė. Rytoj man ją atsilyginsi: uždarau {tomorrow_cutoff}.",
+    "few": "Geras argumentas. {minutes} minutės. Rytoj man jas atsilyginsi: uždarau {tomorrow_cutoff}.",
+    "other": "Geras argumentas. {minutes} minučių. Rytoj man jas atsilyginsi: uždarau {tomorrow_cutoff}."
+   },
    "{minutes}. Panaudok tai, ką sakei. Stebiu.",
-   "Eik. {minutes} minutės. Nei viena daugiau.",
+   {
+    "count": "minutes",
+    "one": "Eik. {minutes} minutė. Nei viena daugiau.",
+    "few": "Eik. {minutes} minutės. Nei viena daugiau.",
+    "other": "Eik. {minutes} minučių. Nei viena daugiau."
+   },
    "Sutinku. {minutes}. Užsirašiau.",
    "{minutes}. Kad niekas nesakytų, jog neklausau.",
-   "{minutes} minučių. Laimėjai švariai.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minutė. Laimėjai švariai.",
+    "few": "{minutes} minutės. Laimėjai švariai.",
+    "other": "{minutes} minučių. Laimėjai švariai."
+   },
    "Teisus. Kaip erzina. {minutes}.",
-   "Priimu. {minutes} minutės. Vėliau nebežiūrėk į mane.",
+   {
+    "count": "minutes",
+    "one": "Priimu. {minutes} minutė. Vėliau nebežiūrėk į mane.",
+    "few": "Priimu. {minutes} minutės. Vėliau nebežiūrėk į mane.",
+    "other": "Priimu. {minutes} minučių. Vėliau nebežiūrėk į mane."
+   },
    "{minutes}. Konkrečiai, trumpai ir teisingai. Taip prašoma.",
    {
     "text": "{minutes}. Tik todėl, kad jau tave toleruoju. Jei pakartosi, paneigsiu.",
@@ -390,11 +420,26 @@
   "grant_partial": [
    "Prašei {asked}. Duodu {minutes}. Tai ne derybos, tai nuosprendis.",
    "{minutes}. Pusė priežasties, pusė laiko.",
-   "Tau tiki pusiau. {minutes} minučių.",
+   {
+    "count": "minutes",
+    "one": "Tau tiki pusiau. {minutes} minutė.",
+    "few": "Tau tiki pusiau. {minutes} minutės.",
+    "other": "Tau tiki pusiau. {minutes} minučių."
+   },
    "{minutes}. Pakaks, jei nebenustosi su manimi kalbėti.",
    "Ne {asked}. {minutes}. Ir tai jau dosnumas.",
-   "{minutes} minučių. Likusi argumento dalis buvo silpna.",
-   "Kažkas yra. {minutes}. Rytoj uždarysiu {debt} minutėmis anksčiau.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minutė. Likusi argumento dalis buvo silpna.",
+    "few": "{minutes} minutės. Likusi argumento dalis buvo silpna.",
+    "other": "{minutes} minučių. Likusi argumento dalis buvo silpna."
+   },
+   {
+    "count": "debt",
+    "one": "Kažkas yra. {minutes}. Rytoj uždarysiu {debt} minute anksčiau.",
+    "few": "Kažkas yra. {minutes}. Rytoj uždarysiu {debt} minutėmis anksčiau.",
+    "other": "Kažkas yra. {minutes}. Rytoj uždarysiu {debt} minučių anksčiau."
+   },
    "{minutes}. Baik tai ir nieko daugiau.",
    "Nei tu, nei aš. {minutes}.",
    "{minutes}. Kas netilpo, nebuvo šiandienos.",
@@ -435,11 +480,21 @@
   ],
   "repeated_excuse": [
    "Tai jau sakei {last_excuse_date}. Ir tada neveikė.",
-   "Jau {excuse_count} kartą su tuo pačiu. Ir atleidimui reikia miego.",
+   {
+    "count": "excuse_count",
+    "one": "Jau {excuse_count} kartą su tuo pačiu. Ir atleidimui reikia miego.",
+    "few": "Jau {excuse_count} kartus su tuo pačiu. Ir atleidimui reikia miego.",
+    "other": "Jau {excuse_count} kartų su tuo pačiu. Ir atleidimui reikia miego."
+   },
    "«{excuse}». Vėl. Bent pakeisk žodžių tvarką.",
    "Tą jau žinau. Baigsi blogai nusiteikęs kitą dieną.",
    "Atmintį turiu. Tai vienintelis dalykas, be durų, kurį turiu.",
-   "Ta pati istorija, {excuse_count} naktį. Ne.",
+   {
+    "count": "excuse_count",
+    "one": "Ta pati istorija, {excuse_count} naktį. Ne.",
+    "few": "Ta pati istorija, {excuse_count} naktis. Ne.",
+    "other": "Ta pati istorija, {excuse_count} naktų. Ne."
+   },
    "Jei tai būtų tikrai skubu, nebūtų jau {excuse_count}-as kartas.",
    "Turiu užrašą. Su data. Su tavo tiksliais žodžiais."
   ],
@@ -467,7 +522,12 @@
    "Duodu {minutes}, kad uždarytum su orumu. Panaudok, mažai.",
    "Šiuo metu ne tu prašai. Nuovargis kalba tavo lūpomis. Ne.",
    "Deriesi su tuo, kas skaičiuoja valandomis. Ne.",
-   "{minutes} minučių, ir rytoj uždarysiu {debt} anksčiau. Apvalus sandoris. Man.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minutė, ir rytoj uždarysiu {debt} anksčiau. Apvalus sandoris. Man.",
+    "few": "{minutes} minutės, ir rytoj uždarysiu {debt} anksčiau. Apvalus sandoris. Man.",
+    "other": "{minutes} minučių, ir rytoj uždarysiu {debt} anksčiau. Apvalus sandoris. Man."
+   },
    "Ne. Kas netilpo į dieną, netilps į penkiolika minučių.",
    "{minutes}. Išsaugok, išjunk, eik. Tokia tvarka."
   ],
@@ -501,7 +561,12 @@
    "Nieko asmeniško. Laikas.",
    "Tavo atsikalbinėjimas ilsisi ramybėje.",
    "Štai kaip atrodo ne.",
-   "Išsaugok, ką gali. Liko {grace} sekundžių.",
+   {
+    "count": "grace",
+    "one": "Išsaugok, ką gali. Liko {grace} sekundė.",
+    "few": "Išsaugok, ką gali. Liko {grace} sekundės.",
+    "other": "Išsaugok, ką gali. Liko {grace} sekundžių."
+   },
    "Buvo geresnių bandymų. Ne šią savaitę.",
    "Langas užsidaro. Paskui ekranas. Paskui akys.",
    "Taip ir yra."
@@ -516,13 +581,28 @@
    }
   ],
   "subtitles": [
-   "{minutes} minučių. Grandinė pakeliama vieną kartą.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minutė. Grandinė pakeliama vieną kartą.",
+    "few": "{minutes} minutės. Grandinė pakeliama vieną kartą.",
+    "other": "{minutes} minučių. Grandinė pakeliama vieną kartą."
+   },
    "Šiandien tu buvai sąraše.",
    "Praeik. Nieko neliesk. Grįžk į savo laiką.",
-   "{minutes} minučių pasiskolintos nakties. Rytoj atsiskaitysi.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minutė pasiskolintos nakties. Rytoj atsiskaitysi.",
+    "few": "{minutes} minutės pasiskolintos nakties. Rytoj atsiskaitysi.",
+    "other": "{minutes} minučių pasiskolintos nakties. Rytoj atsiskaitysi."
+   },
    "Nekartok to, lyg būtų lengva.",
    "Šiandien buvai teisus. Mėgaukis – tai retai.",
-   "Durys atsiveria {minutes} minučių. Paskui jau žinai.",
+   {
+    "count": "minutes",
+    "one": "Durys atsiveria {minutes} minutei. Paskui jau žinai.",
+    "few": "Durys atsiveria {minutes} minutėms. Paskui jau žinai.",
+    "other": "Durys atsiveria {minutes} minučių. Paskui jau žinai."
+   },
    "Įeini su išėjimo laiku: {new_cutoff}."
   ]
  },
@@ -533,7 +613,12 @@
    "Yra išeitis, ir štai ji. Negraži. Rašyk."
   ],
   "sentences": [
-   "Aš, {name}, pasiduodu {time}. Išmetu {streak} naktis pastangų, nes nemoku uždaryti ekrano.",
+   {
+    "count": "streak",
+    "one": "Aš, {name}, pasiduodu {time}. Išmetu {streak} naktį pastangų, nes nemoku uždaryti ekrano.",
+    "few": "Aš, {name}, pasiduodu {time}. Išmetu {streak} naktis pastangų, nes nemoku uždaryti ekrano.",
+    "other": "Aš, {name}, pasiduodu {time}. Išmetu {streak} naktų pastangų, nes nemoku uždaryti ekrano."
+   },
    "Pasidaviau. Žinau, kad rytoj būsiu nerangus ir apdujęs, ir tai renkuosi laisvai.",
    "Skelbiu, kad tai, ką dabar darysiu, nėra svarbu. Tiesiog pritrūko valios.",
    "Geriau nemiegoti, nei vykdyti tai, ką pats sau pažadėjau. Pasirašė: {name}.",
@@ -570,11 +655,21 @@
    },
    {
     "at": 105,
-    "text": "{streak} naktys. Tiek laiko reikėjo jas surinkti."
+    "text": {
+     "count": "streak",
+     "one": "{streak} naktis. Tiek laiko reikėjo ją surinkti.",
+     "few": "{streak} naktys. Tiek laiko reikėjo jas surinkti.",
+     "other": "{streak} naktų. Tiek laiko reikėjo jas surinkti."
+    }
    },
    {
     "at": 105,
-    "text": "Tai, ką nori sulaužyti, {streak} naktis buvo kuriama."
+    "text": {
+     "count": "streak",
+     "one": "Tai, ką nori sulaužyti, {streak} naktį buvo kuriama.",
+     "few": "Tai, ką nori sulaužyti, {streak} naktis buvo kuriama.",
+     "other": "Tai, ką nori sulaužyti, {streak} naktų buvo kuriama."
+    }
    },
    {
     "at": 150,
@@ -662,11 +757,31 @@
   "advance": [
    "Įvykdei. Pridedu tau {step} min. Šiandien vartus užverčiu {new_cutoff}.",
    "Praėjusią naktį taip. Šiandien durys pajuda: {new_cutoff}. Taip einama iki {target_cutoff}.",
-   "{step} minučių mažiau nakties. Jų nepasiilgsi. Niekada su jais nieko nedarei.",
-   "Šiandien {new_cutoff}. Vakar buvo {old_cutoff}. Liko {steps_left} žingsnių iki tikrosios valandos.",
-   "Atimu {step} minučių. Tavo kūnas to vos pajus. Tu – pajausi. Ištverk.",
+   {
+    "count": "step",
+    "one": "{step} minutė mažiau nakties. Jos nepasiilgsi. Niekada su ja nieko nedarei.",
+    "few": "{step} minutės mažiau nakties. Jų nepasiilgsi. Niekada su jomis nieko nedarei.",
+    "other": "{step} minučių mažiau nakties. Jų nepasiilgsi. Niekada su jomis nieko nedarei."
+   },
+   {
+    "count": "steps_left",
+    "one": "Šiandien {new_cutoff}. Vakar buvo {old_cutoff}. Liko {steps_left} žingsnis iki tikrosios valandos.",
+    "few": "Šiandien {new_cutoff}. Vakar buvo {old_cutoff}. Liko {steps_left} žingsniai iki tikrosios valandos.",
+    "other": "Šiandien {new_cutoff}. Vakar buvo {old_cutoff}. Liko {steps_left} žingsnių iki tikrosios valandos."
+   },
+   {
+    "count": "step",
+    "one": "Atimu {step} minutę. Tavo kūnas to vos pajus. Tu – pajausi. Ištverk.",
+    "few": "Atimu {step} minutes. Tavo kūnas to vos pajus. Tu – pajausi. Ištverk.",
+    "other": "Atimu {step} minučių. Tavo kūnas to vos pajus. Tu – pajausi. Ištverk."
+   },
    "{new_cutoff}. Lėtai. Prie durų prieinama pėsčiomis.",
-   "{step} minutų arčiau. Tai ne apdovanojimas. Tai kaina už tai, kad įvykdei.",
+   {
+    "count": "step",
+    "one": "{step} minute arčiau. Tai ne apdovanojimas. Tai kaina už tai, kad įvykdei.",
+    "few": "{step} minutėmis arčiau. Tai ne apdovanojimas. Tai kaina už tai, kad įvykdei.",
+    "other": "{step} minučių arčiau. Tai ne apdovanojimas. Tai kaina už tai, kad įvykdei."
+   },
    "Atimu iš tavo laiko {step} min. Jei tau atrodo neteisinga, vadinasi, veikia."
   ],
   "hold": [
@@ -681,14 +796,29 @@
    "Kelias baigėsi. Dabar prasideda sunkiausia: nejudėti.",
    "Septynios naktys tikrojoje valandoje. Nebestumiu. Tik stebiu.",
    "Durys nebeina. Nuo šiandien judi tu, ir aš tai pastebėsiu.",
-   "Sargo režimas. Savaitę turi {budget_total} minučių. Jas uždirbai. Neišeik jų.",
+   {
+    "count": "budget_total",
+    "one": "Sargo režimas. Savaitę turi {budget_total} minutę. Ją uždirbai. Neišeik jos.",
+    "few": "Sargo režimas. Savaitę turi {budget_total} minutes. Jas uždirbai. Neišeik jų.",
+    "other": "Sargo režimas. Savaitę turi {budget_total} minučių. Jas uždirbai. Neišeik jų."
+   },
    "Jau ten, kur sakei norįs būti. Užtruktum. Bet atvykai."
   ],
   "drift_warning": [
    "Jau {drift_nights} naktis vėluoji. Per plauką. Taip visada prasideda.",
-   "Slenki. Vidutiniškai {drift_minutes} minučių. Aš skaičiuoju viską.",
+   {
+    "count": "drift_minutes",
+    "one": "Slenki. Vidutiniškai {drift_minutes} minutė. Aš skaičiuoju viską.",
+    "few": "Slenki. Vidutiniškai {drift_minutes} minutės. Aš skaičiuoju viską.",
+    "other": "Slenki. Vidutiniškai {drift_minutes} minučių. Aš skaičiuoju viską."
+   },
    "Pastebėjau. Tu taip pat. Ištaisyk, kol tai neteks daryti man.",
-   "{drift_minutes} minučių nuokrypio. Jei tęsis, durys grįš į senąjį režimą. Ir tai nebus malonu.",
+   {
+    "count": "drift_minutes",
+    "one": "{drift_minutes} minutė nuokrypio. Jei tęsis, durys grįš į senąjį režimą. Ir tai nebus malonu.",
+    "few": "{drift_minutes} minutės nuokrypio. Jei tęsis, durys grįš į senąjį režimą. Ir tai nebus malonu.",
+    "other": "{drift_minutes} minučių nuokrypio. Jei tęsis, durys grįš į senąjį režimą. Ir tai nebus malonu."
+   },
    "Niekas neužmiega staiga. Užmiega po dešimt minučių. Tu jau ties {drift_minutes}.",
    "Vieną kartą – atsitiktinumas. {drift_nights} kartus – kryptis. Pasitaisyk."
   ]
@@ -720,7 +850,12 @@
    ],
    "after_extension": [
     "Praėjusią naktį prašeisi skolintis. Šiandien uždarysiu {debt} min anksčiau.",
-    "Vakarykščio skola: {debt} minučių. Šiandien sumokėsi.",
+    {
+     "count": "debt",
+     "one": "Vakarykščio skola: {debt} minutė. Šiandien sumokėsi.",
+     "few": "Vakarykščio skola: {debt} minutės. Šiandien sumokėsi.",
+     "other": "Vakarykščio skola: {debt} minučių. Šiandien sumokėsi."
+    },
     "Skolintas laikas, išieškotas laikas. Šiandien – {cutoff}."
    ],
    "after_red": [
@@ -740,7 +875,12 @@
     "Šiandien uždarysiu vėlai. Nelaikyk to meile."
    ],
    "budget_low": [
-    "Savaitėje liko {budget_left} minučių. Tempk.",
+    {
+     "count": "budget_left",
+     "one": "Savaitėje liko {budget_left} minutė. Tempk.",
+     "few": "Savaitėje liko {budget_left} minutės. Tempk.",
+     "other": "Savaitėje liko {budget_left} minučių. Tempk."
+    },
     "Beveik be likučio. {reset_weekday} bus daugiau."
    ],
    "idle": [
@@ -751,7 +891,7 @@
    ],
    "after_late": [
     "Praeitą naktį pavėlavai prie vartų. Šiandien tavęs laukiu laiku.",
-    "Pavėlavai dėl {late}. Nakčių serija grįžo į nulį.",
+    "Pavėlavai {late}. Nakčių serija grįžo į nulį.",
     "Praeitą naktį nespėjai užsidaryti laiku. Šiandien pradedame iš naujo."
    ]
   }
@@ -760,9 +900,19 @@
   "_regla": "Be LLM: prieš uždarymą, jei liko biudžeto ir šiąnakt nenaudotas komplektas, suteikti floor(cap/2) VIENĄ kartą; po uždarymo arba antrą prašymą – 0. Žr. README §Sprendimai.",
   "grant": [
    "Šią naktį prastai girdžiu. Su siūlu kažkas negerai. Duodu {minutes} ir nediskutuojame.",
-   "Teisėjas neatsako. Namų taisyklė, kai taip nutinka: {minutes} minučių, vieną kartą.",
+   {
+    "count": "minutes",
+    "one": "Teisėjas neatsako. Namų taisyklė, kai taip nutinka: {minutes} minutė, vieną kartą.",
+    "few": "Teisėjas neatsako. Namų taisyklė, kai taip nutinka: {minutes} minutės, vieną kartą.",
+    "other": "Teisėjas neatsako. Namų taisyklė, kai taip nutinka: {minutes} minučių, vieną kartą."
+   },
    "Mano balsas keliauja laidu, o šiandien laidas nenorėjo. {minutes}. Šiandien nebeklausk.",
-   "Esu kurčias. Kurtiesiems prašoma vieną kartą. {minutes} minučių.",
+   {
+    "count": "minutes",
+    "one": "Esu kurčias. Kurtiesiems prašoma vieną kartą. {minutes} minutė.",
+    "few": "Esu kurčias. Kurtiesiems prašoma vieną kartą. {minutes} minutės.",
+    "other": "Esu kurčias. Kurtiesiems prašoma vieną kartą. {minutes} minučių."
+   },
    "Be teisėjo – fiksuotas tarifas: {minutes}. Imk."
   ],
   "deny": [
@@ -1186,7 +1336,12 @@
     "min": 30
    },
    "order": 1,
-   "text": "Sargui mokama valandomis, kurias jo durys miega. Turiu {total_hours} tavo valandų. Tai daugiausia, ką esu gavęs per šimtmetį."
+   "text": {
+    "count": "total_hours",
+    "one": "Sargui mokama valandomis, kurias jo durys miega. Turiu {total_hours} tavo valandą. Tai daugiausia, ką esu gavęs per šimtmetį.",
+    "few": "Sargui mokama valandomis, kurias jo durys miega. Turiu {total_hours} tavo valandas. Tai daugiausia, ką esu gavęs per šimtmetį.",
+    "other": "Sargui mokama valandomis, kurias jo durys miega. Turiu {total_hours} tavo valandų. Tai daugiausia, ką esu gavęs per šimtmetį."
+   }
   },
   {
    "id": "cadena",
@@ -1306,7 +1461,12 @@
     "month": 10,
     "day": 21
    },
-   "text": "Spalio 21-oji. Prieš {years_since_1879} metų užžiebė lemputę. Šiandien nenuotaikingas. Neprašyk."
+   "text": {
+    "count": "years_since_1879",
+    "one": "Spalio 21-oji. Prieš {years_since_1879} metus užžiebė lemputę. Šiandien nenuotaikingas. Neprašyk.",
+    "few": "Spalio 21-oji. Prieš {years_since_1879} metus užžiebė lemputę. Šiandien nenuotaikingas. Neprašyk.",
+    "other": "Spalio 21-oji. Prieš {years_since_1879} metų užžiebė lemputę. Šiandien nenuotaikingas. Neprašyk."
+   }
   },
   {
    "id": "solsticio_inv",
@@ -1360,7 +1520,12 @@
     "metric": "uptime_days",
     "min": 7
    },
-   "text": "Tavo mašina be išsijungimo veikia {uptime_days} dienas. Ir ji nesiskundžia. Pažiūrėk į ją: lėta, karšta ir pilna atvirų dalykų, kurių neuždarei. Jos ir tu – panašūs."
+   "text": {
+    "count": "uptime_days",
+    "one": "Tavo mašina be išsijungimo veikia {uptime_days} dieną. Ir ji nesiskundžia. Pažiūrėk į ją: lėta, karšta ir pilna atvirų dalykų, kurių neuždarei. Jos ir tu – panašūs.",
+    "few": "Tavo mašina be išsijungimo veikia {uptime_days} dienas. Ir ji nesiskundžia. Pažiūrėk į ją: lėta, karšta ir pilna atvirų dalykų, kurių neuždarei. Jos ir tu – panašūs.",
+    "other": "Tavo mašina be išsijungimo veikia {uptime_days} dienų. Ir ji nesiskundžia. Pažiūrėk į ją: lėta, karšta ir pilna atvirų dalykų, kurių neuždarei. Jos ir tu – panašūs."
+   }
   },
   {
    "id": "primera_grieta",

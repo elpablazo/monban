@@ -315,7 +315,11 @@
    "Wat je in die twee minuten deed, was het wakker blijven niet waard. Dat is het nooit.",
    "Dit kan ik de hele nacht. Jij niet. Dat is het punt.",
    "Ik sluit. Opnieuw. Zonder wrok en zonder haast.",
-   "Met deze zijn het er {relock_count}. De poort slijt niet.",
+   {
+    "count": "relock_count",
+    "one": "Met deze is het er {relock_count}. De poort slijt niet.",
+    "other": "Met deze zijn het er {relock_count}. De poort slijt niet."
+   },
    "Twee minuten volstaan om op te slaan. Niet voor wat je aan het doen was.",
    "Ik ben er nog.",
    "Elke keer dat je opent, sluit ik. Het is geen spel. Of het is er een, en ik win het."
@@ -338,7 +342,11 @@
     "Hoeveel en waarvoor. Spaar me je levensverhaal.",
     "Ik luister. Kort.",
     "Je komt iets vragen. Vraag het goed.",
-    "Je hebt nog {budget_left} minuten deze week. Let op hoe je ze vraagt.",
+    {
+     "count": "budget_left",
+     "one": "Je hebt nog {budget_left} minuut deze week. Let op hoe je die vraagt.",
+     "other": "Je hebt nog {budget_left} minuten deze week. Let op hoe je ze vraagt."
+    },
     "Eén concrete reden en één hoeveelheid. De rest is ruis."
    ],
    "winddown": [
@@ -367,16 +375,40 @@
    ]
   },
   "grant_full": [
-   "{minutes} minuten. Volledig. Raak er niet aan gewend.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuut. Volledig. Raak er niet aan gewend.",
+    "other": "{minutes} minuten. Volledig. Raak er niet aan gewend."
+   },
    "{minutes}. Je hebt me overtuigd. Dat gebeurt niet vaak.",
-   "Goed argument. {minutes} minuten. Morgen betaal je ze terug: ik sluit om {tomorrow_cutoff}.",
-   "{minutes}. Besteed ze aan wat je zei. Ik kijk mee.",
-   "Kom binnen. {minutes} minuten. Niet één meer.",
+   {
+    "count": "minutes",
+    "one": "Goed argument. {minutes} minuut. Morgen betaal je die terug: ik sluit om {tomorrow_cutoff}.",
+    "other": "Goed argument. {minutes} minuten. Morgen betaal je ze terug: ik sluit om {tomorrow_cutoff}."
+   },
+   {
+    "count": "minutes",
+    "one": "{minutes}. Besteed die aan wat je zei. Ik kijk mee.",
+    "other": "{minutes}. Besteed ze aan wat je zei. Ik kijk mee."
+   },
+   {
+    "count": "minutes",
+    "one": "Kom binnen. {minutes} minuut. Niet één meer.",
+    "other": "Kom binnen. {minutes} minuten. Niet één meer."
+   },
    "Toegestaan. {minutes}. Ik heb het genoteerd.",
    "{minutes}. Laat niemand zeggen dat ik niet luister.",
-   "{minutes} minuten. Eerlijk verdiend.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuut. Eerlijk verdiend.",
+    "other": "{minutes} minuten. Eerlijk verdiend."
+   },
    "Je hebt gelijk. Vervelend. {minutes}.",
-   "Akkoord. {minutes} minuten. Kijk me daarna niet meer aan.",
+   {
+    "count": "minutes",
+    "one": "Akkoord. {minutes} minuut. Kijk me daarna niet meer aan.",
+    "other": "Akkoord. {minutes} minuten. Kijk me daarna niet meer aan."
+   },
    "{minutes}. Concreet, kort en waar. Zo vraag je het.",
    {
     "text": "{minutes}. Alleen omdat ik je inmiddels duld. Zeg je het door, dan ontken ik het.",
@@ -390,11 +422,23 @@
   "grant_partial": [
    "Je vroeg {asked}. Ik geef je {minutes}. Dit is geen afdingen, dit is een vonnis.",
    "{minutes}. De helft van de reden, de helft van de tijd.",
-   "Ik geloof je half. {minutes} minuten.",
+   {
+    "count": "minutes",
+    "one": "Ik geloof je half. {minutes} minuut.",
+    "other": "Ik geloof je half. {minutes} minuten."
+   },
    "{minutes}. Daarmee kom je er, als je ophoudt met praten.",
    "Niet {asked}. {minutes}. En dat is al royaal.",
-   "{minutes} minuten. De rest van het argument was zwak.",
-   "Er zit iets in. {minutes}. Morgen sluit ik {debt} minuten eerder.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuut. De rest van het argument was zwak.",
+    "other": "{minutes} minuten. De rest van het argument was zwak."
+   },
+   {
+    "count": "debt",
+    "one": "Er zit iets in. {minutes}. Morgen sluit ik {debt} minuut eerder.",
+    "other": "Er zit iets in. {minutes}. Morgen sluit ik {debt} minuten eerder."
+   },
    "{minutes}. Maak dat af en niets anders.",
    "Jij noch ik. {minutes}.",
    "{minutes}. Wat daar niet in past, was niet van vandaag.",
@@ -464,10 +508,18 @@
    "Ik ben dicht. {minutes} om op te slaan en te vertrekken. Niet om door te gaan.",
    "Na de sluiting overtuigt niemand. Hooguit ontroert iemand. {minutes}.",
    "Nee. Technisch gezien is het al morgen. Aan morgen komen we niet.",
-   "Ik geef je {minutes} om waardig af te sluiten. Gebruik ze, het is weinig.",
+   {
+    "count": "minutes",
+    "one": "Ik geef je {minutes} om waardig af te sluiten. Gebruik die, het is weinig.",
+    "other": "Ik geef je {minutes} om waardig af te sluiten. Gebruik ze, het is weinig."
+   },
    "Op dit uur ben jij het niet die vraagt. Het is de vermoeidheid die door jou spreekt. Nee.",
    "Je onderhandelt met iemand die in uren rekent. Nee.",
-   "{minutes} minuten en morgen sluit ik {debt} eerder. Een prima deal. Voor mij.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuut en morgen sluit ik {debt} eerder. Een prima deal. Voor mij.",
+    "other": "{minutes} minuten en morgen sluit ik {debt} eerder. Een prima deal. Voor mij."
+   },
    "Nee. Wat niet in de dag paste, past niet in vijftien minuten.",
    "{minutes}. Opslaan, uitzetten, wegwezen. In die volgorde."
   ],
@@ -501,7 +553,11 @@
    "Niets persoonlijks. Het is het uur.",
    "Je smoes ruste in vrede.",
    "Zo ziet een nee eruit.",
-   "Bewaar wat je kunt. Je hebt nog {grace} seconden.",
+   {
+    "count": "grace",
+    "one": "Bewaar wat je kunt. Je hebt nog {grace} seconde.",
+    "other": "Bewaar wat je kunt. Je hebt nog {grace} seconden."
+   },
    "Er waren betere pogingen. Niet deze week.",
    "Het venster sluit. Dan het scherm. Dan de ogen.",
    "Zo is het."
@@ -516,13 +572,25 @@
    }
   ],
   "subtitles": [
-   "{minutes} minuten. De ketting gaat één keer omhoog.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuut. De ketting gaat één keer omhoog.",
+    "other": "{minutes} minuten. De ketting gaat één keer omhoog."
+   },
    "Vandaag stond je op de lijst.",
    "Kom binnen. Raak niets aan. Keer terug op je uur.",
-   "{minutes} minuten geleende nacht. Morgen word je gerekend.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuut geleende nacht. Morgen word je gerekend.",
+    "other": "{minutes} minuten geleende nacht. Morgen word je gerekend."
+   },
    "Doe alsof het niet makkelijk was.",
    "Vandaag had je gelijk. Geniet ervan; het is zeldzaam.",
-   "De poort gaat {minutes} minuten open. Daarna weet je het.",
+   {
+    "count": "minutes",
+    "one": "De poort gaat {minutes} minuut open. Daarna weet je het.",
+    "other": "De poort gaat {minutes} minuten open. Daarna weet je het."
+   },
    "Je komt binnen met een vertrektijd: {new_cutoff}."
   ]
  },
@@ -533,7 +601,11 @@
    "Er is één uitweg en dit is hem. Mooi is hij niet. Typ."
   ],
   "sentences": [
-   "Ik, {name}, geef me over om {time}. Ik gooi {streak} nachten inspanning weg omdat ik geen scherm kan sluiten.",
+   {
+    "count": "streak",
+    "one": "Ik, {name}, geef me over om {time}. Ik gooi {streak} nacht inspanning weg omdat ik geen scherm kan sluiten.",
+    "other": "Ik, {name}, geef me over om {time}. Ik gooi {streak} nachten inspanning weg omdat ik geen scherm kan sluiten."
+   },
    "Ik gaf het op. Ik weet dat ik morgen traag en versuft ben, en ik kies het vrijwillig.",
    "Ik verklaar dat wat ik nu ga doen niet belangrijk is. Het ontbrak me gewoon aan wilskracht.",
    "Ik blijf liever op dan na te komen wat ik mezelf beloofd heb. Getekend: {name}.",
@@ -570,11 +642,19 @@
    },
    {
     "at": 105,
-    "text": "{streak} nachten. Zo lang deed je erover om ze te verzamelen."
+    "text": {
+     "count": "streak",
+     "one": "{streak} nacht. Zo lang deed je erover om hem te verzamelen.",
+     "other": "{streak} nachten. Zo lang deed je erover om ze te verzamelen."
+    }
    },
    {
     "at": 105,
-    "text": "Wat je gaat breken kostte {streak} nachten om te bouwen."
+    "text": {
+     "count": "streak",
+     "one": "Wat je gaat breken kostte {streak} nacht om te bouwen.",
+     "other": "Wat je gaat breken kostte {streak} nachten om te bouwen."
+    }
    },
    {
     "at": 150,
@@ -660,13 +740,33 @@
  },
  "transition": {
   "advance": [
-   "Je hebt voldaan. Ik schuif het moment {step} minuten naar voren. Vandaag sluit ik om {new_cutoff}.",
+   {
+    "count": "step",
+    "one": "Je hebt voldaan. Ik schuif het moment {step} minuut naar voren. Vandaag sluit ik om {new_cutoff}.",
+    "other": "Je hebt voldaan. Ik schuif het moment {step} minuten naar voren. Vandaag sluit ik om {new_cutoff}."
+   },
    "Gisteravond wel. Vandaag beweegt de poort: {new_cutoff}. Zo loop je naar {target_cutoff} toe.",
-   "{step} minuto menos de noche. No los vas a extrañar. Nunca hiciste nada con ellos.",
-   "Vandaag om {new_cutoff}. Gisteren was het {old_cutoff}. Nog {steps_left} stappen tot het echte uur.",
-   "Ik schuif je {step} minuten op. Je lichaam zal het nauwelijks merken. Jij wel. Hou stand.",
+   {
+    "count": "step",
+    "one": "{step} minuut minder nacht. Die ga je niet missen. Je hebt er nooit iets mee gedaan.",
+    "other": "{step} minuten minder nacht. Die ga je niet missen. Je hebt er nooit iets mee gedaan."
+   },
+   {
+    "count": "steps_left",
+    "one": "Vandaag om {new_cutoff}. Gisteren was het {old_cutoff}. Nog {steps_left} stap tot het echte uur.",
+    "other": "Vandaag om {new_cutoff}. Gisteren was het {old_cutoff}. Nog {steps_left} stappen tot het echte uur."
+   },
+   {
+    "count": "step",
+    "one": "Ik schuif je {step} minuut op. Je lichaam zal het nauwelijks merken. Jij wel. Hou stand.",
+    "other": "Ik schuif je {step} minuten op. Je lichaam zal het nauwelijks merken. Jij wel. Hou stand."
+   },
    "{new_cutoff}. Stap voor stap. Een poort bereik je te voet.",
-   "{step} minuten dichterbij. Het is geen beloning. Het is de prijs van je nakoming.",
+   {
+    "count": "step",
+    "one": "{step} minuut dichterbij. Het is geen beloning. Het is de prijs van je nakoming.",
+    "other": "{step} minuten dichterbij. Het is geen beloning. Het is de prijs van je nakoming."
+   },
    "Ik zet je {step} min vooruit. Als je dat oneerlijk vindt, werkt het."
   ],
   "hold": [
@@ -681,14 +781,26 @@
    "Het pad is ten einde. Nu komt het moeilijke: niet bewegen.",
    "Zeven nachten op het juiste uur. Ik duw je niet meer. Ik waak alleen.",
    "De poort loopt niet meer. Vanaf vandaag ben jij degene die beweegt, en ik merk het.",
-   "Wachtmodus. Je hebt {budget_total} minuten per week. Verdiend. Maak ze niet op.",
+   {
+    "count": "budget_total",
+    "one": "Wachtmodus. Je hebt {budget_total} minuut per week. Verdiend. Maak die niet op.",
+    "other": "Wachtmodus. Je hebt {budget_total} minuten per week. Verdiend. Maak ze niet op."
+   },
    "Je staat waar je zei te willen staan. Het duurde lang. Maar je bent er."
   ],
   "drift_warning": [
    "{drift_nights} nachten te laat. Net aan. Zo begint het altijd.",
-   "Je schuift op. {drift_minutes} minuten gemiddeld. Ik tel alles.",
+   {
+    "count": "drift_minutes",
+    "one": "Je schuift op. {drift_minutes} minuut gemiddeld. Ik tel alles.",
+    "other": "Je schuift op. {drift_minutes} minuten gemiddeld. Ik tel alles."
+   },
    "Ik zag het. Jij ook. Herstel het voordat ik het moet doen.",
-   "{drift_minutes} minuten drift. Houdt dat aan, dan zet ik de poort terug naar de oude modus. Dat was niet prettig.",
+   {
+    "count": "drift_minutes",
+    "one": "{drift_minutes} minuut drift. Houdt dat aan, dan zet ik de poort terug naar de oude modus. Dat was niet prettig.",
+    "other": "{drift_minutes} minuten drift. Houdt dat aan, dan zet ik de poort terug naar de oude modus. Dat was niet prettig."
+   },
    "Niemand blijft ineens op. Je blijft tien minuten tegelijk op. Je zit op {drift_minutes}.",
    "Eén keer: ongeluk. {drift_nights} keer: koers. Zet recht."
   ]
@@ -720,7 +832,11 @@
    ],
    "after_extension": [
     "Gisteravond leende je van me. Vandaag sluit ik {debt} min eerder.",
-    "Schuld van gisteravond: {debt} minuten. Die betaal je vandaag.",
+    {
+     "count": "debt",
+     "one": "Schuld van gisteravond: {debt} minuut. Die betaal je vandaag.",
+     "other": "Schuld van gisteravond: {debt} minuten. Die betaal je vandaag."
+    },
     "Geleende tijd, geïnde tijd. Vandaag om {cutoff}."
    ],
    "after_red": [
@@ -736,11 +852,15 @@
     "Vandaag sluit ik eerder: je bent {debt} min schuldig van gisteravond."
    ],
    "weekend": [
-    "{weekday}. {extra} más. Está escrito; no es idea mía.",
+    "{weekday}. {extra} meer. Zo staat het geschreven; niet mijn idee.",
     "Vandaag sluit ik laat. Zie het niet als genegenheid."
    ],
    "budget_low": [
-    "Je hebt nog {budget_left} minuten deze week. Rek ze op.",
+    {
+     "count": "budget_left",
+     "one": "Je hebt nog {budget_left} minuut deze week. Rek die op.",
+     "other": "Je hebt nog {budget_left} minuten deze week. Rek ze op."
+    },
     "Bijna geen saldo. Op {reset_weekday} komt er meer."
    ],
    "idle": [
@@ -751,7 +871,7 @@
    ],
    "after_late": [
     "Gisteravond kwam je te laat bij de poort. Vandaag verwacht ik je op tijd.",
-    "Te laat door {late}. De reeks staat weer op nul.",
+    "{late} te laat. De reeks staat weer op nul.",
     "Gisteravond sloot je niet op tijd af. Vandaag beginnen we opnieuw."
    ]
   }
@@ -760,9 +880,17 @@
   "_regla": "Zonder LLM: vóór het sluitingsuur, als er budget over is en de joker die nacht nog niet is gebruikt, eenmalig floor(cap/2) toekennen; na het sluitingsuur of bij een tweede verzoek, 0. Zie README §Decisiones.",
   "grant": [
    "Ik hoor je vanavond slecht. Er is iets mis met de lijn. Ik geef je {minutes} en we discussiëren niet.",
-   "De rechter antwoordt niet. Huisregel in dat geval: {minutes} minuten, één keer.",
+   {
+    "count": "minutes",
+    "one": "De rechter antwoordt niet. Huisregel in dat geval: {minutes} minuut, één keer.",
+    "other": "De rechter antwoordt niet. Huisregel in dat geval: {minutes} minuten, één keer."
+   },
    "Mijn stem reist door een kabel en vandaag wilde de kabel niet. {minutes}. Vraag het vandaag niet nog eens.",
-   "Ik ben doof. Aan doven vraagt men één keer. {minutes} minuten.",
+   {
+    "count": "minutes",
+    "one": "Ik ben doof. Aan doven vraagt men één keer. {minutes} minuut.",
+    "other": "Ik ben doof. Aan doven vraagt men één keer. {minutes} minuten."
+   },
    "Zonder rechter geldt een vast tarief: {minutes}. Neem het."
   ],
   "deny": [

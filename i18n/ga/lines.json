@@ -338,7 +338,14 @@
     "Cá mhéad agus cén fáth. Spáráil do bheathaisnéis.",
     "Éistim leat. Gearr.",
     "Tháinig tú ag iarraidh. Iarr go maith.",
-    "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Bí cúramach faoi conas a iarrann tú iad.",
+    {
+     "count": "budget_left",
+     "one": "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Bí cúramach faoi conas a iarrann tú é.",
+     "two": "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Bí cúramach faoi conas a iarrann tú iad.",
+     "few": "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Bí cúramach faoi conas a iarrann tú iad.",
+     "many": "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Bí cúramach faoi conas a iarrann tú iad.",
+     "other": "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Bí cúramach faoi conas a iarrann tú iad."
+    },
     "Cúis shonrach agus méid amháin. An chuid eile is torann."
    ],
    "winddown": [
@@ -370,11 +377,25 @@
    "{minutes} nóiméad. Iomlán. Ná bíodh an iomarca taithí agat air.",
    "{minutes}. Chuir tú ina luí orm. Ní tharlaíonn sin go minic.",
    "Argóint mhaith. {minutes} nóiméad. Amárach íocfaidh tú as: dúnaim ag {tomorrow_cutoff}.",
-   "{minutes}. Úsáid iad ar an rud a dúirt tú. Táim ag féachaint.",
+   {
+    "count": "minutes",
+    "one": "{minutes}. Úsáid é ar an rud a dúirt tú. Táim ag féachaint.",
+    "two": "{minutes}. Úsáid iad ar an rud a dúirt tú. Táim ag féachaint.",
+    "few": "{minutes}. Úsáid iad ar an rud a dúirt tú. Táim ag féachaint.",
+    "many": "{minutes}. Úsáid iad ar an rud a dúirt tú. Táim ag féachaint.",
+    "other": "{minutes}. Úsáid iad ar an rud a dúirt tú. Táim ag féachaint."
+   },
    "Pas isteach. {minutes} nóiméad. Ní ceann eile.",
    "Ceadaithe. {minutes}. Scríobhadh síos é.",
    "{minutes}. Ionas nach ndéarfar nach éisteann mé.",
-   "{minutes} nóiméad. Bhuaigh tú glan iad.",
+   {
+    "count": "minutes",
+    "one": "{minutes} nóiméad. Bhuaigh tú glan é.",
+    "two": "{minutes} nóiméad. Bhuaigh tú glan iad.",
+    "few": "{minutes} nóiméad. Bhuaigh tú glan iad.",
+    "many": "{minutes} nóiméad. Bhuaigh tú glan iad.",
+    "other": "{minutes} nóiméad. Bhuaigh tú glan iad."
+   },
    "Tá an ceart agat. Cé chomh dochrach. {minutes}.",
    "Glacaim leis. {minutes} nóiméad. Ná breathnaigh orm arís ina dhiaidh sin.",
    "{minutes}. Cruinn, gearr agus cinnte. Mar sin iarrtar.",
@@ -435,12 +456,26 @@
   ],
   "repeated_excuse": [
    "Dúirt tú liom sin cheana an {last_excuse_date}. Níor oibrigh sé ansin ach oiread.",
-   "Tá {excuse_count} uair ann leis an rud céanna. Teastaíonn codladh ón leithscéal freisin.",
+   {
+    "count": "excuse_count",
+    "one": "Tá {excuse_count} uair ann leis an rud céanna. Teastaíonn codladh ón leithscéal freisin.",
+    "two": "Tá {excuse_count} uair ann leis an rud céanna. Teastaíonn codladh ón leithscéal freisin.",
+    "few": "Tá {excuse_count} huaire ann leis an rud céanna. Teastaíonn codladh ón leithscéal freisin.",
+    "many": "Tá {excuse_count} n-uaire ann leis an rud céanna. Teastaíonn codladh ón leithscéal freisin.",
+    "other": "Tá {excuse_count} uair ann leis an rud céanna. Teastaíonn codladh ón leithscéal freisin."
+   },
    "«{excuse}». Arís. Athraigh ar a laghad ord na bhfocal.",
    "Tá sé sin ar eolas agam. Críochnaíonn tú leat féin i ndroch-hiúmar an lá dár gcionn.",
    "Tá cuimhne agam. Is í sin an t-aon rud atá agam, chomh maith leis an doras.",
-   "An scéal céanna, {excuse_count} oíche. Níl.",
-   "Mura mbeadh sé práinneach, ní bheadh sé an {excuse_count}ú uair.",
+   {
+    "count": "excuse_count",
+    "one": "An scéal céanna, {excuse_count} oíche. Níl.",
+    "two": "An scéal céanna, {excuse_count} oíche. Níl.",
+    "few": "An scéal céanna, {excuse_count} oíche. Níl.",
+    "many": "An scéal céanna, {excuse_count} n-oíche. Níl.",
+    "other": "An scéal céanna, {excuse_count} oíche. Níl."
+   },
+   "Mura mbeadh sé práinneach, ní bheadh sé an {excuse_count}ú huair.",
    "Tá sé scríofa agam síos. Le dáta. Le do chuid focal cruinn."
   ],
   "broken_promise": [
@@ -501,7 +536,14 @@
    "Ní pearsanta é. Is é an t-am é.",
    "Lig do leithscéal a scíth.",
    "Mar seo a fheictear diúltú.",
-   "Sábháil cibé rud is féidir leat. Tá {grace} soicind fágtha.",
+   {
+    "count": "grace",
+    "one": "Sábháil cibé rud is féidir leat. Tá {grace} soicind fágtha.",
+    "two": "Sábháil cibé rud is féidir leat. Tá {grace} shoicind fágtha.",
+    "few": "Sábháil cibé rud is féidir leat. Tá {grace} shoicind fágtha.",
+    "many": "Sábháil cibé rud is féidir leat. Tá {grace} soicind fágtha.",
+    "other": "Sábháil cibé rud is féidir leat. Tá {grace} soicind fágtha."
+   },
    "Bhí iarrachtaí níos fearr ann. Ní an tseachtain seo.",
    "Dúntar an fhuinneog. Ansin an scáileán. Ansin na súile.",
    "Mar sin atá sé."
@@ -519,7 +561,14 @@
    "{minutes} nóiméad. Ardaítear an slabhra uair amháin.",
    "Bhí tú ar an liosta inniu.",
    "Pas isteach. Ná cuir aon rud i do lámh. Fill ar d'am.",
-   "{minutes} nóiméad de sholas oíche ar iasacht. Íoctar amárach iad.",
+   {
+    "count": "minutes",
+    "one": "{minutes} nóiméad de sholas oíche ar iasacht. Íoctar amárach é.",
+    "two": "{minutes} nóiméad de sholas oíche ar iasacht. Íoctar amárach iad.",
+    "few": "{minutes} nóiméad de sholas oíche ar iasacht. Íoctar amárach iad.",
+    "many": "{minutes} nóiméad de sholas oíche ar iasacht. Íoctar amárach iad.",
+    "other": "{minutes} nóiméad de sholas oíche ar iasacht. Íoctar amárach iad."
+   },
    "Ná habair arís é amhail is go raibh sé éasca.",
    "Bhí an ceart agat inniu. Bain sult as; is annamh é.",
    "Oscailtear an doras {minutes} nóiméad. Ansin tá a fhios agat.",
@@ -533,7 +582,14 @@
    "Tá bealach amach ann agus is é seo é. Ní álainn é. Scríobh."
   ],
   "sentences": [
-   "Mise, {name}, géillim ag {time}. Caithim {streak} oíche den iarracht mar ní fhoghlaimím conas scáileán a dhúnadh.",
+   {
+    "count": "streak",
+    "one": "Mise, {name}, géillim ag {time}. Caithim {streak} oíche den iarracht mar ní fhoghlaimím conas scáileán a dhúnadh.",
+    "two": "Mise, {name}, géillim ag {time}. Caithim {streak} oíche den iarracht mar ní fhoghlaimím conas scáileán a dhúnadh.",
+    "few": "Mise, {name}, géillim ag {time}. Caithim {streak} oíche den iarracht mar ní fhoghlaimím conas scáileán a dhúnadh.",
+    "many": "Mise, {name}, géillim ag {time}. Caithim {streak} n-oíche den iarracht mar ní fhoghlaimím conas scáileán a dhúnadh.",
+    "other": "Mise, {name}, géillim ag {time}. Caithim {streak} oíche den iarracht mar ní fhoghlaimím conas scáileán a dhúnadh."
+   },
    "Gheill mé. Tá a fhios agam go mbeidh mé mearbhall agus aimhrialtach amárach, agus roghnaím é go saor.",
    "Dearbhaím nach bhfuil an rud a bhfuil mé chun a dhéanamh anois tábhachtach. Níor leor mo thoil.",
    "Is fearr liom codladh a chailliúint ná an rud a gheall mé dom féin a chomhlíonadh. Sínithe: {name}.",
@@ -570,11 +626,25 @@
    },
    {
     "at": 105,
-    "text": "{streak} oíche. Sin an t-am a thóg sé ort iad a bhailiú."
+    "text": {
+     "count": "streak",
+     "one": "{streak} oíche. Sin an t-am a thóg sé ort í a bhailiú.",
+     "two": "{streak} oíche. Sin an t-am a thóg sé ort iad a bhailiú.",
+     "few": "{streak} oíche. Sin an t-am a thóg sé ort iad a bhailiú.",
+     "many": "{streak} n-oíche. Sin an t-am a thóg sé ort iad a bhailiú.",
+     "other": "{streak} oíche. Sin an t-am a thóg sé ort iad a bhailiú."
+    }
    },
    {
     "at": 105,
-    "text": "An rud a bhfuil tú chun a bhriseadh thóg {streak} oíche a dhéanamh."
+    "text": {
+     "count": "streak",
+     "one": "An rud a bhfuil tú chun a bhriseadh thóg {streak} oíche a dhéanamh.",
+     "two": "An rud a bhfuil tú chun a bhriseadh thóg {streak} oíche a dhéanamh.",
+     "few": "An rud a bhfuil tú chun a bhriseadh thóg {streak} oíche a dhéanamh.",
+     "many": "An rud a bhfuil tú chun a bhriseadh thóg {streak} n-oíche a dhéanamh.",
+     "other": "An rud a bhfuil tú chun a bhriseadh thóg {streak} oíche a dhéanamh."
+    }
    },
    {
     "at": 150,
@@ -662,8 +732,22 @@
   "advance": [
    "Chomhlíon tú é. Bogaim an cúlú {step} nóiméad chugat. Inniu dúnaim an geata ag {new_cutoff}.",
    "Aréir, bhuel, bhí. Inniu bogann an doras: {new_cutoff}. Mar sin siúlann tú go dtí {target_cutoff}.",
-   "{step} nóiméad níos lú den oíche. Ní chaillfidh tú iad. Níor dhein tú aon rud leo riamh.",
-   "Inniu ag {new_cutoff}. Inné bhí sé ag {old_cutoff}. Tá {steps_left} céim fágtha go dtí an t-am ceart.",
+   {
+    "count": "step",
+    "one": "{step} nóiméad níos lú den oíche. Ní chaillfidh tú é. Níor dhein tú aon rud leis riamh.",
+    "two": "{step} nóiméad níos lú den oíche. Ní chaillfidh tú iad. Níor dhein tú aon rud leo riamh.",
+    "few": "{step} nóiméad níos lú den oíche. Ní chaillfidh tú iad. Níor dhein tú aon rud leo riamh.",
+    "many": "{step} nóiméad níos lú den oíche. Ní chaillfidh tú iad. Níor dhein tú aon rud leo riamh.",
+    "other": "{step} nóiméad níos lú den oíche. Ní chaillfidh tú iad. Níor dhein tú aon rud leo riamh."
+   },
+   {
+    "count": "steps_left",
+    "one": "Inniu ag {new_cutoff}. Inné bhí sé ag {old_cutoff}. Tá {steps_left} céim fágtha go dtí an t-am ceart.",
+    "two": "Inniu ag {new_cutoff}. Inné bhí sé ag {old_cutoff}. Tá {steps_left} chéim fágtha go dtí an t-am ceart.",
+    "few": "Inniu ag {new_cutoff}. Inné bhí sé ag {old_cutoff}. Tá {steps_left} chéim fágtha go dtí an t-am ceart.",
+    "many": "Inniu ag {new_cutoff}. Inné bhí sé ag {old_cutoff}. Tá {steps_left} gcéim fágtha go dtí an t-am ceart.",
+    "other": "Inniu ag {new_cutoff}. Inné bhí sé ag {old_cutoff}. Tá {steps_left} céim fágtha go dtí an t-am ceart."
+   },
    "Recorfaidh mé thú {step} nóiméad. Ní bheidh do chorp ach ag cur de dhíth air. Tusa, ámh, beidh a fhios agat. Seas amach.",
    "{new_cutoff}. Céim ar chéim. Chuig na doirse siúltar.",
    "{step} nóiméad níos gaire. Ní duais é. Is é praghas an chomhlíonta é.",
@@ -681,16 +765,37 @@
    "Tá deireadh leis an slí. Anois tagann an deacair: gan bogadh.",
    "Seacht n-oíche san am ceart. Ní bhrúim thú a thuilleadh. Níl ann ach faire.",
    "Ní shiúlann an doras a thuilleadh. Ó inniu, an té a bhogann ná tusa, agus tabharfaidh mé faoi deara é.",
-   "Modh faire. Tá {budget_total} nóiméad agat sa tseachtain. Thuill tú iad. Ná caith go léir iad.",
+   {
+    "count": "budget_total",
+    "one": "Modh faire. Tá {budget_total} nóiméad agat sa tseachtain. Thuill tú é. Ná caith go léir é.",
+    "two": "Modh faire. Tá {budget_total} nóiméad agat sa tseachtain. Thuill tú iad. Ná caith go léir iad.",
+    "few": "Modh faire. Tá {budget_total} nóiméad agat sa tseachtain. Thuill tú iad. Ná caith go léir iad.",
+    "many": "Modh faire. Tá {budget_total} nóiméad agat sa tseachtain. Thuill tú iad. Ná caith go léir iad.",
+    "other": "Modh faire. Tá {budget_total} nóiméad agat sa tseachtain. Thuill tú iad. Ná caith go léir iad."
+   },
    "Tá tú anois san áit ar dhúirt tú gur mhaith leat a bheith. Bhí tú mall. Ach shroich tú."
   ],
   "drift_warning": [
-   "Tá {drift_nights} oíche ann a shroich tú déanach. Ar éigean. Mar sin a thosaíonn sé i gcónaí.",
+   {
+    "count": "drift_nights",
+    "one": "Tá {drift_nights} oíche ann a shroich tú déanach. Ar éigean. Mar sin a thosaíonn sé i gcónaí.",
+    "two": "Tá {drift_nights} oíche ann a shroich tú déanach. Ar éigean. Mar sin a thosaíonn sé i gcónaí.",
+    "few": "Tá {drift_nights} oíche ann a shroich tú déanach. Ar éigean. Mar sin a thosaíonn sé i gcónaí.",
+    "many": "Tá {drift_nights} n-oíche ann a shroich tú déanach. Ar éigean. Mar sin a thosaíonn sé i gcónaí.",
+    "other": "Tá {drift_nights} oíche ann a shroich tú déanach. Ar éigean. Mar sin a thosaíonn sé i gcónaí."
+   },
    "Tá tú ag bogadh i do chuid. {drift_minutes} nóiméad ar an meán. Áirím gach rud.",
    "Thug mé faoi deara é. Tusa freisin. Ceartaigh sula gcaithfidh mise é a dhéanamh.",
    "{drift_minutes} nóiméad de thaisteal. Má leanann sé ag tarlú, cuirfidh mé an doras ar an modh a bhí ann roimhe. Agus ní bheadh sé taitneamhach.",
    "Ní dhúisíonn duine ar an bpointe. Dúisíonn siad deich nóiméad ag an am. Tá tú ag {drift_minutes}.",
-   "Tarlaíonn sé uair amháin: timpiste. Tarlaíonn {drift_nights} uair: treo. Ceartaigh."
+   {
+    "count": "drift_nights",
+    "one": "Tarlaíonn sé uair amháin: timpiste. Tarlaíonn {drift_nights} uair: treo. Ceartaigh.",
+    "two": "Tarlaíonn sé uair amháin: timpiste. Tarlaíonn {drift_nights} uair: treo. Ceartaigh.",
+    "few": "Tarlaíonn sé uair amháin: timpiste. Tarlaíonn {drift_nights} huaire: treo. Ceartaigh.",
+    "many": "Tarlaíonn sé uair amháin: timpiste. Tarlaíonn {drift_nights} n-uaire: treo. Ceartaigh.",
+    "other": "Tarlaíonn sé uair amháin: timpiste. Tarlaíonn {drift_nights} uair: treo. Ceartaigh."
+   }
   ]
  },
  "tooltip": {
@@ -740,7 +845,14 @@
     "Inniu dúnaim déanach. Ná tóg mar ghrá é."
    ],
    "budget_low": [
-    "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Cuir ar síneadh iad.",
+    {
+     "count": "budget_left",
+     "one": "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Cuir ar síneadh é.",
+     "two": "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Cuir ar síneadh iad.",
+     "few": "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Cuir ar síneadh iad.",
+     "many": "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Cuir ar síneadh iad.",
+     "other": "Tá {budget_left} nóiméad fágtha agat sa tseachtain. Cuir ar síneadh iad."
+    },
     "Beagnach gan iarmhéid. An {reset_weekday} tá níos mó ann."
    ],
    "idle": [
@@ -751,7 +863,7 @@
    ],
    "after_late": [
     "Aréir tháinig tú mall chuig an ngeata. Inniu beidh mé ag fanacht ort in am.",
-    "Mall de bharr {late}. Chuaigh an tsraith ar ais go nialas.",
+    "{late} déanach. Chuaigh an tsraith ar ais go nialas.",
     "Aréir níor dhún tú in am. Inniu tosaímid arís."
    ]
   }
@@ -1179,7 +1291,14 @@
     "min": 30
    },
    "order": 1,
-   "text": "Íoctar geata-choimeádaí leis na huaireanta a chodlaíonn a dhoras. Tá {total_hours} uair de do chuid agam. Is é is mó a fuair mé le céad bliain."
+   "text": {
+    "count": "total_hours",
+    "one": "Íoctar geata-choimeádaí leis na huaireanta a chodlaíonn a dhoras. Tá {total_hours} uair de do chuid agam. Is é is mó a fuair mé le céad bliain.",
+    "two": "Íoctar geata-choimeádaí leis na huaireanta a chodlaíonn a dhoras. Tá {total_hours} uair de do chuid agam. Is é is mó a fuair mé le céad bliain.",
+    "few": "Íoctar geata-choimeádaí leis na huaireanta a chodlaíonn a dhoras. Tá {total_hours} huaire de do chuid agam. Is é is mó a fuair mé le céad bliain.",
+    "many": "Íoctar geata-choimeádaí leis na huaireanta a chodlaíonn a dhoras. Tá {total_hours} n-uaire de do chuid agam. Is é is mó a fuair mé le céad bliain.",
+    "other": "Íoctar geata-choimeádaí leis na huaireanta a chodlaíonn a dhoras. Tá {total_hours} uair de do chuid agam. Is é is mó a fuair mé le céad bliain."
+   }
   },
   {
    "id": "cadena",

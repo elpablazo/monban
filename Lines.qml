@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.Commons as Commons
 import "Plural.js" as Plural
 
 // Monban's words, in the Omarchy display language (~/.config/omarchy/language):
@@ -23,10 +24,30 @@ Item {
     return "en"
   }
   readonly property string path: root.dir + root.code + "/lines.json"
-  // dates and day names in the interface language, not the system's
-  readonly property var locale: Qt.locale(root.code.replace("-", "_"))
-  function date(d, fmt) { return d.toLocaleDateString(root.locale, fmt) }
-  function dateTime(d, fmt) { return d.toLocaleString(root.locale, fmt) }
+  // dates and day names in the interface language, not the system's: the shell's own format locale
+  // for it (ar-AE, pt-PT…), not Qt's default region for the bare code (ar_EG, pt_BR)
+  readonly property string formatLocale: {
+    var f = String(Commons.I18n.formatLocale || "")
+    return f !== "" && f.split("-")[0] === root.code.split("-")[0] ? f : root.code
+  }
+  readonly property var locale: Qt.locale(root.formatLocale.replace("-", "_"))
+  // every time and count Monban prints is in ASCII digits ("23:20", "21 nights"): a date written next
+  // to them must be too, not "الخميس ٠٣ · 23:20" or "پنجشنبه ۰۳" beside "23:20"
+  function ascii(s) {
+    return String(s).replace(/[\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\u09E6-\u09EF]/g, function(c) {
+      var k = c.charCodeAt(0)
+      return String(k - (k >= 0x09E6 ? 0x09E6 : k >= 0x0966 ? 0x0966 : k >= 0x06F0 ? 0x06F0 : 0x0660))
+    })
+  }
+  function date(d, fmt) { return root.ascii(d.toLocaleDateString(root.locale, fmt)) }
+  // a number with a fraction, with the interface language's decimal mark ("7,5" in German and French)
+  // and ASCII digits, like every other number Monban prints; the shell's mark only when the shell
+  // speaks this catalog's language (an English fallback keeps "7.5")
+  function decimal(x) {
+    var mark = String(Commons.I18n.language || "").split("-")[0] === root.code.split("-")[0] ? String(Commons.I18n.decimal || ".") : "."
+    return root.ascii(String(x).replace(".", mark))
+  }
+  function dateTime(d, fmt) { return root.ascii(d.toLocaleString(root.locale, fmt)) }
 
   FileView { id: langFile; path: root.configHome + "/omarchy/language"; blockLoading: true; printErrors: false; watchChanges: true; onFileChanged: reload() }
   FileView { id: indexFile; path: root.dir + "index.json"; blockLoading: true; printErrors: false
@@ -45,13 +66,21 @@ Item {
     if (typeof root.ui[key + ".other"] === "string" && root.ui[key + ".other"] !== "") return root.t(key + ".other", vars)
     return root.t(key + "." + Plural.category("en", n), vars)
   }
+  // Right-to-left interface languages. Qt takes a line's direction from its first strong letter,
+  // and many lines start with a kanji (門 閂 問…), a key name (N, P, Esc, Tab) or a number:
+  // an Arabic or Hebrew sentence behind one is laid out left to right and its words, numbers and
+  // final stop land out of order. An RLM in front keeps the line right to left.
+  readonly property bool rtl: ["ar", "fa", "he", "ur"].indexOf(root.code) >= 0
+  // a mark (門 …) in front of a line: in RTL the mark opens the line on the right, and the RLM after it
+  // keeps a number that starts the line ("10 دقيقة") with the text, not glued to the kanji
+  function lead(mark, s) { return root.rtl ? "\u200F" + mark + "\u200F" + String(s) : mark + String(s) }
   function hasKey(key) { return typeof root.ui[key] === "string" && root.ui[key] !== "" || typeof root.uiEn[key] === "string" && root.uiEn[key] !== "" }
   // interface string; {name} holes filled from vars (left as-is when missing)
   function t(key, vars) {
     var s = root.ui[key]
     if (typeof s !== "string" || s === "") s = root.uiEn[key]
     if (typeof s !== "string" || s === "") return key
-    return String(s).replace(/\{([a-zA-Z_]+)\}/g, function(m, k) { return vars && vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : m })
+    return (root.rtl ? "\u200F" : "") + root.ascii(s).replace(/\{([a-zA-Z_]+)\}/g, function(m, k) { return vars && vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : m })
   }
 
   FileView {
@@ -74,7 +103,19 @@ Item {
     return n
   }
 
-  function fill(text, vars) {
+  // A line whose words follow a count ({"count": "streak", "one": "…{streak} night…", "other": "…nights…"}):
+  // the form this language uses for that number (CLDR categories, like tn). code: another catalog's
+  // rules, for a line taken from it (the English twin of the surrender sentence: "21 nights", not "21 night")
+  function forCount(text, vars, code) {
+    if (typeof text !== "object" || text === null || text.count === undefined) return text
+    var n = Number(vars ? vars[text.count] : NaN)
+    if (!isFinite(n)) return null
+    var f = text[Plural.category(code || root.code, Math.round(n))]
+    return typeof f === "string" ? f : (typeof text.other === "string" ? text.other : null)
+  }
+  function fill(text, vars, code) {
+    text = root.forCount(text, vars, code)
+    if (text === null || text === undefined) return null
     var ok = true
     var out = String(text).replace(/\{([a-z_]+)\}/g, function(m, k) {
       var v = vars ? vars[k] : undefined
@@ -96,7 +137,7 @@ Item {
     if (idx.length > 1 && last !== undefined && idx.indexOf(last) >= 0) { idx.splice(idx.indexOf(last), 1); idx.push(last) }
     for (var k = 0; k < idx.length; k++) {
       var o = opts[idx[k]]
-      var txt = (typeof o === "object" && o !== null) ? (o.text !== undefined ? o.text : (o.title !== undefined ? null : "")) : o
+      var txt = (typeof o === "object" && o !== null && o.count === undefined) ? (o.text !== undefined ? o.text : (o.title !== undefined ? null : "")) : o
       if (txt === null) {
         var tt = fill(o.title, vars), bb = fill(o.body || "", vars)
         if (tt !== null && bb !== null) { root.lastPick[p] = idx[k]; return { title: tt, body: bb } }

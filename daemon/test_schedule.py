@@ -630,5 +630,26 @@ class AntiCheat(Commands):
         self.assertEqual(d.cfg["horario"]["relajacion_min"], 40)
 
 
+class Plurals(unittest.TestCase):
+    def test_a_line_takes_the_form_for_its_count(self):
+        old = M.language
+        try:
+            M.language = lambda: "ru"
+            line = {"count": "n", "one": "{n} ночь", "few": "{n} ночи", "many": "{n} ночей", "other": "{n} ночи"}
+            self.assertEqual([M._fill(line, {"n": k}) for k in (1, 3, 5, 21, 22, 111)],
+                             ["1 ночь", "3 ночи", "5 ночей", "21 ночь", "22 ночи", "111 ночей"])
+            self.assertIsNone(M._fill(line, {"n": ""}))          # no count: the variant is skipped
+            M.language = lambda: "en"
+            self.assertEqual(M._fill({"count": "n", "one": "{n} night", "other": "{n} nights"}, {"n": 1}), "1 night")
+        finally:
+            M.language = old
+
+    def test_the_guard_counts_like_the_checker(self):
+        sys.path.insert(0, str(Path(__file__).parent.parent / "dev"))
+        import plural
+        for code in ("en", "fr", "pt", "pl", "ru", "sl", "lt", "lv", "ro", "ar", "he", "ga", "ja", "is", "fil"):
+            self.assertEqual([M.plural_category(code, n) for n in range(300)], [plural.category(code, n) for n in range(300)], code)
+
+
 if __name__ == "__main__":
     unittest.main()

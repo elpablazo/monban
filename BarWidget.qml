@@ -70,7 +70,9 @@ Panel {
 
   function hm(isoStr) { return isoStr ? String(isoStr).substr(11, 5) : "—" }
   // a label as long as the column (German, Russian, Polish…) still gets a gap before its value
-  function pad(s, n) { s = String(s) + "  "; while (s.length < n) s += " "; return s }
+  // columns in the monospace tooltip: a CJK or Hangul letter takes two cells, not one
+  function cells(s) { var n = 0; s = String(s); for (var i = 0; i < s.length; i++) n += /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uA960-\uA97F\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]/.test(s[i]) ? 2 : 1; return n }
+  function pad(s, n) { s = String(s) + "  "; var c = root.cells(s); while (c < n) { s += " "; c++ } return s }
 
   // installed but silent (crashed, stopped) is not the same as never installed
   readonly property string unitPath: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/systemd/user/monban.service"
@@ -80,15 +82,15 @@ Panel {
   Timer { interval: 30000; repeat: true; running: !st.alive; triggeredOnStart: true; onTriggered: unitFile.reload() }
 
   function tooltip() {
-    if (!st.alive) return "門·  " + lines.t(root.unitExists ? "bar.notResponding" : "bar.notInstalled")
+    if (!st.alive) return lines.lead("門·  ", lines.t(root.unitExists ? "bar.notResponding" : "bar.notInstalled"))
     var d = st.d, L = []
     var rem = st.fmt(Math.max(0, secs))
     var head = {
-      aviso: "門  " + lines.t("bar.tip.aviso", { rem: rem }), gris: "門  " + lines.t("bar.tip.gris", { rem: rem }), ultimos: "閃  " + rem,
-      cerrado: "閂  " + lines.t("bar.tip.cerrado", { wake: d.wakeHM }),
-      tregua: (d.treguaKind === "panic" ? "破  " + lines.t("bar.tip.broken") : "間  " + lines.t("bar.tip.tregua", { left: st.fmt(d.treguaLeft) }))
-    }[phase] || ("門  " + lines.t("bar.tip.idle", { cutoff: d.cutoffHM }))
-    if (panicking) head = "悶  " + lines.t("bar.tip.panicking", { left: st.fmt(d.panicWaitLeft) })
+      aviso: lines.lead("門  ", lines.t("bar.tip.aviso", { rem: rem })), gris: lines.lead("門  ", lines.t("bar.tip.gris", { rem: rem })), ultimos: "閃  " + rem,
+      cerrado: lines.lead("閂  ", lines.t("bar.tip.cerrado", { wake: d.wakeHM })),
+      tregua: (d.treguaKind === "panic" ? lines.lead("破  ", lines.t("bar.tip.broken")) : lines.lead("間  ", lines.t("bar.tip.tregua", { left: st.fmt(d.treguaLeft) })))
+    }[phase] || lines.lead("門  ", lines.t("bar.tip.idle", { cutoff: d.cutoffHM }))
+    if (panicking) head = lines.lead("悶  ", lines.t("bar.tip.panicking", { left: st.fmt(d.panicWaitLeft) }))
     L.push(head)
     L.push("────────────────────────────────────────────")
     var meta = d.mode === "transicion" && d.offsetMin > 0 ? "   " + lines.t("bar.tip.goal", { goal: d.goalCutoffHM }) : ""
@@ -106,6 +108,12 @@ Panel {
       var marks = { ok: "▪", ext: "▫", red: "✕", none: " ", today: "·" }
       L.push(pad("", 16) + d.week.map(function(m) { return marks[m] || " " }).join(" "))
     }
+    // the bar centers every line of its tooltip: the rows of this table must be one width,
+    // or each is centered on its own and the columns drift apart
+    var w = 0
+    for (var r = 2; r < L.length; r++) w = Math.max(w, root.cells(L[r]))
+    // (figure spaces: trailing plain spaces are dropped from a centered line's width)
+    for (var r2 = 2; r2 < L.length; r2++) { var c = root.cells(L[r2]); while (c < w) { L[r2] += "\u2007"; c++ } }
     if (d.setup === false) L.push(lines.t("bar.tip.notSetup"))
     L.push("────────────────────────────────────────────")
     var flavor = root.flavorText
@@ -129,7 +137,8 @@ Panel {
     else if (ln) f = lines.pick("tooltip.flavor.after_unknown", {})
     flavorText = f
   }
-  Connections { target: lines; function onDataChanged() { root.computeFlavor() } }
+  // both files of the new language: the line (lines.json) and its units (ui.json, "47 min") load apart
+  Connections { target: lines; function onDataChanged() { root.computeFlavor() } function onUiChanged() { root.computeFlavor() } }
   Connections { target: st; function onAliveChanged() { if (st.alive) root.computeFlavor() } }
   onPhaseChanged: root.computeFlavor()
   Timer { interval: 600000; repeat: true; running: true; triggeredOnStart: true; onTriggered: root.computeFlavor() }
@@ -228,8 +237,9 @@ Panel {
   function sleepFine(ch) { var n = root.sleepWins(ch), o = root.sleepWins({}); for (var i = 0; i < 2; i++) if (n[i] < 420 && n[i] < o[i]) return false; return true }
   function okDormir(v) { return root.inClock(v, "20:00", "04:00") && root.sleepFine({ dormir: v }) }
   function okDespertar(v) { return root.inClock(v, "03:00", "14:00") && root.sleepFine({ despertar: v }) }
-  function mins(n) { return lines.t("unit.min", { n: n }) }
-  function dur(min) { min = Math.max(0, Math.round(min)); var h = Math.floor(min / 60), m = min % 60; return h ? (m ? lines.t("unit.hmin", { h: h, m: m }) : lines.t("unit.h", { h: h })) : root.mins(m) }
+  function mins(n) { return lines.tn("unit.min", n, { n: n }) }
+  // (where the units are words, "1 ώρα 30 λεπ.": the hour's form, and a minute word that needs none)
+  function dur(min) { min = Math.max(0, Math.round(min)); var h = Math.floor(min / 60), m = min % 60; return h ? (m ? lines.tn("unit.hmin", h, { h: h, m: m }) : lines.tn("unit.h", h, { h: h })) : root.mins(m) }
   readonly property var labels: ({
     dormir: lines.t("bar.set.dormir"), despertar: lines.t("bar.set.despertar"), relajacion_min: lines.t("bar.set.relajacion"),
     fin_de_semana_extra_min: lines.t("bar.set.finde"), paso_min: lines.t("bar.set.paso")
@@ -524,7 +534,7 @@ Panel {
           PlainText {
             visible: !st.alive
             width: parent.width; wrapMode: Text.WordWrap
-            text: "門·  " + lines.t(root.unitExists ? "bar.notResponding" : "bar.notInstalled")
+            text: lines.lead("門·  ", lines.t(root.unitExists ? "bar.notResponding" : "bar.notInstalled"))
             color: root.vermilionText
           }
           Column {
@@ -533,7 +543,7 @@ Panel {
             spacing: Style.space(14)
 
           // ---- tonight, big
-          PlainText { width: parent.width; wrapMode: Text.WordWrap; text: "門番  " + lines.t("bar.tonight"); color: root.pmuted; font.letterSpacing: 2 }
+          PlainText { width: parent.width; wrapMode: Text.WordWrap; text: lines.lead("門番  ", lines.t("bar.tonight")); color: root.pmuted; font.letterSpacing: 2 }
           PlainText { text: st.d.cutoffHM || "—"; font.pixelSize: Style.font.displayLarge * 1.6; color: root.vermilion }
           PlainText {
             width: parent.width; wrapMode: Text.WordWrap
@@ -558,7 +568,10 @@ Panel {
             // three labels in thirds: long translations shrink, never overlap
             Item {
               width: parent.width; height: roadStart.height
-              PlainText { id: roadStart; width: parent.width / 3; fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 0.7
+              // the bar above runs left to right in every language: in RTL its labels must not mirror
+              // (explicit x stays, the alignments would flip and bunch all three in the middle)
+              LayoutMirroring.enabled: false; LayoutMirroring.childrenInherit: true
+              PlainText { id: roadStart; width: parent.width / 3; horizontalAlignment: Text.AlignLeft; fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 0.7
                 text: lines.t("bar.road.start", { time: st.d.baselineCutoff || "—" }); color: root.pmuted; font.pixelSize: root.noteSize }
               PlainText { x: parent.width / 3; width: parent.width / 3; horizontalAlignment: Text.AlignHCenter; fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 0.7
                 text: lines.t("bar.road.today", { time: st.d.cutoffHM || "—" }); color: root.vermilionText; font.pixelSize: root.noteSize }
@@ -575,7 +588,7 @@ Panel {
 
           PButton {
             id: negBtn
-            text: "問  " + lines.t("bar.negotiate")
+            text: lines.lead("問  ", lines.t("bar.negotiate"))
             enabled: st.alive
             onClicked: { root.close(); Quickshell.execDetached(["omarchy-shell", "monban", "negotiate"]) }
           }

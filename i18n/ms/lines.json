@@ -751,7 +751,7 @@
    ],
    "after_late": [
     "Semalam kau sampai lewat ke pintu. Hari ini aku tunggu kau tepat pada masanya.",
-    "Lewat kerana {late}. Rentetan malam kembali ke sifar.",
+    "Lewat {late}. Rentetan malam kembali ke sifar.",
     "Semalam kau tidak menutup tepat pada masanya. Hari ini kita mulakan semula."
    ]
   }

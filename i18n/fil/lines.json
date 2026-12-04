@@ -528,7 +528,7 @@
  },
  "panic": {
   "intro": [
-   "Sisirain mo ang pinto. Posible. Mawawala ang sunod-sunod mong gabi ({streak}), ang gabi sa pula, at ilang sandali ng hiya. Isulat mo. Letra por letra.",
+   "Sisirain mo ang pinto. Posible. Mawawala ang sunod-sunod mong gabi ({streak}), ang gabi sa pula, at ilang sandali ng hiya. Isulat mo. Isa-isang titik.",
    "Hindi ito hinihingi. Inaamin ito. Isulat mo ang nasa ibaba nang eksakto. Walang i-paste. Walang shortcut.",
    "May labasan at ito iyon. Hindi maganda. Isulat mo."
   ],
@@ -544,7 +544,7 @@
   "typo": [
    "Mali. Mula sa simula.",
    "Kahit ang pagsuko, hindi mo alam gawin. Ulitin mo.",
-   "Letra por letra. Magsimula ka ulit.",
+   "Isa-isang titik. Magsimula ka ulit.",
    "Kulang ka ng tuldik. Walang nakakalusot sa akin."
   ],
   "wait": [
@@ -662,7 +662,7 @@
   "advance": [
    "Natupad mo. Pauunahin ko ng {step} minuto ang oras mo. Ngayon, magsasara ako sa {new_cutoff}.",
    "Kagabi, oo. Gumagalaw ngayon ang pinto: {new_cutoff}. Ganito ang paglakad hanggang {target_cutoff}.",
-   "{step} minutong mas kaunting gabi. Hindi mo sila mami-miss. Wala ka namang ginawa sa kanila kailanman.",
+   "{step} minutong mas kaunting gabi. Hindi mo iyon mami-miss. Wala ka namang ginawa roon kailanman.",
    "Ngayon, {new_cutoff}. Kahapon, {old_cutoff}. May {steps_left} hakbang pa bago ang tunay na oras.",
    "Ipagpapaliban kita ng {step} minuto. Hindi ito mapapansin ng katawan mo. Ikaw ang makakapansin. Magtiis ka.",
    "{new_cutoff}. Dahan-dahan. Sa pinto, naglalakad ang nakakarating.",
@@ -681,7 +681,7 @@
    "Tapos na ang lakbayin. Ngayon ang mahirap: ang hindi gumalaw.",
    "Pitong gabi sa tamang oras. Hindi na kita itutulak. Nagbabantay na lang ako.",
    "Hindi na lumalakad ang pinto. Simula ngayon, ikaw na ang gumagalaw, at mapapansin ko iyon.",
-   "Modo bantay. May {budget_total} minuto ka kada linggo. Kinita mo ang mga iyon. Huwag mong ubusin.",
+   "Modo bantay. May {budget_total} minuto ka kada linggo. Kinita mo iyon. Huwag mong ubusin.",
    "Nandito ka na kung saan mo sinabing gusto mong marating. Matagal. Pero dumating ka rin."
   ],
   "drift_warning": [
@@ -751,7 +751,7 @@
    ],
    "after_late": [
     "Kagabi huli kang dumating sa pinto. Ngayon, inaasahan kitang nasa oras.",
-    "Huli ka dahil sa {late}. Bumalik sa zero ang racha.",
+    "Huli ka nang {late}. Bumalik sa zero ang streak mo.",
     "Kagabi hindi ka nagsara sa oras. Ngayon, magsisimula tayong muli."
    ]
   }

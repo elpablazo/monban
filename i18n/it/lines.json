@@ -315,7 +315,11 @@
    "Quel che hai fatto in questi due minuti non valeva la veglia. Non la vale mai.",
    "Posso farlo per tutta la notte. Tu no. Questo è il punto.",
    "Chiudo. Di nuovo. Senza rancore e senza fretta.",
-   "Con questa sono {relock_count}. La porta non si consuma.",
+   {
+    "count": "relock_count",
+    "one": "Con questa è {relock_count}. La porta non si consuma.",
+    "other": "Con questa sono {relock_count}. La porta non si consuma."
+   },
    "Due minuti bastano per salvare. Non per ciò che stavi facendo.",
    "Sono ancora qui.",
    "Ogni volta che apri, io chiudo. Non è un gioco. O se lo è, vinco io."
@@ -338,7 +342,11 @@
     "Quanto e per cosa. Risparmiami la tua biografia.",
     "Ti ascolto. Breve.",
     "Vieni a chiedere. Chiedi come si deve.",
-    "Ti restano {budget_left} minuti questa settimana. Bada a come li chiedi.",
+    {
+     "count": "budget_left",
+     "one": "Ti resta {budget_left} minuto questa settimana. Bada a come lo chiedi.",
+     "other": "Ti restano {budget_left} minuti questa settimana. Bada a come li chiedi."
+    },
     "Un motivo concreto e una quantità. Il resto è rumore."
    ],
    "winddown": [
@@ -367,16 +375,40 @@
    ]
   },
   "grant_full": [
-   "{minutes} minuti. Interi. Non farci l'abitudine.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuto. Intero. Non farci l'abitudine.",
+    "other": "{minutes} minuti. Interi. Non farci l'abitudine."
+   },
    "{minutes}. Mi hai convinto. Non succede spesso.",
-   "Buon argomento. {minutes} minuti. Domani me li ripaghi: chiudo alle {tomorrow_cutoff}.",
-   "{minutes}. Usali per ciò che hai detto. Sto guardando.",
-   "Passa. {minutes} minuti. Non uno di più.",
+   {
+    "count": "minutes",
+    "one": "Buon argomento. {minutes} minuto. Domani me lo ripaghi: chiudo alle {tomorrow_cutoff}.",
+    "other": "Buon argomento. {minutes} minuti. Domani me li ripaghi: chiudo alle {tomorrow_cutoff}."
+   },
+   {
+    "count": "minutes",
+    "one": "{minutes}. Usalo per ciò che hai detto. Sto guardando.",
+    "other": "{minutes}. Usali per ciò che hai detto. Sto guardando."
+   },
+   {
+    "count": "minutes",
+    "one": "Passa. {minutes} minuto. Non uno di più.",
+    "other": "Passa. {minutes} minuti. Non uno di più."
+   },
    "Concesso. {minutes}. Segnato.",
    "{minutes}. Che non si dica che non ascolto.",
-   "{minutes} minuti. Guadagnati onestamente.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuto. Guadagnato onestamente.",
+    "other": "{minutes} minuti. Guadagnati onestamente."
+   },
    "Hai ragione. Che fastidio. {minutes}.",
-   "Accetto. {minutes} minuti. Poi non guardarmi più.",
+   {
+    "count": "minutes",
+    "one": "Accetto. {minutes} minuto. Poi non guardarmi più.",
+    "other": "Accetto. {minutes} minuti. Poi non guardarmi più."
+   },
    "{minutes}. Concreto, breve e veritiero. Così si chiede.",
    {
     "text": "{minutes}. Solo perché ormai ti tollero. Ripetilo e rifiuterò.",
@@ -390,11 +422,23 @@
   "grant_partial": [
    "Hai chiesto {asked}. Ti concedo {minutes}. Non è una trattativa, è una sentenza.",
    "{minutes}. Metà delle ragioni, metà del tempo.",
-   "Ti credo a metà. {minutes} minuti.",
+   {
+    "count": "minutes",
+    "one": "Ti credo a metà. {minutes} minuto.",
+    "other": "Ti credo a metà. {minutes} minuti."
+   },
    "{minutes}. Basta e avanza se smetti di parlare con me.",
    "Non {asked}. {minutes}. Ed è già generosità.",
-   "{minutes} minuti. Il resto dell'argomentazione era debole.",
-   "C'è del vero. {minutes}. Domani chiudo {debt} minuti prima.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuto. Il resto dell'argomentazione era debole.",
+    "other": "{minutes} minuti. Il resto dell'argomentazione era debole."
+   },
+   {
+    "count": "debt",
+    "one": "C'è del vero. {minutes}. Domani chiudo {debt} minuto prima.",
+    "other": "C'è del vero. {minutes}. Domani chiudo {debt} minuti prima."
+   },
    "{minutes}. Finisci quello e nient'altro.",
    "Né tu né io. {minutes}.",
    "{minutes}. Ciò che non ci sta, non era per oggi.",
@@ -464,10 +508,18 @@
    "Ho già chiuso. {minutes} per salvare e andartene. Non per continuare.",
    "Oltre il limite nessuno convince. Al massimo commuove. {minutes}.",
    "No. Tecnicamente è già domani. Il domani non si tocca.",
-   "Ti concedo {minutes} per chiudere con dignità. Sfruttali, sono pochi.",
+   {
+    "count": "minutes",
+    "one": "Ti concedo {minutes} per chiudere con dignità. Sfruttalo, è poco.",
+    "other": "Ti concedo {minutes} per chiudere con dignità. Sfruttali, sono pochi."
+   },
    "A quest'ora non sei tu a chiedere. È la stanchezza che parla per te. No.",
    "Stai mercanteggiando con qualcuno che riscuote in ore. No.",
-   "{minutes} minuti e domani chiudo {debt} prima. Un affare d'oro. Per me.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuto e domani chiudo {debt} prima. Un affare d'oro. Per me.",
+    "other": "{minutes} minuti e domani chiudo {debt} prima. Un affare d'oro. Per me."
+   },
    "No. Ciò che non è entrato nella giornata non entrerà in quindici minuti.",
    "{minutes}. Salva, spegni, vattene. In quest'ordine."
   ],
@@ -501,7 +553,11 @@
    "Nulla di personale. È l'ora.",
    "La tua scusa riposa in pace.",
    "Ecco che aspetto ha un no.",
-   "Salva ciò che puoi. Restano {grace} secondi.",
+   {
+    "count": "grace",
+    "one": "Salva ciò che puoi. Resta {grace} secondo.",
+    "other": "Salva ciò che puoi. Restano {grace} secondi."
+   },
    "Ci sono stati tentativi migliori. Non questa settimana.",
    "Si chiude la finestra. Poi lo schermo. Poi gli occhi.",
    "Così è."
@@ -516,13 +572,25 @@
    }
   ],
   "subtitles": [
-   "{minutes} minuti. La catena si solleva una volta sola.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuto. La catena si solleva una volta sola.",
+    "other": "{minutes} minuti. La catena si solleva una volta sola."
+   },
    "Oggi eri sulla lista.",
    "Passa. Non toccare nulla. Torna alla tua ora.",
-   "{minutes} minuti di notte in prestito. Si riscuotono domani.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuto di notte in prestito. Si riscuote domani.",
+    "other": "{minutes} minuti di notte in prestito. Si riscuotono domani."
+   },
    "Non rifarlo come se fosse facile.",
    "Oggi avevi ragione. Goditela: è raro.",
-   "La porta si apre per {minutes} minuti. Poi sai cosa accade.",
+   {
+    "count": "minutes",
+    "one": "La porta si apre per {minutes} minuto. Poi sai cosa accade.",
+    "other": "La porta si apre per {minutes} minuti. Poi sai cosa accade."
+   },
    "Entri con ora d'uscita: {new_cutoff}."
   ]
  },
@@ -533,7 +601,11 @@
    "C'è una via d'uscita ed è questa. Non è decorosa. Scrivi."
   ],
   "sentences": [
-   "Io, {name}, mi arrendo alle {time}. Butto via {streak} notti di sforzi perché non so chiudere uno schermo.",
+   {
+    "count": "streak",
+    "one": "Io, {name}, mi arrendo alle {time}. Butto via {streak} notte di sforzi perché non so chiudere uno schermo.",
+    "other": "Io, {name}, mi arrendo alle {time}. Butto via {streak} notti di sforzi perché non so chiudere uno schermo."
+   },
    "Mi sono arreso. So che domani sarò goffo e intontito, e lo scelgo liberamente.",
    "Dichiaro che ciò che sto per fare adesso non è importante. Mi è solo mancata la volontà.",
    "Preferisco fare notte fonda anziché mantenere ciò che io stesso ho promesso. Firmato: {name}.",
@@ -570,11 +642,19 @@
    },
    {
     "at": 105,
-    "text": "{streak} notti. Tanto ci hai messo a metterle insieme."
+    "text": {
+     "count": "streak",
+     "one": "{streak} notte. Tanto ci hai messo a metterla insieme.",
+     "other": "{streak} notti. Tanto ci hai messo a metterle insieme."
+    }
    },
    {
     "at": 105,
-    "text": "Ciò che stai per distruggere ha richiesto {streak} notti per essere costruito."
+    "text": {
+     "count": "streak",
+     "one": "Ciò che stai per distruggere ha richiesto {streak} notte per essere costruito.",
+     "other": "Ciò che stai per distruggere ha richiesto {streak} notti per essere costruito."
+    }
    },
    {
     "at": 150,
@@ -660,13 +740,33 @@
  },
  "transition": {
   "advance": [
-   "Hai tenuto fede. Ti anticipo di {step} minuti. Oggi chiudo alle {new_cutoff}.",
+   {
+    "count": "step",
+    "one": "Hai tenuto fede. Ti anticipo di {step} minuto. Oggi chiudo alle {new_cutoff}.",
+    "other": "Hai tenuto fede. Ti anticipo di {step} minuti. Oggi chiudo alle {new_cutoff}."
+   },
    "Ieri notte sì. Oggi la porta si sposta: {new_cutoff}. È così che si cammina fino alle {target_cutoff}.",
-   "{step} minuti in meno di notte. Non ne sentirai la mancanza. Non ci hai mai fatto niente.",
-   "Oggi alle {new_cutoff}. Ieri era alle {old_cutoff}. Mancano {steps_left} passi all'ora vera.",
-   "Ti sposto di {step} minuti. Il tuo corpo a malapena se ne accorgerà. Tu sì. Resisti.",
+   {
+    "count": "step",
+    "one": "{step} minuto in meno di notte. Non ne sentirai la mancanza. Non ci hai mai fatto niente.",
+    "other": "{step} minuti in meno di notte. Non ne sentirai la mancanza. Non ci hai mai fatto niente."
+   },
+   {
+    "count": "steps_left",
+    "one": "Oggi alle {new_cutoff}. Ieri era alle {old_cutoff}. Manca {steps_left} passo all'ora vera.",
+    "other": "Oggi alle {new_cutoff}. Ieri era alle {old_cutoff}. Mancano {steps_left} passi all'ora vera."
+   },
+   {
+    "count": "step",
+    "one": "Ti sposto di {step} minuto. Il tuo corpo a malapena se ne accorgerà. Tu sì. Resisti.",
+    "other": "Ti sposto di {step} minuti. Il tuo corpo a malapena se ne accorgerà. Tu sì. Resisti."
+   },
    "{new_cutoff}. Passo dopo passo. Alle porte si arriva camminando.",
-   "{step} minuti più vicino. Non è un premio. È il prezzo di aver tenuto fede al patto.",
+   {
+    "count": "step",
+    "one": "{step} minuto più vicino. Non è un premio. È il prezzo di aver tenuto fede al patto.",
+    "other": "{step} minuti più vicino. Non è un premio. È il prezzo di aver tenuto fede al patto."
+   },
    "Ti anticipo di {step} min. Se ti sembra ingiusto, vuol dire che funziona."
   ],
   "hold": [
@@ -681,14 +781,26 @@
    "La marcia è finita. Ora viene il difficile: non muoversi.",
    "Sette notti all'ora stabilita. Non ti spingo più. Vigilo soltanto.",
    "La porta non cammina più. Da oggi chi si muove sei tu, e me ne accorgerò.",
-   "Modalità di guardia. Hai {budget_total} minuti a settimana. Te li sei guadagnati. Non consumarli tutti.",
+   {
+    "count": "budget_total",
+    "one": "Modalità di guardia. Hai {budget_total} minuto a settimana. Te lo sei guadagnato. Non consumarlo tutto.",
+    "other": "Modalità di guardia. Hai {budget_total} minuti a settimana. Te li sei guadagnati. Non consumarli tutti."
+   },
    "Sei dove avevi detto di voler essere. Ci è voluto tempo. Ma sei arrivato."
   ],
   "drift_warning": [
    "Sono {drift_nights} notti che arrivi tardi. Di poco. Comincia sempre così.",
-   "Stai scivolando indietro. {drift_minutes} minuti di media. Io conto tutto.",
+   {
+    "count": "drift_minutes",
+    "one": "Stai scivolando indietro. {drift_minutes} minuto di media. Io conto tutto.",
+    "other": "Stai scivolando indietro. {drift_minutes} minuti di media. Io conto tutto."
+   },
    "L'ho notato. Anche tu. Correggiti prima che debba farlo io.",
-   "{drift_minutes} minuti di deriva. Se continua, riporto la porta a com'era prima. E non fu piacevole.",
+   {
+    "count": "drift_minutes",
+    "one": "{drift_minutes} minuto di deriva. Se continua, riporto la porta a com'era prima. E non fu piacevole.",
+    "other": "{drift_minutes} minuti di deriva. Se continua, riporto la porta a com'era prima. E non fu piacevole."
+   },
    "Nessuno fa tardi di colpo. Si cede dieci minuti alla volta. Ora sei a {drift_minutes}.",
    "Accade una volta: un incidente. Accade per {drift_nights}: una rotta. Raddrizza il passo."
   ]
@@ -720,7 +832,11 @@
    ],
    "after_extension": [
     "Ieri notte hai chiesto tempo. Oggi chiudo {debt} min prima.",
-    "Debito di ieri: {debt} minuti. Si paga oggi.",
+    {
+     "count": "debt",
+     "one": "Debito di ieri: {debt} minuto. Si paga oggi.",
+     "other": "Debito di ieri: {debt} minuti. Si paga oggi."
+    },
     "Tempo prestato, tempo riscosso. Oggi alle {cutoff}."
    ],
    "after_red": [
@@ -740,7 +856,11 @@
     "Oggi chiudo tardi. Non prenderla come una gentilezza."
    ],
    "budget_low": [
-    "Ti restano {budget_left} minuti questa settimana. Falli bastare.",
+    {
+     "count": "budget_left",
+     "one": "Ti resta {budget_left} minuto questa settimana. Fallo bastare.",
+     "other": "Ti restano {budget_left} minuti questa settimana. Falli bastare."
+    },
     "Quasi a secco. Il {reset_weekday} ce ne saranno altri."
    ],
    "idle": [
@@ -760,10 +880,22 @@
   "_regla": "Senza LLM: prima del coprifuoco, se c'è budget e non è stato usato il jolly stanotte, concedere floor(cap/2) UNA volta; dopo il coprifuoco o alla seconda richiesta, 0. Vedi README §Decisioni.",
   "grant": [
    "Non ci sento bene stanotte. C'è qualcosa che non va nel filo. Ti do {minutes} e non discutiamo.",
-   "Il giudice non risponde. Regola della casa quando succede: {minutes} minuti, una volta sola.",
+   {
+    "count": "minutes",
+    "one": "Il giudice non risponde. Regola della casa quando succede: {minutes} minuto, una volta sola.",
+    "other": "Il giudice non risponde. Regola della casa quando succede: {minutes} minuti, una volta sola."
+   },
    "La mia voce viaggia su un cavo e oggi il cavo non ne ha voluto sapere. {minutes}. Non tornare a chiedere per oggi.",
-   "Sono sordo. Ai sordi si chiede una volta sola. {minutes} minuti.",
-   "Senza giudice la tariffa è fissa: {minutes}. Prendili."
+   {
+    "count": "minutes",
+    "one": "Sono sordo. Ai sordi si chiede una volta sola. {minutes} minuto.",
+    "other": "Sono sordo. Ai sordi si chiede una volta sola. {minutes} minuti."
+   },
+   {
+    "count": "minutes",
+    "one": "Senza giudice la tariffa è fissa: {minutes}. Prendilo.",
+    "other": "Senza giudice la tariffa è fissa: {minutes}. Prendili."
+   }
   ],
   "deny": [
    "Nessuna linea con l'altro lato. Senza giudice non c'è giudizio. Senza giudizio non ci sono minuti.",
@@ -1181,7 +1313,11 @@
     "min": 30
    },
    "order": 1,
-   "text": "Un guardiano viene pagato con le ore in cui la sua porta dorme. Ho accumulato {total_hours} ore tue. È il massimo che ho incassato in un secolo."
+   "text": {
+    "count": "total_hours",
+    "one": "Un guardiano viene pagato con le ore in cui la sua porta dorme. Ho accumulato {total_hours} ora tua. È il massimo che ho incassato in un secolo.",
+    "other": "Un guardiano viene pagato con le ore in cui la sua porta dorme. Ho accumulato {total_hours} ore tue. È il massimo che ho incassato in un secolo."
+   }
   },
   {
    "id": "cadena",
@@ -1376,7 +1512,11 @@
     "metric": "negotiations_total",
     "equals": 100
    },
-   "text": "Cento volte sei venuto a chiedere. Ne hai vinte {wins}. Continui a venire. Comincio a pensare che tu non venga per i minuti."
+   "text": {
+    "count": "wins",
+    "one": "Cento volte sei venuto a chiedere. Ne hai vinta {wins}. Continui a venire. Comincio a pensare che tu non venga per i minuti.",
+    "other": "Cento volte sei venuto a chiedere. Ne hai vinte {wins}. Continui a venire. Comincio a pensare che tu non venga per i minuti."
+   }
   },
   {
    "id": "temprano",

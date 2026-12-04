@@ -338,7 +338,11 @@
     "Hur många och till vad. Spara din biografi.",
     "Jag lyssnar. Kort.",
     "Du kommer för att be. Be ordentligt.",
-    "Du har {budget_left} minuter kvar den här veckan. Akta hur du ber om dem.",
+    {
+     "count": "budget_left",
+     "one": "Du har {budget_left} minut kvar den här veckan. Akta hur du ber om den.",
+     "other": "Du har {budget_left} minuter kvar den här veckan. Akta hur du ber om dem."
+    },
     "Ett konkret skäl och en summa. Resten är oväsen."
    ],
    "winddown": [
@@ -367,16 +371,40 @@
    ]
   },
   "grant_full": [
-   "{minutes} minuter. Fullt. Vänj dig inte.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. Fullt. Vänj dig inte.",
+    "other": "{minutes} minuter. Fullt. Vänj dig inte."
+   },
    "{minutes}. Du övertygade mig. Det händer inte ofta.",
-   "Bra argument. {minutes} minuter. Imorgon betalar du mig: jag stänger {tomorrow_cutoff}.",
-   "{minutes}. Använd dem till det du sade. Jag ser på.",
-   "Stig in. {minutes} minuter. Inte en till.",
+   {
+    "count": "minutes",
+    "one": "Bra argument. {minutes} minut. Imorgon betalar du mig: jag stänger {tomorrow_cutoff}.",
+    "other": "Bra argument. {minutes} minuter. Imorgon betalar du mig: jag stänger {tomorrow_cutoff}."
+   },
+   {
+    "count": "minutes",
+    "one": "{minutes}. Använd den till det du sade. Jag ser på.",
+    "other": "{minutes}. Använd dem till det du sade. Jag ser på."
+   },
+   {
+    "count": "minutes",
+    "one": "Stig in. {minutes} minut. Inte en till.",
+    "other": "Stig in. {minutes} minuter. Inte en till."
+   },
    "Beviljat. {minutes}. Jag har noterat det.",
    "{minutes}. Man ska inte säga att jag inte lyssnar.",
-   "{minutes} minuter. Du vann dem rent.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. Du vann den rent.",
+    "other": "{minutes} minuter. Du vann dem rent."
+   },
    "Du har rätt. Så irriterande. {minutes}.",
-   "Jag accepterar. {minutes} minuter. Titta sedan inte på mig igen.",
+   {
+    "count": "minutes",
+    "one": "Jag accepterar. {minutes} minut. Titta sedan inte på mig igen.",
+    "other": "Jag accepterar. {minutes} minuter. Titta sedan inte på mig igen."
+   },
    "{minutes}. Konkret, kort och sant. Så ber man.",
    {
     "text": "{minutes}. Bara för att jag redan står ut med dig. Upprepar du det, nekar jag.",
@@ -390,11 +418,23 @@
   "grant_partial": [
    "Du bad om {asked}. Jag ger dig {minutes}. Det är inte prutning, det är dom.",
    "{minutes}. Halva skälet, halva tiden.",
-   "Jag tror dig till hälften. {minutes} minuter.",
+   {
+    "count": "minutes",
+    "one": "Jag tror dig till hälften. {minutes} minut.",
+    "other": "Jag tror dig till hälften. {minutes} minuter."
+   },
    "{minutes}. Det räcker om du slutar tala med mig.",
    "Inte {asked}. {minutes}. Och det är redan generositet.",
-   "{minutes} minuter. Resten av argumentet var svagt.",
-   "Något finns där. {minutes}. Imorgon stänger jag {debt} minuter tidigare.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. Resten av argumentet var svagt.",
+    "other": "{minutes} minuter. Resten av argumentet var svagt."
+   },
+   {
+    "count": "debt",
+    "one": "Något finns där. {minutes}. Imorgon stänger jag {debt} minut tidigare.",
+    "other": "Något finns där. {minutes}. Imorgon stänger jag {debt} minuter tidigare."
+   },
    "{minutes}. Avsluta det och inget mer.",
    "Varken du eller jag. {minutes}.",
    "{minutes}. Det som inte får plats där var inte av idag.",
@@ -464,10 +504,18 @@
    "Jag har redan stängt. {minutes} för att du ska spara och gå. Inte för att fortsätta.",
    "Efter gränsen övertygar ingen. Som mest rör man. {minutes}.",
    "Nej. Tekniskt sett är det redan imorgon. Imorgon rör man inte.",
-   "Jag ger dig {minutes} för att avsluta med värdighet. Använd dem, de är få.",
+   {
+    "count": "minutes",
+    "one": "Jag ger dig {minutes} för att avsluta med värdighet. Använd den, den är knapp.",
+    "other": "Jag ger dig {minutes} för att avsluta med värdighet. Använd dem, de är få."
+   },
    "Vid den här tiden är det inte du som ber. Det är tröttheten som talar för dig. Nej.",
    "Du prutar med någon som tar betalt i timmar. Nej.",
-   "{minutes} minuter och imorgon stänger jag {debt} tidigare. En rund affär. För mig.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut och imorgon stänger jag {debt} tidigare. En rund affär. För mig.",
+    "other": "{minutes} minuter och imorgon stänger jag {debt} tidigare. En rund affär. För mig."
+   },
    "Nej. Det som inte fick plats på dagen får inte plats på femton minuter.",
    "{minutes}. Spara, stäng av, gå. I den ordningen."
   ],
@@ -501,7 +549,11 @@
    "Inget personligt. Det är timmen.",
    "Din ursäkt vilar i frid.",
    "Så här ser ett nej ut.",
-   "Spara det du kan. {grace} sekunder kvar.",
+   {
+    "count": "grace",
+    "one": "Spara det du kan. {grace} sekund kvar.",
+    "other": "Spara det du kan. {grace} sekunder kvar."
+   },
    "Det har funnits bättre försök. Inte den här veckan.",
    "Fönstret stängs. Sedan skärmen. Sedan ögonen.",
    "Så är det."
@@ -516,13 +568,25 @@
    }
   ],
   "subtitles": [
-   "{minutes} minuter. Kedjan lyfts en gång.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. Kedjan lyfts en gång.",
+    "other": "{minutes} minuter. Kedjan lyfts en gång."
+   },
    "Idag stod du faktiskt på listan.",
    "Stig in. Rör inget. Kom tillbaka vid din tid.",
-   "{minutes} minuter lånad natt. Det krävs in imorgon.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut lånad natt. Det krävs in imorgon.",
+    "other": "{minutes} minuter lånad natt. Det krävs in imorgon."
+   },
    "Upprepa inte det som om det var lätt.",
    "Idag hade du rätt. Njuter av det; det är sällsynt.",
-   "Porten öppnas {minutes} minuter. Sedan vet du.",
+   {
+    "count": "minutes",
+    "one": "Porten öppnas {minutes} minut. Sedan vet du.",
+    "other": "Porten öppnas {minutes} minuter. Sedan vet du."
+   },
    "Du går in med utgångstid: {new_cutoff}."
   ]
  },
@@ -533,7 +597,11 @@
    "Det finns en utgång och det är denna. Den är inte vacker. Skriv."
   ],
   "sentences": [
-   "Jag, {name}, ger upp klockan {time}. Jag slänger {streak} nätters ansträngning för att jag inte kan stänga en skärm.",
+   {
+    "count": "streak",
+    "one": "Jag, {name}, ger upp klockan {time}. Jag slänger {streak} natts ansträngning för att jag inte kan stänga en skärm.",
+    "other": "Jag, {name}, ger upp klockan {time}. Jag slänger {streak} nätters ansträngning för att jag inte kan stänga en skärm."
+   },
    "Jag gav upp. Jag vet att jag imorgon är trög och omtöcknad, och jag väljer det fritt.",
    "Jag förklarar att det jag ska göra nu inte är viktigt. Jag saknade helt enkelt vilja.",
    "Jag föredrar att vara vaken framför att hålla vad jag själv lovat. Undertecknat: {name}.",
@@ -570,11 +638,19 @@
    },
    {
     "at": 105,
-    "text": "{streak} nätter. Så lång tid tog det att samla dem."
+    "text": {
+     "count": "streak",
+     "one": "{streak} natt. Så lång tid tog det att samla den.",
+     "other": "{streak} nätter. Så lång tid tog det att samla dem."
+    }
    },
    {
     "at": 105,
-    "text": "Det du ska bryta tog {streak} nätter att bygga."
+    "text": {
+     "count": "streak",
+     "one": "Det du ska bryta tog {streak} natt att bygga.",
+     "other": "Det du ska bryta tog {streak} nätter att bygga."
+    }
    },
    {
     "at": 150,
@@ -660,13 +736,29 @@
  },
  "transition": {
   "advance": [
-   "Du höll ditt ord. Jag tar {step} minuter från kvällen. Idag stänger jag klockan {new_cutoff}.",
+   {
+    "count": "step",
+    "one": "Du höll ditt ord. Jag tar {step} minut från kvällen. Idag stänger jag klockan {new_cutoff}.",
+    "other": "Du höll ditt ord. Jag tar {step} minuter från kvällen. Idag stänger jag klockan {new_cutoff}."
+   },
    "I natt ja. Idag rör sig dörren: {new_cutoff}. Så går man till {target_cutoff}.",
-   "{step} minutos menos de noche. No los vas a extrañar. Nunca hiciste nada con ellos.",
+   {
+    "count": "step",
+    "one": "{step} minut mindre av natten. Du kommer inte att sakna den. Du gjorde aldrig något med den.",
+    "other": "{step} minuter mindre av natten. Du kommer inte att sakna dem. Du gjorde aldrig något med dem."
+   },
    "Idag {new_cutoff}. Igår var det {old_cutoff}. Det är {steps_left} steg kvar till den riktiga tiden.",
-   "Jag går igenom dig {step} minuter. Din kropp kommer knappt att märka det. Du märker det. Stå emot.",
+   {
+    "count": "step",
+    "one": "Jag går igenom dig {step} minut. Din kropp kommer knappt att märka det. Du märker det. Stå emot.",
+    "other": "Jag går igenom dig {step} minuter. Din kropp kommer knappt att märka det. Du märker det. Stå emot."
+   },
    "{new_cutoff}. Lite i taget. Till dörrarna går man.",
-   "{step} minuter närmare. Det är ingen belöning. Det är priset för att ha fullgjort.",
+   {
+    "count": "step",
+    "one": "{step} minut närmare. Det är ingen belöning. Det är priset för att ha fullgjort.",
+    "other": "{step} minuter närmare. Det är ingen belöning. Det är priset för att ha fullgjort."
+   },
    "Jag tar fram dig {step} min i förväg. Om det känns orättvist, så är det för att det fungerar."
   ],
   "hold": [
@@ -681,14 +773,26 @@
    "Vägen är slut. Nu kommer det svåra: att inte röra sig.",
    "Sju nätter på rätt tid. Jag knuffar dig inte längre. Jag bara vaktar.",
    "Dörren rör sig inte längre. Från och med idag är det du som rör dig, och jag kommer märka det.",
-   "Vaktläge. Du har {budget_total} minuter i veckan. Du förtjänade dem. Slösa inte bort dem.",
+   {
+    "count": "budget_total",
+    "one": "Vaktläge. Du har {budget_total} minut i veckan. Du förtjänade den. Slösa inte bort den.",
+    "other": "Vaktläge. Du har {budget_total} minuter i veckan. Du förtjänade dem. Slösa inte bort dem."
+   },
    "Nu är du där du sa att du ville vara. Det tog tid. Men du kom."
   ],
   "drift_warning": [
    "Du har varit sen {drift_nights} nätter. Bara lite. Så börjar det alltid.",
-   "Du glider iväg. {drift_minutes} minuter i snitt. Jag räknar allt.",
+   {
+    "count": "drift_minutes",
+    "one": "Du glider iväg. {drift_minutes} minut i snitt. Jag räknar allt.",
+    "other": "Du glider iväg. {drift_minutes} minuter i snitt. Jag räknar allt."
+   },
    "Jag märkte det. Du också. Rätta till det innan jag måste göra det.",
-   "{drift_minutes} minuters drift. Om det fortsätter återställer jag dörren till det gamla läget. Och det var inte trevligt.",
+   {
+    "count": "drift_minutes",
+    "one": "{drift_minutes} minuts drift. Om det fortsätter återställer jag dörren till det gamla läget. Och det var inte trevligt.",
+    "other": "{drift_minutes} minuters drift. Om det fortsätter återställer jag dörren till det gamla läget. Och det var inte trevligt."
+   },
    "Ingen blir uppe sent på en gång. Man blir det tio minuter i taget. Du är på {drift_minutes}.",
    "Händer en gång: olycka. Händer {drift_nights}: riktning. Räta upp dig."
   ]
@@ -720,7 +824,11 @@
    ],
    "after_extension": [
     "I natt lånade du av mig. Idag stänger jag {debt} min tidigare.",
-    "Skuld från i natt: {debt} minuter. Den betalas idag.",
+    {
+     "count": "debt",
+     "one": "Skuld från i natt: {debt} minut. Den betalas idag.",
+     "other": "Skuld från i natt: {debt} minuter. Den betalas idag."
+    },
     "Lånad tid, krävd tid. Idag {cutoff}."
    ],
    "after_red": [
@@ -740,7 +848,11 @@
     "Idag stänger jag sent. Ta det inte som ömhet."
    ],
    "budget_low": [
-    "Du har {budget_left} minuter kvar i veckan. Sträck på dem.",
+    {
+     "count": "budget_left",
+     "one": "Du har {budget_left} minut kvar i veckan. Sträck på den.",
+     "other": "Du har {budget_left} minuter kvar i veckan. Sträck på dem."
+    },
     "Nästan ingen återstod. På {reset_weekday} finns mer."
    ],
    "idle": [
@@ -760,9 +872,17 @@
   "_regla": "Utan LLM: före stängning, om budget återstår och jokern inte använts i natt, bevilja floor(cap/2) EN gång; efter stängning eller andra begäran, 0. Se README §Decisiones.",
   "grant": [
    "Jag hör inte bra i natt. Något är fel på linjen. Du får {minutes} och vi diskuterar inte.",
-   "Den som dömer svarar inte. Husets regel när det händer: {minutes} minuter, en enda gång.",
+   {
+    "count": "minutes",
+    "one": "Den som dömer svarar inte. Husets regel när det händer: {minutes} minut, en enda gång.",
+    "other": "Den som dömer svarar inte. Husets regel när det händer: {minutes} minuter, en enda gång."
+   },
    "Min röst färdas genom en kabel och idag ville kabeln inte. {minutes}. Fråga inte igen idag.",
-   "Jag är döv. Den döve får man be en gång. {minutes} minuter.",
+   {
+    "count": "minutes",
+    "one": "Jag är döv. Den döve får man be en gång. {minutes} minut.",
+    "other": "Jag är döv. Den döve får man be en gång. {minutes} minuter."
+   },
    "Utan domare finns fast taxa: {minutes}. Ta den."
   ],
   "deny": [
@@ -1182,7 +1302,11 @@
     "min": 30
    },
    "order": 1,
-   "text": "En portvakt får betalt i de timmar hans dörr sover. Jag har {total_hours} timmar av dig. Det är mer än jag fått på ett sekel."
+   "text": {
+    "count": "total_hours",
+    "one": "En portvakt får betalt i de timmar hans dörr sover. Jag har {total_hours} timme av dig. Det är mer än jag fått på ett sekel.",
+    "other": "En portvakt får betalt i de timmar hans dörr sover. Jag har {total_hours} timmar av dig. Det är mer än jag fått på ett sekel."
+   }
   },
   {
    "id": "cadena",

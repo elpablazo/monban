@@ -338,7 +338,11 @@
     "Kui palju ja milleks. Säästa oma elulugu.",
     "Kuulan. Lühidalt.",
     "Tuled paluma. Palu korralikult.",
-    "Sul on nädalas jäänud {budget_left} minutit. Hoolitse, kuidas neid palud.",
+    {
+     "count": "budget_left",
+     "one": "Sul on nädalas jäänud {budget_left} minut. Hoolitse, kuidas seda palud.",
+     "other": "Sul on nädalas jäänud {budget_left} minutit. Hoolitse, kuidas neid palud."
+    },
     "Üks konkreetne põhjus ja kogus. Ülejäänu on müra."
    ],
    "winddown": [
@@ -367,16 +371,40 @@
    ]
   },
   "grant_full": [
-   "{minutes} minutit. Täies mahus. Ära harju.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. Täies mahus. Ära harju.",
+    "other": "{minutes} minutit. Täies mahus. Ära harju."
+   },
    "{minutes}. Veensid mind. Seda ei juhtu tihti.",
-   "Hea argument. {minutes} minutit. Homme maksad need tagasi: sulen kell {tomorrow_cutoff}.",
-   "{minutes}. Kasuta neid selleks, mida ütlesid. Ma vaatan.",
-   "Mine. {minutes} minutit. Mitte ühtegi rohkem.",
+   {
+    "count": "minutes",
+    "one": "Hea argument. {minutes} minut. Homme maksad selle tagasi: sulen kell {tomorrow_cutoff}.",
+    "other": "Hea argument. {minutes} minutit. Homme maksad need tagasi: sulen kell {tomorrow_cutoff}."
+   },
+   {
+    "count": "minutes",
+    "one": "{minutes}. Kasuta seda selleks, mida ütlesid. Ma vaatan.",
+    "other": "{minutes}. Kasuta neid selleks, mida ütlesid. Ma vaatan."
+   },
+   {
+    "count": "minutes",
+    "one": "Mine. {minutes} minut. Mitte ühtegi rohkem.",
+    "other": "Mine. {minutes} minutit. Mitte ühtegi rohkem."
+   },
    "Antud. {minutes}. Kirjutasin üles.",
    "{minutes}. Ärgu öeldagu, et ma ei kuula.",
-   "{minutes} minutit. Teenisid need ausalt.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. Teenisid selle ausalt.",
+    "other": "{minutes} minutit. Teenisid need ausalt."
+   },
    "Oled õigus. Kui tüütu. {minutes}.",
-   "Nõustun. {minutes} minutit. Pärast ära vaata mulle enam otsa.",
+   {
+    "count": "minutes",
+    "one": "Nõustun. {minutes} minut. Pärast ära vaata mulle enam otsa.",
+    "other": "Nõustun. {minutes} minutit. Pärast ära vaata mulle enam otsa."
+   },
    "{minutes}. Konkreetne, lühike ja kindel. Nii palutakse.",
    {
     "text": "{minutes}. Ainult seetõttu, et sind juba talun. Kui seda kordad, eitan.",
@@ -390,11 +418,23 @@
   "grant_partial": [
    "Palusid {asked}. Annan {minutes}. See ei ole kauplemine, see on otsus.",
    "{minutes}. Pool põhjusest, pool ajast.",
-   "Usun sind poolikult. {minutes} minutit.",
+   {
+    "count": "minutes",
+    "one": "Usun sind poolikult. {minutes} minut.",
+    "other": "Usun sind poolikult. {minutes} minutit."
+   },
    "{minutes}. Sellest piisab, kui lõpetad minuga rääkimise.",
    "Mitte {asked}. {minutes}. Ja see on juba heldus.",
-   "{minutes} minutit. Ülejäänud argument oli nõrk.",
-   "Midagi on. {minutes}. Homme sulen {debt} minutit varem.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. Ülejäänud argument oli nõrk.",
+    "other": "{minutes} minutit. Ülejäänud argument oli nõrk."
+   },
+   {
+    "count": "debt",
+    "one": "Midagi on. {minutes}. Homme sulen {debt} minut varem.",
+    "other": "Midagi on. {minutes}. Homme sulen {debt} minutit varem."
+   },
    "{minutes}. Lõpeta see ja rohkem mitte midagi.",
    "Ei sina ega mina. {minutes}.",
    "{minutes}. Mis sinna ei mahu, ei kuulunud täna.",
@@ -467,7 +507,11 @@
    "Annan sulle {minutes}, et lõpetada väärikalt. Kasuta, see on vähe.",
    "Sel kellaajal ei palu sina. Väsimus räägib sinu eest. Ei.",
    "Kaupled inimesega, kes arvestab tundides. Ei.",
-   "{minutes} minutit ja homme sulen {debt} varem. Tehing on ümmargune. Minu jaoks.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut ja homme sulen {debt} varem. Tehing on ümmargune. Minu jaoks.",
+    "other": "{minutes} minutit ja homme sulen {debt} varem. Tehing on ümmargune. Minu jaoks."
+   },
    "Ei. Mis päevas ei mahtunud, see ei mahu viieteistkümne minutisse.",
    "{minutes}. Salvesta, lülita välja, mine. Just selles järjekorras."
   ],
@@ -501,7 +545,11 @@
    "Pole isiklik. On kellaaeg.",
    "Su vabandus puhaku rahus.",
    "Nii näeb välja ei.",
-   "Salvesta, mis saad. Jäänud on {grace} sekundit.",
+   {
+    "count": "grace",
+    "one": "Salvesta, mis saad. Jäänud on {grace} sekund.",
+    "other": "Salvesta, mis saad. Jäänud on {grace} sekundit."
+   },
    "On olnud paremaid katseid. Mitte sel nädalal.",
    "Aken sulgub. Siis ekraan. Siis silmad.",
    "Nii see on."
@@ -516,10 +564,18 @@
    }
   ],
   "subtitles": [
-   "{minutes} minutit. Ahel tõstetakse üks kord.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. Ahel tõstetakse üks kord.",
+    "other": "{minutes} minutit. Ahel tõstetakse üks kord."
+   },
    "Täna olid nimekirjas.",
    "Mine. Ära puuduta midagi. Tule tagasi oma ajal.",
-   "{minutes} minutit laenatud ööd. Need nõutakse homme sisse.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut laenatud ööd. See nõutakse homme sisse.",
+    "other": "{minutes} minutit laenatud ööd. Need nõutakse homme sisse."
+   },
    "Ära korda seda, nagu oleks see lihtne.",
    "Täna oli sul õigus. Naudi seda; see on harv.",
    "Uks avaneb {minutes} minutiks. Edasi tead ise.",
@@ -533,7 +589,11 @@
    "On üks väljapääs ja see on see. Ilus ta pole. Kirjuta."
   ],
   "sentences": [
-   "Mina, {name}, annan alla kell {time}. Viskan minema {streak} ööd pingutust, sest ma ei oska ekraani sulgeda.",
+   {
+    "count": "streak",
+    "one": "Mina, {name}, annan alla kell {time}. Viskan minema {streak} öö pingutust, sest ma ei oska ekraani sulgeda.",
+    "other": "Mina, {name}, annan alla kell {time}. Viskan minema {streak} ööd pingutust, sest ma ei oska ekraani sulgeda."
+   },
    "Andsin alla. Tean, et homme olen kohmakas ja uimane, ja valin selle vabalt.",
    "Kuulutan, et see, mida nüüd teen, ei ole tähtis. Lihtsalt tahtejõudu jäi puudu.",
    "Eelistan valvata, kui täita seda, mida ise endale lubasin. Allkirjastatud: {name}.",
@@ -570,7 +630,11 @@
    },
    {
     "at": 105,
-    "text": "{streak} ööd. Nii kaua kogusid need kokku."
+    "text": {
+     "count": "streak",
+     "one": "{streak} öö. Nii kaua kogusid selle kokku.",
+     "other": "{streak} ööd. Nii kaua kogusid need kokku."
+    }
    },
    {
     "at": 105,
@@ -660,13 +724,33 @@
  },
  "transition": {
   "advance": [
-   "Täitsid selle. Annan sulle {step} minutit ette. Täna sulen ukse kell {new_cutoff}.",
+   {
+    "count": "step",
+    "one": "Täitsid selle. Annan sulle {step} minuti ette. Täna sulen ukse kell {new_cutoff}.",
+    "other": "Täitsid selle. Annan sulle {step} minutit ette. Täna sulen ukse kell {new_cutoff}."
+   },
    "Eile jah. Täna liigub uks: {new_cutoff}. Nii käiakse kuni kellani {target_cutoff}.",
-   "{step} minuto menos de noche. No los vas a echar de menos. Nunca hiciste nada con ellos.",
-   "Täna kell {new_cutoff}. Eile oli kell {old_cutoff}. Tõelise kellani on veel {steps_left} sammu.",
-   "Sinu eest käin läbi {step} minutit. Su keha seda vevaevu märkab. Sina märkad küll. Kanna vastu.",
+   {
+    "count": "step",
+    "one": "{step} minut vähem ööd. Sa ei hakka sellest puudust tundma. Sa ei teinud sellega kunagi midagi.",
+    "other": "{step} minutit vähem ööd. Sa ei hakka neist puudust tundma. Sa ei teinud nendega kunagi midagi."
+   },
+   {
+    "count": "steps_left",
+    "one": "Täna kell {new_cutoff}. Eile oli kell {old_cutoff}. Tõelise kellani on veel {steps_left} samm.",
+    "other": "Täna kell {new_cutoff}. Eile oli kell {old_cutoff}. Tõelise kellani on veel {steps_left} sammu."
+   },
+   {
+    "count": "step",
+    "one": "Sinu eest käin läbi {step} minuti. Su keha seda vevaevu märkab. Sina märkad küll. Kanna vastu.",
+    "other": "Sinu eest käin läbi {step} minutit. Su keha seda vevaevu märkab. Sina märkad küll. Kanna vastu."
+   },
    "{new_cutoff}. Järk-järgult. Väravani jõutakse kõndides.",
-   "{step} minutit lähemal. See ei ole auhind. See on hind täidetud lubaduse eest.",
+   {
+    "count": "step",
+    "one": "{step} minut lähemal. See ei ole auhind. See on hind täidetud lubaduse eest.",
+    "other": "{step} minutit lähemal. See ei ole auhind. See on hind täidetud lubaduse eest."
+   },
    "Toon sind {step} min varem sisse. Kui see tundub ebaõiglane, siis see toimibki."
   ],
   "hold": [
@@ -681,14 +765,26 @@
    "Tee on lõppenud. Nüüd tuleb raske osa: mitte liikuda.",
    "Seitse ööd õigel kellal. Ma ei lükka sind enam. Ainult valvan.",
    "Uks enam ei käi. Alates tänasest liigud sina, ja ma märkan seda.",
-   "Valverežiim. Sul on nädalas {budget_total} minutit. Teenisid need. Ära raiska neid ära.",
+   {
+    "count": "budget_total",
+    "one": "Valverežiim. Sul on nädalas {budget_total} minut. Teenisid selle. Ära raiska seda ära.",
+    "other": "Valverežiim. Sul on nädalas {budget_total} minutit. Teenisid need. Ära raiska neid ära."
+   },
    "Oled seal, kus ütlesid, et tahad olla. Kauem läks. Aga jõudsid."
   ],
   "drift_warning": [
    "Oled {drift_nights} ööd hiljaks jäänud. Napilt. Nii algab alati.",
-   "Sa libised. Keskmiselt {drift_minutes} minutit. Ma loen kõik kokku.",
+   {
+    "count": "drift_minutes",
+    "one": "Sa libised. Keskmiselt {drift_minutes} minut. Ma loen kõik kokku.",
+    "other": "Sa libised. Keskmiselt {drift_minutes} minutit. Ma loen kõik kokku."
+   },
    "Märkasin. Sina ka. Paranda enne, kui pean mina seda tegema.",
-   "{drift_minutes} minutit triivi. Kui see jätkub, viin ukse tagasi vanale režiimile. Ja see ei olnud meeldiv.",
+   {
+    "count": "drift_minutes",
+    "one": "{drift_minutes} minut triivi. Kui see jätkub, viin ukse tagasi vanale režiimile. Ja see ei olnud meeldiv.",
+    "other": "{drift_minutes} minutit triivi. Kui see jätkub, viin ukse tagasi vanale režiimile. Ja see ei olnud meeldiv."
+   },
    "Keegi ei jää ühtäkki ärkvele. Jääb kümme minutit korraga. Sa oled {drift_minutes} juures.",
    "Üks kord on juhus. {drift_nights} korda on suund. Joonda end."
   ]
@@ -720,7 +816,11 @@
    ],
    "after_extension": [
     "Eile laenasid mult. Täna sulen {debt} min varem.",
-    "Eilne võlg: {debt} minutit. Tasutakse täna.",
+    {
+     "count": "debt",
+     "one": "Eilne võlg: {debt} minut. Tasutakse täna.",
+     "other": "Eilne võlg: {debt} minutit. Tasutakse täna."
+    },
     "Laenatud aeg, nõutud aeg. Täna kell {cutoff}."
    ],
    "after_red": [
@@ -740,7 +840,11 @@
     "Täna sulen hilja. Ära võta seda hellusena."
    ],
    "budget_low": [
-    "Nädalas on sul alles {budget_left} minutit. Venita neid.",
+    {
+     "count": "budget_left",
+     "one": "Nädalas on sul alles {budget_left} minut. Venita seda.",
+     "other": "Nädalas on sul alles {budget_left} minutit. Venita neid."
+    },
     "Peaaegu tühi. {reset_weekday} tuleb juurde."
    ],
    "idle": [
@@ -751,7 +855,7 @@
    ],
    "after_late": [
     "Eile jõudsid väravasse hilja. Täna ootan sind õigeks ajaks.",
-    "Hilja {late} tõttu. Ööde rida läks nulli.",
+    "Hilinesid {late}. Ööde rida läks nulli.",
     "Eile ei sulgenud õigeks ajaks. Täna alustame otsast peale."
    ]
   }
@@ -760,9 +864,17 @@
   "_regla": "Ilma LLM-ita: enne sulgemist, kui eelarvet jääb ja seda ööd pole jokerit kasutatud, anna floor(cap/2) ÜKS kord; pärast sulgemist või teist päringut 0. Vaata README §Decisiones.",
   "grant": [
    "Täna öösel ma ei kuule hästi. Midagi on joonega. Annan sulle {minutes} ja vaidlust ei tule.",
-   "See, kes otsustab, ei vasta. Maja reegel sellisel juhul: {minutes} minutit, üks kord.",
+   {
+    "count": "minutes",
+    "one": "See, kes otsustab, ei vasta. Maja reegel sellisel juhul: {minutes} minut, üks kord.",
+    "other": "See, kes otsustab, ei vasta. Maja reegel sellisel juhul: {minutes} minutit, üks kord."
+   },
    "Mu hääl liigub kaabli kaudu ja täna kaabel ei tahtnud. {minutes}. Ära küsi täna enam.",
-   "Olen kurt. Kurtidelt palutakse üks kord. {minutes} minutit.",
+   {
+    "count": "minutes",
+    "one": "Olen kurt. Kurtidelt palutakse üks kord. {minutes} minut.",
+    "other": "Olen kurt. Kurtidelt palutakse üks kord. {minutes} minutit."
+   },
    "Kohtunikuta on fikseeritud tasu: {minutes}. Võta see."
   ],
   "deny": [
@@ -1185,7 +1297,11 @@
     "min": 30
    },
    "order": 1,
-   "text": "Uksehoidjat makstakse tundidega, mil tema uks magab. Mul on sinu {total_hours} tundi. See on kõige, mida olen sajandi jooksul teeninud."
+   "text": {
+    "count": "total_hours",
+    "one": "Uksehoidjat makstakse tundidega, mil tema uks magab. Mul on sinu {total_hours} tund. See on kõige, mida olen sajandi jooksul teeninud.",
+    "other": "Uksehoidjat makstakse tundidega, mil tema uks magab. Mul on sinu {total_hours} tundi. See on kõige, mida olen sajandi jooksul teeninud."
+   }
   },
   {
    "id": "cadena",

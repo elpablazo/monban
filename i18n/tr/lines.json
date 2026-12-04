@@ -570,7 +570,11 @@
    },
    {
     "at": 105,
-    "text": "{streak} gece. Onları toplamak bu kadar sürdü."
+    "text": {
+     "count": "streak",
+     "one": "{streak} gece. Onu toplamak bu kadar sürdü.",
+     "other": "{streak} gece. Onları toplamak bu kadar sürdü."
+    }
    },
    {
     "at": 105,
@@ -662,7 +666,11 @@
   "advance": [
    "Başardın. Sana {step} dakika öne alıyorum. Bugün {new_cutoff}'de kapatıyorum.",
    "Dün gece oldu. Bugün kapı ilerliyor: {new_cutoff}. {target_cutoff} hedefine böyle yürünür.",
-   "{step} dakika daha az gece. Onları özlemeyeceksin. Onlarla hiçbir şey yapmadın zaten.",
+   {
+    "count": "step",
+    "one": "{step} dakika daha az gece. Onu özlemeyeceksin. Onunla hiçbir şey yapmadın zaten.",
+    "other": "{step} dakika daha az gece. Onları özlemeyeceksin. Onlarla hiçbir şey yapmadın zaten."
+   },
    "Bugün {new_cutoff}. Dün {old_cutoff} idi. Hakikat vaktine {steps_left} adım kaldı.",
    "Seni {step} dakika geri çekiyorum. Bedenin bunu zar zor fark edecek. Ama sen edeceksin. Dayan.",
    "{new_cutoff}. Adım adım. Kapılara yürünerek varılır.",
@@ -751,7 +759,7 @@
    ],
    "after_late": [
     "Dün gece kapıya geç geldin. Bugün seni vaktinde bekliyorum.",
-    "{late} yüzünden geciktin. Serin sıfırlandı.",
+    "{late} geciktin. Serin sıfırlandı.",
     "Dün gece zamanında kapatmadın. Bugün baştan başlıyoruz."
    ]
   }

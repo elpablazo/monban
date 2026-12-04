@@ -10,6 +10,10 @@ Item {
   // back from a suspend the clock jumps before the daemon has written again: give it a few seconds
   property real graceUntil: 0
   readonly property bool alive: s !== null && ((nowSec - Number(s.t || 0)) < 15 || nowSec < graceUntil)
+  // d and phase come BEFORE gateDown: QML updates bindings in the order they were declared, and a
+  // handler of the gate (the cut, the surrender wait) must read the state that brought it down
+  readonly property var d: alive && s ? s : ({})
+  readonly property string phase: alive ? String(s.phase || "dia") : "off"
   // The daemon stopped on a running night (killed, or stopped by hand). Until the wake time the
   // gate stands where it stood, and falls at the cut (or when the granted time ends) if it wasn't down yet.
   readonly property real cutEpoch: s && s.cutoff ? new Date(s.cutoff).getTime() / 1000 : 0
@@ -32,8 +36,6 @@ Item {
       return !!s.cutoff && nowSec >= new Date(s.cutoff).getTime() / 1000
     return false
   }
-  readonly property var d: alive && s ? s : ({})
-  readonly property string phase: alive ? String(s.phase || "dia") : "off"
   readonly property string path: (Quickshell.env("XDG_RUNTIME_DIR") || "/nonexistent") + "/monban/state.json"
   property string lastText: ""
   // the plugin folder: daemon, assets and i18n all travel with it

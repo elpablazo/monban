@@ -662,11 +662,11 @@
   "advance": [
    "Kamu menepatinya. Aku majukan {step} menit. Hari ini gerbang ditutup pukul {new_cutoff}.",
    "Tadi malam bisa. Hari ini pintunya bergeser: {new_cutoff}. Begitulah caranya sampai pukul {target_cutoff}.",
-   "{step} menit malam dikurangi. Kau tidak akan merindukannya. Kau tidak pernah berbuat apa pun dengan mereka.",
+   "{step} menit malam dikurangi. Kau tidak akan merindukannya. Kau tidak pernah berbuat apa pun dengannya.",
    "Hari ini pukul {new_cutoff}. Kemarin pukul {old_cutoff}. Masih {steps_left} langkah menuju jam yang sebenarnya.",
    "Aku ambil {step} menit darimu. Tubuhmu hampir tak menyadarinya. Kamu, iya. Bertahanlah.",
    "{new_cutoff}. Pelan-pelan. Ke pintu orang sampai dengan berjalan.",
-   "{step} minutos más cerca. No es premio. Es el precio de haber cumplido.",
+   "{step} menit lebih dekat. Ini bukan hadiah. Ini harga karena kau menepati janji.",
    "Kumajukan jamnya {step} menit. Kalau kamu merasa itu tidak adil, berarti ini sudah berjalan."
   ],
   "hold": [
@@ -751,7 +751,7 @@
    ],
    "after_late": [
     "Semalam kamu terlambat sampai di gerbang. Hari ini aku menunggumu tepat waktu.",
-    "Terlambat karena {late}. Rentetan malammu kembali ke nol.",
+    "Terlambat {late}. Rentetan malammu kembali ke nol.",
     "Semalam kamu tidak menutup tepat waktu. Hari ini kita mulai dari awal."
    ]
   }

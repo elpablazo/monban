@@ -338,7 +338,11 @@
     "Qancha va nima uchun. Tarjimai holingni o'zingda qoldir.",
     "Eshityapman. Qisqa.",
     "So'ragali kelding. Yaxshilab so'ra.",
-    "Haftada {budget_left} daqiqang qoldi. Ularni qanday so'rashingga e'tibor ber.",
+    {
+     "count": "budget_left",
+     "one": "Haftada {budget_left} daqiqang qoldi. Uni qanday so'rashingga e'tibor ber.",
+     "other": "Haftada {budget_left} daqiqang qoldi. Ularni qanday so'rashingga e'tibor ber."
+    },
     "Aniq bir sabab va bitta miqdor. Qolgani shovqin."
    ],
    "winddown": [
@@ -662,7 +666,11 @@
   "advance": [
    "Vaʼdangni bajardíng. {step} daqiqa erta yopaman. Bugun darvoza {new_cutoff} da yopiladi.",
    "Kecha ha. Bugun eshik siljiydi: {new_cutoff}. {target_cutoff} gacha shunday yuriladi.",
-   "{step} daqiqa kamroq tun. Ularni sog'inmaysan. Ular bilan hech narsa qilmading.",
+   {
+    "count": "step",
+    "one": "{step} daqiqa kamroq tun. Uni sog'inmaysan. U bilan hech narsa qilmading.",
+    "other": "{step} daqiqa kamroq tun. Ularni sog'inmaysan. Ular bilan hech narsa qilmading."
+   },
    "Bugun {new_cutoff} da. Kecha {old_cutoff} edi. Haqiqiy soatgacha {steps_left} qadam qoldi.",
    "Seni {step} daqiqaga orqaga suraman. Tanang buni zo'rg'a sezadi. Sen esa sezasan. Bardosh ber.",
    "{new_cutoff}. Asta-sekin. Eshiklarga yurib boriladi.",
@@ -751,7 +759,7 @@
    ],
    "after_late": [
     "Kecha darvozaga kech kelding. Bugun vaqtida kutaman.",
-    "{late} sababli kechikding. Ketma-ketlik nolga tushdi.",
+    "{late} kechikding. Ketma-ketlik nolga tushdi.",
     "Kecha vaqtida yotmading. Bugun noldan boshlaymiz."
    ]
   }

@@ -311,7 +311,7 @@
    "Két perc. Vége.",
    "Megint te.",
    "Mondtam, hogy visszajövök.",
-   "Ez a {relock_count}. alkalom. Én nem fáradok el. Ez a mesterségem.",
+   "{relock_count}. alkalom. Én nem fáradok el. Ez a mesterségem.",
    "Amit abban a két percben tettél, nem ért meg egy álmatlan éjszakát. Soha nem éri meg.",
    "Egész éjszaka tudom ezt csinálni. Te nem. Ez a lényeg.",
    "Zárok. Megint. Neheztelés és sietség nélkül.",
@@ -338,7 +338,11 @@
     "Mennyit és mire. Spórold meg az életrajzodat.",
     "Hallgatlak. Röviden.",
     "Kérni jöttél. Kérj szépen.",
-    "A héten {budget_left} perced maradt. Vigyázz, hogyan kéred őket.",
+    {
+     "count": "budget_left",
+     "one": "A héten {budget_left} perced maradt. Vigyázz, hogyan kéred.",
+     "other": "A héten {budget_left} perced maradt. Vigyázz, hogyan kéred őket."
+    },
     "Egy konkrét indok és egy mennyiség. A többi zaj."
    ],
    "winddown": [
@@ -440,7 +444,7 @@
    "Ezt már ismerem. Másnap rosszkedvvel végzed.",
    "Van memóriám. Ez az egyetlen, amim van az ajtón kívül.",
    "Ugyanaz a mese, {excuse_count} éjjel. Nem.",
-   "Ha tényleg sürgős lenne, nem a {excuse_count}. alkalom lenne.",
+   "Ha tényleg sürgős lenne, nem {excuse_count}. alkalommal hallanám.",
    "Fel van jegyezve. Dátummal. A pontos megfogalmazásoddal."
   ],
   "broken_promise": [
@@ -570,7 +574,11 @@
    },
    {
     "at": 105,
-    "text": "{streak} éjszaka. Ennyi ideig tartott összegyűjteni őket."
+    "text": {
+     "count": "streak",
+     "one": "{streak} éjszaka. Ennyi ideig tartott összegyűjteni.",
+     "other": "{streak} éjszaka. Ennyi ideig tartott összegyűjteni őket."
+    }
    },
    {
     "at": 105,
@@ -662,7 +670,11 @@
   "advance": [
    "Teljesítetted. Előreengedlek {step} perccel. Ma {new_cutoff}-kor zárok.",
    "Tegnap éjjel igen. Ma mozdul a kapu: {new_cutoff}. Így jutunk el {target_cutoff}-ig.",
-   "{step} perccel kevesebb éjszaka. Nem fogod hiányolni őket. Soha nem tettél velük semmit.",
+   {
+    "count": "step",
+    "one": "{step} perccel kevesebb éjszaka. Nem fogod hiányolni. Soha nem tettél vele semmit.",
+    "other": "{step} perccel kevesebb éjszaka. Nem fogod hiányolni őket. Soha nem tettél velük semmit."
+   },
    "Ma {new_cutoff}. Tegnap {old_cutoff} volt. {steps_left} lépés az igazi óráig.",
    "{step} percen át végigjárlak. A ttested alig veszi majd észre. Te igen. Bírd ki.",
    "{new_cutoff}. Apránként. A kapuhoz gyalog jut el az ember.",
@@ -681,7 +693,11 @@
    "Vége az útnak. Most jön a neheze: nem mozdulni.",
    "Hét éjjel a jó órában. Már nem lökdöslek. Csak figyelek.",
    "A kapu már nem jár. Mától te mozdulsz, és észre fogom venni.",
-   "Őrszem mód. Hetente {budget_total} perced van. Kiérdemelted. Ne éld fel mindet.",
+   {
+    "count": "budget_total",
+    "one": "Őrszem mód. Hetente {budget_total} perced van. Kiérdemelted. Ne éld fel.",
+    "other": "Őrszem mód. Hetente {budget_total} perced van. Kiérdemelted. Ne éld fel mindet."
+   },
    "Ott vagy, ahol mondtad, hogy lenni akarsz. Sokáig tartott. De megérkeztél."
   ],
   "drift_warning": [
@@ -751,8 +767,8 @@
    ],
    "after_late": [
     "Tegnap este elkéstél a kapuhoz. Ma időben várlak.",
-    "Tarde por {late}. A racha visszaállt nullára.",
-    "Anoche nem zártál időben. Ma újra kezdjük."
+    "{late} késés. A sorozat visszaállt nullára.",
+    "Tegnap este nem zártál időben. Ma újrakezdjük."
    ]
   }
  },

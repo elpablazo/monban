@@ -117,7 +117,8 @@ Your daytime self decides. Your 1 a.m. self complies.
 - Tonight's time can only move **earlier**. Later is negotiated, not configured.
 - Once sealed, editing the config file loosens nothing, and reinstalling keeps your contract.
 - Removing or disabling the plugin at night does nothing: the guard puts it back and finishes the night.
-- A new time zone counts by day only: travelling east applies at once, travelling west the next day.
+- A new time zone counts by day only: travelling east applies at once, travelling west the next day. A night a jump east skips counts neither way.
+- Behind the gate the screen still locks and turns off after your usual idle time.
 
 ## The judge (optional)
 
@@ -126,6 +127,8 @@ Your daytime self decides. Your 1 a.m. self complies.
 | **Your Omarchy agent** (Claude Code) | your existing subscription | Runs headless with **every tool disabled**, in an empty folder |
 | **OpenRouter** | cents a month | Paste a key in the setup or in 門; stored `0600` in `~/.config/monban/` |
 | **None** | free | Fixed lines, no extra minutes |
+
+If the judge can't be reached in the last hour before the cut, he gives half once that night. Earlier, ask again later.
 
 ### Privacy
 

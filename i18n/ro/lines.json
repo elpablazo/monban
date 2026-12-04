@@ -311,11 +311,21 @@
    "Două minute. Au trecut.",
    "Iar tu.",
    "Ți-am spus că mă întorc.",
-   "Sunt {relock_count}. Eu nu obosesc. E meseria mea.",
+   {
+    "count": "relock_count",
+    "one": "E {relock_count}. Eu nu obosesc. E meseria mea.",
+    "few": "Sunt {relock_count}. Eu nu obosesc. E meseria mea.",
+    "other": "Sunt {relock_count}. Eu nu obosesc. E meseria mea."
+   },
    "Ce-ai făcut în cele două minute nu merita nesomnul. Niciodată nu merită.",
    "Pot face asta toată noaptea. Tu nu. Asta e ideea.",
    "Închid. Din nou. Fără ranchiună și fără grabă.",
-   "Cu asta sunt {relock_count}. Poarta nu se uzează.",
+   {
+    "count": "relock_count",
+    "one": "Cu asta e {relock_count}. Poarta nu se uzează.",
+    "few": "Cu asta sunt {relock_count}. Poarta nu se uzează.",
+    "other": "Cu asta sunt {relock_count}. Poarta nu se uzează."
+   },
    "Două minute ajung ca să salvezi. Nu pentru ce făceai.",
    "Tot aici sunt.",
    "De fiecare dată când deschizi, închid. Nu e un joc. Sau e, și îl câștig eu."
@@ -338,7 +348,12 @@
     "Cât și pentru ce. Scutește-mă de biografie.",
     "Te ascult. Pe scurt.",
     "Vii să ceri. Cere cum trebuie.",
-    "Ți-au rămas {budget_left} minute în săptămâna asta. Ai grijă cum le ceri.",
+    {
+     "count": "budget_left",
+     "one": "Ți-a rămas {budget_left} minut în săptămâna asta. Ai grijă cum îl ceri.",
+     "few": "Ți-au rămas {budget_left} minute în săptămâna asta. Ai grijă cum le ceri.",
+     "other": "Ți-au rămas {budget_left} de minute în săptămâna asta. Ai grijă cum le ceri."
+    },
     "Un motiv concret și o cantitate. Restul e zgomot."
    ],
    "winddown": [
@@ -367,16 +382,46 @@
    ]
   },
   "grant_full": [
-   "{minutes} minute. Întregi. Nu te obișnui.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. Întreg. Nu te obișnui.",
+    "few": "{minutes} minute. Întregi. Nu te obișnui.",
+    "other": "{minutes} de minute. Întregi. Nu te obișnui."
+   },
    "{minutes}. M-ai convins. Nu se întâmplă des.",
-   "Argument bun. {minutes} minute. Mâine mi le plătești: închid la {tomorrow_cutoff}.",
-   "{minutes}. Folosește-le pentru ce ai spus. Mă uit.",
-   "Treci. {minutes} minute. Nici unul în plus.",
+   {
+    "count": "minutes",
+    "one": "Argument bun. {minutes} minut. Mâine mi-l plătești: închid la {tomorrow_cutoff}.",
+    "few": "Argument bun. {minutes} minute. Mâine mi le plătești: închid la {tomorrow_cutoff}.",
+    "other": "Argument bun. {minutes} de minute. Mâine mi le plătești: închid la {tomorrow_cutoff}."
+   },
+   {
+    "count": "minutes",
+    "one": "{minutes}. Folosește-l pentru ce ai spus. Mă uit.",
+    "few": "{minutes}. Folosește-le pentru ce ai spus. Mă uit.",
+    "other": "{minutes}. Folosește-le pentru ce ai spus. Mă uit."
+   },
+   {
+    "count": "minutes",
+    "one": "Treci. {minutes} minut. Nici unul în plus.",
+    "few": "Treci. {minutes} minute. Nici unul în plus.",
+    "other": "Treci. {minutes} de minute. Nici unul în plus."
+   },
    "Acordat. {minutes}. Am notat.",
    "{minutes}. Să nu se spună că nu ascult.",
-   "{minutes} minute. Le-ai câștigat curat.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. L-ai câștigat curat.",
+    "few": "{minutes} minute. Le-ai câștigat curat.",
+    "other": "{minutes} de minute. Le-ai câștigat curat."
+   },
    "Ai dreptate. Cât de enervant. {minutes}.",
-   "Accept. {minutes} minute. Apoi nu te mai uita la mine.",
+   {
+    "count": "minutes",
+    "one": "Accept. {minutes} minut. Apoi nu te mai uita la mine.",
+    "few": "Accept. {minutes} minute. Apoi nu te mai uita la mine.",
+    "other": "Accept. {minutes} de minute. Apoi nu te mai uita la mine."
+   },
    "{minutes}. Concret, scurt și adevărat. Așa se cere.",
    {
     "text": "{minutes}. Doar fiindcă te tolerez deja. Dacă repeți, neg.",
@@ -390,11 +435,31 @@
   "grant_partial": [
    "Ai cerut {asked}. Îți dau {minutes}. Nu e tocmeală, e sentință.",
    "{minutes}. Jumătate din motiv, jumătate din timp.",
-   "Te cred pe jumătate. {minutes} minute.",
-   "{minutes}. Ajung dacă încetezi să-mi mai vorbești.",
+   {
+    "count": "minutes",
+    "one": "Te cred pe jumătate. {minutes} minut.",
+    "few": "Te cred pe jumătate. {minutes} minute.",
+    "other": "Te cred pe jumătate. {minutes} de minute."
+   },
+   {
+    "count": "minutes",
+    "one": "{minutes}. Ajunge dacă încetezi să-mi mai vorbești.",
+    "few": "{minutes}. Ajung dacă încetezi să-mi mai vorbești.",
+    "other": "{minutes}. Ajung dacă încetezi să-mi mai vorbești."
+   },
    "Nu {asked}. {minutes}. Și asta e deja generozitate.",
-   "{minutes} minute. Restul argumentului era slab.",
-   "Ceva e acolo. {minutes}. Mâine închid cu {debt} minute mai devreme.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. Restul argumentului era slab.",
+    "few": "{minutes} minute. Restul argumentului era slab.",
+    "other": "{minutes} de minute. Restul argumentului era slab."
+   },
+   {
+    "count": "debt",
+    "one": "Ceva e acolo. {minutes}. Mâine închid cu {debt} minut mai devreme.",
+    "few": "Ceva e acolo. {minutes}. Mâine închid cu {debt} minute mai devreme.",
+    "other": "Ceva e acolo. {minutes}. Mâine închid cu {debt} de minute mai devreme."
+   },
    "{minutes}. Termină asta și nimic altceva.",
    "Nici tu, nici eu. {minutes}.",
    "{minutes}. Ce nu încape aici nu era pentru azi.",
@@ -435,11 +500,21 @@
   ],
   "repeated_excuse": [
    "Asta mi-ai spus-o pe {last_excuse_date}. Nici atunci n-a mers.",
-   "Sunt {excuse_count} ori cu aceeași. Și scuza trebuie să doarmă.",
+   {
+    "count": "excuse_count",
+    "one": "E {excuse_count} dată cu aceeași. Și scuza trebuie să doarmă.",
+    "few": "Sunt {excuse_count} ori cu aceeași. Și scuza trebuie să doarmă.",
+    "other": "Sunt {excuse_count} de ori cu aceeași. Și scuza trebuie să doarmă."
+   },
    "«{excuse}». Din nou. Schimbă măcar ordinea cuvintelor.",
    "Pe asta o știu. Te lasă prost dispus a doua zi.",
    "Am memorie. E singurul lucru pe care îl am, pe lângă poartă.",
-   "Aceeași poveste, {excuse_count} nopți. Nu.",
+   {
+    "count": "excuse_count",
+    "one": "Aceeași poveste, {excuse_count} noapte. Nu.",
+    "few": "Aceeași poveste, {excuse_count} nopți. Nu.",
+    "other": "Aceeași poveste, {excuse_count} de nopți. Nu."
+   },
    "Dacă ar fi urgent cu adevărat, n-ar fi a {excuse_count}-a oară.",
    "Am notat. Cu dată. Cu formularea ta exactă."
   ],
@@ -464,10 +539,20 @@
    "Am închis. {minutes} ca să salvezi și să pleci. Nu ca să continui.",
    "După tăiere nimeni nu convinge. Cel mult, mișcă. {minutes}.",
    "Nu. Tehnic e deja mâine. Mâine nu se atinge.",
-   "Îți dau {minutes} ca să închei cu demnitate. Folosește-le, sunt puține.",
+   {
+    "count": "minutes",
+    "one": "Îți dau {minutes} ca să închei cu demnitate. Folosește-l, e puțin.",
+    "few": "Îți dau {minutes} ca să închei cu demnitate. Folosește-le, sunt puține.",
+    "other": "Îți dau {minutes} ca să închei cu demnitate. Folosește-le, sunt puține."
+   },
    "La ora asta nu tu ceri. Oboseala vorbește pentru tine. Nu.",
    "Te tocmești cu cineva care socotește în ore. Nu.",
-   "{minutes} minute și mâine închid cu {debt} mai devreme. Afacere rotundă. Pentru mine.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut și mâine închid cu {debt} mai devreme. Afacere rotundă. Pentru mine.",
+    "few": "{minutes} minute și mâine închid cu {debt} mai devreme. Afacere rotundă. Pentru mine.",
+    "other": "{minutes} de minute și mâine închid cu {debt} mai devreme. Afacere rotundă. Pentru mine."
+   },
    "Nu. Ce n-a încăput în zi nu încape în cincisprezece minute.",
    "{minutes}. Salvează, oprește, pleacă. În ordinea asta."
   ],
@@ -501,7 +586,12 @@
    "Nimic personal. E ora.",
    "Scuza ta se odihnește în pace.",
    "Așa arată un nu.",
-   "Salvează ce poți. Mai ai {grace} secunde.",
+   {
+    "count": "grace",
+    "one": "Salvează ce poți. Mai ai {grace} secundă.",
+    "few": "Salvează ce poți. Mai ai {grace} secunde.",
+    "other": "Salvează ce poți. Mai ai {grace} de secunde."
+   },
    "Au fost încercări mai bune. Nu săptămâna asta.",
    "Se închide fereastra. Apoi ecranul. Apoi ochii.",
    "Așa e."
@@ -516,13 +606,28 @@
    }
   ],
   "subtitles": [
-   "{minutes} minute. Lanțul se ridică o singură dată.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. Lanțul se ridică o singură dată.",
+    "few": "{minutes} minute. Lanțul se ridică o singură dată.",
+    "other": "{minutes} de minute. Lanțul se ridică o singură dată."
+   },
    "Azi erai pe listă.",
    "Treci. Nu atinge nimic. Întoarce-te la ora ta.",
-   "{minutes} minute de noapte împrumutată. Se încasează mâine.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut de noapte împrumutată. Se încasează mâine.",
+    "few": "{minutes} minute de noapte împrumutată. Se încasează mâine.",
+    "other": "{minutes} de minute de noapte împrumutată. Se încasează mâine."
+   },
    "Nu repeta ca și cum ar fi ușor.",
    "Azi ai avut dreptate. Bucură-te; e rar.",
-   "Poarta se deschide {minutes} minute. Apoi știi.",
+   {
+    "count": "minutes",
+    "one": "Poarta se deschide {minutes} minut. Apoi știi.",
+    "few": "Poarta se deschide {minutes} minute. Apoi știi.",
+    "other": "Poarta se deschide {minutes} de minute. Apoi știi."
+   },
    "Intri cu oră de ieșire: {new_cutoff}."
   ]
  },
@@ -533,7 +638,12 @@
    "Există o ieșire și asta e. Nu e frumoasă. Scrie."
   ],
   "sentences": [
-   "Eu, {name}, mă predau la {time}. Arunc {streak} nopți de efort pentru că nu știu să închid un ecran.",
+   {
+    "count": "streak",
+    "one": "Eu, {name}, mă predau la {time}. Arunc {streak} noapte de efort pentru că nu știu să închid un ecran.",
+    "few": "Eu, {name}, mă predau la {time}. Arunc {streak} nopți de efort pentru că nu știu să închid un ecran.",
+    "other": "Eu, {name}, mă predau la {time}. Arunc {streak} de nopți de efort pentru că nu știu să închid un ecran."
+   },
    "M-am predat. Știu că mâine voi fi greoi și buimac, și aleg asta liber.",
    "Declar că ceea ce voi face acum nu e important. Pur și simplu mi-a lipsit voința.",
    "Prefer să veghez decât să țin ce mi-am promis singur. Semnat: {name}.",
@@ -570,11 +680,21 @@
    },
    {
     "at": 105,
-    "text": "{streak} nopți. Atât ți-a luat să le aduni."
+    "text": {
+     "count": "streak",
+     "one": "{streak} noapte. Atât ți-a luat s-o aduni.",
+     "few": "{streak} nopți. Atât ți-a luat să le aduni.",
+     "other": "{streak} de nopți. Atât ți-a luat să le aduni."
+    }
    },
    {
     "at": 105,
-    "text": "Ce vei sparge a durat {streak} nopți să se construiască."
+    "text": {
+     "count": "streak",
+     "one": "Ce vei sparge a durat {streak} noapte să se construiască.",
+     "few": "Ce vei sparge a durat {streak} nopți să se construiască.",
+     "other": "Ce vei sparge a durat {streak} de nopți să se construiască."
+    }
    },
    {
     "at": 150,
@@ -660,13 +780,38 @@
  },
  "transition": {
   "advance": [
-   "Ai reușit. Îți reduc cu {step} minute. Azi închid la {new_cutoff}.",
+   {
+    "count": "step",
+    "one": "Ai reușit. Îți reduc cu {step} minut. Azi închid la {new_cutoff}.",
+    "few": "Ai reușit. Îți reduc cu {step} minute. Azi închid la {new_cutoff}.",
+    "other": "Ai reușit. Îți reduc cu {step} de minute. Azi închid la {new_cutoff}."
+   },
    "Aseară da. Azi poarta se mută: {new_cutoff}. Așa se ajunge la {target_cutoff}.",
-   "{step} minute mai puțin de noapte. Nu le vei duce lipsa. Nu ai făcut nimic cu ele.",
-   "Azi la {new_cutoff}. Ieri era la {old_cutoff}. Mai sunt {steps_left} pași până la ora adevărată.",
-   "Te străbat {step} minute. Trupul tău abia le va băga de seamă. Tu, da. Rezistă.",
+   {
+    "count": "step",
+    "one": "{step} minut mai puțin de noapte. Nu-i vei duce lipsa. Nu ai făcut nimic cu el.",
+    "few": "{step} minute mai puțin de noapte. Nu le vei duce lipsa. Nu ai făcut nimic cu ele.",
+    "other": "{step} de minute mai puțin de noapte. Nu le vei duce lipsa. Nu ai făcut nimic cu ele."
+   },
+   {
+    "count": "steps_left",
+    "one": "Azi la {new_cutoff}. Ieri era la {old_cutoff}. Mai e {steps_left} pas până la ora adevărată.",
+    "few": "Azi la {new_cutoff}. Ieri era la {old_cutoff}. Mai sunt {steps_left} pași până la ora adevărată.",
+    "other": "Azi la {new_cutoff}. Ieri era la {old_cutoff}. Mai sunt {steps_left} de pași până la ora adevărată."
+   },
+   {
+    "count": "step",
+    "one": "Te străbat {step} minut. Trupul tău abia îl va băga de seamă. Tu, da. Rezistă.",
+    "few": "Te străbat {step} minute. Trupul tău abia le va băga de seamă. Tu, da. Rezistă.",
+    "other": "Te străbat {step} de minute. Trupul tău abia le va băga de seamă. Tu, da. Rezistă."
+   },
    "{new_cutoff}. Încet. La porți se ajunge mergând.",
-   "{step} minute mai aproape. Nu e o recompensă. Este prețul de a fi împlinit legământul.",
+   {
+    "count": "step",
+    "one": "{step} minut mai aproape. Nu e o recompensă. Este prețul de a fi împlinit legământul.",
+    "few": "{step} minute mai aproape. Nu e o recompensă. Este prețul de a fi împlinit legământul.",
+    "other": "{step} de minute mai aproape. Nu e o recompensă. Este prețul de a fi împlinit legământul."
+   },
    "Îți mut ora cu {step} min mai devreme. Dacă ți se pare nedrept, înseamnă că funcționează."
   ],
   "hold": [
@@ -681,14 +826,29 @@
    "Drumul s-a terminat. Acum vine partea grea: să nu te clintești.",
    "Șapte nopți la ora bună. Nu te mai împing. Doar veghez.",
    "Poarta nu mai merge. De azi te miști tu, iar eu o să observ.",
-   "Regim de pază. Ai {budget_total} minute pe săptămână. Ți le-ai câștigat. Nu le termina.",
+   {
+    "count": "budget_total",
+    "one": "Regim de pază. Ai {budget_total} minut pe săptămână. Ți l-ai câștigat. Nu-l termina.",
+    "few": "Regim de pază. Ai {budget_total} minute pe săptămână. Ți le-ai câștigat. Nu le termina.",
+    "other": "Regim de pază. Ai {budget_total} de minute pe săptămână. Ți le-ai câștigat. Nu le termina."
+   },
    "Ești unde ai spus că vrei să fii. Ai întârziat. Dar ai ajuns."
   ],
   "drift_warning": [
    "De {drift_nights} nopți ajungi târziu. La mustață. Așa începe mereu.",
-   "Aluneci. {drift_minutes} minute în medie. Eu număr tot.",
+   {
+    "count": "drift_minutes",
+    "one": "Aluneci. {drift_minutes} minut în medie. Eu număr tot.",
+    "few": "Aluneci. {drift_minutes} minute în medie. Eu număr tot.",
+    "other": "Aluneci. {drift_minutes} de minute în medie. Eu număr tot."
+   },
    "Am observat. Și tu. Corectează înainte s-o fac eu.",
-   "{drift_minutes} minute de derivă. Dacă continuă, aduc poarta înapoi la regimul de dinainte. Și n-a fost plăcut.",
+   {
+    "count": "drift_minutes",
+    "one": "{drift_minutes} minut de derivă. Dacă continuă, aduc poarta înapoi la regimul de dinainte. Și n-a fost plăcut.",
+    "few": "{drift_minutes} minute de derivă. Dacă continuă, aduc poarta înapoi la regimul de dinainte. Și n-a fost plăcut.",
+    "other": "{drift_minutes} de minute de derivă. Dacă continuă, aduc poarta înapoi la regimul de dinainte. Și n-a fost plăcut."
+   },
    "Nimeni nu devine nedormit dintr-odată. Se face zece minute pe rând. Tu ești la {drift_minutes}.",
    "Se întâmplă o dată: accident. Se întâmplă de {drift_nights} ori: direcție. Îndreaptă-te."
   ]
@@ -720,7 +880,12 @@
    ],
    "after_extension": [
     "Aseară mi-ai cerut cu împrumut. Azi închid cu {debt} min mai devreme.",
-    "Datoria de aseară: {debt} minute. Se plătește azi.",
+    {
+     "count": "debt",
+     "one": "Datoria de aseară: {debt} minut. Se plătește azi.",
+     "few": "Datoria de aseară: {debt} minute. Se plătește azi.",
+     "other": "Datoria de aseară: {debt} de minute. Se plătește azi."
+    },
     "Timp împrumutat, timp încasat. Azi la {cutoff}."
    ],
    "after_red": [
@@ -740,7 +905,12 @@
     "Azi închid târziu. Nu lua asta drept afecțiune."
    ],
    "budget_low": [
-    "Ți-au rămas {budget_left} minute în săptămână. Întinde-le.",
+    {
+     "count": "budget_left",
+     "one": "Ți-a rămas {budget_left} minut în săptămână. Întinde-l.",
+     "few": "Ți-au rămas {budget_left} minute în săptămână. Întinde-le.",
+     "other": "Ți-au rămas {budget_left} de minute în săptămână. Întinde-le."
+    },
     "Aproape fără sold. {reset_weekday} mai primești."
    ],
    "idle": [
@@ -751,7 +921,7 @@
    ],
    "after_late": [
     "Aseară ai ajuns târziu la poartă. Mâine te aștept la timp.",
-    "Întârziere din cauza {late}. Racha a revenit la zero.",
+    "Întârziere de {late}. Seria a revenit la zero.",
     "Aseară nu ai închis la timp. Mâine începem de la capăt."
    ]
   }
@@ -760,10 +930,25 @@
   "_regla": "Fără LLM: înainte de închidere, dacă mai rămâne buget și jokerul nu a fost folosit în noaptea asta, se acordă floor(cap/2) O SINGURĂ dată; după închidere sau la a doua cerere, 0. Vezi README §Decizii.",
   "grant": [
    "Nu aud bine în noaptea asta. Ceva nu e în regulă cu firul. Îți dau {minutes} și nu ne certăm.",
-   "Cel care judecă nu răspunde. Regula casei când se întâmplă asta: {minutes} minute, o singură dată.",
+   {
+    "count": "minutes",
+    "one": "Cel care judecă nu răspunde. Regula casei când se întâmplă asta: {minutes} minut, o singură dată.",
+    "few": "Cel care judecă nu răspunde. Regula casei când se întâmplă asta: {minutes} minute, o singură dată.",
+    "other": "Cel care judecă nu răspunde. Regula casei când se întâmplă asta: {minutes} de minute, o singură dată."
+   },
    "Vocea mea călătorește pe un cablu, iar azi cablul n-a vrut. {minutes}. Nu mai întreba azi.",
-   "Sunt surd. Surzilor li se cere o singură dată. {minutes} minute.",
-   "Fără judecător există tarif fix: {minutes}. Ia-le."
+   {
+    "count": "minutes",
+    "one": "Sunt surd. Surzilor li se cere o singură dată. {minutes} minut.",
+    "few": "Sunt surd. Surzilor li se cere o singură dată. {minutes} minute.",
+    "other": "Sunt surd. Surzilor li se cere o singură dată. {minutes} de minute."
+   },
+   {
+    "count": "minutes",
+    "one": "Fără judecător există tarif fix: {minutes}. Ia-l.",
+    "few": "Fără judecător există tarif fix: {minutes}. Ia-le.",
+    "other": "Fără judecător există tarif fix: {minutes}. Ia-le."
+   }
   ],
   "deny": [
    "Nu e linie cu cealaltă parte. Fără judecător nu există judecată. Fără judecată nu există minute.",
@@ -1195,7 +1380,12 @@
     "min": 30
    },
    "order": 1,
-   "text": "Un portar se plătește cu orele în care doarme ușa lui. Am adunat {total_hours} ore de-ale tale. E cel mai mult ce am încasat într-un secol."
+   "text": {
+    "count": "total_hours",
+    "one": "Un portar se plătește cu orele în care doarme ușa lui. Am adunat {total_hours} oră de-a ta. E cel mai mult ce am încasat într-un secol.",
+    "few": "Un portar se plătește cu orele în care doarme ușa lui. Am adunat {total_hours} ore de-ale tale. E cel mai mult ce am încasat într-un secol.",
+    "other": "Un portar se plătește cu orele în care doarme ușa lui. Am adunat {total_hours} de ore de-ale tale. E cel mai mult ce am încasat într-un secol."
+   }
   },
   {
    "id": "cadena",
@@ -1315,7 +1505,12 @@
     "month": 10,
     "day": 21
    },
-   "text": "21 octombrie. Acum {years_since_1879} ani au aprins becul. Azi nu sunt în toane. Nu cere."
+   "text": {
+    "count": "years_since_1879",
+    "one": "21 octombrie. Acum {years_since_1879} an au aprins becul. Azi nu sunt în toane. Nu cere.",
+    "few": "21 octombrie. Acum {years_since_1879} ani au aprins becul. Azi nu sunt în toane. Nu cere.",
+    "other": "21 octombrie. Acum {years_since_1879} de ani au aprins becul. Azi nu sunt în toane. Nu cere."
+   }
   },
   {
    "id": "solsticio_inv",
@@ -1369,7 +1564,12 @@
     "metric": "uptime_days",
     "min": 7
    },
-   "text": "Mașina ta merge de {uptime_days} zile fără oprire. Nici ea nu se plânge. Uită-te la ea: lentă, fierbinte și plină de lucruri neînchise. Semănați."
+   "text": {
+    "count": "uptime_days",
+    "one": "Mașina ta merge de {uptime_days} zi fără oprire. Nici ea nu se plânge. Uită-te la ea: lentă, fierbinte și plină de lucruri neînchise. Semănați.",
+    "few": "Mașina ta merge de {uptime_days} zile fără oprire. Nici ea nu se plânge. Uită-te la ea: lentă, fierbinte și plină de lucruri neînchise. Semănați.",
+    "other": "Mașina ta merge de {uptime_days} de zile fără oprire. Nici ea nu se plânge. Uită-te la ea: lentă, fierbinte și plină de lucruri neînchise. Semănați."
+   }
   },
   {
    "id": "primera_grieta",

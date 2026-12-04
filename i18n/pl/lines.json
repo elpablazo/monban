@@ -338,7 +338,13 @@
     "Ile i po co. Oszczędź mi życiorys.",
     "Słucham. Krótko.",
     "Przychodzisz prosić. Proś porządnie.",
-    "Zostało ci {budget_left} minut w tygodniu. Uważaj, jak o nie prosisz.",
+    {
+     "count": "budget_left",
+     "one": "Została ci {budget_left} minuta w tygodniu. Uważaj, jak o nią prosisz.",
+     "few": "Zostały ci {budget_left} minuty w tygodniu. Uważaj, jak o nie prosisz.",
+     "many": "Zostało ci {budget_left} minut w tygodniu. Uważaj, jak o nie prosisz.",
+     "other": "Zostało ci {budget_left} minut w tygodniu. Uważaj, jak o nie prosisz."
+    },
     "Jeden konkretny powód i jedna liczba. Reszta to hałas."
    ],
    "winddown": [
@@ -367,16 +373,52 @@
    ]
   },
   "grant_full": [
-   "{minutes} minut. Pełne. Nie przyzwyczajaj się.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuta. Pełna. Nie przyzwyczajaj się.",
+    "few": "{minutes} minuty. Pełne. Nie przyzwyczajaj się.",
+    "many": "{minutes} minut. Pełne. Nie przyzwyczajaj się.",
+    "other": "{minutes} minut. Pełne. Nie przyzwyczajaj się."
+   },
    "{minutes}. Udało ci się. Rzadko się to zdarza.",
-   "Dobry argument. {minutes} minut. Jutro to oddasz: zamykam o {tomorrow_cutoff}.",
-   "{minutes}. Wykorzystaj je zgodnie z deklaracją. Patrzę.",
-   "Wchodź. {minutes} minut. Ani jednej więcej.",
+   {
+    "count": "minutes",
+    "one": "Dobry argument. {minutes} minuta. Jutro to oddasz: zamykam o {tomorrow_cutoff}.",
+    "few": "Dobry argument. {minutes} minuty. Jutro to oddasz: zamykam o {tomorrow_cutoff}.",
+    "many": "Dobry argument. {minutes} minut. Jutro to oddasz: zamykam o {tomorrow_cutoff}.",
+    "other": "Dobry argument. {minutes} minut. Jutro to oddasz: zamykam o {tomorrow_cutoff}."
+   },
+   {
+    "count": "minutes",
+    "one": "{minutes}. Wykorzystaj ją zgodnie z deklaracją. Patrzę.",
+    "few": "{minutes}. Wykorzystaj je zgodnie z deklaracją. Patrzę.",
+    "many": "{minutes}. Wykorzystaj je zgodnie z deklaracją. Patrzę.",
+    "other": "{minutes}. Wykorzystaj je zgodnie z deklaracją. Patrzę."
+   },
+   {
+    "count": "minutes",
+    "one": "Wchodź. {minutes} minuta. Ani jednej więcej.",
+    "few": "Wchodź. {minutes} minuty. Ani jednej więcej.",
+    "many": "Wchodź. {minutes} minut. Ani jednej więcej.",
+    "other": "Wchodź. {minutes} minut. Ani jednej więcej."
+   },
    "Zgoda. {minutes}. Zapisane.",
    "{minutes}. Niech nikt nie mówi, że nie słucham.",
-   "{minutes} minut. Zarobione uczciwie.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuta. Zarobiona uczciwie.",
+    "few": "{minutes} minuty. Zarobione uczciwie.",
+    "many": "{minutes} minut. Zarobione uczciwie.",
+    "other": "{minutes} minut. Zarobione uczciwie."
+   },
    "Masz rację. Irytujące. {minutes}.",
-   "Przyjmuję. {minutes} minut. Potem nie patrz na mnie.",
+   {
+    "count": "minutes",
+    "one": "Przyjmuję. {minutes} minuta. Potem nie patrz na mnie.",
+    "few": "Przyjmuję. {minutes} minuty. Potem nie patrz na mnie.",
+    "many": "Przyjmuję. {minutes} minut. Potem nie patrz na mnie.",
+    "other": "Przyjmuję. {minutes} minut. Potem nie patrz na mnie."
+   },
    "{minutes}. Konkretnie, krótko i prawdziwie. Tak się prosi.",
    {
     "text": "{minutes}. Tylko dlatego, że już cię znoszę. Jeśli powtórzysz, zaprzeczę.",
@@ -390,11 +432,29 @@
   "grant_partial": [
    "Prośba: {asked}. Dostajesz {minutes}. To nie targ, to wyrok.",
    "{minutes}. Pół powodu, pół czasu.",
-   "Wierzę ci w połowie. {minutes} minut.",
+   {
+    "count": "minutes",
+    "one": "Wierzę ci w połowie. {minutes} minuta.",
+    "few": "Wierzę ci w połowie. {minutes} minuty.",
+    "many": "Wierzę ci w połowie. {minutes} minut.",
+    "other": "Wierzę ci w połowie. {minutes} minut."
+   },
    "{minutes}. Wystarczy, jeśli przestaniesz do mnie mówić.",
    "Nie {asked}. {minutes}. I to już hojność.",
-   "{minutes} minut. Reszta argumentu była słaba.",
-   "Coś w tym jest. {minutes}. Jutro zamykam {debt} minut wcześniej.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuta. Reszta argumentu była słaba.",
+    "few": "{minutes} minuty. Reszta argumentu była słaba.",
+    "many": "{minutes} minut. Reszta argumentu była słaba.",
+    "other": "{minutes} minut. Reszta argumentu była słaba."
+   },
+   {
+    "count": "debt",
+    "one": "Coś w tym jest. {minutes}. Jutro zamykam {debt} minutę wcześniej.",
+    "few": "Coś w tym jest. {minutes}. Jutro zamykam {debt} minuty wcześniej.",
+    "many": "Coś w tym jest. {minutes}. Jutro zamykam {debt} minut wcześniej.",
+    "other": "Coś w tym jest. {minutes}. Jutro zamykam {debt} minut wcześniej."
+   },
    "{minutes}. Skończ to i nic więcej.",
    "Ani po twojemu, ani po mojemu. {minutes}.",
    "{minutes}. Co się tu nie zmieści, nie było na dziś.",
@@ -467,7 +527,13 @@
    "Daję {minutes} na godne zamknięcie. Wykorzystaj, to mało.",
    "O tej porze to nie ty prosisz. To zmęczenie mówi za ciebie. Nie.",
    "Targujesz się z kimś, kto liczy w godzinach. Nie.",
-   "{minutes} minut, a jutro zamykam {debt} wcześniej. Interes idealny. Dla mnie.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuta, a jutro zamykam {debt} wcześniej. Interes idealny. Dla mnie.",
+    "few": "{minutes} minuty, a jutro zamykam {debt} wcześniej. Interes idealny. Dla mnie.",
+    "many": "{minutes} minut, a jutro zamykam {debt} wcześniej. Interes idealny. Dla mnie.",
+    "other": "{minutes} minut, a jutro zamykam {debt} wcześniej. Interes idealny. Dla mnie."
+   },
    "Nie. Co nie zmieściło się w dniu, nie zmieści się w kwadransie.",
    "{minutes}. Zapisz, wyłącz, wyjdź. W tej kolejności."
   ],
@@ -501,7 +567,13 @@
    "Nic osobistego. Taka pora.",
    "Twoja wymówka spoczywa w pokoju.",
    "Tak wygląda „nie”.",
-   "Zapisz, co się da. Zostało {grace} sekund.",
+   {
+    "count": "grace",
+    "one": "Zapisz, co się da. Została {grace} sekunda.",
+    "few": "Zapisz, co się da. Zostały {grace} sekundy.",
+    "many": "Zapisz, co się da. Zostało {grace} sekund.",
+    "other": "Zapisz, co się da. Zostało {grace} sekund."
+   },
    "Były lepsze próby. Nie w tym tygodniu.",
    "Okno się zamyka. Potem ekran. Potem oczy.",
    "Tak już jest."
@@ -516,13 +588,31 @@
    }
   ],
   "subtitles": [
-   "{minutes} minut. Łańcuch podnosi się raz.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuta. Łańcuch podnosi się raz.",
+    "few": "{minutes} minuty. Łańcuch podnosi się raz.",
+    "many": "{minutes} minut. Łańcuch podnosi się raz.",
+    "other": "{minutes} minut. Łańcuch podnosi się raz."
+   },
    "Dziś jesteś na liście.",
    "Wchodź. Niczego nie dotykaj. Wróć o swojej porze.",
-   "{minutes} minut pożyczonej nocy. Rozliczenie jutro.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuta pożyczonej nocy. Rozliczenie jutro.",
+    "few": "{minutes} minuty pożyczonej nocy. Rozliczenie jutro.",
+    "many": "{minutes} minut pożyczonej nocy. Rozliczenie jutro.",
+    "other": "{minutes} minut pożyczonej nocy. Rozliczenie jutro."
+   },
    "Nie opowiadaj, jakby to było łatwe.",
    "Dziś racja po twojej stronie. Ciesz się, to rzadkość.",
-   "Brama otwarta na {minutes} minut. Potem wiesz co.",
+   {
+    "count": "minutes",
+    "one": "Brama otwarta na {minutes} minutę. Potem wiesz co.",
+    "few": "Brama otwarta na {minutes} minuty. Potem wiesz co.",
+    "many": "Brama otwarta na {minutes} minut. Potem wiesz co.",
+    "other": "Brama otwarta na {minutes} minut. Potem wiesz co."
+   },
    "Wchodzisz z godziną wyjścia: {new_cutoff}."
   ]
  },
@@ -533,7 +623,13 @@
    "Jest jedno wyjście i to jest to. Nieładne. Pisz."
   ],
   "sentences": [
-   "Ja, {name}, poddaję się o {time}. Wyrzucam {streak} nocy wysiłku, bo nie umiem zamknąć ekranu.",
+   {
+    "count": "streak",
+    "one": "Ja, {name}, poddaję się o {time}. Wyrzucam {streak} noc wysiłku, bo nie umiem zamknąć ekranu.",
+    "few": "Ja, {name}, poddaję się o {time}. Wyrzucam {streak} noce wysiłku, bo nie umiem zamknąć ekranu.",
+    "many": "Ja, {name}, poddaję się o {time}. Wyrzucam {streak} nocy wysiłku, bo nie umiem zamknąć ekranu.",
+    "other": "Ja, {name}, poddaję się o {time}. Wyrzucam {streak} nocy wysiłku, bo nie umiem zamknąć ekranu."
+   },
    "Poddaję się. Wiem, że jutro będzie ze mną źle: ociężałość, otępienie. Wybieram to z własnej woli.",
    "Oświadczam, że to, co zaraz zrobię, nie jest ważne. Po prostu zabrakło mi woli.",
    "Wolę nie spać, niż dotrzymać własnej obietnicy. Podpisano: {name}.",
@@ -570,11 +666,23 @@
    },
    {
     "at": 105,
-    "text": "{streak} nocy. Tyle zajęło ich zebranie."
+    "text": {
+     "count": "streak",
+     "one": "{streak} noc. Tyle zajęło jej zebranie.",
+     "few": "{streak} noce. Tyle zajęło ich zebranie.",
+     "many": "{streak} nocy. Tyle zajęło ich zebranie.",
+     "other": "{streak} nocy. Tyle zajęło ich zebranie."
+    }
    },
    {
     "at": 105,
-    "text": "To, co chcesz zburzyć, powstawało {streak} nocy."
+    "text": {
+     "count": "streak",
+     "one": "To, co chcesz zburzyć, powstawało {streak} noc.",
+     "few": "To, co chcesz zburzyć, powstawało {streak} noce.",
+     "many": "To, co chcesz zburzyć, powstawało {streak} nocy.",
+     "other": "To, co chcesz zburzyć, powstawało {streak} nocy."
+    }
    },
    {
     "at": 150,
@@ -660,13 +768,37 @@
  },
  "transition": {
   "advance": [
-   "Wywiązałeś się. Przybliżam ci zamknięcie o {step} minut. Dziś zamykam bramę o {new_cutoff}.",
+   {
+    "count": "step",
+    "one": "Wywiązałeś się. Przybliżam ci zamknięcie o {step} minutę. Dziś zamykam bramę o {new_cutoff}.",
+    "few": "Wywiązałeś się. Przybliżam ci zamknięcie o {step} minuty. Dziś zamykam bramę o {new_cutoff}.",
+    "many": "Wywiązałeś się. Przybliżam ci zamknięcie o {step} minut. Dziś zamykam bramę o {new_cutoff}.",
+    "other": "Wywiązałeś się. Przybliżam ci zamknięcie o {step} minut. Dziś zamykam bramę o {new_cutoff}."
+   },
    "Ostatniej nocy tak. Dziś brama się przesuwa: {new_cutoff}. Tak się idzie aż do {target_cutoff}.",
-   "{step} minutos menos de noche. No los vas a extrañar. Nunca hiciste nada con ellos.",
+   {
+    "count": "step",
+    "one": "{step} minuta mniej nocy. Nie będzie ci jej brakować. Nigdy nic z nią nie zrobiłeś.",
+    "few": "{step} minuty mniej nocy. Nie będzie ci ich brakować. Nigdy nic z nimi nie zrobiłeś.",
+    "many": "{step} minut mniej nocy. Nie będzie ci ich brakować. Nigdy nic z nimi nie zrobiłeś.",
+    "other": "{step} minut mniej nocy. Nie będzie ci ich brakować. Nigdy nic z nimi nie zrobiłeś."
+   },
    "Dziś o {new_cutoff}. Wczoraj było o {old_cutoff}. Do prawdziwej godziny zostało kroków: {steps_left}.",
-   "Przesuwam cię o {step} minut. Twoje ciało ledwo to zauważy. Ty – owszem. Wytrzymaj.",
+   {
+    "count": "step",
+    "one": "Przesuwam cię o {step} minutę. Twoje ciało ledwo to zauważy. Ty – owszem. Wytrzymaj.",
+    "few": "Przesuwam cię o {step} minuty. Twoje ciało ledwo to zauważy. Ty – owszem. Wytrzymaj.",
+    "many": "Przesuwam cię o {step} minut. Twoje ciało ledwo to zauważy. Ty – owszem. Wytrzymaj.",
+    "other": "Przesuwam cię o {step} minut. Twoje ciało ledwo to zauważy. Ty – owszem. Wytrzymaj."
+   },
    "{new_cutoff}. Krok po kroku. Do bram się dochodzi pieszo.",
-   "{step} minut bliżej. To nie nagroda. To cena za dotrzymanie słowa.",
+   {
+    "count": "step",
+    "one": "{step} minutę bliżej. To nie nagroda. To cena za dotrzymanie słowa.",
+    "few": "{step} minuty bliżej. To nie nagroda. To cena za dotrzymanie słowa.",
+    "many": "{step} minut bliżej. To nie nagroda. To cena za dotrzymanie słowa.",
+    "other": "{step} minut bliżej. To nie nagroda. To cena za dotrzymanie słowa."
+   },
    "Przesuwam ci to o {step} min wcześniej. Jeśli wydaje ci się to niesprawiedliwe, to znaczy, że działa."
   ],
   "hold": [
@@ -681,7 +813,13 @@
    "Droga skończona. Teraz najtrudniejsze: nie ruszać się z miejsca.",
    "Siedem nocy o właściwej godzinie. Już cię nie popycham. Tylko pilnuję.",
    "Brama już nie wędruje. Od dziś to ty się przesuwasz, a ja to zauważę.",
-   "Tryb straży. Masz {budget_total} min tygodniowo. Zasłużone. Nie roztrwoń ich.",
+   {
+    "count": "budget_total",
+    "one": "Tryb straży. Masz {budget_total} min tygodniowo. Zasłużona. Nie roztrwoń jej.",
+    "few": "Tryb straży. Masz {budget_total} min tygodniowo. Zasłużone. Nie roztrwoń ich.",
+    "many": "Tryb straży. Masz {budget_total} min tygodniowo. Zasłużone. Nie roztrwoń ich.",
+    "other": "Tryb straży. Masz {budget_total} min tygodniowo. Zasłużone. Nie roztrwoń ich."
+   },
    "Jesteś tam, gdzie mówiłeś, że chcesz być. Długo to trwało. Ale jesteś."
   ],
   "drift_warning": [
@@ -736,11 +874,17 @@
     "Dziś zamykam wcześniej: dług z wczoraj to {debt} min."
    ],
    "weekend": [
-    "{weekday}. {extra} más. Está escrito; no es idea mía.",
+    "{weekday}. {extra} więcej. Tak zapisano; to nie mój pomysł.",
     "Dziś zamykam późno. Nie bierz tego za czułość."
    ],
    "budget_low": [
-    "Zostało ci {budget_left} min w tym tygodniu. Rozciągnij je.",
+    {
+     "count": "budget_left",
+     "one": "Została ci {budget_left} min w tym tygodniu. Rozciągnij ją.",
+     "few": "Zostały ci {budget_left} min w tym tygodniu. Rozciągnij je.",
+     "many": "Zostało ci {budget_left} min w tym tygodniu. Rozciągnij je.",
+     "other": "Zostało ci {budget_left} min w tym tygodniu. Rozciągnij je."
+    },
     "Saldo prawie zerowe. Odnowienie: {reset_weekday}."
    ],
    "idle": [
@@ -751,7 +895,7 @@
    ],
    "after_late": [
     "Zeszłej nocy przyszedłeś do bramy za późno. Dziś czekam na ciebie o czas.",
-    "Spóźnienie przez {late}. Seria wróciła do zera.",
+    "Spóźnienie o {late}. Seria wróciła do zera.",
     "Zeszłej nocy nie zamknąłeś na czas. Dziś zaczynamy od nowa."
    ]
   }
@@ -1204,7 +1348,13 @@
     "min": 30
    },
    "order": 1,
-   "text": "Odźwiernemu płaci się godzinami, w których jego brama śpi. Mam już {total_hours} twoich godzin. Tyle nie zarobiłem od stulecia."
+   "text": {
+    "count": "total_hours",
+    "one": "Odźwiernemu płaci się godzinami, w których jego brama śpi. Mam już {total_hours} twoją godzinę. Tyle nie zarobiłem od stulecia.",
+    "few": "Odźwiernemu płaci się godzinami, w których jego brama śpi. Mam już {total_hours} twoje godziny. Tyle nie zarobiłem od stulecia.",
+    "many": "Odźwiernemu płaci się godzinami, w których jego brama śpi. Mam już {total_hours} twoich godzin. Tyle nie zarobiłem od stulecia.",
+    "other": "Odźwiernemu płaci się godzinami, w których jego brama śpi. Mam już {total_hours} twoich godzin. Tyle nie zarobiłem od stulecia."
+   }
   },
   {
    "id": "cadena",

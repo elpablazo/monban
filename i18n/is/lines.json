@@ -315,7 +315,11 @@
    "Það sem þú gerðir á þessum tveimur mínútum var ekki andvökunnar virði. Það er aldrei.",
    "Ég get gert þetta alla nóttina. Þú ekki. Það er málið.",
    "Ég loka. Aftur. Án gremju og án flýtis.",
-   "Með þessari eru {relock_count}. Hurðin slitnar ekki.",
+   {
+    "count": "relock_count",
+    "one": "Með þessari er {relock_count}. Hurðin slitnar ekki.",
+    "other": "Með þessari eru {relock_count}. Hurðin slitnar ekki."
+   },
    "Tvær mínútur nægja til að vista. Ekki fyrir það sem þú varst að gera.",
    "Ég er enn hér.",
    "Í hvert sinn sem þú opnar, loka ég. Þetta er ekki leikur. Eða það er, og ég vinn hann."
@@ -338,7 +342,11 @@
     "Hve mikið og til hvers. Sparaðu ævisöguna.",
     "Ég hlusta. Stutt.",
     "Þú kemur að biðja. Biddu vel.",
-    "Þú átt {budget_left} mínútur eftir í vikunni. Farðu varlega í hvernig þú biður um þær.",
+    {
+     "count": "budget_left",
+     "one": "Þú átt {budget_left} mínútu eftir í vikunni. Farðu varlega í hvernig þú biður um hana.",
+     "other": "Þú átt {budget_left} mínútur eftir í vikunni. Farðu varlega í hvernig þú biður um þær."
+    },
     "Ein áþreifanleg ástæða og ein upphæð. Restin er hávaði."
    ],
    "winddown": [
@@ -367,16 +375,40 @@
    ]
   },
   "grant_full": [
-   "{minutes} mínútur. Fullar. Ekki venjast því.",
+   {
+    "count": "minutes",
+    "one": "{minutes} mínúta. Full. Ekki venjast því.",
+    "other": "{minutes} mínútur. Fullar. Ekki venjast því."
+   },
    "{minutes}. Þú sannfærðir mig. Það gerist ekki oft.",
-   "Góð rök. {minutes} mínútur. Á morgun borgarðu mér þær: ég loka klukkan {tomorrow_cutoff}.",
-   "{minutes}. Notaðu þær í það sem þú sagðir. Ég fylgist með.",
-   "Komdu inn. {minutes} mínútur. Ekki einni meira.",
+   {
+    "count": "minutes",
+    "one": "Góð rök. {minutes} mínúta. Á morgun borgarðu mér hana: ég loka klukkan {tomorrow_cutoff}.",
+    "other": "Góð rök. {minutes} mínútur. Á morgun borgarðu mér þær: ég loka klukkan {tomorrow_cutoff}."
+   },
+   {
+    "count": "minutes",
+    "one": "{minutes}. Notaðu hana í það sem þú sagðir. Ég fylgist með.",
+    "other": "{minutes}. Notaðu þær í það sem þú sagðir. Ég fylgist með."
+   },
+   {
+    "count": "minutes",
+    "one": "Komdu inn. {minutes} mínúta. Ekki einni meira.",
+    "other": "Komdu inn. {minutes} mínútur. Ekki einni meira."
+   },
    "Veitt. {minutes}. Ég skrifaði það hjá mér.",
    "{minutes}. Láttu það ekki vera sagt að ég hlusti ekki.",
-   "{minutes} mínútur. Þú vannst þær hreint.",
+   {
+    "count": "minutes",
+    "one": "{minutes} mínúta. Þú vannst hana hreint.",
+    "other": "{minutes} mínútur. Þú vannst þær hreint."
+   },
    "Þú hefur rétt fyrir þér. Hve pirrandi. {minutes}.",
-   "Ég samþykki. {minutes} mínútur. Eftir það skaltu ekki líta aftur á mig.",
+   {
+    "count": "minutes",
+    "one": "Ég samþykki. {minutes} mínúta. Eftir það skaltu ekki líta aftur á mig.",
+    "other": "Ég samþykki. {minutes} mínútur. Eftir það skaltu ekki líta aftur á mig."
+   },
    "{minutes}. Áþreifanlegt, stutt og satt. Svona á að biðja.",
    {
     "text": "{minutes}. Bara af því að ég þoli þig nú þegar. Ef þú endurtekur það, neita ég því.",
@@ -390,11 +422,23 @@
   "grant_partial": [
    "Þú baðst um {asked}. Ég gef þér {minutes}. Þetta er ekki prútt, þetta er dómur.",
    "{minutes}. Helmingur ástæðunnar, helmingur tímans.",
-   "Ég trúi þér að hálfu. {minutes} mínútur.",
+   {
+    "count": "minutes",
+    "one": "Ég trúi þér að hálfu. {minutes} mínúta.",
+    "other": "Ég trúi þér að hálfu. {minutes} mínútur."
+   },
    "{minutes}. Það nægir ef þú hættir að tala við mig.",
    "Ekki {asked}. {minutes}. Og það er þegar rausn.",
-   "{minutes} mínútur. Restin af röksemdinni var veik.",
-   "Eitthvað er það. {minutes}. Á morgun loka ég {debt} mínútum fyrr.",
+   {
+    "count": "minutes",
+    "one": "{minutes} mínúta. Restin af röksemdinni var veik.",
+    "other": "{minutes} mínútur. Restin af röksemdinni var veik."
+   },
+   {
+    "count": "debt",
+    "one": "Eitthvað er það. {minutes}. Á morgun loka ég {debt} mínútu fyrr.",
+    "other": "Eitthvað er það. {minutes}. Á morgun loka ég {debt} mínútum fyrr."
+   },
    "{minutes}. Kláraðu það og ekkert annað.",
    "Hvorki þú né ég. {minutes}.",
    "{minutes}. Það sem passar ekki þar var ekki fyrir í dag.",
@@ -435,11 +479,19 @@
   ],
   "repeated_excuse": [
    "Þú sagðir mér þetta þegar {last_excuse_date}. Það virkaði ekki heldur.",
-   "Þetta er {excuse_count} sinnum með sama hlut. Afsökunin þarf líka að sofa.",
+   {
+    "count": "excuse_count",
+    "one": "Þetta er {excuse_count} sinni með sama hlut. Afsökunin þarf líka að sofa.",
+    "other": "Þetta er {excuse_count} sinnum með sama hlut. Afsökunin þarf líka að sofa."
+   },
    "„{excuse}“. Aftur. Breyttu að minnsta kosti orðaröðinni.",
    "Þessa kann ég. Hún endar með þér í lélegu skapi daginn eftir.",
    "Ég hef minni. Það er það eina sem ég hef fyrir utan hurðina.",
-   "Sama saga, {excuse_count} nætur. Nei.",
+   {
+    "count": "excuse_count",
+    "one": "Sama saga, {excuse_count} nótt. Nei.",
+    "other": "Sama saga, {excuse_count} nætur. Nei."
+   },
    "Ef þetta væri sannarlega áríðandi væri þetta ekki {excuse_count}. skiptið.",
    "Ég hef það skrifað hjá mér. Með dagsetningu. Með þinni nákvæmu orðalag."
   ],
@@ -464,10 +516,18 @@
    "Ég er þegar búinn að loka. {minutes} til að ganga frá og fara. Ekki til að halda áfram.",
    "Eftir lokun sannfærir enginn. Í besta falli snertir. {minutes}.",
    "Nei. Tæknilega er það þegar orðið morgunn. Morgunninn snertum við ekki.",
-   "Ég gef þér {minutes} til að loka með reisn. Notaðu þær, þær eru litlar.",
+   {
+    "count": "minutes",
+    "one": "Ég gef þér {minutes} til að loka með reisn. Notaðu hana, hún er lítil.",
+    "other": "Ég gef þér {minutes} til að loka með reisn. Notaðu þær, þær eru litlar."
+   },
    "Á þessari stundu ert það ekki þú sem biður. Það er þreytan sem talar fyrir þig. Nei.",
    "Þú ert að prútta við einhvern sem rukkar í klukkustundum. Nei.",
-   "{minutes} mínútur og á morgun loka ég {debt} fyrr. Frábær viðskipti. Fyrir mig.",
+   {
+    "count": "minutes",
+    "one": "{minutes} mínúta og á morgun loka ég {debt} fyrr. Frábær viðskipti. Fyrir mig.",
+    "other": "{minutes} mínútur og á morgun loka ég {debt} fyrr. Frábær viðskipti. Fyrir mig."
+   },
    "Nei. Það sem komst ekki fyrir í deginum kemst ekki fyrir í fimmtán mínútum.",
    "{minutes}. Ganga frá, slökkva, fara. Í þeirri röð."
   ],
@@ -501,7 +561,11 @@
    "Ekkert persónulegt. Það er stundin.",
    "Afsökun þín hvíli í friði.",
    "Svona lítur nei út.",
-   "Gangaðu frá því sem þú getur. {grace} sekúndur eru eftir.",
+   {
+    "count": "grace",
+    "one": "Gangaðu frá því sem þú getur. {grace} sekúnda er eftir.",
+    "other": "Gangaðu frá því sem þú getur. {grace} sekúndur eru eftir."
+   },
    "Það hafa verið betri tilraunir. Ekki í þessari viku.",
    "Glugginn lokast. Svo skjárinn. Svo augun.",
    "Svona er það."
@@ -516,13 +580,25 @@
    }
   ],
   "subtitles": [
-   "{minutes} mínútur. Keðjan er lyft einu sinni.",
+   {
+    "count": "minutes",
+    "one": "{minutes} mínúta. Keðjan er lyft einu sinni.",
+    "other": "{minutes} mínútur. Keðjan er lyft einu sinni."
+   },
    "Í dag varst þú sannarlega á listanum.",
    "Komdu inn. Snertu ekkert. Komdu aftur á þínum tíma.",
-   "{minutes} mínútur af lánaðri nótt. Þær eru innheimtar á morgun.",
+   {
+    "count": "minutes",
+    "one": "{minutes} mínúta af lánaðri nótt. Hún er innheimt á morgun.",
+    "other": "{minutes} mínútur af lánaðri nótt. Þær eru innheimtar á morgun."
+   },
    "Ekki endurtaka það eins og það hafi verið auðvelt.",
    "Í dag hafðirðu rétt fyrir þér. Njóttu þess; það er sjaldgæft.",
-   "Hurðin opnast í {minutes} mínútur. Svo veistu hvað gerist.",
+   {
+    "count": "minutes",
+    "one": "Hurðin opnast í {minutes} mínútu. Svo veistu hvað gerist.",
+    "other": "Hurðin opnast í {minutes} mínútur. Svo veistu hvað gerist."
+   },
    "Þú kemur inn með útgangstíma: {new_cutoff}."
   ]
  },
@@ -533,7 +609,11 @@
    "Það er útgangur og hann er þessi. Hann er ekki fallegur. Skrifaðu."
   ],
   "sentences": [
-   "Ég, {name}, gefst upp klukkan {time}. Ég kasta {streak} nóttum af átaki vegna þess að ég kann ekki að loka skjá.",
+   {
+    "count": "streak",
+    "one": "Ég, {name}, gefst upp klukkan {time}. Ég kasta {streak} nóttu af átaki vegna þess að ég kann ekki að loka skjá.",
+    "other": "Ég, {name}, gefst upp klukkan {time}. Ég kasta {streak} nóttum af átaki vegna þess að ég kann ekki að loka skjá."
+   },
    "Ég gafst upp. Ég veit að á morgun verð ég klaufalegur og ringlaður, og ég vel það af fúsum vilja.",
    "Ég lýsi því yfir að það sem ég ætla að gera núna er ekki mikilvægt. Mér skorti einfaldlega vilja.",
    "Ég kýs að vaka heldur en að standa við það sem ég lofaði sjálfum mér. Undirritað: {name}.",
@@ -570,11 +650,19 @@
    },
    {
     "at": 105,
-    "text": "{streak} nætur. Það tók þig að safna þeim."
+    "text": {
+     "count": "streak",
+     "one": "{streak} nótt. Það tók þig að safna henni.",
+     "other": "{streak} nætur. Það tók þig að safna þeim."
+    }
    },
    {
     "at": 105,
-    "text": "Það sem þú ætlar að brjóta tók {streak} nætur að byggjast."
+    "text": {
+     "count": "streak",
+     "one": "Það sem þú ætlar að brjóta tók {streak} nótt að byggjast.",
+     "other": "Það sem þú ætlar að brjóta tók {streak} nætur að byggjast."
+    }
    },
    {
     "at": 150,
@@ -660,13 +748,29 @@
  },
  "transition": {
   "advance": [
-   "Þú stóðst við það. Ég færi þig fram um {step} mínútur. Í dag loka ég klukkan {new_cutoff}.",
+   {
+    "count": "step",
+    "one": "Þú stóðst við það. Ég færi þig fram um {step} mínútu. Í dag loka ég klukkan {new_cutoff}.",
+    "other": "Þú stóðst við það. Ég færi þig fram um {step} mínútur. Í dag loka ég klukkan {new_cutoff}."
+   },
    "Í nótt já. Í dag færist hliðið: {new_cutoff}. Þannig gengur maður til {target_cutoff}.",
-   "{step} دقیقه کمتر از شب. دلتنگشان نمیشی. هیچ‌وقت کاری با آنها نکردی.",
+   {
+    "count": "step",
+    "one": "{step} mínútu styttri nótt. Þú munt ekki sakna hennar. Þú gerðir aldrei neitt við hana.",
+    "other": "{step} mínútum styttri nótt. Þú munt ekki sakna þeirra. Þú gerðir aldrei neitt við þær."
+   },
    "Í dag klukkan {new_cutoff}. Í gær var klukkan {old_cutoff}. {steps_left} skref að réttu klukkunni.",
-   "Ég færi þig um {step} mínútur. Líkaminn tekur varla eftir því. Þú gerir það. Haltu út.",
+   {
+    "count": "step",
+    "one": "Ég færi þig um {step} mínútu. Líkaminn tekur varla eftir því. Þú gerir það. Haltu út.",
+    "other": "Ég færi þig um {step} mínútur. Líkaminn tekur varla eftir því. Þú gerir það. Haltu út."
+   },
    "{new_cutoff}. Smám saman. Að hliði kemur maður gangandi.",
-   "{step} mínútum nær. Þetta er ekki verðlaun. Þetta er verðið fyrir að hafa staðið við það.",
+   {
+    "count": "step",
+    "one": "{step} mínútu nær. Þetta er ekki verðlaun. Þetta er verðið fyrir að hafa staðið við það.",
+    "other": "{step} mínútum nær. Þetta er ekki verðlaun. Þetta er verðið fyrir að hafa staðið við það."
+   },
    "Ég færi þig fram um {step} mín. Finnist þér það ósanngjarnt, þá er það að virka."
   ],
   "hold": [
@@ -681,14 +785,26 @@
    "Leiðinni er lokið. Nú kemur það erfiða: að hreyfa sig ekki.",
    "Sjö nætur á réttum tíma. Ég ýti þér ekki lengur. Ég bara vakta.",
    "Hliðið gengur ekki lengur. Frá og með í dag ert það þú sem hreyfist, og ég mun taka eftir því.",
-   "Vaktarstilling. Þú hefur {budget_total} mínútur á viku. Þú áttir þær skilið. Ekki klára þær.",
+   {
+    "count": "budget_total",
+    "one": "Vaktarstilling. Þú hefur {budget_total} mínútu á viku. Þú áttir hana skilið. Ekki klára hana.",
+    "other": "Vaktarstilling. Þú hefur {budget_total} mínútur á viku. Þú áttir þær skilið. Ekki klára þær."
+   },
    "Þú ert þar sem þú sagðist vilja vera. Það tók tíma. En þú komst."
   ],
   "drift_warning": [
    "Þú hefur komið of seint {drift_nights} nætur. Lítið. Svona byrjar það alltaf.",
-   "Þú ert að færast. {drift_minutes} mínútur að meðaltali. Ég tel allt.",
+   {
+    "count": "drift_minutes",
+    "one": "Þú ert að færast. {drift_minutes} mínúta að meðaltali. Ég tel allt.",
+    "other": "Þú ert að færast. {drift_minutes} mínútur að meðaltali. Ég tel allt."
+   },
    "Ég tók eftir því. Þú líka. Lagaðu það áður en ég þarf að gera það.",
-   "{drift_minutes} mínútur af reki. Ef það heldur áfram, færi ég hliðið aftur í fyrra horf. Og það var ekki notalegt.",
+   {
+    "count": "drift_minutes",
+    "one": "{drift_minutes} mínúta af reki. Ef það heldur áfram, færi ég hliðið aftur í fyrra horf. Og það var ekki notalegt.",
+    "other": "{drift_minutes} mínútur af reki. Ef það heldur áfram, færi ég hliðið aftur í fyrra horf. Og það var ekki notalegt."
+   },
    "Enginn fer að vaka lengur í einu. Maður fer tíu mínútum í einu. Þú ert í {drift_minutes}.",
    "Einu sinni: slys. {drift_nights} sinnum: stefna. Réttu þig."
   ]
@@ -720,7 +836,11 @@
    ],
    "after_extension": [
     "Í nótt fékkst þú lán hjá mér. Í dag loka ég {debt} mín fyrr.",
-    "Skuld næturinnar: {debt} mínútur. Greiðist í dag.",
+    {
+     "count": "debt",
+     "one": "Skuld næturinnar: {debt} mínúta. Greiðist í dag.",
+     "other": "Skuld næturinnar: {debt} mínútur. Greiðist í dag."
+    },
     "Lánaður tími, innheimtur tími. Í dag klukkan {cutoff}."
    ],
    "after_red": [
@@ -740,7 +860,11 @@
     "Í dag loka ég seint. Ekki taka því sem hlýju."
    ],
    "budget_low": [
-    "Þú átt {budget_left} mínútur eftir í vikunni. Teigðu þær.",
+    {
+     "count": "budget_left",
+     "one": "Þú átt {budget_left} mínútu eftir í vikunni. Teigðu hana.",
+     "other": "Þú átt {budget_left} mínútur eftir í vikunni. Teigðu þær."
+    },
     "Næstum engin inneign. Þann {reset_weekday} verður meira."
    ],
    "idle": [
@@ -751,7 +875,7 @@
    ],
    "after_late": [
     "Í gærkvöldi komst þú seint að hliðinu. Í kvöld bíð ég þín á réttum tíma.",
-    "Seinn vegna {late}. Röðin er aftur komin í núll.",
+    "{late} of seint. Röðin er aftur komin í núll.",
     "Í gærkvöldi lokaðir þú ekki á réttum tíma. Í dag byrjum við upp á nýtt."
    ]
   }
@@ -760,9 +884,17 @@
   "_regla": "Án LLM: fyrir lokun, ef inneign er eftir og jokernum hefur ekki verið beitt í nótt, veita floor(cap/2) EINU sinni; eftir lokun eða aðra beiðni, 0. Sjá README §Ákvarðanir.",
   "grant": [
    "Ég heyri illa í nótt. Eitthvað er að þræðinum. Ég gef þér {minutes} og við ræðum ekki.",
-   "Sá sem dæmir svarar ekki. Húsregla þegar svo fer: {minutes} mínútur, einu sinni.",
+   {
+    "count": "minutes",
+    "one": "Sá sem dæmir svarar ekki. Húsregla þegar svo fer: {minutes} mínúta, einu sinni.",
+    "other": "Sá sem dæmir svarar ekki. Húsregla þegar svo fer: {minutes} mínútur, einu sinni."
+   },
    "Rödd mín fer um kaðal og í dag vildi kaðallinn ekki. {minutes}. Ekki spyrja aftur í dag.",
-   "Ég er heyrnarlaus. Heyrnarlausum er spurt einu sinni. {minutes} mínútur.",
+   {
+    "count": "minutes",
+    "one": "Ég er heyrnarlaus. Heyrnarlausum er spurt einu sinni. {minutes} mínúta.",
+    "other": "Ég er heyrnarlaus. Heyrnarlausum er spurt einu sinni. {minutes} mínútur."
+   },
    "Án dómara er fast gjald: {minutes}. Taktu það."
   ],
   "deny": [
@@ -1179,7 +1311,11 @@
     "min": 30
    },
    "order": 1,
-   "text": "Dyraverði er borgað með þeim klukkustundum sem dyr hans sofa. Ég hef {total_hours} klukkustundir þínar. Það er það mesta sem ég hef fengið á öld."
+   "text": {
+    "count": "total_hours",
+    "one": "Dyraverði er borgað með þeim klukkustundum sem dyr hans sofa. Ég hef {total_hours} klukkustund þína. Það er það mesta sem ég hef fengið á öld.",
+    "other": "Dyraverði er borgað með þeim klukkustundum sem dyr hans sofa. Ég hef {total_hours} klukkustundir þínar. Það er það mesta sem ég hef fengið á öld."
+   }
   },
   {
    "id": "cadena",
@@ -1299,7 +1435,11 @@
     "month": 10,
     "day": 21
    },
-   "text": "21. október. Fyrir {years_since_1879} árum kveiktu þeir á perunni. Í dag er ég ekki í skapi. Ekki biðja."
+   "text": {
+    "count": "years_since_1879",
+    "one": "21. október. Fyrir {years_since_1879} ári kveiktu þeir á perunni. Í dag er ég ekki í skapi. Ekki biðja.",
+    "other": "21. október. Fyrir {years_since_1879} árum kveiktu þeir á perunni. Í dag er ég ekki í skapi. Ekki biðja."
+   }
   },
   {
    "id": "solsticio_inv",
@@ -1353,7 +1493,11 @@
     "metric": "uptime_days",
     "min": 7
    },
-   "text": "Vélin þín hefur verið {uptime_days} daga án þess að slökkva. Hún kvartar ekki heldur. Sjáðu hana: hæg, heit og full af hlutum sem hún lokaði ekki. Þið líkist."
+   "text": {
+    "count": "uptime_days",
+    "one": "Vélin þín hefur verið {uptime_days} dag án þess að slökkva. Hún kvartar ekki heldur. Sjáðu hana: hæg, heit og full af hlutum sem hún lokaði ekki. Þið líkist.",
+    "other": "Vélin þín hefur verið {uptime_days} daga án þess að slökkva. Hún kvartar ekki heldur. Sjáðu hana: hæg, heit og full af hlutum sem hún lokaði ekki. Þið líkist."
+   }
   },
   {
    "id": "primera_grieta",

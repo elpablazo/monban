@@ -149,7 +149,7 @@ Item {
   // a space typed where the sentence has a zero-width non-joiner (Persian habit) counts
   function sameChar(c, want) { return c === want || (want === "\u200C" && c === " ") || root.plainChar(c) === root.plainChar(want) }
   // zero-width joiners and Arabic vowel marks: rarely typed, never required
-  function optionalMark(c) { return /^[\u200C\u200D\u064B-\u0652\u0670]$/.test(c) }
+  function optionalMark(c) { return /^[\u200C\u200D\u200E\u200F\u064B-\u0652\u0670]$/.test(c) }
   // letters outside the Latin alphabet (Greek, Cyrillic, Arabic, Indic, CJK…)
   function nonLatin(s) { return /[\u0370-\u1DFF\u1F00-\u1FFF\u2C00-\u2DFF\u2E80-\uD7FF\uF900-\uFDFF\uFE70-\uFEFF\uFF66-\uFFDC]/.test(String(s)) }
   // the English lines, for the surrender sentence in Latin letters
@@ -159,8 +159,9 @@ Item {
   function enSentence(idx) {
     var arr = (root.enLines.panic && root.enLines.panic.sentences) || []
     var v = root.vars()
-    if (idx !== undefined && idx >= 0 && idx < arr.length) { var f = lines.fill(arr[idx], v); if (f) return f }
-    for (var i = 0; i < arr.length; i++) { var g = lines.fill(arr[i], v); if (g) return g }
+    // an English line takes English forms, whatever the interface language counts like
+    if (idx !== undefined && idx >= 0 && idx < arr.length) { var f = lines.fill(arr[idx], v, "en"); if (f) return f }
+    for (var i = 0; i < arr.length; i++) { var g = lines.fill(arr[i], v, "en"); if (g) return g }
     return String(lines.uiEn["fallback.sentence"] || "")
   }
   // Wide titles: letters spaced out, but only in scripts where a letter is
@@ -281,6 +282,10 @@ Item {
   }
   function openNego() {
     if (!st.alive) return
+    // a surrender under way (the sentence, the wait, the door opening) is not left for a plea: a
+    // global key (omarchy-shell monban negotiate) would drop the wait, and its new panic-start
+    // would start the five minutes over
+    if (root.gateUp && root.panicStage !== "" && root.panicStage !== "nego") return
     root.hushNego()                 // nothing of an earlier window carries into this one
     root.negotiating = true
     if (root.gateUp) root.panicStage = "nego"
@@ -536,7 +541,7 @@ Item {
         Text {
           width: parent.width; wrapMode: Text.WordWrap
           textFormat: Text.PlainText
-          text: "問   " + root.spaced(lines.t("nego.title"))
+          text: lines.lead("問   ", root.spaced(lines.t("nego.title")))
           font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.accent
           font.letterSpacing: root.wideLS(lines.t("nego.title"))
         }
@@ -561,7 +566,7 @@ Item {
           Text {
             width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
             visible: nv.log.length === 0
-            text: "門  " + root.negoGreeting
+            text: lines.lead("門  ", root.negoGreeting)
             font.family: root.mono; font.pixelSize: Style.font.body * 1.2; color: root.fg
           }
           Repeater {
@@ -579,7 +584,7 @@ Item {
               }
               Text {
                 width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
-                text: "門  " + parent.reply + (parent.typing ? "▌" : (modelData.minutes ? "   " + lines.t("unit.plusMinParen", { n: modelData.minutes }) : ""))
+                text: lines.lead("門  ", parent.reply) + (parent.typing ? "▌" : (modelData.minutes ? "   " + lines.tn("unit.plusMinParen", modelData.minutes, { n: modelData.minutes }) : ""))
                 font.family: root.mono; font.pixelSize: Style.font.body * 1.2
                 color: modelData.verdict === "deny" ? root.vermilionText : root.fg
               }
@@ -596,7 +601,7 @@ Item {
             visible: root.negoPending
             textFormat: Text.PlainText
             property int dots: 1
-            text: "門  " + (root.anger >= 6 ? "‥ " : "") + ".".repeat(dots)
+            text: lines.lead("門  ", (root.anger >= 6 ? "‥ " : "") + ".".repeat(dots))
             font.family: root.mono; font.pixelSize: Style.font.body * 1.2; color: root.anger >= 6 ? root.vermilionText : root.muted
             Timer { running: root.negoPending; interval: 350; repeat: true; onTriggered: parent.dots = parent.dots % 3 + 1 }
           }
@@ -605,7 +610,7 @@ Item {
         Text {
           visible: nv.seal !== ""
           textFormat: Text.PlainText
-          text: nv.seal + (root.nego.minutes ? "   " + lines.t("unit.plusMin", { n: root.nego.minutes }) : "")
+          text: root.nego.minutes ? lines.lead(nv.seal + "   ", lines.tn("unit.plusMin", root.nego.minutes, { n: root.nego.minutes })) : nv.seal
           font.family: root.serif; font.weight: Font.Black; font.pixelSize: Style.font.displayLarge * 1.4
           color: root.nego.verdict === "deny" ? root.vermilion : root.fg
         }
@@ -700,11 +705,17 @@ Item {
       releaseGate(); return
     }
     holdGate = false; gateRelease.stop(); gateSafety.stop()
+    // a plea still with the judge at the cut: his answer lands inside the gate, where it can be read
+    // (a grant lifts the gate again only after the reply and the seal are on screen)
+    if (negotiating && negoPending) { panicStage = "nego"; return }
     // a negotiation window open at the cut is gone with it: keys must reach the lock (P, N)
     negotiating = false; hushNego()
-    // the cut happens once a night, only when the gate has just come down
-    var cutAt = st.d.cutAt ? new Date(st.d.cutAt).getTime() : 0
-    panicStage = (st.d.panicWaitLeft !== null && st.d.panicWaitLeft !== undefined) ? "wait" : ""
+    // the cut happens once a night, only when the gate has just come down. Read the state that
+    // brought it down (st.s), never a copy of it that may not have caught up yet: with the copy, a
+    // gate falling at the cut read "no cut yet" and skipped the whole cut (斬, the blade, "you lost")
+    var sd = st.alive ? (st.s || {}) : ({})
+    var cutAt = sd.cutAt ? new Date(sd.cutAt).getTime() : 0
+    panicStage = (sd.panicWaitLeft !== null && sd.panicWaitLeft !== undefined) ? "wait" : ""
     if (panicStage === "wait") waitScreen.enter()
     else if (cutAt && Date.now() - cutAt < 20000) startCut()
     else lockScreen.enter()
@@ -736,7 +747,8 @@ Item {
     function onAliveChanged() { if (!st.alive && root.negotiating && !root.gateUp) { root.negotiating = false; root.hushNego() } } }
   onStaleChanged: {
     // the guard is back behind a gate that never went up: a surrender wait it still counts comes back
-    if (!stale && gateUp && st.alive && panicStage === "" && st.d.panicWaitLeft !== null && st.d.panicWaitLeft !== undefined) {
+    var sd = st.alive ? (st.s || {}) : ({})      // the state itself, not a copy that may lag (see onGateUpChanged)
+    if (!stale && gateUp && st.alive && panicStage === "" && sd.panicWaitLeft !== null && sd.panicWaitLeft !== undefined) {
       panicStage = "wait"; waitScreen.enter(); return
     }
     if (!stale || !gateUp) return
@@ -759,6 +771,26 @@ Item {
   Timer { id: soundTimer; interval: 180; onTriggered: { root.play("shing"); defeatTimer.restart() } }   // 180 ms of silence first
   Timer { id: defeatTimer; interval: 2020; onTriggered: { root.play("defeat"); laughAfter.restart() } }
   Timer { id: laughAfter; interval: 5000; onTriggered: root.vo("laugh") }
+
+  // Omarchy locks an idle screen (and then turns it off) through its screensaver: when that window
+  // goes before the lock, it reads "dismissed" and calls the lock off. Behind the gate the window
+  // can't last (the guard closes every window, and the screensaver quits when it isn't focused), so
+  // the gate would stay lit and the session unlocked all night. Lock it ourselves after the user's
+  // own lock time (0 = never), unless "stay awake" is on.
+  readonly property int idleLockS: {
+    var c = root.shell && root.shell.shellConfig && root.shell.shellConfig.idle ? root.shell.shellConfig.idle
+          : (root.shell && root.shell.idleConfig ? root.shell.idleConfig : ({}))
+    var n = Number(c.lock === undefined ? 300 : c.lock)
+    return isFinite(n) && n >= 0 ? Math.floor(n) : 300
+  }
+  IdleMonitor {
+    id: gateIdle
+    enabled: root.gateShown && !st.d.demo && root.idleLockS > 0
+    timeout: Math.max(1, root.idleLockS)
+    respectInhibitors: true
+    onIsIdleChanged: if (isIdle && root.gateShown && !st.d.demo)
+      Quickshell.execDetached(["sh", "-c", "[ -e \"$HOME/.local/state/omarchy/indicators/stay-awake\" ] || exec omarchy-system-lock"])
+  }
 
   // the other monitors go black and swallow the mouse while the gate is up
   Variants {
@@ -940,6 +972,7 @@ Item {
         }
 
         Column {
+          id: lockCol
           anchors.centerIn: parent
           anchors.verticalCenterOffset: -parent.height * 0.04
           width: parent.width * 0.8
@@ -973,7 +1006,7 @@ Item {
           Text {
             width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
             textFormat: Text.PlainText
-            text: "閂   " + root.spaced(lines.t("gate.closedUntil", { wake: root.sd.wakeHM || "—" }))
+            text: lines.lead("閂   ", root.spaced(lines.t("gate.closedUntil", { wake: root.sd.wakeHM || "—" })))
             font.family: root.mono; font.pixelSize: Style.font.body * 1.5
             font.letterSpacing: root.wideLS(lines.t("gate.closedUntil"))
             color: root.fg
@@ -1001,7 +1034,7 @@ Item {
         }
 
         Text {
-          x: Style.space(32); anchors.bottom: parent.bottom; anchors.bottomMargin: Style.space(24)
+          anchors.left: parent.left; anchors.leftMargin: Style.space(32); anchors.bottom: parent.bottom; anchors.bottomMargin: Style.space(24)
           width: parent.width * 0.6; wrapMode: Text.WordWrap
           textFormat: Text.PlainText
           text: lines.t("gate.footer", { streak: root.sd.streak || 0, used: root.sd.budgetUsed || 0, total: root.sd.budget || 0 })
@@ -1205,13 +1238,15 @@ Item {
             // three labels in thirds: long translations shrink, never overlap
             Item {
               width: parent.width; height: roadL.height
-              Text { id: roadL; width: parent.width / 3; fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 0.7; textFormat: Text.PlainText; text: lines.t("panic.road.start", { time: st.d.baselineCutoff || "—" }); font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted }
+              // the bar above runs left to right in every language: in RTL its labels must not mirror
+              LayoutMirroring.enabled: false; LayoutMirroring.childrenInherit: true
+              Text { id: roadL; width: parent.width / 3; horizontalAlignment: Text.AlignLeft; fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 0.7; textFormat: Text.PlainText; text: lines.t("panic.road.start", { time: st.d.baselineCutoff || "—" }); font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted }
               Text { x: parent.width / 3; width: parent.width / 3; horizontalAlignment: Text.AlignHCenter; fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 0.7; textFormat: Text.PlainText; text: lines.t("panic.road.today", { time: st.d.cutoffHM || "—" }); font.family: root.mono; font.pixelSize: Style.font.body; color: root.vermilionText }
               Text { x: parent.width * 2 / 3; width: parent.width / 3; horizontalAlignment: Text.AlignRight; fontSizeMode: Text.HorizontalFit; minimumPixelSize: Style.font.body * 0.7; textFormat: Text.PlainText; text: lines.t("panic.road.goal", { time: st.d.goalCutoffHM || "—" }); font.family: root.mono; font.pixelSize: Style.font.body; color: root.muted }
             }
             Text {
               width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText
-              text: lines.t("panic.road.walked", { walked: roadCol.walked, total: roadCol.total })
+              text: lines.tn("panic.road.walked", roadCol.total, { walked: roadCol.walked, total: roadCol.total })
               font.family: root.mono; font.pixelSize: Style.font.body; color: root.fg
             }
           }
@@ -1252,6 +1287,7 @@ Item {
 
           // 3) the last nights
           Column {
+            id: nightsCol
             width: parent.width
             spacing: Style.space(3)
             Text {
@@ -1279,6 +1315,8 @@ Item {
                       status: n.complied === null ? lines.t("panic.nights.none") : (n.panic || n.deserter) ? "✕ " + lines.t("panic.nights.broken") : n.complied ? "✓" : "✕ " + lines.t("panic.nights.late", { min: n.lateMin }) })
                 font.family: root.mono; font.pixelSize: Style.font.body
                 color: n.complied === false ? root.vermilionText : root.fg
+                // a row the clip would cut in half is left out whole (opacity: the rows keep their places)
+                opacity: nightsCol.y + y + height <= loss.height ? 1 : 0
               }
             }
           }
@@ -1503,7 +1541,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: waitScreen.width * 0.7; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
             textFormat: Text.PlainText
-            text: lines.t("panic.demoWait", { minutes: Math.round(waitScreen.total / 60), real: Number(st.d.panicWaitReal || 5) })
+            // (the demo's wait is always one minute: the words follow the real one)
+            text: lines.tn("panic.demoWait", Number(st.d.panicWaitReal || 5), { minutes: Math.round(waitScreen.total / 60), real: Number(st.d.panicWaitReal || 5) })
             font.family: root.mono; font.pixelSize: Style.font.body; color: root.accent
           }
         }
@@ -1524,7 +1563,8 @@ Item {
         id: refuseLine
         visible: false
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.88
+        // under the lock's last line (the key legend), never over it
+        y: Math.max(parent.height * 0.88, lockScreen.mapFromItem(lockCol, 0, lockCol.height).y + Style.space(14))
         width: Math.min(implicitWidth, parent.width * 0.9); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
         textFormat: Text.PlainText
         text: lines.t("panic.refused")
@@ -1537,7 +1577,8 @@ Item {
         id: cancelLine
         visible: false
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.88
+        // under the lock's last line (the key legend), never over it
+        y: Math.max(parent.height * 0.88, lockScreen.mapFromItem(lockCol, 0, lockCol.height).y + Style.space(14))
         width: Math.min(implicitWidth, parent.width * 0.9); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
         textFormat: Text.PlainText
         font.family: root.mono; font.pixelSize: Style.font.body * 1.3; color: root.fg

@@ -311,11 +311,19 @@
    "Dos minuts. S'han acabat.",
    "Un altre cop tu.",
    "T'ho vaig dir que tornava.",
-   "Ja en van {relock_count}. Jo no em canso. És el meu ofici.",
+   {
+    "count": "relock_count",
+    "one": "Ja en va {relock_count}. Jo no em canso. És el meu ofici.",
+    "other": "Ja en van {relock_count}. Jo no em canso. És el meu ofici."
+   },
    "El que has fet en aquests dos minuts no valia el desvetllament. Mai no el val.",
    "Puc fer això tota la nit. Tu no. Aquest és el punt.",
    "Tanco. De nou. Sense rancor i sense pressa.",
-   "Amb aquesta en van {relock_count}. La porta no es gasta.",
+   {
+    "count": "relock_count",
+    "one": "Amb aquesta en va {relock_count}. La porta no es gasta.",
+    "other": "Amb aquesta en van {relock_count}. La porta no es gasta."
+   },
    "Dos minuts basten per desar. No per al que estaves fent.",
    "Continuo aquí.",
    "Cada cop que obres, tanco. No és un joc. O ho és, i el guanyo jo."
@@ -338,7 +346,11 @@
     "Quant i per a què. Estalvia't la biografia.",
     "T'escolto. Curt.",
     "Véns a demanar. Demana bé.",
-    "Et queden {budget_left} minuts a la setmana. Vigila com els demanes.",
+    {
+     "count": "budget_left",
+     "one": "Et queda {budget_left} minut a la setmana. Vigila com el demanes.",
+     "other": "Et queden {budget_left} minuts a la setmana. Vigila com els demanes."
+    },
     "Una raó concreta i una quantitat. La resta és soroll."
    ],
    "winddown": [
@@ -367,16 +379,40 @@
    ]
   },
   "grant_full": [
-   "{minutes} minuts. Complets. No t'hi acostumis.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. Complet. No t'hi acostumis.",
+    "other": "{minutes} minuts. Complets. No t'hi acostumis."
+   },
    "{minutes}. M'has convençut. Això no passa sovint.",
-   "Bon argument. {minutes} minuts. Demà me'ls pagues: tanco a les {tomorrow_cutoff}.",
-   "{minutes}. Fes-los servir en el que has dit. Vigilo.",
-   "Passa. {minutes} minuts. Ni un més.",
+   {
+    "count": "minutes",
+    "one": "Bon argument. {minutes} minut. Demà me'l pagues: tanco a les {tomorrow_cutoff}.",
+    "other": "Bon argument. {minutes} minuts. Demà me'ls pagues: tanco a les {tomorrow_cutoff}."
+   },
+   {
+    "count": "minutes",
+    "one": "{minutes}. Fes-lo servir en el que has dit. Vigilo.",
+    "other": "{minutes}. Fes-los servir en el que has dit. Vigilo."
+   },
+   {
+    "count": "minutes",
+    "one": "Passa. {minutes} minut. Ni un més.",
+    "other": "Passa. {minutes} minuts. Ni un més."
+   },
    "Concedit. {minutes}. Ho he anotat.",
    "{minutes}. Que no es digui que no escolto.",
-   "{minutes} minuts. Te'ls has guanyat net.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. Te l'has guanyat net.",
+    "other": "{minutes} minuts. Te'ls has guanyat net."
+   },
    "Tens raó. Quina nosa. {minutes}.",
-   "Accepto. {minutes} minuts. Després no em tornis a mirar.",
+   {
+    "count": "minutes",
+    "one": "Accepto. {minutes} minut. Després no em tornis a mirar.",
+    "other": "Accepto. {minutes} minuts. Després no em tornis a mirar."
+   },
    "{minutes}. Concret, curt i cert. Així es demana.",
    {
     "text": "{minutes}. Només perquè ja et tolero. Si ho repeteixes, ho nego.",
@@ -390,11 +426,23 @@
   "grant_partial": [
    "Has demanat {asked}. Te'n dono {minutes}. No és regateig, és sentència.",
    "{minutes}. La meitat de la raó, la meitat del temps.",
-   "Et crec a mitges. {minutes} minuts.",
+   {
+    "count": "minutes",
+    "one": "Et crec a mitges. {minutes} minut.",
+    "other": "Et crec a mitges. {minutes} minuts."
+   },
    "{minutes}. Amb això n'hi ha prou si deixes de parlar amb mi.",
    "No {asked}. {minutes}. I això ja és generositat.",
-   "{minutes} minuts. La resta de l'argument era feble.",
-   "Alguna cosa hi ha. {minutes}. Demà tanco {debt} minuts abans.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. La resta de l'argument era feble.",
+    "other": "{minutes} minuts. La resta de l'argument era feble."
+   },
+   {
+    "count": "debt",
+    "one": "Alguna cosa hi ha. {minutes}. Demà tanco {debt} minut abans.",
+    "other": "Alguna cosa hi ha. {minutes}. Demà tanco {debt} minuts abans."
+   },
    "{minutes}. Acaba allò i res més.",
    "Ni tu ni jo. {minutes}.",
    "{minutes}. El que no hi càpiga, no era d'avui.",
@@ -464,10 +512,18 @@
    "Ja he tancat. {minutes} perquè desis i te'n vagis. No perquè continuïs.",
    "Passat el tall ningú no convenç. Com a molt, commou. {minutes}.",
    "No. Tècnicament ja és demà. Demà no es toca.",
-   "Et dono {minutes} per tancar amb dignitat. Fes-los servir, són pocs.",
+   {
+    "count": "minutes",
+    "one": "Et dono {minutes} per tancar amb dignitat. Fes-lo servir, és poc.",
+    "other": "Et dono {minutes} per tancar amb dignitat. Fes-los servir, són pocs."
+   },
    "A aquesta hora no ets tu qui demana. És el cansament que parla per tu. No.",
    "Regateges amb algú que cobra en hores. No.",
-   "{minutes} minuts i demà tanco {debt} abans. Negoci rodó. Per a mi.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut i demà tanco {debt} abans. Negoci rodó. Per a mi.",
+    "other": "{minutes} minuts i demà tanco {debt} abans. Negoci rodó. Per a mi."
+   },
    "No. El que no va cabre al dia no cap en quinze minuts.",
    "{minutes}. Desa, apaga, vés-te'n. En aquest ordre."
   ],
@@ -501,7 +557,11 @@
    "Res personal. És l'hora.",
    "La teva excusa descansa en pau.",
    "Així és un no.",
-   "Desa el que puguis. Et queden {grace} segons.",
+   {
+    "count": "grace",
+    "one": "Desa el que puguis. Et queda {grace} segon.",
+    "other": "Desa el que puguis. Et queden {grace} segons."
+   },
    "Hi ha hagut intents millors. No aquesta setmana.",
    "Es tanca la finestra. Després la pantalla. Després els ulls.",
    "Així és."
@@ -516,13 +576,25 @@
    }
   ],
   "subtitles": [
-   "{minutes} minuts. La cadena s'aixeca una vegada.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut. La cadena s'aixeca una vegada.",
+    "other": "{minutes} minuts. La cadena s'aixeca una vegada."
+   },
    "Avui sí que eres a la llista.",
    "Passa. No toquis res. Torna a la teva hora.",
-   "{minutes} minuts de nit prestada. Es cobren demà.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minut de nit prestada. Es cobra demà.",
+    "other": "{minutes} minuts de nit prestada. Es cobren demà."
+   },
    "No ho repeteixis com si fos fàcil.",
    "Avui tenies raó. Gaudeix-ne; és estrany.",
-   "La porta s'obre {minutes} minuts. Després ja saps.",
+   {
+    "count": "minutes",
+    "one": "La porta s'obre {minutes} minut. Després ja saps.",
+    "other": "La porta s'obre {minutes} minuts. Després ja saps."
+   },
    "Entres amb hora de sortida: {new_cutoff}."
   ]
  },
@@ -533,7 +605,11 @@
    "Hi ha una sortida i és aquesta. No és bonica. Escriu."
   ],
   "sentences": [
-   "Jo, {name}, em rendeixo a les {time}. Llenço {streak} nits d'esforç perquè no sé tancar una pantalla.",
+   {
+    "count": "streak",
+    "one": "Jo, {name}, em rendeixo a les {time}. Llenço {streak} nit d'esforç perquè no sé tancar una pantalla.",
+    "other": "Jo, {name}, em rendeixo a les {time}. Llenço {streak} nits d'esforç perquè no sé tancar una pantalla."
+   },
    "M'he rendit. Sé que demà estaré maldestre i atordit, i ho trio lliurement.",
    "Declaro que el que faré ara no és important. Simplement em va faltar voluntat.",
    "Prefereixo fer nit que complir el que jo mateix em vaig prometre. Signat: {name}.",
@@ -570,11 +646,19 @@
    },
    {
     "at": 105,
-    "text": "{streak} nits. Això és el que vas tardar a reunir-les."
+    "text": {
+     "count": "streak",
+     "one": "{streak} nit. Això és el que vas tardar a reunir-la.",
+     "other": "{streak} nits. Això és el que vas tardar a reunir-les."
+    }
    },
    {
     "at": 105,
-    "text": "El que vas a trencar va tardar {streak} nits a fer-se."
+    "text": {
+     "count": "streak",
+     "one": "El que vas a trencar va tardar {streak} nit a fer-se.",
+     "other": "El que vas a trencar va tardar {streak} nits a fer-se."
+    }
    },
    {
     "at": 150,
@@ -660,13 +744,33 @@
  },
  "transition": {
   "advance": [
-   "Has complert. T'avanço {step} minuts. Avui tanco a les {new_cutoff}.",
+   {
+    "count": "step",
+    "one": "Has complert. T'avanço {step} minut. Avui tanco a les {new_cutoff}.",
+    "other": "Has complert. T'avanço {step} minuts. Avui tanco a les {new_cutoff}."
+   },
    "Ahir a la nit sí. Avui la porta es mou: {new_cutoff}. Així es camina fins a les {target_cutoff}.",
-   "{step} minuts menys de nit. No els trobaràs a faltar. Mai no n'has fet res.",
-   "Avui a les {new_cutoff}. Ahir era a les {old_cutoff}. Falten {steps_left} passos per a l'hora de debò.",
-   "Et recorro {step} minuts. El teu cos gairebé no ho notarà. Tu sí. Resisteix.",
+   {
+    "count": "step",
+    "one": "{step} minut menys de nit. No el trobaràs a faltar. Mai no n'has fet res.",
+    "other": "{step} minuts menys de nit. No els trobaràs a faltar. Mai no n'has fet res."
+   },
+   {
+    "count": "steps_left",
+    "one": "Avui a les {new_cutoff}. Ahir era a les {old_cutoff}. Falta {steps_left} pas per a l'hora de debò.",
+    "other": "Avui a les {new_cutoff}. Ahir era a les {old_cutoff}. Falten {steps_left} passos per a l'hora de debò."
+   },
+   {
+    "count": "step",
+    "one": "Et recorro {step} minut. El teu cos gairebé no ho notarà. Tu sí. Resisteix.",
+    "other": "Et recorro {step} minuts. El teu cos gairebé no ho notarà. Tu sí. Resisteix."
+   },
    "{new_cutoff}. A poc a poc. A les portes s'hi arriba caminant.",
-   "{step} minuts més a prop. No és un premi. És el preu d'haver complert.",
+   {
+    "count": "step",
+    "one": "{step} minut més a prop. No és un premi. És el preu d'haver complert.",
+    "other": "{step} minuts més a prop. No és un premi. És el preu d'haver complert."
+   },
    "T'avanço {step} min. Si et sembla injust, és que funciona."
   ],
   "hold": [
@@ -681,14 +785,26 @@
    "S'ha acabat el camí. Ara ve el difícil: no moure's.",
    "Set nits a l'hora bona. Ja no t'empenyo. Només vigilo.",
    "La porta ja no camina. A partir d'avui qui es mou ets tu, i ho notaré.",
-   "Mode guàrdia. Tens {budget_total} minuts a la setmana. Te'ls has guanyat. No te'ls acabis.",
+   {
+    "count": "budget_total",
+    "one": "Mode guàrdia. Tens {budget_total} minut a la setmana. Te l'has guanyat. No te l'acabis.",
+    "other": "Mode guàrdia. Tens {budget_total} minuts a la setmana. Te'ls has guanyat. No te'ls acabis."
+   },
    "Ja ets on vas dir que volies ser. Has trigat. Però has arribat."
   ],
   "drift_warning": [
    "Fa {drift_nights} nits que arribes tard. Per poc. Així comença sempre.",
-   "Et vas desplaçant. {drift_minutes} minuts de mitjana. Jo ho compto tot.",
+   {
+    "count": "drift_minutes",
+    "one": "Et vas desplaçant. {drift_minutes} minut de mitjana. Jo ho compto tot.",
+    "other": "Et vas desplaçant. {drift_minutes} minuts de mitjana. Jo ho compto tot."
+   },
    "Ho he notat. Tu també. Corregeix-ho abans que hagi de fer-ho jo.",
-   "{drift_minutes} minuts de deriva. Si continua, torno la porta al mode d'abans. I no va ser agradable.",
+   {
+    "count": "drift_minutes",
+    "one": "{drift_minutes} minut de deriva. Si continua, torno la porta al mode d'abans. I no va ser agradable.",
+    "other": "{drift_minutes} minuts de deriva. Si continua, torno la porta al mode d'abans. I no va ser agradable."
+   },
    "Ningú no es desvetlla de cop. Es desvetllen deu minuts cada vegada. Vas per {drift_minutes}.",
    "Passa un cop: accident. Passa {drift_nights}: rumb. Redreça."
   ]
@@ -716,11 +832,19 @@
     "Vas dormir {hours_slept} h. Se't nota.",
     "Ahir bé. Avui un altre cop. Així d'avorrit és això.",
     "Complert. Els que escombren han acabat d'hora.",
-    "{streak} seguides. Continuo comptant."
+    {
+     "count": "streak",
+     "one": "{streak} seguida. Continuo comptant.",
+     "other": "{streak} seguides. Continuo comptant."
+    }
    ],
    "after_extension": [
     "Ahir a la nit em vas demanar prestat. Avui tanco {debt} min abans.",
-    "Deute d'ahir a la nit: {debt} minuts. Es paga avui.",
+    {
+     "count": "debt",
+     "one": "Deute d'ahir a la nit: {debt} minut. Es paga avui.",
+     "other": "Deute d'ahir a la nit: {debt} minuts. Es paga avui."
+    },
     "Temps prestat, temps cobrat. Avui a les {cutoff}."
    ],
    "after_red": [
@@ -740,7 +864,11 @@
     "Avui tanco tard. No ho prenguis com a afecte."
    ],
    "budget_low": [
-    "Et queden {budget_left} minuts a la setmana. Estira'ls.",
+    {
+     "count": "budget_left",
+     "one": "Et queda {budget_left} minut a la setmana. Estira'l.",
+     "other": "Et queden {budget_left} minuts a la setmana. Estira'ls."
+    },
     "Gairebé sense saldo. El {reset_weekday} n'hi ha més."
    ],
    "idle": [
@@ -751,7 +879,7 @@
    ],
    "after_late": [
     "Ahir a la nit vas arribar tard a la porta. Avui t'espero a temps.",
-    "Tard per {late}. La ratxa tornà a zero.",
+    "{late} de retard. La ratxa ha tornat a zero.",
     "Ahir a la nit no vas tancar a temps. Avui comencem de nou."
    ]
   }
@@ -760,9 +888,17 @@
   "_regla": "Sense LLM: abans del tall, si queden pressupost i no s'ha fet servir el comodí aquesta nit, concedir floor(cap/2) UNA vegada; després del tall o segona petició, 0. Vegeu README §Decisiones.",
   "grant": [
    "No hi sento bé aquesta nit. Alguna cosa li passa al fil. Et dono {minutes} i no discutim.",
-   "Qui jutja no contesta. Regla de la casa quan passa això: {minutes} minuts, una sola vegada.",
+   {
+    "count": "minutes",
+    "one": "Qui jutja no contesta. Regla de la casa quan passa això: {minutes} minut, una sola vegada.",
+    "other": "Qui jutja no contesta. Regla de la casa quan passa això: {minutes} minuts, una sola vegada."
+   },
    "La meva veu viatja per un cable i avui el cable no ha volgut. {minutes}. No tornis a preguntar avui.",
-   "Estic sord. Als sords se'ls demana una vegada. {minutes} minuts.",
+   {
+    "count": "minutes",
+    "one": "Estic sord. Als sords se'ls demana una vegada. {minutes} minut.",
+    "other": "Estic sord. Als sords se'ls demana una vegada. {minutes} minuts."
+   },
    "Sense jutge hi ha tarifa fixa: {minutes}. Pren-la."
   ],
   "deny": [
@@ -1189,7 +1325,11 @@
     "min": 30
    },
    "order": 1,
-   "text": "Un porter es paga amb les hores que dorm la seva porta. Duc {total_hours} hores teves. És el màxim que he cobrat en un segle."
+   "text": {
+    "count": "total_hours",
+    "one": "Un porter es paga amb les hores que dorm la seva porta. Duc {total_hours} hora teva. És el màxim que he cobrat en un segle.",
+    "other": "Un porter es paga amb les hores que dorm la seva porta. Duc {total_hours} hores teves. És el màxim que he cobrat en un segle."
+   }
   },
   {
    "id": "cadena",

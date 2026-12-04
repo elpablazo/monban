@@ -338,7 +338,11 @@
     "How much and for what. Spare me your life story.",
     "I listen. Keep it brief.",
     "You come to ask. Ask properly.",
-    "You have {budget_left} minutes left this week. Mind how you ask for them.",
+    {
+     "count": "budget_left",
+     "one": "You have {budget_left} minute left this week. Mind how you ask for it.",
+     "other": "You have {budget_left} minutes left this week. Mind how you ask for them."
+    },
     "One concrete reason, and an amount. The rest is noise."
    ],
    "winddown": [
@@ -367,16 +371,40 @@
    ]
   },
   "grant_full": [
-   "{minutes} minutes. In full. Do not grow accustomed to it.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minute. In full. Do not grow accustomed to it.",
+    "other": "{minutes} minutes. In full. Do not grow accustomed to it."
+   },
    "{minutes}. You convinced me. That does not happen often.",
-   "Sound argument. {minutes} minutes. Tomorrow you repay me: I close at {tomorrow_cutoff}.",
-   "{minutes}. Use them for what you stated. I am watching.",
-   "Pass through. {minutes} minutes. Not one more.",
+   {
+    "count": "minutes",
+    "one": "Sound argument. {minutes} minute. Tomorrow you repay me: I close at {tomorrow_cutoff}.",
+    "other": "Sound argument. {minutes} minutes. Tomorrow you repay me: I close at {tomorrow_cutoff}."
+   },
+   {
+    "count": "minutes",
+    "one": "{minutes}. Use it for what you stated. I am watching.",
+    "other": "{minutes}. Use them for what you stated. I am watching."
+   },
+   {
+    "count": "minutes",
+    "one": "Pass through. {minutes} minute. Not one more.",
+    "other": "Pass through. {minutes} minutes. Not one more."
+   },
    "Granted. {minutes}. Recorded.",
    "{minutes}. Let it not be said I do not listen.",
-   "{minutes} minutes. Earned cleanly.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minute. Earned cleanly.",
+    "other": "{minutes} minutes. Earned cleanly."
+   },
    "You are right. How irritating. {minutes}.",
-   "Agreed. {minutes} minutes. Do not look at me again after.",
+   {
+    "count": "minutes",
+    "one": "Agreed. {minutes} minute. Do not look at me again after.",
+    "other": "Agreed. {minutes} minutes. Do not look at me again after."
+   },
    "{minutes}. Concrete, concise, and true. That is how one asks.",
    {
     "text": "{minutes}. Only because I tolerate you now. Repeat it, and I deny.",
@@ -390,11 +418,23 @@
   "grant_partial": [
    "You asked for {asked}. I grant {minutes}. This is not bargaining; it is a ruling.",
    "{minutes}. Half the justification, half the time.",
-   "I believe half of it. {minutes} minutes.",
+   {
+    "count": "minutes",
+    "one": "I believe half of it. {minutes} minute.",
+    "other": "I believe half of it. {minutes} minutes."
+   },
    "{minutes}. Sufficient, provided you cease speaking with me.",
    "Not {asked}. {minutes}. And that is already generous.",
-   "{minutes} minutes. The remainder of your plea was weak.",
-   "There is some merit. {minutes}. Tomorrow I close {debt} minutes earlier.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minute. The remainder of your plea was weak.",
+    "other": "{minutes} minutes. The remainder of your plea was weak."
+   },
+   {
+    "count": "debt",
+    "one": "There is some merit. {minutes}. Tomorrow I close {debt} minute earlier.",
+    "other": "There is some merit. {minutes}. Tomorrow I close {debt} minutes earlier."
+   },
    "{minutes}. Finish that, and nothing else.",
    "A compromise. {minutes}.",
    "{minutes}. Whatever does not fit belongs to another day.",
@@ -467,7 +507,11 @@
    "I give you {minutes} to close with dignity. Use it well; it is meager.",
    "At this hour, it is not you asking. It is exhaustion speaking on your behalf. No.",
    "You are haggling with someone who collects in hours. No.",
-   "{minutes} minutes, and tomorrow I close {debt} earlier. A splendid deal. For me.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minute, and tomorrow I close {debt} earlier. A splendid deal. For me.",
+    "other": "{minutes} minutes, and tomorrow I close {debt} earlier. A splendid deal. For me."
+   },
    "No. What did not fit in the day will not fit in fifteen minutes.",
    "{minutes}. Save, shut down, depart. In that order."
   ],
@@ -501,7 +545,11 @@
    "Nothing personal. It is the hour.",
    "Your excuse rests in peace.",
    "This is what a 'no' looks like.",
-   "Save what you can. {grace} seconds remain.",
+   {
+    "count": "grace",
+    "one": "Save what you can. {grace} second remains.",
+    "other": "Save what you can. {grace} seconds remain."
+   },
    "There have been better attempts. Not this week.",
    "The window closes. Then the screen. Then the eyes.",
    "So it is."
@@ -516,13 +564,25 @@
    }
   ],
   "subtitles": [
-   "{minutes} minutes. The chain is lifted once.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minute. The chain is lifted once.",
+    "other": "{minutes} minutes. The chain is lifted once."
+   },
    "Tonight, you were indeed on the list.",
    "Pass through. Touch nothing. Return at your appointed hour.",
-   "{minutes} minutes of borrowed night. Collected tomorrow.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minute of borrowed night. Collected tomorrow.",
+    "other": "{minutes} minutes of borrowed night. Collected tomorrow."
+   },
    "Do not repeat this as though it were easy.",
    "Tonight you were right. Savor it; it is rare.",
-   "The gate opens for {minutes} minutes. After that, you know what follows.",
+   {
+    "count": "minutes",
+    "one": "The gate opens for {minutes} minute. After that, you know what follows.",
+    "other": "The gate opens for {minutes} minutes. After that, you know what follows."
+   },
    "You enter with a departure time: {new_cutoff}."
   ]
  },
@@ -533,7 +593,11 @@
    "There is one way out, and this is it. It is not pretty. Write."
   ],
   "sentences": [
-   "I, {name}, surrender at {time}. I cast away {streak} nights of effort because I cannot close a screen.",
+   {
+    "count": "streak",
+    "one": "I, {name}, surrender at {time}. I cast away {streak} night of effort because I cannot close a screen.",
+    "other": "I, {name}, surrender at {time}. I cast away {streak} nights of effort because I cannot close a screen."
+   },
    "I gave up. I know that tomorrow I will be clumsy and dull-witted, and I choose this freely.",
    "I declare that what I am about to do now is not important. I simply lacked will.",
    "I would rather stay awake than keep the promise I made to myself. Signed: {name}.",
@@ -570,11 +634,19 @@
    },
    {
     "at": 105,
-    "text": "{streak} nights. That is how long it took you to gather them."
+    "text": {
+     "count": "streak",
+     "one": "{streak} night. That is how long it took you to gather it.",
+     "other": "{streak} nights. That is how long it took you to gather them."
+    }
    },
    {
     "at": 105,
-    "text": "What you are about to break took {streak} nights to build."
+    "text": {
+     "count": "streak",
+     "one": "What you are about to break took {streak} night to build.",
+     "other": "What you are about to break took {streak} nights to build."
+    }
    },
    {
     "at": 150,
@@ -660,13 +732,33 @@
  },
  "transition": {
   "advance": [
-   "You kept your word. I move the gate forward {step} minutes. Tonight I close at {new_cutoff}.",
+   {
+    "count": "step",
+    "one": "You kept your word. I move the gate forward {step} minute. Tonight I close at {new_cutoff}.",
+    "other": "You kept your word. I move the gate forward {step} minutes. Tonight I close at {new_cutoff}."
+   },
    "Last night, yes. Tonight the gate moves: {new_cutoff}. This is how one walks toward {target_cutoff}.",
-   "{step} minutes less of night. You won't miss them. You never did anything with them.",
-   "Tonight at {new_cutoff}. Yesterday was {old_cutoff}. {steps_left} steps remain to the true hour.",
-   "I'm moving you {step} minutes. Your body will barely notice. You will. Resist.",
+   {
+    "count": "step",
+    "one": "{step} minute less of night. You won't miss it. You never did anything with it.",
+    "other": "{step} minutes less of night. You won't miss them. You never did anything with them."
+   },
+   {
+    "count": "steps_left",
+    "one": "Tonight at {new_cutoff}. Yesterday was {old_cutoff}. {steps_left} step remains to the true hour.",
+    "other": "Tonight at {new_cutoff}. Yesterday was {old_cutoff}. {steps_left} steps remain to the true hour."
+   },
+   {
+    "count": "step",
+    "one": "I'm moving you {step} minute. Your body will barely notice. You will. Resist.",
+    "other": "I'm moving you {step} minutes. Your body will barely notice. You will. Resist."
+   },
    "{new_cutoff}. Step by step. Gates are reached by walking.",
-   "{step} minutes closer. It is not a reward. It is the price of having kept your word.",
+   {
+    "count": "step",
+    "one": "{step} minute closer. It is not a reward. It is the price of having kept your word.",
+    "other": "{step} minutes closer. It is not a reward. It is the price of having kept your word."
+   },
    "I'm moving it up {step} min. If it feels unfair, it's working."
   ],
   "hold": [
@@ -681,14 +773,26 @@
    "The path is done. Now comes the hard part: not moving.",
    "Seven nights at the proper hour. I push you no longer. I only watch.",
    "The gate walks no more. From tonight on, the one who moves is you, and I will notice.",
-   "Guard mode. You have {budget_total} minutes a week. You earned them. Do not waste them.",
+   {
+    "count": "budget_total",
+    "one": "Guard mode. You have {budget_total} minute a week. You earned it. Do not waste it.",
+    "other": "Guard mode. You have {budget_total} minutes a week. You earned them. Do not waste them."
+   },
    "You are where you said you wanted to be. It took time. Yet you arrived."
   ],
   "drift_warning": [
    "{drift_nights} nights arriving late. By little. That is always how it starts.",
-   "You are slipping. {drift_minutes} minutes on average. I count everything.",
+   {
+    "count": "drift_minutes",
+    "one": "You are slipping. {drift_minutes} minute on average. I count everything.",
+    "other": "You are slipping. {drift_minutes} minutes on average. I count everything."
+   },
    "I noticed. You did too. Correct it before I must.",
-   "{drift_minutes} minutes of drift. If this continues, I return the gate to the old mode. It was not pleasant.",
+   {
+    "count": "drift_minutes",
+    "one": "{drift_minutes} minute of drift. If this continues, I return the gate to the old mode. It was not pleasant.",
+    "other": "{drift_minutes} minutes of drift. If this continues, I return the gate to the old mode. It was not pleasant."
+   },
    "No one stays up all at once. They slip ten minutes at a time. You are at {drift_minutes}.",
    "Once is an accident. {drift_nights} times is a course. Straighten up."
   ]
@@ -720,7 +824,11 @@
    ],
    "after_extension": [
     "Last night you borrowed. Tonight I shut {debt} min early.",
-    "Last night's debt: {debt} minutes. Paid tonight.",
+    {
+     "count": "debt",
+     "one": "Last night's debt: {debt} minute. Paid tonight.",
+     "other": "Last night's debt: {debt} minutes. Paid tonight."
+    },
     "Borrowed time, collected time. Tonight at {cutoff}."
    ],
    "after_red": [
@@ -740,7 +848,11 @@
     "I shut late tonight. Do not mistake it for kindness."
    ],
    "budget_low": [
-    "{budget_left} minutes left this week. Stretch them.",
+    {
+     "count": "budget_left",
+     "one": "{budget_left} minute left this week. Stretch it.",
+     "other": "{budget_left} minutes left this week. Stretch them."
+    },
     "Almost drained. More arrives on {reset_weekday}."
    ],
    "idle": [
@@ -760,9 +872,17 @@
   "_regla": "Sin LLM: antes del corte, si quedan presupuesto y no se ha usado el comodín esta noche, conceder floor(cap/2) UNA vez; después del corte o segunda petición, 0. Ver README §Decisiones.",
   "grant": [
    "My hearing is poor tonight. Something stirs the thread. Take {minutes} and no arguments.",
-   "The judge does not answer. House rule when that happens: {minutes} minutes, once only.",
+   {
+    "count": "minutes",
+    "one": "The judge does not answer. House rule when that happens: {minutes} minute, once only.",
+    "other": "The judge does not answer. House rule when that happens: {minutes} minutes, once only."
+   },
    "My voice travels a wire, and tonight the wire refused. {minutes}. Ask no more tonight.",
-   "I am deaf. To the deaf, one asks once. {minutes} minutes.",
+   {
+    "count": "minutes",
+    "one": "I am deaf. To the deaf, one asks once. {minutes} minute.",
+    "other": "I am deaf. To the deaf, one asks once. {minutes} minutes."
+   },
    "No judge means a flat rate: {minutes}. Take it."
   ],
   "deny": [

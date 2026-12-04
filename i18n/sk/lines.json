@@ -338,7 +338,12 @@
     "Koľko a načo. Ušetri mi svoj životopis.",
     "Počúvam. Krátko.",
     "Prichádzaš žiadať. Žiadaj správne.",
-    "Na týždeň ti zostáva {budget_left} minút. Dávaj pozor, ako ich žiadaš.",
+    {
+     "count": "budget_left",
+     "one": "Na týždeň ti zostáva {budget_left} minúta. Dávaj pozor, ako ju žiadaš.",
+     "few": "Na týždeň ti zostávajú {budget_left} minúty. Dávaj pozor, ako ich žiadaš.",
+     "other": "Na týždeň ti zostáva {budget_left} minút. Dávaj pozor, ako ich žiadaš."
+    },
     "Jeden konkrétny dôvod a jedno množstvo. Všetko ostatné je šum."
    ],
    "winddown": [
@@ -367,16 +372,46 @@
    ]
   },
   "grant_full": [
-   "{minutes} minút. Celých. Nezvykaj si.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minúta. Celá. Nezvykaj si.",
+    "few": "{minutes} minúty. Celé. Nezvykaj si.",
+    "other": "{minutes} minút. Celých. Nezvykaj si."
+   },
    "{minutes}. Presvedčil si ma. To sa nestáva často.",
-   "Dobrý argument. {minutes} minút. Zajtra mi ich zaplatíš: zatváram o {tomorrow_cutoff}.",
-   "{minutes}. Použi ich na to, čo si povedal. Sledujem.",
-   "Prejdi. {minutes} minút. Ani o jednu viac.",
+   {
+    "count": "minutes",
+    "one": "Dobrý argument. {minutes} minúta. Zajtra mi ju zaplatíš: zatváram o {tomorrow_cutoff}.",
+    "few": "Dobrý argument. {minutes} minúty. Zajtra mi ich zaplatíš: zatváram o {tomorrow_cutoff}.",
+    "other": "Dobrý argument. {minutes} minút. Zajtra mi ich zaplatíš: zatváram o {tomorrow_cutoff}."
+   },
+   {
+    "count": "minutes",
+    "one": "{minutes}. Použi ju na to, čo si povedal. Sledujem.",
+    "few": "{minutes}. Použi ich na to, čo si povedal. Sledujem.",
+    "other": "{minutes}. Použi ich na to, čo si povedal. Sledujem."
+   },
+   {
+    "count": "minutes",
+    "one": "Prejdi. {minutes} minúta. Ani o jednu viac.",
+    "few": "Prejdi. {minutes} minúty. Ani o jednu viac.",
+    "other": "Prejdi. {minutes} minút. Ani o jednu viac."
+   },
    "Schválené. {minutes}. Zapísal som si.",
    "{minutes}. Nech sa nepovie, že nepočúvam.",
-   "{minutes} minút. Zaslúžil si si ich čisto.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minúta. Zaslúžil si si ju čisto.",
+    "few": "{minutes} minúty. Zaslúžil si si ich čisto.",
+    "other": "{minutes} minút. Zaslúžil si si ich čisto."
+   },
    "Máš pravdu. Aký otravný. {minutes}.",
-   "Súhlasím. {minutes} minút. Potom sa na mňa už nepozeraj.",
+   {
+    "count": "minutes",
+    "one": "Súhlasím. {minutes} minúta. Potom sa na mňa už nepozeraj.",
+    "few": "Súhlasím. {minutes} minúty. Potom sa na mňa už nepozeraj.",
+    "other": "Súhlasím. {minutes} minút. Potom sa na mňa už nepozeraj."
+   },
    "{minutes}. Konkrétne, krátko a isto. Takto sa žiada.",
    {
     "text": "{minutes}. Len preto, že ťa už tolerujem. Ak to zopakuješ, poprieť to.",
@@ -390,11 +425,26 @@
   "grant_partial": [
    "Žiadal si {asked}. Dávam ti {minutes}. Nie je to handrkovanie, je to rozsudok.",
    "{minutes}. Polovica dôvodu, polovica času.",
-   "Verím ti len napoly. {minutes} minút.",
+   {
+    "count": "minutes",
+    "one": "Verím ti len napoly. {minutes} minúta.",
+    "few": "Verím ti len napoly. {minutes} minúty.",
+    "other": "Verím ti len napoly. {minutes} minút."
+   },
    "{minutes}. Na to stačí, ak prestaneš so mnou hovoriť.",
    "Nie {asked}. {minutes}. A to už je štedrosť.",
-   "{minutes} minút. Zvyšok argumentu bol slabý.",
-   "Niečo na tom je. {minutes}. Zajtra zatvorím o {debt} minút skôr.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minúta. Zvyšok argumentu bol slabý.",
+    "few": "{minutes} minúty. Zvyšok argumentu bol slabý.",
+    "other": "{minutes} minút. Zvyšok argumentu bol slabý."
+   },
+   {
+    "count": "debt",
+    "one": "Niečo na tom je. {minutes}. Zajtra zatvorím o {debt} minútu skôr.",
+    "few": "Niečo na tom je. {minutes}. Zajtra zatvorím o {debt} minúty skôr.",
+    "other": "Niečo na tom je. {minutes}. Zajtra zatvorím o {debt} minút skôr."
+   },
    "{minutes}. Dokonči to a nič viac.",
    "Ani ty, ani ja. {minutes}.",
    "{minutes}. Čo sa tam nevojde, nebolo na dnes.",
@@ -439,7 +489,12 @@
    "„{excuse}“. Zase. Aspoň zmeň poradie slov.",
    "Tú už poznám. Skončíš na druhý deň podráždený.",
    "Mám pamäť. Je to jediné, čo mám, okrem dverí.",
-   "Ten istý príbeh, {excuse_count} nocí. Nie.",
+   {
+    "count": "excuse_count",
+    "one": "Ten istý príbeh, {excuse_count} noc. Nie.",
+    "few": "Ten istý príbeh, {excuse_count} noci. Nie.",
+    "other": "Ten istý príbeh, {excuse_count} nocí. Nie."
+   },
    "Keby to naozaj bolo naliehavé, nebola by to {excuse_count}. raz.",
    "Mám to zapísané. S dátumom. S tvojím presným znením."
   ],
@@ -464,10 +519,20 @@
    "Už som zavrel. {minutes} na to, aby si uložil a odišiel. Nie na to, aby si pokračoval.",
    "Po uzávierke nikoho nepresvedčíš. Najviac dojmeš. {minutes}.",
    "Nie. Technicky je už zajtra. Zajtrajšok sa nedotýka.",
-   "Dávam ti {minutes}, aby si sa dôstojne uzavrel. Využi ich, je ich málo.",
+   {
+    "count": "minutes",
+    "one": "Dávam ti {minutes}, aby si sa dôstojne uzavrel. Využi ju, je to málo.",
+    "few": "Dávam ti {minutes}, aby si sa dôstojne uzavrel. Využi ich, je ich málo.",
+    "other": "Dávam ti {minutes}, aby si sa dôstojne uzavrel. Využi ich, je ich málo."
+   },
    "V túto hodinu nežiadaš ty. Hovorí za teba únava. Nie.",
    "Handrkuješ sa s niekým, kto účtuje hodinami. Nie.",
-   "{minutes} minút a zajtra zatvorím o {debt} skôr. Výborný obchod. Pre mňa.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minúta a zajtra zatvorím o {debt} skôr. Výborný obchod. Pre mňa.",
+    "few": "{minutes} minúty a zajtra zatvorím o {debt} skôr. Výborný obchod. Pre mňa.",
+    "other": "{minutes} minút a zajtra zatvorím o {debt} skôr. Výborný obchod. Pre mňa."
+   },
    "Nie. Čo sa nezmestilo do dňa, nezmestí sa do pätnástich minút.",
    "{minutes}. Ulož, vypni, odíď. V tomto poradí."
   ],
@@ -501,7 +566,12 @@
    "Nič osobné. Je čas.",
    "Tvoja výhovorka odpočíva v pokoji.",
    "Takto vyzerá nie.",
-   "Ulož, čo sa dá. Zostáva {grace} sekúnd.",
+   {
+    "count": "grace",
+    "one": "Ulož, čo sa dá. Zostáva {grace} sekunda.",
+    "few": "Ulož, čo sa dá. Zostávajú {grace} sekundy.",
+    "other": "Ulož, čo sa dá. Zostáva {grace} sekúnd."
+   },
    "Boli lepšie pokusy. Nie tento týždeň.",
    "Zavrie sa okno. Potom obrazovka. Potom oči.",
    "Taký to je."
@@ -516,13 +586,28 @@
    }
   ],
   "subtitles": [
-   "{minutes} minút. Reťaz sa zdvihne len raz.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minúta. Reťaz sa zdvihne len raz.",
+    "few": "{minutes} minúty. Reťaz sa zdvihne len raz.",
+    "other": "{minutes} minút. Reťaz sa zdvihne len raz."
+   },
    "Dnes si bol na zozname.",
    "Prejdi. Nedotýkaj sa ničoho. Vráť sa do svojej hodiny.",
-   "{minutes} minút vypožičanej noci. Zajtra sa vyberú.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minúta vypožičanej noci. Zajtra sa vyberie.",
+    "few": "{minutes} minúty vypožičanej noci. Zajtra sa vyberú.",
+    "other": "{minutes} minút vypožičanej noci. Zajtra sa vyberú."
+   },
    "Nehovor to, akoby to bolo ľahké.",
    "Dnes si mal pravdu. Užívaj si to; je to vzácne.",
-   "Dvere sa otvoria na {minutes} minút. Potom už vieš.",
+   {
+    "count": "minutes",
+    "one": "Dvere sa otvoria na {minutes} minútu. Potom už vieš.",
+    "few": "Dvere sa otvoria na {minutes} minúty. Potom už vieš.",
+    "other": "Dvere sa otvoria na {minutes} minút. Potom už vieš."
+   },
    "Vstupuješ s hodinou odchodu: {new_cutoff}."
   ]
  },
@@ -533,7 +618,12 @@
    "Existuje jedna cesta von a je to táto. Nie je pekná. Píš."
   ],
   "sentences": [
-   "Ja, {name}, sa vzdávam o {time}. Hodím za hlavu {streak} nocí úsilia, lebo neviem zavrieť obrazovku.",
+   {
+    "count": "streak",
+    "one": "Ja, {name}, sa vzdávam o {time}. Hodím za hlavu {streak} noc úsilia, lebo neviem zavrieť obrazovku.",
+    "few": "Ja, {name}, sa vzdávam o {time}. Hodím za hlavu {streak} noci úsilia, lebo neviem zavrieť obrazovku.",
+    "other": "Ja, {name}, sa vzdávam o {time}. Hodím za hlavu {streak} nocí úsilia, lebo neviem zavrieť obrazovku."
+   },
    "Vzdal som sa. Viem, že zajtra budem neohrabaný a omámený, a volím to slobodne.",
    "Vyhlasujem, že to, čo teraz urobím, nie je dôležité. Jednoducho mi chýbala vôľa.",
    "Radšej nespím, než by som splnil to, čo som si sám sľúbil. Podpísané: {name}.",
@@ -570,11 +660,21 @@
    },
    {
     "at": 105,
-    "text": "{streak} nocí. Toľko si ich dával dokopy."
+    "text": {
+     "count": "streak",
+     "one": "{streak} noc. Toľko si ju dával dokopy.",
+     "few": "{streak} noci. Toľko si ich dával dokopy.",
+     "other": "{streak} nocí. Toľko si ich dával dokopy."
+    }
    },
    {
     "at": 105,
-    "text": "To, čo chceš rozbiť, trvalo {streak} nocí, kým vzniklo."
+    "text": {
+     "count": "streak",
+     "one": "To, čo chceš rozbiť, trvalo {streak} noc, kým vzniklo.",
+     "few": "To, čo chceš rozbiť, trvalo {streak} noci, kým vzniklo.",
+     "other": "To, čo chceš rozbiť, trvalo {streak} nocí, kým vzniklo."
+    }
    },
    {
     "at": 150,
@@ -660,13 +760,38 @@
  },
  "transition": {
   "advance": [
-   "Splnil si to. Dnes ti posúvam zatvorenie o {step} minút dopredu. Zatváram o {new_cutoff}.",
+   {
+    "count": "step",
+    "one": "Splnil si to. Dnes ti posúvam zatvorenie o {step} minútu dopredu. Zatváram o {new_cutoff}.",
+    "few": "Splnil si to. Dnes ti posúvam zatvorenie o {step} minúty dopredu. Zatváram o {new_cutoff}.",
+    "other": "Splnil si to. Dnes ti posúvam zatvorenie o {step} minút dopredu. Zatváram o {new_cutoff}."
+   },
    "Včera v noci áno. Dvere sa dnes posúvajú: {new_cutoff}. Takto sa kráča až na {target_cutoff}.",
-   "{step} minutos menos de noche. No los vas a extrañar. Nunca hiciste nada con ellos.",
-   "Dnes o {new_cutoff}. Včera bolo o {old_cutoff}. Do skutočnej hodiny zostáva {steps_left} krokov.",
-   "Posúvam ťa o {step} minút. Tvoje telo to sotva zaregistruje. Ty áno. Vydrž.",
+   {
+    "count": "step",
+    "one": "{step} minúta noci menej. Nebude ti chýbať. Nikdy si s ňou nič nerobil.",
+    "few": "{step} minúty noci menej. Nebudú ti chýbať. Nikdy si s nimi nič nerobil.",
+    "other": "{step} minút noci menej. Nebudú ti chýbať. Nikdy si s nimi nič nerobil."
+   },
+   {
+    "count": "steps_left",
+    "one": "Dnes o {new_cutoff}. Včera bolo o {old_cutoff}. Do skutočnej hodiny zostáva {steps_left} krok.",
+    "few": "Dnes o {new_cutoff}. Včera bolo o {old_cutoff}. Do skutočnej hodiny zostávajú {steps_left} kroky.",
+    "other": "Dnes o {new_cutoff}. Včera bolo o {old_cutoff}. Do skutočnej hodiny zostáva {steps_left} krokov."
+   },
+   {
+    "count": "step",
+    "one": "Posúvam ťa o {step} minútu. Tvoje telo to sotva zaregistruje. Ty áno. Vydrž.",
+    "few": "Posúvam ťa o {step} minúty. Tvoje telo to sotva zaregistruje. Ty áno. Vydrž.",
+    "other": "Posúvam ťa o {step} minút. Tvoje telo to sotva zaregistruje. Ty áno. Vydrž."
+   },
    "{new_cutoff}. Pomaly. K dverám sa chodí pešo.",
-   "{step} minút bližšie. Nie je to odmena. Je to cena za to, že si splnil.",
+   {
+    "count": "step",
+    "one": "{step} minúta bližšie. Nie je to odmena. Je to cena za to, že si splnil.",
+    "few": "{step} minúty bližšie. Nie je to odmena. Je to cena za to, že si splnil.",
+    "other": "{step} minút bližšie. Nie je to odmena. Je to cena za to, že si splnil."
+   },
    "Posúvam ťa o {step} min dopredu. Ak ti to príde nespravodlivé, znamená to, že to funguje."
   ],
   "hold": [
@@ -681,14 +806,34 @@
    "Cesta sa skončila. Teraz príde ťažšia časť: nehýbať sa.",
    "Sedem nocí v dobrej hodine. Už ťa netlačím. Len strážim.",
    "Dvere už nekráčajú. Od dnes sa hýbeš ty, a ja to zbadám.",
-   "Strážny režim. Máš {budget_total} minút za týždeň. Zaslúžil si ich. Nevyčerpaj ich.",
+   {
+    "count": "budget_total",
+    "one": "Strážny režim. Máš {budget_total} minútu za týždeň. Zaslúžil si ju. Nevyčerpaj ju.",
+    "few": "Strážny režim. Máš {budget_total} minúty za týždeň. Zaslúžil si ich. Nevyčerpaj ich.",
+    "other": "Strážny režim. Máš {budget_total} minút za týždeň. Zaslúžil si ich. Nevyčerpaj ich."
+   },
    "Už si tam, kde si chcel byť. Trvalo to. Ale dorazil si."
   ],
   "drift_warning": [
-   "Posledných {drift_nights} nocí meškáš. Len-len. Takto to vždy začína.",
-   "Pomaly sa posúvaš. Priemerne {drift_minutes} minút. Ja počítam všetko.",
+   {
+    "count": "drift_nights",
+    "one": "Poslednú {drift_nights} noc meškáš. Len-len. Takto to vždy začína.",
+    "few": "Posledné {drift_nights} noci meškáš. Len-len. Takto to vždy začína.",
+    "other": "Posledných {drift_nights} nocí meškáš. Len-len. Takto to vždy začína."
+   },
+   {
+    "count": "drift_minutes",
+    "one": "Pomaly sa posúvaš. Priemerne {drift_minutes} minúta. Ja počítam všetko.",
+    "few": "Pomaly sa posúvaš. Priemerne {drift_minutes} minúty. Ja počítam všetko.",
+    "other": "Pomaly sa posúvaš. Priemerne {drift_minutes} minút. Ja počítam všetko."
+   },
    "Všimol som si to. Aj ty. Oprav to skôr, než to musím urobiť ja.",
-   "{drift_minutes} minút driftu. Ak to bude pokračovať, vrátim dvere do režimu z minulosti. A nebude to príjemné.",
+   {
+    "count": "drift_minutes",
+    "one": "{drift_minutes} minúta driftu. Ak to bude pokračovať, vrátim dvere do režimu z minulosti. A nebude to príjemné.",
+    "few": "{drift_minutes} minúty driftu. Ak to bude pokračovať, vrátim dvere do režimu z minulosti. A nebude to príjemné.",
+    "other": "{drift_minutes} minút driftu. Ak to bude pokračovať, vrátim dvere do režimu z minulosti. A nebude to príjemné."
+   },
    "Nikto nezaspí naraz. Zaspí po desiatich minútach. Ty si na {drift_minutes}.",
    "Raz: nehoda. {drift_nights}-krát: smer. Vyrovnaj sa."
   ]
@@ -720,7 +865,12 @@
    ],
    "after_extension": [
     "Včera si si požičal. Dnes zatváram o {debt} min skôr.",
-    "Dlh z včerajška: {debt} minút. Splatí sa dnes.",
+    {
+     "count": "debt",
+     "one": "Dlh z včerajška: {debt} minúta. Splatí sa dnes.",
+     "few": "Dlh z včerajška: {debt} minúty. Splatí sa dnes.",
+     "other": "Dlh z včerajška: {debt} minút. Splatí sa dnes."
+    },
     "Požičaný čas, splatený čas. Dnes o {cutoff}."
    ],
    "after_red": [
@@ -740,7 +890,12 @@
     "Dnes zatváram neskoro. Neber to ako náklonnosť."
    ],
    "budget_low": [
-    "Zostáva ti {budget_left} minút v týždni. Natiahni ich.",
+    {
+     "count": "budget_left",
+     "one": "Zostáva ti {budget_left} minúta v týždni. Natiahni ju.",
+     "few": "Zostávajú ti {budget_left} minúty v týždni. Natiahni ich.",
+     "other": "Zostáva ti {budget_left} minút v týždni. Natiahni ich."
+    },
     "Takmer bez zostatku. V {reset_weekday} bude viac."
    ],
    "idle": [
@@ -751,7 +906,7 @@
    ],
    "after_late": [
     "Včera večer si prišiel ku bráne neskoro. Dnes ťa čakám včas.",
-    "Neskoro kvôli {late}. Séria nocí sa vynulovala.",
+    "Meškanie {late}. Séria nocí sa vynulovala.",
     "Včera večer si nezavrel včas. Dnes začíname odznova."
    ]
   }
@@ -760,9 +915,19 @@
   "_regla": "Bez LLM: pred uzávierkou, ak zostáva rozpočet a túto noc sa žolík nepoužil, udeliť floor(cap/2) RAZ; po uzávierke alebo pri druhej žiadosti 0. Pozri README §Rozhodnutia.",
   "grant": [
    "Dnes v noci zle počujem. S vedením niečo nie je v poriadku. Dávam ti {minutes} a nehádame sa.",
-   "Ten, kto súdi, neodpovedá. Pravidlo domu pre takéto chvíle: {minutes} minút, len raz.",
+   {
+    "count": "minutes",
+    "one": "Ten, kto súdi, neodpovedá. Pravidlo domu pre takéto chvíle: {minutes} minúta, len raz.",
+    "few": "Ten, kto súdi, neodpovedá. Pravidlo domu pre takéto chvíle: {minutes} minúty, len raz.",
+    "other": "Ten, kto súdi, neodpovedá. Pravidlo domu pre takéto chvíle: {minutes} minút, len raz."
+   },
    "Môj hlas cestuje káblom a dnes kábel nechcel. {minutes}. Dnes sa už nepýtaj.",
-   "Som hluchý. Hluchým sa žiada raz. {minutes} minút.",
+   {
+    "count": "minutes",
+    "one": "Som hluchý. Hluchým sa žiada raz. {minutes} minúta.",
+    "few": "Som hluchý. Hluchým sa žiada raz. {minutes} minúty.",
+    "other": "Som hluchý. Hluchým sa žiada raz. {minutes} minút."
+   },
    "Bez sudcu je pevná sadzba: {minutes}. Vezmi si ju."
   ],
   "deny": [
@@ -1183,7 +1348,12 @@
     "min": 30
    },
    "order": 1,
-   "text": "Strážcovi sa platí hodinami, ktoré jeho dvere prespia. Mám {total_hours} tvojich hodín. Je to najviac, čo som za storočie vybral."
+   "text": {
+    "count": "total_hours",
+    "one": "Strážcovi sa platí hodinami, ktoré jeho dvere prespia. Mám {total_hours} tvoju hodinu. Je to najviac, čo som za storočie vybral.",
+    "few": "Strážcovi sa platí hodinami, ktoré jeho dvere prespia. Mám {total_hours} tvoje hodiny. Je to najviac, čo som za storočie vybral.",
+    "other": "Strážcovi sa platí hodinami, ktoré jeho dvere prespia. Mám {total_hours} tvojich hodín. Je to najviac, čo som za storočie vybral."
+   }
   },
   {
    "id": "cadena",

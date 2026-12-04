@@ -338,7 +338,13 @@
     "Koliko in za kaj. Prihrani mi svojo zgodbo.",
     "Poslušam. Kratko.",
     "Prihajaš prosit. Prosi prav.",
-    "Ta teden ti ostane {budget_left} minut. Pazi, kako jih prosiš.",
+    {
+     "count": "budget_left",
+     "one": "Ta teden ti ostane {budget_left} minuta. Pazi, kako jo prosiš.",
+     "two": "Ta teden ti ostaneta {budget_left} minuti. Pazi, kako ju prosiš.",
+     "few": "Ta teden ti ostanejo {budget_left} minute. Pazi, kako jih prosiš.",
+     "other": "Ta teden ti ostane {budget_left} minut. Pazi, kako jih prosiš."
+    },
     "En konkreten razlog in količina. Ostalo je hrup."
    ],
    "winddown": [
@@ -367,16 +373,52 @@
    ]
   },
   "grant_full": [
-   "{minutes} minut. Vseh. Ne navadi se.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuta. V celoti. Ne navadi se.",
+    "two": "{minutes} minuti. V celoti. Ne navadi se.",
+    "few": "{minutes} minute. V celoti. Ne navadi se.",
+    "other": "{minutes} minut. Vseh. Ne navadi se."
+   },
    "{minutes}. Prepričal si me. To se ne zgodi pogosto.",
-   "Dober argument. {minutes} minut. Jutri mi jih vrneš: zaprem ob {tomorrow_cutoff}.",
-   "{minutes}. Porabi jih za to, kar si rekel. Gledam.",
-   "Pojdi skozi. {minutes} minut. Ne več.",
+   {
+    "count": "minutes",
+    "one": "Dober argument. {minutes} minuta. Jutri mi jo vrneš: zaprem ob {tomorrow_cutoff}.",
+    "two": "Dober argument. {minutes} minuti. Jutri mi ju vrneš: zaprem ob {tomorrow_cutoff}.",
+    "few": "Dober argument. {minutes} minute. Jutri mi jih vrneš: zaprem ob {tomorrow_cutoff}.",
+    "other": "Dober argument. {minutes} minut. Jutri mi jih vrneš: zaprem ob {tomorrow_cutoff}."
+   },
+   {
+    "count": "minutes",
+    "one": "{minutes}. Porabi jo za to, kar si rekel. Gledam.",
+    "two": "{minutes}. Porabi ju za to, kar si rekel. Gledam.",
+    "few": "{minutes}. Porabi jih za to, kar si rekel. Gledam.",
+    "other": "{minutes}. Porabi jih za to, kar si rekel. Gledam."
+   },
+   {
+    "count": "minutes",
+    "one": "Pojdi skozi. {minutes} minuta. Ne več.",
+    "two": "Pojdi skozi. {minutes} minuti. Ne več.",
+    "few": "Pojdi skozi. {minutes} minute. Ne več.",
+    "other": "Pojdi skozi. {minutes} minut. Ne več."
+   },
    "Dovoljeno. {minutes}. Zapisal sem.",
    "{minutes}. Naj nihče ne reče, da ne poslušam.",
-   "{minutes} minut. Zaslužil si jih pošteno.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuta. Zaslužil si jo pošteno.",
+    "two": "{minutes} minuti. Zaslužil si ju pošteno.",
+    "few": "{minutes} minute. Zaslužil si jih pošteno.",
+    "other": "{minutes} minut. Zaslužil si jih pošteno."
+   },
    "Prav imaš. Kako nadležno. {minutes}.",
-   "Sprejmem. {minutes} minut. Potem me ne glej več.",
+   {
+    "count": "minutes",
+    "one": "Sprejmem. {minutes} minuta. Potem me ne glej več.",
+    "two": "Sprejmem. {minutes} minuti. Potem me ne glej več.",
+    "few": "Sprejmem. {minutes} minute. Potem me ne glej več.",
+    "other": "Sprejmem. {minutes} minut. Potem me ne glej več."
+   },
    "{minutes}. Konkretno, kratko in zanesljivo. Tako se prosi.",
    {
     "text": "{minutes}. Samo zato, ker te že prenašam. Če to ponoviš, bom zanikal.",
@@ -390,11 +432,29 @@
   "grant_partial": [
    "Prosil si {asked}. Dam ti {minutes}. To ni pogajanje, to je sodba.",
    "{minutes}. Pol razloga, pol časa.",
-   "Verjamem ti na pol. {minutes} minut.",
+   {
+    "count": "minutes",
+    "one": "Verjamem ti na pol. {minutes} minuta.",
+    "two": "Verjamem ti na pol. {minutes} minuti.",
+    "few": "Verjamem ti na pol. {minutes} minute.",
+    "other": "Verjamem ti na pol. {minutes} minut."
+   },
    "{minutes}. S tem bo dovolj, če nehaš govoriti name.",
    "Ne {asked}. {minutes}. In to je že velikodušnost.",
-   "{minutes} minut. Ostanek argumenta je bil šibek.",
-   "Nekaj je na tem. {minutes}. Jutri zaprem {debt} minut prej.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuta. Ostanek argumenta je bil šibek.",
+    "two": "{minutes} minuti. Ostanek argumenta je bil šibek.",
+    "few": "{minutes} minute. Ostanek argumenta je bil šibek.",
+    "other": "{minutes} minut. Ostanek argumenta je bil šibek."
+   },
+   {
+    "count": "debt",
+    "one": "Nekaj je na tem. {minutes}. Jutri zaprem {debt} minuto prej.",
+    "two": "Nekaj je na tem. {minutes}. Jutri zaprem {debt} minuti prej.",
+    "few": "Nekaj je na tem. {minutes}. Jutri zaprem {debt} minute prej.",
+    "other": "Nekaj je na tem. {minutes}. Jutri zaprem {debt} minut prej."
+   },
    "{minutes}. Dokonči to in nič drugega.",
    "Ne ti ne jaz. {minutes}.",
    "{minutes}. Kar se ne vtakne tja, ni bilo za danes.",
@@ -467,7 +527,13 @@
    "Dam ti {minutes}, da se zapreš z dostojanstvom. Izkoristi, malo je.",
    "Ob tej uri ne prosiš ti. Govori utrujenost skozi tebe. Ne.",
    "Pogajaš se z nekom, ki računa v urah. Ne.",
-   "{minutes} minut, jutri pa zaprem {debt} prej. Lep posel. Zame.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuta, jutri pa zaprem {debt} prej. Lep posel. Zame.",
+    "two": "{minutes} minuti, jutri pa zaprem {debt} prej. Lep posel. Zame.",
+    "few": "{minutes} minute, jutri pa zaprem {debt} prej. Lep posel. Zame.",
+    "other": "{minutes} minut, jutri pa zaprem {debt} prej. Lep posel. Zame."
+   },
    "Ne. Kar se ni vtisnilo v dan, se ne bo v petnajst minut.",
    "{minutes}. Shrani, ugasni, pojdi. V tem vrstnem redu."
   ],
@@ -501,7 +567,13 @@
    "Nič osebnega. Je ura.",
    "Tvoj izgovor naj počiva v miru.",
    "Tako izgleda ne.",
-   "Shrani, kar lahko. Ostalo je {grace} sekund.",
+   {
+    "count": "grace",
+    "one": "Shrani, kar lahko. Ostala je {grace} sekunda.",
+    "two": "Shrani, kar lahko. Ostali sta {grace} sekundi.",
+    "few": "Shrani, kar lahko. Ostale so {grace} sekunde.",
+    "other": "Shrani, kar lahko. Ostalo je {grace} sekund."
+   },
    "Bilo je boljših poskusov. Ne ta teden.",
    "Zapre se okno. Potem zaslon. Potem oči.",
    "Tako je."
@@ -516,13 +588,31 @@
    }
   ],
   "subtitles": [
-   "{minutes} minut. Veriga se dvigne enkrat.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuta. Veriga se dvigne enkrat.",
+    "two": "{minutes} minuti. Veriga se dvigne enkrat.",
+    "few": "{minutes} minute. Veriga se dvigne enkrat.",
+    "other": "{minutes} minut. Veriga se dvigne enkrat."
+   },
    "Danes si bil na seznamu.",
    "Pojdi skozi. Ničesar se ne dotikaj. Vrni se ob svoji uri.",
-   "{minutes} minut posojene noči. Jutri se plačajo.",
+   {
+    "count": "minutes",
+    "one": "{minutes} minuta posojene noči. Jutri se plača.",
+    "two": "{minutes} minuti posojene noči. Jutri se plačata.",
+    "few": "{minutes} minute posojene noči. Jutri se plačajo.",
+    "other": "{minutes} minut posojene noči. Jutri se plačajo."
+   },
    "Ne ponavljaj tega, kot da je lahko.",
    "Danes si imel prav. Uživaj; redko se zgodi.",
-   "Vrata se odprejo za {minutes} minut. Potem že veš.",
+   {
+    "count": "minutes",
+    "one": "Vrata se odprejo za {minutes} minuto. Potem že veš.",
+    "two": "Vrata se odprejo za {minutes} minuti. Potem že veš.",
+    "few": "Vrata se odprejo za {minutes} minute. Potem že veš.",
+    "other": "Vrata se odprejo za {minutes} minut. Potem že veš."
+   },
    "Vstopaš z uro odhoda: {new_cutoff}."
   ]
  },
@@ -533,7 +623,13 @@
    "Izhod obstaja in je ta. Ni lep. Piši."
   ],
   "sentences": [
-   "Jaz, {name}, se predajam ob {time}. Mečem stran {streak} noči truda, ker ne znam zapreti zaslona.",
+   {
+    "count": "streak",
+    "one": "Jaz, {name}, se predajam ob {time}. Mečem stran {streak} noč truda, ker ne znam zapreti zaslona.",
+    "two": "Jaz, {name}, se predajam ob {time}. Mečem stran {streak} noči truda, ker ne znam zapreti zaslona.",
+    "few": "Jaz, {name}, se predajam ob {time}. Mečem stran {streak} noči truda, ker ne znam zapreti zaslona.",
+    "other": "Jaz, {name}, se predajam ob {time}. Mečem stran {streak} noči truda, ker ne znam zapreti zaslona."
+   },
    "Predal sem se. Vem, da bom jutri nerodan in omamljen, in to izberem prostovoljno.",
    "Izjavljam, da to, kar bom zdaj naredil, ni pomembno. Preprosto mi je zmanjkalo volje.",
    "Raje ne spim, kot da bi izpolnil, kar sem si sam obljubil. Podpisano: {name}.",
@@ -570,11 +666,23 @@
    },
    {
     "at": 105,
-    "text": "{streak} noči. Toliko časa si jih zbiral."
+    "text": {
+     "count": "streak",
+     "one": "{streak} noč. Toliko časa si jo zbiral.",
+     "two": "{streak} noči. Toliko časa si ju zbiral.",
+     "few": "{streak} noči. Toliko časa si jih zbiral.",
+     "other": "{streak} noči. Toliko časa si jih zbiral."
+    }
    },
    {
     "at": 105,
-    "text": "To, kar boš razbil, je {streak} noči nastajalo."
+    "text": {
+     "count": "streak",
+     "one": "To, kar boš razbil, je {streak} noč nastajalo.",
+     "two": "To, kar boš razbil, je {streak} noči nastajalo.",
+     "few": "To, kar boš razbil, je {streak} noči nastajalo.",
+     "other": "To, kar boš razbil, je {streak} noči nastajalo."
+    }
    },
    {
     "at": 150,
@@ -660,13 +768,43 @@
  },
  "transition": {
   "advance": [
-   "Opravil si. Zaklepam ti {step} minut prej. Danes zapiram ob {new_cutoff}.",
+   {
+    "count": "step",
+    "one": "Opravil si. Zaklepam ti {step} minuto prej. Danes zapiram ob {new_cutoff}.",
+    "two": "Opravil si. Zaklepam ti {step} minuti prej. Danes zapiram ob {new_cutoff}.",
+    "few": "Opravil si. Zaklepam ti {step} minute prej. Danes zapiram ob {new_cutoff}.",
+    "other": "Opravil si. Zaklepam ti {step} minut prej. Danes zapiram ob {new_cutoff}."
+   },
    "Sinoči da. Danes se vrata premaknejo: {new_cutoff}. Tako se hodi do {target_cutoff}.",
-   "{step} minutos menos de noche. No los vas a extrañar. Nunca hiciste nada con ellos.",
-   "Danes ob {new_cutoff}. Včeraj je bilo ob {old_cutoff}. Do prave ure je še {steps_left} korakov.",
-   "Premaknem te za {step} minut. Tvoje telo tega komaj opazi. Ti pa ja. Vzdrži.",
+   {
+    "count": "step",
+    "one": "Noč je krajša za {step} minuto. Ne bo ti manjkala. Nikoli nisi z njo naredil ničesar.",
+    "two": "Noč je krajša za {step} minuti. Ne bosta ti manjkali. Nikoli nisi z njima naredil ničesar.",
+    "few": "Noč je krajša za {step} minute. Ne bodo ti manjkale. Nikoli nisi z njimi naredil ničesar.",
+    "other": "Noč je krajša za {step} minut. Ne bodo ti manjkale. Nikoli nisi z njimi naredil ničesar."
+   },
+   {
+    "count": "steps_left",
+    "one": "Danes ob {new_cutoff}. Včeraj je bilo ob {old_cutoff}. Do prave ure je še {steps_left} korak.",
+    "two": "Danes ob {new_cutoff}. Včeraj je bilo ob {old_cutoff}. Do prave ure sta še {steps_left} koraka.",
+    "few": "Danes ob {new_cutoff}. Včeraj je bilo ob {old_cutoff}. Do prave ure so še {steps_left} koraki.",
+    "other": "Danes ob {new_cutoff}. Včeraj je bilo ob {old_cutoff}. Do prave ure je še {steps_left} korakov."
+   },
+   {
+    "count": "step",
+    "one": "Premaknem te za {step} minuto. Tvoje telo tega komaj opazi. Ti pa ja. Vzdrži.",
+    "two": "Premaknem te za {step} minuti. Tvoje telo tega komaj opazi. Ti pa ja. Vzdrži.",
+    "few": "Premaknem te za {step} minute. Tvoje telo tega komaj opazi. Ti pa ja. Vzdrži.",
+    "other": "Premaknem te za {step} minut. Tvoje telo tega komaj opazi. Ti pa ja. Vzdrži."
+   },
    "{new_cutoff}. Počasi. Do vrat se pride peš.",
-   "{step} minutos más cerca. No es un premio. Es el precio de haber cumplido.",
+   {
+    "count": "step",
+    "one": "Za {step} minuto bliže. To ni nagrada. To je cena za to, da si držal besedo.",
+    "two": "Za {step} minuti bliže. To ni nagrada. To je cena za to, da si držal besedo.",
+    "few": "Za {step} minute bliže. To ni nagrada. To je cena za to, da si držal besedo.",
+    "other": "Za {step} minut bliže. To ni nagrada. To je cena za to, da si držal besedo."
+   },
    "Vrata zapiram {step} min prej. Se ti zdi krivično? Potem deluje."
   ],
   "hold": [
@@ -681,14 +819,32 @@
    "Pot je pri koncu. Zdaj pride težko: ne premikati se.",
    "Sedem noči v pravi uri. Ne silim te več. Samo čuvam.",
    "Vrata več ne hodijo. Od danes se gibaš ti, in jaz bom to opazil.",
-   "Način straže. Na teden imaš {budget_total} minut. Zaslužil si jih. Ne porabi jih vseh.",
+   {
+    "count": "budget_total",
+    "one": "Način straže. Na teden imaš {budget_total} minuto. Zaslužil si jo. Ne porabi vsega.",
+    "two": "Način straže. Na teden imaš {budget_total} minuti. Zaslužil si ju. Ne porabi vsega.",
+    "few": "Način straže. Na teden imaš {budget_total} minute. Zaslužil si jih. Ne porabi jih vseh.",
+    "other": "Način straže. Na teden imaš {budget_total} minut. Zaslužil si jih. Ne porabi jih vseh."
+   },
    "Zdaj si tam, kjer si rekel, da hočeš biti. Trajalo je. Pa si prišel."
   ],
   "drift_warning": [
    "Že {drift_nights} noči prihajaš pozno. Za las. Tako se vedno začne.",
-   "Premikaš se. Povprečno {drift_minutes} minut. Jaz štejem vse.",
+   {
+    "count": "drift_minutes",
+    "one": "Premikaš se. Povprečno {drift_minutes} minuta. Jaz štejem vse.",
+    "two": "Premikaš se. Povprečno {drift_minutes} minuti. Jaz štejem vse.",
+    "few": "Premikaš se. Povprečno {drift_minutes} minute. Jaz štejem vse.",
+    "other": "Premikaš se. Povprečno {drift_minutes} minut. Jaz štejem vse."
+   },
    "Opazil sem. Ti tudi. Popravi, preden moram jaz.",
-   "{drift_minutes} minut zdrsa. Če se nadaljuje, vrata vrnem v prejšnji način. Takrat ni bilo prijetno.",
+   {
+    "count": "drift_minutes",
+    "one": "{drift_minutes} minuta zdrsa. Če se nadaljuje, vrata vrnem v prejšnji način. Takrat ni bilo prijetno.",
+    "two": "{drift_minutes} minuti zdrsa. Če se nadaljuje, vrata vrnem v prejšnji način. Takrat ni bilo prijetno.",
+    "few": "{drift_minutes} minute zdrsa. Če se nadaljuje, vrata vrnem v prejšnji način. Takrat ni bilo prijetno.",
+    "other": "{drift_minutes} minut zdrsa. Če se nadaljuje, vrata vrnem v prejšnji način. Takrat ni bilo prijetno."
+   },
    "Nihče ne ostane buden naenkrat. Bedi se po deset minut. Ti si pri {drift_minutes}.",
    "Zgodi se enkrat: nesreča. Zgodi se {drift_nights}-krat: smer. Popravi se."
   ]
@@ -720,7 +876,13 @@
    ],
    "after_extension": [
     "Sinoči si si izposodil. Danes zaprem {debt} min prej.",
-    "Dolg od sinoči: {debt} minut. Danes se plača.",
+    {
+     "count": "debt",
+     "one": "Dolg od sinoči: {debt} minuta. Danes se plača.",
+     "two": "Dolg od sinoči: {debt} minuti. Danes se plača.",
+     "few": "Dolg od sinoči: {debt} minute. Danes se plača.",
+     "other": "Dolg od sinoči: {debt} minut. Danes se plača."
+    },
     "Posojen čas, zaračunan čas. Danes ob {cutoff}."
    ],
    "after_red": [
@@ -740,7 +902,13 @@
     "Danes zaprem pozno. Ne jemlji tega kot ljubezen."
    ],
    "budget_low": [
-    "Na teden ti ostane {budget_left} minut. Raztegni jih.",
+    {
+     "count": "budget_left",
+     "one": "Na teden ti ostane {budget_left} minuta. Raztegni jo.",
+     "two": "Na teden ti ostaneta {budget_left} minuti. Raztegni ju.",
+     "few": "Na teden ti ostanejo {budget_left} minute. Raztegni jih.",
+     "other": "Na teden ti ostane {budget_left} minut. Raztegni jih."
+    },
     "Skoraj brez ostanka. Na {reset_weekday} bo več."
    ],
    "idle": [
@@ -750,9 +918,9 @@
     "Delaj, kar moraš, dokler je svetlobe."
    ],
    "after_late": [
-    "Sinoć si stigao prekasno na vrata. Danas te čekam na vrijeme.",
-    "Kasno zbog {late}. Racha se vratila na nulu.",
-    "Sinoć nisi zatvorio na vrijeme. Danas počinjemo ispočetka."
+    "Sinoči si do vrat prišel prepozno. Danes te pričakujem pravočasno.",
+    "Zamuda: {late}. Serija je spet na ničli.",
+    "Sinoči nisi zaprl pravočasno. Danes začnemo znova."
    ]
   }
  },
@@ -760,9 +928,21 @@
   "_regla": "Brez LLM: pred zaprtjem, če je proračun še na voljo in večji dodatek nocoj ni bil uporabljen, dodeli floor(cap/2) ENKRAT; po zaprtju ali ob drugi prošnji 0. Glej README §Decisiones.",
   "grant": [
    "Nocoj slabo slišim. Z nitjo nekaj ni v redu. Dam ti {minutes} in se ne prepirava.",
-   "Tisti, ki sodi, ne odgovarja. Hišno pravilo za tak primer: {minutes} minut, samo enkrat.",
+   {
+    "count": "minutes",
+    "one": "Tisti, ki sodi, ne odgovarja. Hišno pravilo za tak primer: {minutes} minuta, samo enkrat.",
+    "two": "Tisti, ki sodi, ne odgovarja. Hišno pravilo za tak primer: {minutes} minuti, samo enkrat.",
+    "few": "Tisti, ki sodi, ne odgovarja. Hišno pravilo za tak primer: {minutes} minute, samo enkrat.",
+    "other": "Tisti, ki sodi, ne odgovarja. Hišno pravilo za tak primer: {minutes} minut, samo enkrat."
+   },
    "Moj glas potuje po kablu, a danes kabel ni hotel. {minutes}. Danes več ne sprašuj.",
-   "Gluh sem. Gluhim se prosi enkrat. {minutes} minut.",
+   {
+    "count": "minutes",
+    "one": "Gluh sem. Gluhim se prosi enkrat. {minutes} minuta.",
+    "two": "Gluh sem. Gluhim se prosi enkrat. {minutes} minuti.",
+    "few": "Gluh sem. Gluhim se prosi enkrat. {minutes} minute.",
+    "other": "Gluh sem. Gluhim se prosi enkrat. {minutes} minut."
+   },
    "Brez sodnika velja fiksna tarifa: {minutes}. Vzemi jo."
   ],
   "deny": [
@@ -1185,7 +1365,13 @@
     "min": 30
    },
    "order": 1,
-   "text": "Vratar se plačuje z urami, ki jih njegova vrata prespijo. Imam {total_hours} tvojih ur. To je največ, kar sem zaslužil v stoletju."
+   "text": {
+    "count": "total_hours",
+    "one": "Vratar se plačuje z urami, ki jih njegova vrata prespijo. Imam {total_hours} tvojo uro. To je največ, kar sem zaslužil v stoletju.",
+    "two": "Vratar se plačuje z urami, ki jih njegova vrata prespijo. Imam {total_hours} tvoji uri. To je največ, kar sem zaslužil v stoletju.",
+    "few": "Vratar se plačuje z urami, ki jih njegova vrata prespijo. Imam {total_hours} tvoje ure. To je največ, kar sem zaslužil v stoletju.",
+    "other": "Vratar se plačuje z urami, ki jih njegova vrata prespijo. Imam {total_hours} tvojih ur. To je največ, kar sem zaslužil v stoletju."
+   }
   },
   {
    "id": "cadena",
@@ -1359,7 +1545,13 @@
     "metric": "uptime_days",
     "min": 7
    },
-   "text": "Tvoj stroj ne ugasne {uptime_days} dni. Tudi ne toži. Poglej ga: počasen, vroč in poln stvari, ki jih ni zaprl. Podobna sta si."
+   "text": {
+    "count": "uptime_days",
+    "one": "Tvoj stroj ne ugasne {uptime_days} dan. Tudi ne toži. Poglej ga: počasen, vroč in poln stvari, ki jih ni zaprl. Podobna sta si.",
+    "two": "Tvoj stroj ne ugasne {uptime_days} dneva. Tudi ne toži. Poglej ga: počasen, vroč in poln stvari, ki jih ni zaprl. Podobna sta si.",
+    "few": "Tvoj stroj ne ugasne {uptime_days} dni. Tudi ne toži. Poglej ga: počasen, vroč in poln stvari, ki jih ni zaprl. Podobna sta si.",
+    "other": "Tvoj stroj ne ugasne {uptime_days} dni. Tudi ne toži. Poglej ga: počasen, vroč in poln stvari, ki jih ni zaprl. Podobna sta si."
+   }
   },
   {
    "id": "primera_grieta",

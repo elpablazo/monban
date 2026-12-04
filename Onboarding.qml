@@ -128,7 +128,7 @@ Item {
   function clampStart(hhmm) { return hm(Math.max(360, Math.min(ob.startMax, night(hhmm))) - 720) }
   function stepStart(d) { ob.start = clampStart(hm(mins(ob.start) + d)) }
   function stepWake(d) { ob.wake = clampWake(hm(mins(ob.wake) + d)); ob.start = clampStart(ob.start) }
-  function units(n) { return lines.t("unit.min", { n: n }) }
+  function units(n) { return lines.tn("unit.min", n, { n: n }) }
 
   // ---------------------------------------------------------------- too late for tonight?
   // If the chosen start is under an hour away (or gone), the daemon locks an
@@ -253,7 +253,8 @@ Item {
   Keys.onReleased: function(ev) { if ((ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) && !ev.isAutoRepeat) ob.holdStop() }
 
   Text {
-    x: Style.space(32); y: Style.space(24)
+    // anchored, not x: in RTL it moves to the right corner, clear of "✕ Not now" (mirrored to the left)
+    anchors.left: parent.left; anchors.leftMargin: Style.space(32); y: Style.space(24)
     textFormat: Text.PlainText; text: "門番"
     font.family: ob.mono; font.pixelSize: Style.font.body * 1.2; color: ob.muted
   }
@@ -271,6 +272,9 @@ Item {
   Row {
     anchors.centerIn: parent
     spacing: parent.width * 0.05
+    // a long language on a short screen (1280x720: de, ga, id, ms, ta) makes a page taller than the
+    // screen: shrink it to fit below the corner button and above the bottom edge, never off screen
+    scale: Math.min(1, (ob.height - Style.space(144)) / Math.max(1, height))
     transform: Translate { x: ob.service ? ob.service.shakeX : 0 }
 
     AsciiArt {
@@ -347,7 +351,10 @@ Item {
           visible: ob.pageId === "goal"
           width: parent.width; wrapMode: Text.WordWrap
           textFormat: Text.PlainText
-          text: lines.t("ob.goal.hours", { hours: ob.sleepHours })
+          // "8 hours", "7,5 hours": a whole number takes its own form, a fraction the form its
+          // language gives fractions (by the whole part: "1,5 heure", "7,5 heures", "7,5 часа")
+          text: ob.sleepHours % 1 === 0 ? lines.tn("ob.goal.hours", ob.sleepHours, { hours: ob.sleepHours })
+                                        : lines.tn("ob.goal.hoursDecimal", Math.floor(ob.sleepHours), { hours: lines.decimal(ob.sleepHours) })
           font.family: ob.mono; font.pixelSize: Style.font.body; color: ob.sleepOk ? ob.muted : ob.vermilionText
         }
       }
@@ -376,7 +383,7 @@ Item {
           spacing: Style.space(10)
           Repeater {
             model: [0, 30, 60]
-            Choice { label: lines.t("unit.plusMin", { n: modelData }); selected: ob.weekendWake === modelData; onPick: ob.weekendWake = modelData }
+            Choice { label: lines.tn("unit.plusMin", modelData, { n: modelData }); selected: ob.weekendWake === modelData; onPick: ob.weekendWake = modelData }
           }
         }
       }
