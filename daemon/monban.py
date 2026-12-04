@@ -1042,8 +1042,38 @@ def notify_argv(title: str, body: str, urgency="normal", ms: int = 9000) -> list
         + (["-i", str(icon)] if icon.exists() else []) + ["--", title, body]
 
 
+# Omarchy keeps a critical card on screen until someone dismisses it (and closing it by id is
+# ignored once it shows): the guard remembers the titles of its warnings and takes them back
+# itself once they speak of a cut that has come, moved, or was only a demo
+NOTICES = RUN_DIR / "notices"
+
+
 def notify(title: str, body: str, urgency="normal", ms: int = 9000):
     run(notify_argv(title, body, urgency, ms))
+    if DRY:
+        return
+    try:
+        RUN_DIR.mkdir(parents=True, exist_ok=True)
+        with open(NOTICES, "a", encoding="utf-8") as f:
+            f.write(" ".join(title.split()) + "\n")
+    except OSError:
+        pass
+
+
+def clear_notices():
+    """Take the guard's own warnings off the screen (in the background: the tick never waits on the shell)."""
+    if DRY:
+        return
+    try:
+        titles = list(dict.fromkeys(t for t in NOTICES.read_text(encoding="utf-8").splitlines() if t.strip()))
+        NOTICES.unlink()
+    except OSError:
+        return
+
+    def work():
+        for t in titles:
+            run(["omarchy-shell", "-q", "notifications", "dismiss", t])
+    threading.Thread(target=work, daemon=True).start()
 
 
 def sound_file(name: str) -> Path | None:
@@ -2749,6 +2779,9 @@ class Daemon:
             if self.last_phase in ("cerrado", "tregua") and ph == "dia" and not self.demo:
                 play("gate_open")             # morning: the bar lifts
             log("fase", self.last_phase, "→", ph, "corte", c.strftime("%H:%M"))
+            # past the warnings (the cut came, time was granted, the night or the demo ended): they go
+            if ph in ("cerrado", "tregua", "dia"):
+                clear_notices()
             self.last_phase = ph
             self.dirty = True
 

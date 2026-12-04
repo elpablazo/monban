@@ -132,9 +132,59 @@ class Commands(unittest.TestCase):
         M.UNIT_PATH = base / "monban.service"
         M.SETUP_LOCK = base / "setup.lock"
         M.LOCALTIME = str(base / "localtime")       # no zone: the guard keeps the process's own
+        M.NOTICES = M.RUN_DIR / "notices"
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def test_warnings_taken_back(self):
+        """Omarchy keeps critical cards up: the guard dismisses its own, each title once, and only once."""
+        calls, started = [], []
+        dry, run, Thread = M.DRY, M.run, M.threading.Thread
+
+        class Rec(Thread):
+            def start(self):
+                super().start(); started.append(self)
+        M.DRY, M.run, M.threading.Thread = False, (lambda cmd, timeout=5: calls.append(cmd) or ""), Rec
+        try:
+            M.notify("門 Una hora", "x", "critical", 0)
+            M.notify("閃 Uno", "y", "critical", 60000)
+            M.notify("閃 Uno", "z", "critical", 60000)
+            calls.clear()
+            M.clear_notices()
+            for t in started:
+                t.join(2)
+            self.assertEqual([c[-1] for c in calls], ["門 Una hora", "閃 Uno"])
+            self.assertTrue(all(c[:4] == ["omarchy-shell", "-q", "notifications", "dismiss"] for c in calls))
+            self.assertFalse(M.NOTICES.exists())
+            calls.clear(); M.clear_notices()
+            self.assertEqual(calls, [])
+        finally:
+            M.DRY, M.run, M.threading.Thread = dry, run, Thread
+
+    def test_warnings_go_past_the_cut(self):
+        seen = []
+        clear = M.clear_notices
+        M.clear_notices = lambda: seen.append(M.now())
+        os.environ["MONBAN_NOW"] = "2026-12-02T18:00"
+        try:
+            d = M.Daemon()
+            d.handle("setup 01:50")
+            d.tick()
+            c = M.parse(__import__("json").loads(M.LIVE_PATH.read_text())["cutoff"])
+            seen.clear()
+            for at, phase in ((c - dt.timedelta(minutes=50), "aviso"), (c - dt.timedelta(minutes=5), "ultimos")):
+                os.environ["MONBAN_NOW"] = at.isoformat(timespec="minutes")
+                d.tick()
+                self.assertEqual(d.last_phase, phase)
+            self.assertEqual(seen, [])          # the warnings stay while they still hold
+            os.environ["MONBAN_NOW"] = (c + dt.timedelta(minutes=1)).isoformat(timespec="minutes")
+            d.tick()
+            self.assertEqual(d.last_phase, "cerrado")
+            self.assertEqual(len(seen), 1)
+        finally:
+            M.clear_notices = clear
+            del os.environ["MONBAN_NOW"]
 
     def test_setup_offset_from_real_bedtime(self):
         os.environ["MONBAN_NOW"] = "2026-12-02T18:00"

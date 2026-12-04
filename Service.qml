@@ -281,7 +281,7 @@ Item {
     }
   }
   function openNego() {
-    if (!st.alive) return
+    if (!st.alive || root.cutting) return       // nothing interrupts the blade
     // a surrender under way (the sentence, the wait, the door opening) is not left for a plea: a
     // global key (omarchy-shell monban negotiate) would drop the wait, and its new panic-start
     // would start the five minutes over
@@ -349,14 +349,31 @@ Item {
     if (Number(nego.id || 0) < root.lastSeenNego) root.lastSeenNego = Number(nego.id || 0)
     // a reply that lands with the window closed: note it, say nothing
     if (!root.negotiating) { if (nego.status === "done") root.lastSeenNego = Math.max(root.lastSeenNego, Number(nego.id || 0)); return }
-    if (nego.status === "done" && Number(nego.id) > root.lastSeenNego) {
-      root.lastSeenNego = Number(nego.id)
-      thinkT.stop()
-      root.revealed = 0
-      revealT.restart()
-      root.babble(Math.ceil(String(nego.reply || "").length / 4))
-      root.reaction = ""
-    }
+    // a reply that lands while the blade falls waits for the cut to end (resumePlea)
+    if (nego.status === "done" && Number(nego.id) > root.lastSeenNego && !root.cutting) root.revealReply(nego)
+  }
+  function revealReply(n) {
+    root.lastSeenNego = Number(n.id)
+    thinkT.stop()
+    root.revealed = 0
+    revealT.restart()
+    root.babble(Math.ceil(String(n.reply || "").length / 4))
+    root.reaction = ""
+  }
+  // A plea still with the judge when the gate fell: the cut plays first (the night is lost, he laughs),
+  // then his answer, inside the gate. pleaBehindCut marks that the plea waits behind the cut.
+  property bool pleaBehindCut: false
+  function pleaStillOpen() {
+    var n = root.nego
+    return root.negotiating && (n.status === "pending" || (n.status === "done" && Number(n.id) > root.lastSeenNego))
+  }
+  // after the laugh: his answer if it came during the cut, or more deliberation
+  Timer { id: pleaResume; interval: 1200; onTriggered: root.resumePlea() }
+  function resumePlea() {
+    if (!root.negotiating || root.panicStage !== "nego") return
+    var n = root.nego
+    if (n.status === "done" && Number(n.id) > root.lastSeenNego) root.revealReply(n)
+    else if (n.status === "pending") root.startThinking()
   }
   Timer {
     id: revealT; interval: 32; repeat: true
@@ -694,6 +711,15 @@ Item {
 
   onGateUpChanged: {
     if (!gateUp) {
+      if (cutting && pleaBehindCut && negotiating) {
+        // the judge said yes while the blade fell: stop it, read his answer, then the gate goes
+        cutting = false; pleaBehindCut = false
+        cutAnim.stop(); soundTimer.stop(); defeatTimer.stop(); laughAfter.stop()
+        panicStage = "nego"; holdGate = true
+        gateRelease.restart(); gateSafety.restart()
+        Qt.callLater(root.resumePlea)
+        return
+      }
       if (panicStage === "nego" && negotiating) {
         holdGate = true
         // the reply already fully shown (or none coming): let go soon; if it is
@@ -705,28 +731,34 @@ Item {
       releaseGate(); return
     }
     holdGate = false; gateRelease.stop(); gateSafety.stop()
-    // a plea still with the judge at the cut: his answer lands inside the gate, where it can be read
-    // (a grant lifts the gate again only after the reply and the seal are on screen)
-    if (negotiating && negoPending) { panicStage = "nego"; return }
-    // a negotiation window open at the cut is gone with it: keys must reach the lock (P, N)
-    negotiating = false; hushNego()
     // the cut happens once a night, only when the gate has just come down. Read the state that
     // brought it down (st.s), never a copy of it that may not have caught up yet: with the copy, a
     // gate falling at the cut read "no cut yet" and skipped the whole cut (斬, the blade, "you lost")
     var sd = st.alive ? (st.s || {}) : ({})
     var cutAt = sd.cutAt ? new Date(sd.cutAt).getTime() : 0
+    var freshCut = cutAt > 0 && Date.now() - cutAt < 20000
+    // a plea still with the judge at the cut: his answer lands inside the gate, where it can be read
+    // (a grant lifts the gate again only after the reply and the seal are on screen). The cut comes first.
+    if (negotiating && negoPending) {
+      if (!freshCut) { panicStage = "nego"; return }
+      hushNego()                    // no muttering over the blade
+      pleaBehindCut = true; panicStage = ""
+      startCut(); return
+    }
+    // a negotiation window open at the cut is gone with it: keys must reach the lock (P, N)
+    negotiating = false; hushNego()
     panicStage = (sd.panicWaitLeft !== null && sd.panicWaitLeft !== undefined) ? "wait" : ""
     if (panicStage === "wait") waitScreen.enter()
-    else if (cutAt && Date.now() - cutAt < 20000) startCut()
+    else if (freshCut) startCut()
     else lockScreen.enter()
   }
   function releaseGate() {
     gateRelease.stop(); gateSafety.stop()
     holdGate = false
     if (gateUp) return
-    panicStage = ""; cutting = false; negotiating = false
+    panicStage = ""; cutting = false; negotiating = false; pleaBehindCut = false
     // nothing of the night keeps playing over the desktop
-    cutAnim.stop(); soundTimer.stop(); defeatTimer.stop(); laughAfter.stop()
+    cutAnim.stop(); soundTimer.stop(); defeatTimer.stop(); laughAfter.stop(); pleaResume.stop()
     hushNego(); toWait.stop(); finalLaugh.stop()
   }
   // after the reply has been written out and sealed: 3.5 s, then the gate goes
@@ -766,7 +798,13 @@ Item {
     id: cutAnim
     target: root; property: "cutMs"; from: -180; to: 6400; duration: 6580
     onStarted: soundTimer.restart()
-    onFinished: { root.cutting = false; lockScreen.enter() }
+    onFinished: {
+      root.cutting = false
+      var plea = root.pleaBehindCut && root.gateUp && root.pleaStillOpen()
+      root.pleaBehindCut = false
+      if (plea) { root.panicStage = "nego"; pleaResume.restart() }
+      else { if (root.negotiating) { root.negotiating = false; root.hushNego() } lockScreen.enter() }
+    }
   }
   Timer { id: soundTimer; interval: 180; onTriggered: { root.play("shing"); defeatTimer.restart() } }   // 180 ms of silence first
   Timer { id: defeatTimer; interval: 2020; onTriggered: { root.play("defeat"); laughAfter.restart() } }
